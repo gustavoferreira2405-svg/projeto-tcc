@@ -1,0 +1,126 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+import { useAuthStore } from '@/stores/auth'
+
+/**
+ * Estrutura de navegação dos 4 módulos.
+ *
+ * Repare que só o módulo de Lotes tem rotas de escrita ("novo", "editar").
+ * Rastreabilidade, Custos e Painel são somente de consulta, porque derivam
+ * do registro do lote.
+ */
+const routes = [
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/auth/LoginView.vue'),
+    meta: { publico: true, layout: 'auth', titulo: 'Entrar' },
+  },
+  {
+    path: '/',
+    redirect: { name: 'painel' },
+  },
+  {
+    path: '/painel',
+    name: 'painel',
+    component: () => import('@/views/dashboard/PainelView.vue'),
+    meta: { titulo: 'Painel gerencial' },
+  },
+
+  // ------------------------------------------------- Módulo 1: Lotes
+  {
+    path: '/lotes',
+    name: 'lotes',
+    component: () => import('@/views/lotes/ListaLotesView.vue'),
+    meta: { titulo: 'Lotes de produção' },
+  },
+  {
+    path: '/lotes/novo',
+    name: 'lotes.novo',
+    component: () => import('@/views/lotes/FormLoteView.vue'),
+    meta: { titulo: 'Registrar lote' },
+  },
+  {
+    path: '/lotes/:id',
+    name: 'lotes.detalhe',
+    component: () => import('@/views/lotes/DetalheLoteView.vue'),
+    props: true,
+    meta: { titulo: 'Detalhe do lote' },
+  },
+
+  // --------------------------------------- Módulo 2: Rastreabilidade
+  {
+    path: '/rastreabilidade',
+    name: 'rastreabilidade',
+    component: () => import('@/views/rastreabilidade/RastreabilidadeView.vue'),
+    meta: { titulo: 'Rastreabilidade' },
+  },
+
+  // ------------------------------------------------ Módulo 3: Custos
+  {
+    path: '/custos',
+    name: 'custos',
+    component: () => import('@/views/custos/CustosView.vue'),
+    meta: { titulo: 'Gestão de custos' },
+  },
+
+  // ------------------------------------------------------- Cadastros
+  {
+    path: '/cadastros/produtos',
+    name: 'cadastros.produtos',
+    component: () => import('@/views/cadastros/ProdutosView.vue'),
+    meta: { titulo: 'Produtos' },
+  },
+  {
+    path: '/cadastros/materias-primas',
+    name: 'cadastros.materias-primas',
+    component: () => import('@/views/cadastros/MateriasPrimasView.vue'),
+    meta: { titulo: 'Matérias-primas' },
+  },
+  {
+    path: '/cadastros/fornecedores',
+    name: 'cadastros.fornecedores',
+    component: () => import('@/views/cadastros/FornecedoresView.vue'),
+    meta: { titulo: 'Fornecedores' },
+  },
+
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'nao-encontrado',
+    component: () => import('@/views/NaoEncontradoView.vue'),
+    meta: { titulo: 'Página não encontrada' },
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+  scrollBehavior: () => ({ top: 0 }),
+})
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+
+  // Primeira navegação após um F5: revalida o token guardado antes de decidir.
+  if (auth.token && !auth.usuario) {
+    await auth.restaurarSessao()
+  }
+
+  if (!to.meta.publico && !auth.autenticado) {
+    return { name: 'login', query: { destino: to.fullPath } }
+  }
+
+  if (to.name === 'login' && auth.autenticado) {
+    return { name: 'painel' }
+  }
+
+  return true
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.titulo
+    ? `${to.meta.titulo} — Gestão da Produção`
+    : 'Gestão da Produção'
+})
+
+export default router

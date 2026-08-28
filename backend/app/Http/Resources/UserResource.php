@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin \App\Models\User */
+class UserResource extends JsonResource
+{
+    /** @return array<string, mixed> */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'nome' => $this->name,
+            'email' => $this->email,
+            'perfil' => $this->role->value,
+            'perfil_rotulo' => $this->role->rotulo(),
+            'ativo' => $this->ativo,
+            'permissoes' => [
+                'gerencia_cadastros' => $this->gerenciaCadastros(),
+                'gerencia_usuarios' => $this->gerenciaUsuarios(),
+            ],
+        ];
+    }
+}
