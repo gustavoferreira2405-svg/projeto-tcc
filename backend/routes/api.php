@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FornecedorController;
+use App\Http\Controllers\Api\MateriaPrimaController;
+use App\Http\Controllers\Api\OpcoesController;
+use App\Http\Controllers\Api\ProdutoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -25,9 +29,21 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
-    // Etapa 2 — Cadastros:      /produtos, /materias-primas, /fornecedores
-    // Etapa 3 — Lotes:          /lotes  (a entrada unica)
-    // Etapa 4 — Rastreabilidade:/rastreabilidade/*
-    // Etapa 5 — Custos:         /custos/*
-    // Etapa 6 — Dashboard:      /indicadores/*, /relatorios/*
+    Route::get('opcoes', OpcoesController::class);
+
+    // ---------------------------------------------------------- Cadastros
+    // Leitura liberada a qualquer perfil (o operador precisa consultar para
+    // registrar o lote); escrita restrita a admin e gestor pelas Policies.
+    Route::apiResource('produtos', ProdutoController::class);
+
+    Route::apiResource('materias-primas', MateriaPrimaController::class)
+        ->parameters(['materias-primas' => 'materiaPrima']);
+
+    Route::apiResource('fornecedores', FornecedorController::class)
+        ->parameters(['fornecedores' => 'fornecedor']);
+
+    // Etapa 3 — Lotes:           /lotes  (a entrada unica)
+    // Etapa 4 — Rastreabilidade: /rastreabilidade/*
+    // Etapa 5 — Custos:          /custos/*
+    // Etapa 6 — Dashboard:       /indicadores/*, /relatorios/*
 });

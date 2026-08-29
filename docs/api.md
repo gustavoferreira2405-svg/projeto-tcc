@@ -25,6 +25,16 @@ Listagens usam paginação padrão do Laravel (`data`, `links`, `meta`) com
 Datas: `AAAA-MM-DD`. Valores decimais são devolvidos como string para não
 perder precisão em JavaScript.
 
+**Ordem entre 403 e 422.** A autorização é verificada **antes** da validação:
+quem não tem permissão recebe 403 mesmo enviando um payload inválido. Isso é
+feito no `authorize()` do FormRequest, e não no controller — no controller a
+validação rodaria primeiro, e um operador receberia 422 com a lista de campos
+esperados antes de sequer ser barrado.
+
+**Validade do token.** Definida por `SANCTUM_TOKEN_EXPIRATION` (padrão 720
+minutos, um turno de 12 h). Um novo login não revoga os tokens anteriores: o
+mesmo gestor pode estar no computador do escritório e no celular do galpão.
+
 ---
 
 ## Autenticação
@@ -62,6 +72,21 @@ Revalida o token guardado pela SPA. **200** `{ "data": { …usuário… } }`
 
 ---
 
+## Opções do domínio
+
+### `GET /opcoes`
+
+Listas controladas usadas pelos selects da interface: `unidades_medida`,
+`tipos_custo` e `perfis`. Vêm da API, e não de constantes no front, para que
+as duas camadas nunca discordem sobre quais valores são aceitos — a origem é
+o mesmo enum PHP usado na validação.
+
+```json
+{ "data": { "unidades_medida": [ { "valor": "kg", "rotulo": "Quilograma (kg)" } ] } }
+```
+
+---
+
 ## Usuários — perfil `admin`
 
 | Método | Rota | Descrição |
@@ -86,23 +111,48 @@ Leitura: qualquer perfil autenticado. Escrita: `admin` e `gestor`.
 | POST | `/produtos` | |
 | GET | `/produtos/{id}` | |
 | PUT | `/produtos/{id}` | |
-| DELETE | `/produtos/{id}` | inativa; bloqueia com 422 se houver lotes |
+| DELETE | `/produtos/{id}` | exclui; **422** se o produto ja tiver lotes |
 
 ```json
 { "nome": "Polpa de Manga", "unidade_medida": "kg", "descricao": "…", "ativo": true }
 ```
 
+`nome` é único e `unidade_medida` só aceita valores de `GET /opcoes`.
+
 ### Matérias-primas — `/materias-primas`
 
 Mesmos verbos. Campos: `nome`, `unidade_medida`,
-`custo_unitario_referencia` (opcional), `ativo`.
+`custo_unitario_referencia` (opcional, ≥ 0), `ativo`.
 
 > `custo_unitario_referencia` só pré-preenche o formulário do lote. Não entra em
 > nenhum cálculo: vale o `custo_unitario` registrado na linha do lote.
 
 ### Fornecedores — `/fornecedores`
 
-Mesmos verbos. Campos: `nome`, `documento`, `contato`.
+Mesmos verbos. Campos: `nome` (único), `documento` (único quando informado),
+`contato`. Não têm campo `ativo`. Documento em branco é gravado como `null`,
+para que vários fornecedores possam ficar sem documento sem colidir na regra
+de unicidade.
+
+### Exclusão nos três cadastros
+
+`DELETE` exclui de fato **apenas** quando o registro nunca foi usado. Se já
+houver histórico, a resposta é **422** com a explicação e a contagem de usos:
+
+```json
+{
+  "message": "Este produto já foi usado em 32 lote(s)…",
+  "errors": { "produto": ["Este produto já foi usado em 32 lote(s) e não pode ser excluído. Inative-o para tirá-lo da lista de opções sem perder o histórico."] }
+}
+```
+
+Inativar é uma ação distinta e reversível: `PUT` com `ativo: false`. O registro
+some dos formulários de lote, mas continua sustentando a rastreabilidade
+histórica. Fornecedores não têm `ativo`, então só podem ser excluídos enquanto
+não estiverem vinculados a nenhuma entrega.
+
+O `total_lotes` / `total_consumos` / `total_fornecimentos` devolvido em cada
+recurso permite que a interface avise o usuário **antes** de ele tentar excluir.
 
 ---
 
@@ -250,7 +300,9 @@ principal no recorte — a interface mostra "—" em vez de dividir por zero.
 | Grupo | Situação |
 |---|---|
 | `/auth/*` | ✅ implementado (Etapa 1) |
-| `/usuarios`, `/produtos`, `/materias-primas`, `/fornecedores` | Etapa 2 |
+| `/opcoes` | ✅ implementado (Etapa 2) |
+| `/produtos`, `/materias-primas`, `/fornecedores` | ✅ implementado (Etapa 2) |
+| `/usuarios` | Etapa 7 |
 | `/lotes` | Etapa 3 |
 | `/rastreabilidade/*` | Etapa 4 |
 | `/custos/*` | Etapa 5 |

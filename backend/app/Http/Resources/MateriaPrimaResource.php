@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\MateriaPrima;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin MateriaPrima */
+class MateriaPrimaResource extends JsonResource
+{
+    /** @return array<string, mixed> */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'nome' => $this->nome,
+            'unidade_medida' => $this->unidade_medida,
+            'custo_unitario_referencia' => $this->custo_unitario_referencia,
+            'ativo' => $this->ativo,
+            'total_consumos' => $this->whenCounted('consumos'),
+            'criado_em' => $this->created_at?->toIso8601String(),
+        ];
+    }
+}

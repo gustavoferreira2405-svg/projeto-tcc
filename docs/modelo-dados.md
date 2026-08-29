@@ -106,7 +106,7 @@ e consulta; não altera cadastros nem acessa usuários.
 |---|---|---|
 | id | bigserial PK | |
 | nome | varchar(150) | obrigatório |
-| unidade_medida | varchar(10) | kg, L, un, cx... |
+| unidade_medida | varchar(10) | lista controlada: kg, g, t, L, mL, un, cx, sc, dz |
 | descricao | text | opcional |
 | ativo | boolean | default `true` |
 

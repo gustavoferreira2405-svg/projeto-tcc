@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\LoteMateriaPrimaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class LoteMateriaPrima extends Model
 {
-    /** @use HasFactory<\Database\Factories\LoteMateriaPrimaFactory> */
+    /** @use HasFactory<LoteMateriaPrimaFactory> */
     use HasFactory;
 
     protected $table = 'lote_materias_primas';

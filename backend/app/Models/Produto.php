@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\ProdutoFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,10 +11,18 @@ use Illuminate\Support\Str;
 
 class Produto extends Model
 {
-    /** @use HasFactory<\Database\Factories\ProdutoFactory> */
+    /** @use HasFactory<ProdutoFactory> */
     use HasFactory;
 
     protected $table = 'produtos';
+
+    /**
+     * Default explicito na instancia. O default do banco so vale no INSERT,
+     * entao sem isto o model recem-criado devolveria ativo = null na resposta.
+     */
+    protected $attributes = [
+        'ativo' => true,
+    ];
 
     protected $fillable = [
         'nome',

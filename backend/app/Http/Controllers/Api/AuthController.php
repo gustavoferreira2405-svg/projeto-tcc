@@ -34,10 +34,10 @@ class AuthController extends Controller
             ]);
         }
 
-        // Um dispositivo por login: revoga tokens antigos do mesmo nome.
-        $nomeToken = 'spa';
-        $usuario->tokens()->where('name', $nomeToken)->delete();
-        $token = $usuario->createToken($nomeToken)->plainTextToken;
+        // Um token por sessao, sem revogar os demais: o mesmo gestor pode estar
+        // no computador do escritorio e no celular do galpao ao mesmo tempo.
+        // A validade e controlada pela expiracao configurada no Sanctum.
+        $token = $usuario->createToken('spa')->plainTextToken;
 
         $this->auditoria->registrarLogin($usuario);
 

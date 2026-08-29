@@ -1,17 +1,255 @@
 <script setup>
-import PainelEtapa from '@/components/ui/PainelEtapa.vue'
+import { onMounted } from 'vue'
 
-const itens = [
-  'Cadastro com nome, unidade de medida e custo de referência',
-  'O custo de referência apenas pré-preenche o formulário do lote',
+import { materiasPrimasApi } from '@/api/cadastros'
+import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoTexto from '@/components/ui/CampoTexto.vue'
+import DistintivoSituacao from '@/components/ui/DistintivoSituacao.vue'
+import ModalDialogo from '@/components/ui/ModalDialogo.vue'
+import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
+import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
+import { useCrud } from '@/composables/useCrud'
+import { formatarMoeda } from '@/composables/useFormatacao'
+import { useAuthStore } from '@/stores/auth'
+import { useOpcoesStore } from '@/stores/opcoes'
+
+const auth = useAuthStore()
+const opcoes = useOpcoesStore()
+
+const crud = useCrud({
+  api: materiasPrimasApi,
+  rotuloItem: 'matéria-prima',
+  formVazio: () => ({
+    nome: '',
+    unidade_medida: 'kg',
+    custo_unitario_referencia: '',
+    ativo: true,
+  }),
+})
+
+const colunas = [
+  { chave: 'nome', rotulo: 'Matéria-prima' },
+  { chave: 'unidade_medida', rotulo: 'Unidade' },
+  { chave: 'custo_unitario_referencia', rotulo: 'Custo de referência', alinhamento: 'direita' },
+  { chave: 'total_consumos', rotulo: 'Usos', alinhamento: 'direita' },
+  { chave: 'ativo', rotulo: 'Situação' },
 ]
+
+const situacoes = [
+  { valor: '', rotulo: 'Todas' },
+  { valor: '1', rotulo: 'Somente ativas' },
+  { valor: '0', rotulo: 'Somente inativas' },
+]
+
+onMounted(() => {
+  opcoes.carregar()
+  crud.carregar()
+})
+
+async function alternarSituacao(materiaPrima) {
+  await materiasPrimasApi.atualizar(materiaPrima.id, {
+    ...materiaPrima,
+    ativo: !materiaPrima.ativo,
+  })
+  await crud.carregar()
+}
 </script>
 
 <template>
-  <PainelEtapa
-    titulo="Matérias-primas"
-    descricao="Insumos utilizados na produção."
-    etapa="Etapa 2"
-    :itens="itens"
-  />
+  <section class="pilha pilha--md">
+    <header class="cabecalho">
+      <div class="pilha">
+        <h1>Matérias-primas</h1>
+        <p class="texto-secundario">Insumos utilizados na produção.</p>
+      </div>
+      <button
+        v-if="auth.gerenciaCadastros"
+        class="botao botao--primario"
+        type="button"
+        @click="crud.abrirCriacao()"
+      >
+        Nova matéria-prima
+      </button>
+    </header>
+
+    <div class="cartao">
+      <div class="cartao__corpo pilha pilha--sm">
+        <div class="filtros">
+          <CampoTexto
+            v-model="crud.filtros.busca"
+            rotulo="Buscar"
+            tipo="search"
+            ajuda="Digite parte do nome da matéria-prima"
+          />
+          <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
+        </div>
+
+        <TabelaCadastro
+          :colunas="colunas"
+          :linhas="crud.itens"
+          :carregando="crud.carregando"
+          :erro="crud.erroLista"
+          :tem-acoes="auth.gerenciaCadastros"
+          mensagem-vazia="Nenhuma matéria-prima cadastrada ainda."
+        >
+          <template #celula-custo_unitario_referencia="{ linha }">
+            <span class="numero">{{ formatarMoeda(linha.custo_unitario_referencia) }}</span>
+          </template>
+
+          <template #celula-total_consumos="{ linha }">
+            <span class="numero">{{ linha.total_consumos }}</span>
+          </template>
+
+          <template #celula-ativo="{ linha }">
+            <DistintivoSituacao :ativo="linha.ativo" />
+          </template>
+
+          <template #acoes="{ linha }">
+            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
+              Editar
+            </button>
+            <button class="botao-link" type="button" @click="alternarSituacao(linha)">
+              {{ linha.ativo ? 'Inativar' : 'Reativar' }}
+            </button>
+            <button
+              class="botao-link botao-link--perigo"
+              type="button"
+              @click="crud.pedirExclusao(linha)"
+            >
+              Excluir
+            </button>
+          </template>
+        </TabelaCadastro>
+
+        <PaginacaoSimples
+          v-model="crud.filtros.pagina"
+          :ultima-pagina="crud.paginacao.ultimaPagina"
+          :total="crud.paginacao.total"
+        />
+      </div>
+    </div>
+
+    <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
+      <form id="form-materia-prima" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
+        <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
+
+        <CampoTexto v-model="crud.form.nome" rotulo="Nome" obrigatorio :erro="crud.erros.nome" />
+
+        <CampoSelecao
+          v-model="crud.form.unidade_medida"
+          rotulo="Unidade de medida"
+          obrigatorio
+          :opcoes="opcoes.unidadesMedida"
+          :erro="crud.erros.unidade_medida"
+          ajuda="Como esta matéria-prima é recebida e medida"
+        />
+
+        <CampoTexto
+          v-model="crud.form.custo_unitario_referencia"
+          rotulo="Custo de referência (R$)"
+          tipo="number"
+          passo="0.0001"
+          inputmode="decimal"
+          :erro="crud.erros.custo_unitario_referencia"
+          ajuda="Opcional. Só sugere um valor ao registrar o lote — o custo que vale nos cálculos é o preço real daquela compra."
+        />
+
+        <label class="interruptor">
+          <input v-model="crud.form.ativo" type="checkbox" />
+          <span>Matéria-prima ativa (aparece nas opções ao registrar um lote)</span>
+        </label>
+      </form>
+
+      <template #acoes>
+        <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
+          Cancelar
+        </button>
+        <button
+          class="botao botao--primario"
+          type="submit"
+          form="form-materia-prima"
+          :disabled="crud.salvando"
+        >
+          {{ crud.salvando ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </template>
+    </ModalDialogo>
+
+    <ModalDialogo
+      :aberto="Boolean(crud.itemParaExcluir)"
+      titulo="Excluir matéria-prima"
+      largura-maxima="440px"
+      @fechar="crud.cancelarExclusao()"
+    >
+      <div class="pilha pilha--sm">
+        <p v-if="crud.erroExclusao" class="alerta alerta--erro" role="alert">
+          {{ crud.erroExclusao }}
+        </p>
+        <p>
+          Excluir <strong>{{ crud.itemParaExcluir?.nome }}</strong> permanentemente?
+        </p>
+        <p v-if="crud.itemParaExcluir?.total_consumos > 0" class="alerta alerta--info">
+          Esta matéria-prima já foi usada em {{ crud.itemParaExcluir.total_consumos }} lote(s).
+          Nesse caso a exclusão não é permitida, porque é ela que liga o lote de origem aos lotes
+          produzidos — use <strong>Inativar</strong>.
+        </p>
+      </div>
+
+      <template #acoes>
+        <button class="botao botao--secundario" type="button" @click="crud.cancelarExclusao()">
+          Cancelar
+        </button>
+        <button
+          class="botao botao--perigo"
+          type="button"
+          :disabled="crud.excluindo"
+          @click="crud.confirmarExclusao()"
+        >
+          {{ crud.excluindo ? 'Excluindo…' : 'Excluir' }}
+        </button>
+      </template>
+    </ModalDialogo>
+  </section>
 </template>
+
+<style scoped>
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+}
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--alvo);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.interruptor input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--verde-700);
+}
+
+@media (max-width: 620px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .cabecalho .botao {
+    width: 100%;
+  }
+}
+</style>

@@ -196,7 +196,7 @@ php artisan test
 | Etapa | Escopo | Situação |
 |---|---|---|
 | 1 | Setup, autenticação, modelo de dados, navegação | ✅ concluída |
-| 2 | Cadastros: produtos, matérias-primas, fornecedores | pendente |
+| 2 | Cadastros: produtos, matérias-primas, fornecedores | ✅ concluída |
 | 3 | Produção e Controle de Lotes (a entrada única) | pendente |
 | 4 | Rastreabilidade montante e jusante | pendente |
 | 5 | Gestão de custos | pendente |

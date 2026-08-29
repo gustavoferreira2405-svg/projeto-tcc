@@ -249,3 +249,53 @@ a {
   white-space: nowrap;
   border: 0;
 }
+
+/* --------------------------------------------------- Botões (continuação) */
+.botao--perigo {
+  background: var(--vermelho-600);
+  color: var(--branco);
+}
+.botao--perigo:hover:not(:disabled) {
+  background: #912018;
+}
+
+/*
+  Ações dentro de uma linha de tabela. Continua sendo <button> (não link):
+  são ações, não navegação — o leitor de tela precisa saber a diferença.
+*/
+.botao-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.5rem;
+  margin-left: 0.15rem;
+  background: transparent;
+  border: none;
+  border-radius: var(--raio-sm);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--verde-700);
+  cursor: pointer;
+}
+
+.botao-link:hover {
+  background: var(--verde-100);
+  text-decoration: underline;
+}
+
+.botao-link--perigo {
+  color: var(--vermelho-600);
+}
+
+.botao-link--perigo:hover {
+  background: var(--vermelho-100);
+}
+
+@media (max-width: 720px) {
+  /* No cartão do celular as ações ganham mais área de toque */
+  .botao-link {
+    min-height: var(--alvo);
+    padding: 0 0.75rem;
+  }
+}

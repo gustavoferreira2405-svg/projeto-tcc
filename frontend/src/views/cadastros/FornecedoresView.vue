@@ -1,17 +1,204 @@
 <script setup>
-import PainelEtapa from '@/components/ui/PainelEtapa.vue'
+import { onMounted } from 'vue'
 
-const itens = [
-  'Cadastro com nome, documento e contato',
-  'Vínculo com os lotes de matéria-prima recebidos',
+import { fornecedoresApi } from '@/api/cadastros'
+import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ModalDialogo from '@/components/ui/ModalDialogo.vue'
+import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
+import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
+import { useCrud } from '@/composables/useCrud'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+
+const crud = useCrud({
+  api: fornecedoresApi,
+  rotuloItem: 'fornecedor',
+  formVazio: () => ({ nome: '', documento: '', contato: '' }),
+})
+
+const colunas = [
+  { chave: 'nome', rotulo: 'Fornecedor' },
+  { chave: 'documento', rotulo: 'CNPJ / CPF' },
+  { chave: 'contato', rotulo: 'Contato' },
+  { chave: 'total_fornecimentos', rotulo: 'Entregas', alinhamento: 'direita' },
 ]
+
+onMounted(() => crud.carregar())
 </script>
 
 <template>
-  <PainelEtapa
-    titulo="Fornecedores"
-    descricao="Origem das matérias-primas, base da rastreabilidade."
-    etapa="Etapa 2"
-    :itens="itens"
-  />
+  <section class="pilha pilha--md">
+    <header class="cabecalho">
+      <div class="pilha">
+        <h1>Fornecedores</h1>
+        <p class="texto-secundario">
+          Origem das matérias-primas. É o fornecedor registrado no lote que sustenta a
+          rastreabilidade até a procedência.
+        </p>
+      </div>
+      <button
+        v-if="auth.gerenciaCadastros"
+        class="botao botao--primario"
+        type="button"
+        @click="crud.abrirCriacao()"
+      >
+        Novo fornecedor
+      </button>
+    </header>
+
+    <div class="cartao">
+      <div class="cartao__corpo pilha pilha--sm">
+        <div class="filtros">
+          <CampoTexto
+            v-model="crud.filtros.busca"
+            rotulo="Buscar"
+            tipo="search"
+            ajuda="Busca por nome ou por documento"
+          />
+        </div>
+
+        <TabelaCadastro
+          :colunas="colunas"
+          :linhas="crud.itens"
+          :carregando="crud.carregando"
+          :erro="crud.erroLista"
+          :tem-acoes="auth.gerenciaCadastros"
+          mensagem-vazia="Nenhum fornecedor cadastrado ainda."
+        >
+          <template #celula-documento="{ linha }">
+            <span class="numero">{{ linha.documento || '—' }}</span>
+          </template>
+
+          <template #celula-contato="{ linha }">
+            {{ linha.contato || '—' }}
+          </template>
+
+          <template #celula-total_fornecimentos="{ linha }">
+            <span class="numero">{{ linha.total_fornecimentos }}</span>
+          </template>
+
+          <template #acoes="{ linha }">
+            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
+              Editar
+            </button>
+            <button
+              class="botao-link botao-link--perigo"
+              type="button"
+              @click="crud.pedirExclusao(linha)"
+            >
+              Excluir
+            </button>
+          </template>
+        </TabelaCadastro>
+
+        <PaginacaoSimples
+          v-model="crud.filtros.pagina"
+          :ultima-pagina="crud.paginacao.ultimaPagina"
+          :total="crud.paginacao.total"
+        />
+      </div>
+    </div>
+
+    <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
+      <form id="form-fornecedor" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
+        <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
+
+        <CampoTexto v-model="crud.form.nome" rotulo="Nome" obrigatorio :erro="crud.erros.nome" />
+
+        <CampoTexto
+          v-model="crud.form.documento"
+          rotulo="CNPJ ou CPF"
+          :erro="crud.erros.documento"
+          ajuda="Opcional. Pode ser digitado com ou sem pontuação."
+        />
+
+        <CampoTexto
+          v-model="crud.form.contato"
+          rotulo="Contato"
+          :erro="crud.erros.contato"
+          ajuda="Telefone ou e-mail para acionar em caso de recall."
+        />
+      </form>
+
+      <template #acoes>
+        <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
+          Cancelar
+        </button>
+        <button
+          class="botao botao--primario"
+          type="submit"
+          form="form-fornecedor"
+          :disabled="crud.salvando"
+        >
+          {{ crud.salvando ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </template>
+    </ModalDialogo>
+
+    <ModalDialogo
+      :aberto="Boolean(crud.itemParaExcluir)"
+      titulo="Excluir fornecedor"
+      largura-maxima="440px"
+      @fechar="crud.cancelarExclusao()"
+    >
+      <div class="pilha pilha--sm">
+        <p v-if="crud.erroExclusao" class="alerta alerta--erro" role="alert">
+          {{ crud.erroExclusao }}
+        </p>
+        <p>
+          Excluir <strong>{{ crud.itemParaExcluir?.nome }}</strong> permanentemente?
+        </p>
+        <p v-if="crud.itemParaExcluir?.total_fornecimentos > 0" class="alerta alerta--info">
+          Este fornecedor consta em {{ crud.itemParaExcluir.total_fornecimentos }} entrega(s) de
+          matéria-prima. A exclusão não é permitida: ele é a origem registrada dessas entregas.
+        </p>
+      </div>
+
+      <template #acoes>
+        <button class="botao botao--secundario" type="button" @click="crud.cancelarExclusao()">
+          Cancelar
+        </button>
+        <button
+          class="botao botao--perigo"
+          type="button"
+          :disabled="crud.excluindo"
+          @click="crud.confirmarExclusao()"
+        >
+          {{ crud.excluindo ? 'Excluindo…' : 'Excluir' }}
+        </button>
+      </template>
+    </ModalDialogo>
+  </section>
 </template>
+
+<style scoped>
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.cabecalho .pilha {
+  max-width: 60ch;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 420px);
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+}
+
+@media (max-width: 620px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .cabecalho .botao {
+    width: 100%;
+  }
+}
+</style>
