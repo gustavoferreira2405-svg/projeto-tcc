@@ -197,7 +197,7 @@ php artisan test
 |---|---|---|
 | 1 | Setup, autenticação, modelo de dados, navegação | ✅ concluída |
 | 2 | Cadastros: produtos, matérias-primas, fornecedores | ✅ concluída |
-| 3 | Produção e Controle de Lotes (a entrada única) | pendente |
+| 3 | Produção e Controle de Lotes (a entrada única) | ✅ concluída |
 | 4 | Rastreabilidade montante e jusante | pendente |
 | 5 | Gestão de custos | pendente |
 | 6 | Painel gerencial: 6 indicadores, gráficos e relatórios | pendente |

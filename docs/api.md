@@ -190,23 +190,61 @@ Payload aninhado, persistido em **uma única transação**:
 }
 ```
 
-Regras aplicadas pelo servidor:
+Regras aplicadas pelo servidor. Tudo o que pode ser calculado **é** calculado
+aqui — enviar esses campos no payload não tem efeito:
 
-- `codigo_lote` é **gerado** (`{SIGLA}-{AAAAMMDD}-{NNN}`), nunca enviado pelo cliente.
+- `codigo_lote` é **gerado** (`{SIGLA}-{AAAAMMDD}-{NNN}`), nunca aceito do cliente.
 - `unidade_medida` é herdada do produto.
 - `user_id` vem do token, não do payload.
 - `custo_total` de cada matéria-prima é **calculado** (`quantidade × custo_unitario`).
 - Exatamente **uma** matéria-prima deve ter `principal: true`. Com uma única
   matéria-prima, o servidor a marca automaticamente.
+- A mesma matéria-prima com o mesmo `lote_mp` não pode aparecer duas vezes no
+  mesmo lote: dobraria o consumo registrado.
 - `tipo` dos custos aceita apenas `mao_de_obra`, `indireto` e `outro`.
   O tipo `materia_prima` **não existe**: evita dupla contagem.
+- Produto ou matéria-prima **inativos** são recusados na criação, mas continuam
+  válidos ao editar um lote antigo — inativar não reescreve o histórico.
 
-**201** devolve o lote completo, já com custos e indicadores derivados.
+Tudo é gravado em **uma transação**: uma falha no meio não deixa lote sem
+matéria-prima no banco.
+
+**201** devolve o lote completo, já com os derivados.
 
 ### `GET /lotes/{id}`
 
-Lote + matérias-primas + custos + valores derivados (custo total, custo
-unitário, rendimento e desperdício do lote).
+Lote + matérias-primas + custos + dois blocos **derivados**, que não existem
+como colunas no banco e são recalculados a cada consulta:
+
+```json
+{
+  "custos_calculados": {
+    "custo_materia_prima": "1877.85",
+    "custo_por_tipo": { "mao_de_obra": "130.00", "indireto": "45.50", "outro": "0.00" },
+    "custo_outros": "175.50",
+    "custo_total": "2053.35",
+    "custo_unitario": "5.5123"
+  },
+  "indicadores": {
+    "quantidade_produzida": "372.5000",
+    "materia_prima_principal": "600.0000",
+    "consumo_materia_prima": "973.0000",
+    "rendimento_pct": "62.08",
+    "desperdicio_pct": "37.92"
+  }
+}
+```
+
+Note que `rendimento_pct` usa **apenas** a matéria-prima principal (372,5 / 600),
+enquanto `consumo_materia_prima` é a soma bruta de todas as linhas (973). O
+primeiro é uma razão e precisa de grandezas comparáveis; o segundo é um
+somatório de consumo, onde misturar unidades não distorce nada.
+
+`custo_unitario` tem 4 casas decimais: com 2, um insumo de R$ 0,0045 por
+unidade viraria R$ 0,00.
+
+Os dois blocos aparecem também em `GET /lotes` (a listagem faz eager loading
+para não gerar N+1 ao derivar linha a linha).
 
 ### `PUT /lotes/{id}` — `admin`, `gestor`
 Substitui as listas de matérias-primas e custos por completo. `codigo_lote` é imutável.
@@ -303,7 +341,7 @@ principal no recorte — a interface mostra "—" em vez de dividir por zero.
 | `/opcoes` | ✅ implementado (Etapa 2) |
 | `/produtos`, `/materias-primas`, `/fornecedores` | ✅ implementado (Etapa 2) |
 | `/usuarios` | Etapa 7 |
-| `/lotes` | Etapa 3 |
+| `/lotes`, `/lotes/proximo-codigo` | ✅ implementado (Etapa 3) |
 | `/rastreabilidade/*` | Etapa 4 |
 | `/custos/*` | Etapa 5 |
 | `/indicadores/*`, `/relatorios/*` | Etapa 6 |

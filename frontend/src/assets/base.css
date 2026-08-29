@@ -299,3 +299,12 @@ a {
     padding: 0 0.75rem;
   }
 }
+
+/* Aviso que não é erro: a operação prossegue, mas merece conferência */
+.alerta--atencao {
+  background: var(--laranja-100);
+  border-color: #f5c98a;
+  color: #7a3c06;
+  display: block;
+  font-size: 0.875rem;
+}

@@ -41,6 +41,14 @@ const routes = [
     meta: { titulo: 'Registrar lote' },
   },
   {
+    // Precede /lotes/:id para que "editar" não seja lido como um id.
+    path: '/lotes/:id/editar',
+    name: 'lotes.editar',
+    component: () => import('@/views/lotes/FormLoteView.vue'),
+    props: true,
+    meta: { titulo: 'Editar lote' },
+  },
+  {
     path: '/lotes/:id',
     name: 'lotes.detalhe',
     component: () => import('@/views/lotes/DetalheLoteView.vue'),

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FornecedorController;
+use App\Http\Controllers\Api\LoteController;
 use App\Http\Controllers\Api\MateriaPrimaController;
 use App\Http\Controllers\Api\OpcoesController;
 use App\Http\Controllers\Api\ProdutoController;
@@ -42,7 +43,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('fornecedores', FornecedorController::class)
         ->parameters(['fornecedores' => 'fornecedor']);
 
-    // Etapa 3 — Lotes:           /lotes  (a entrada unica)
+    // ------------------------------------ Modulo 1: Lotes (ENTRADA UNICA)
+    // O unico grupo de rotas com verbos de escrita de dados operacionais.
+    Route::get('lotes/proximo-codigo', [LoteController::class, 'proximoCodigo']);
+    Route::apiResource('lotes', LoteController::class);
+
     // Etapa 4 — Rastreabilidade: /rastreabilidade/*
     // Etapa 5 — Custos:          /custos/*
     // Etapa 6 — Dashboard:       /indicadores/*, /relatorios/*
