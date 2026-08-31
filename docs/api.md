@@ -260,19 +260,93 @@ Sugere o próximo código livre, para exibição no formulário.
 
 ## Módulo 2 — Rastreabilidade *(derivado, somente leitura)*
 
+Não existe verbo de escrita neste módulo. A rastreabilidade já foi registrada
+em `lote_materias_primas` no momento do lote; estas rotas apenas leem aquilo
+de dois ângulos. Consulta liberada a **qualquer perfil**: recall não espera
+aprovação.
+
+O sistema não acompanha venda nem expedição (fora de escopo), então "jusante"
+termina no lote de produção — é até onde a informação registrada alcança.
+
 ### `GET /rastreabilidade/lote/{codigo_lote}` — montante
 
-Do produto acabado até a origem: matérias-primas, lotes de MP, fornecedores e
-procedência.
+Do produto acabado até a origem. Resolvido pelo **código do lote**, e não pelo
+id: é o número impresso na embalagem, que o cliente informa ao reclamar.
+Devolve **404** se o código não existir.
 
-### `GET /rastreabilidade/materia-prima/{materia_prima_id}/lotes/{lote_mp}` — jusante
+```json
+{
+  "data": {
+    "lote": { "id": 12, "codigo_lote": "PMA-20260826-001", "produto": { "nome": "Polpa de Manga" }, "…": "…" },
+    "origens": [
+      {
+        "materia_prima": { "id": 1, "nome": "Manga Tommy in natura", "unidade_medida": "kg" },
+        "lote_mp": "MA-2026-2265",
+        "procedencia": "Sitio Boa Esperanca - Barras/PI",
+        "principal": true,
+        "quantidade_utilizada": "269.2000",
+        "fornecedor": { "id": 1, "nome": "Sitio Boa Esperanca", "documento": "…", "contato": "…" },
+        "outros_lotes_afetados": 0
+      }
+    ],
+    "resumo": {
+      "total_materias_primas": 3,
+      "fornecedores_envolvidos": 2,
+      "outros_lotes_alcancados": 11
+    }
+  }
+}
+```
+
+`outros_lotes_afetados` é o gancho do recall: partindo de um produto com
+problema, mostra de imediato quantos outros lotes compartilham aquela origem.
+Calculado em **uma consulta agrupada** para todas as linhas, não uma por linha.
+
+### `GET /rastreabilidade/jusante?materia_prima_id=&lote_mp=` — jusante
 
 De um lote de matéria-prima até **todos** os lotes de produção que o
 consumiram. É a consulta de recall.
 
+> O lote de origem vai por **query string**, e não no caminho da URL: números
+> de lote reais frequentemente contêm barra (`123/2026`), que quebraria o
+> casamento da rota. Isso corrige o desenho previsto na Etapa 1
+> (`/rastreabilidade/materia-prima/{id}/lotes/{lote_mp}`).
+
+```json
+{
+  "data": {
+    "materia_prima": { "id": 6, "nome": "Embalagem plastica 1kg", "unidade_medida": "un" },
+    "lote_mp": "EMB-202608",
+    "fornecedores": [ { "id": 4, "nome": "Distribuidora Insumos Norte", "contato": "…" } ],
+    "procedencias": ["Distribuidora Insumos Norte - Teresina/PI"],
+    "resumo": {
+      "lotes_afetados": 12,
+      "quantidade_total_consumida": "4414.0000",
+      "volume_total_produzido": "4408.5334"
+    },
+    "lotes": [
+      { "id": 12, "codigo_lote": "PMA-20260826-001", "produto": { "nome": "Polpa de Manga" },
+        "data_fabricacao": "2026-08-26", "data_validade": "2027-08-26",
+        "quantidade_utilizada": "161.0000", "quantidade_produzida": "160.7124", "principal": false }
+    ]
+  }
+}
+```
+
+`volume_total_produzido` responde à pergunta que importa no recall: quanto
+produto acabado está envolvido.
+
 ### `GET /rastreabilidade/busca`
 
-`?lote_mp=&procedencia=&fornecedor_id=&data_inicio=&data_fim=` — busca livre.
+`?lote_mp=&procedencia=&fornecedor_id=&materia_prima_id=&data_inicio=&data_fim=`
+
+Busca livre nas linhas de consumo, paginada. Serve para achar o ponto de
+partida quando o gestor só tem um pedaço da informação — o número que veio na
+nota, o nome da fazenda ou o fornecedor. Cada resultado traz o `lote` de
+produção a que pertence, para saltar dali para qualquer um dos dois sentidos.
+
+**Lotes excluídos** (soft delete) são ignorados nos três endpoints, inclusive
+nas contagens.
 
 ---
 
@@ -342,6 +416,6 @@ principal no recorte — a interface mostra "—" em vez de dividir por zero.
 | `/produtos`, `/materias-primas`, `/fornecedores` | ✅ implementado (Etapa 2) |
 | `/usuarios` | Etapa 7 |
 | `/lotes`, `/lotes/proximo-codigo` | ✅ implementado (Etapa 3) |
-| `/rastreabilidade/*` | Etapa 4 |
+| `/rastreabilidade/*` | ✅ implementado (Etapa 4) |
 | `/custos/*` | Etapa 5 |
 | `/indicadores/*`, `/relatorios/*` | Etapa 6 |

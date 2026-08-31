@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\LoteController;
 use App\Http\Controllers\Api\MateriaPrimaController;
 use App\Http\Controllers\Api\OpcoesController;
 use App\Http\Controllers\Api\ProdutoController;
+use App\Http\Controllers\Api\RastreabilidadeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -48,7 +49,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('lotes/proximo-codigo', [LoteController::class, 'proximoCodigo']);
     Route::apiResource('lotes', LoteController::class);
 
-    // Etapa 4 — Rastreabilidade: /rastreabilidade/*
+    // ------------------------------- Modulo 2: Rastreabilidade (derivado)
+    // So leitura: a rastreabilidade ja foi registrada junto com o lote.
+    Route::prefix('rastreabilidade')->group(function () {
+        Route::get('jusante', [RastreabilidadeController::class, 'jusante']);
+        Route::get('busca', [RastreabilidadeController::class, 'busca']);
+        // Por ultimo: "jusante" e "busca" nao podem ser lidos como codigo.
+        Route::get('lote/{codigoLote}', [RastreabilidadeController::class, 'montante']);
+    });
+
     // Etapa 5 — Custos:          /custos/*
     // Etapa 6 — Dashboard:       /indicadores/*, /relatorios/*
 });

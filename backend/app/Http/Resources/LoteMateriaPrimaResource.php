@@ -14,6 +14,17 @@ class LoteMateriaPrimaResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'lote_id' => $this->lote_id,
+            // Presente na busca de rastreabilidade, onde a linha de consumo e
+            // o resultado e o lote de producao e o destino a alcancar.
+            'lote' => $this->whenLoaded('lote', fn () => [
+                'id' => $this->lote->id,
+                'codigo_lote' => $this->lote->codigo_lote,
+                'data_fabricacao' => $this->lote->data_fabricacao?->toDateString(),
+                'produto' => $this->lote->relationLoaded('produto') && $this->lote->produto
+                    ? ['id' => $this->lote->produto->id, 'nome' => $this->lote->produto->nome]
+                    : null,
+            ]),
             'materia_prima_id' => $this->materia_prima_id,
             'materia_prima' => $this->whenLoaded('materiaPrima', fn () => [
                 'id' => $this->materiaPrima->id,
