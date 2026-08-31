@@ -23,6 +23,10 @@ class UserResource extends JsonResource
                 'gerencia_cadastros' => $this->gerenciaCadastros(),
                 'gerencia_usuarios' => $this->gerenciaUsuarios(),
             ],
+            // A interface usa isto para explicar por que um usuario so pode ser
+            // inativado, nunca excluido: os lotes guardam quem os registrou.
+            'total_lotes' => $this->whenCounted('lotes'),
+            'criado_em' => $this->created_at?->toIso8601String(),
         ];
     }
 }

@@ -201,4 +201,4 @@ php artisan test
 | 4 | Rastreabilidade montante e jusante | ✅ concluída |
 | 5 | Gestão de custos | ✅ concluída |
 | 6 | Painel gerencial: 6 indicadores, gráficos e relatórios | ✅ concluída |
-| 7 | Usabilidade, auditoria e testes automatizados | pendente |
+| 7 | Usuários, auditoria, usabilidade e acessibilidade | ✅ concluída |

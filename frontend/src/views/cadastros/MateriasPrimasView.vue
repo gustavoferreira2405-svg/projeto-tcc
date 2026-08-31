@@ -90,7 +90,7 @@ async function alternarSituacao(materiaPrima) {
           :carregando="crud.carregando"
           :erro="crud.erroLista"
           :tem-acoes="auth.gerenciaCadastros"
-          mensagem-vazia="Nenhuma matéria-prima cadastrada ainda."
+          :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhuma matéria-prima cadastrada ainda.'"
         >
           <template #celula-custo_unitario_referencia="{ linha }">
             <span class="numero">{{ formatarMoeda(linha.custo_unitario_referencia) }}</span>

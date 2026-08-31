@@ -21,7 +21,12 @@
 
   --cinza-900: #10221a;
   --cinza-700: #3f5148;
-  --cinza-500: #6b7c73;
+  /*
+    Escurecido de #6b7c73 para atender WCAG AA (4,5:1) também sobre o cinza
+    dos cartões: o tom anterior dava 3,91:1 ali. É a cor dos textos de ajuda —
+    justamente o que o operador leigo mais precisa conseguir ler.
+  */
+  --cinza-500: #5c6b62;
   --cinza-300: #d3dbd6;
   --cinza-100: #eef2ef;
   --cinza-50: #f7f9f8;

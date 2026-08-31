@@ -1,0 +1,367 @@
+<script setup>
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+
+import { auditoriaApi } from '@/api/administracao'
+import { mensagemDeErro } from '@/api/http'
+import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoTexto from '@/components/ui/CampoTexto.vue'
+import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
+
+const registros = ref([])
+const opcoes = ref({ acoes: [], entidades: [] })
+const paginacao = ref({ ultimaPagina: 1, total: 0 })
+const carregando = ref(false)
+const erro = ref('')
+
+const filtros = reactive({
+  acao: '',
+  entidade: '',
+  data_inicio: '',
+  data_fim: '',
+  pagina: 1,
+})
+
+const opcoesAcao = computed(() => [
+  { valor: '', rotulo: 'Todas' },
+  ...opcoes.value.acoes.map((a) => ({ valor: a, rotulo: rotuloDaAcao(a) })),
+])
+
+const opcoesEntidade = computed(() => [
+  { valor: '', rotulo: 'Todas' },
+  ...opcoes.value.entidades.map((e) => ({ valor: e, rotulo: rotuloDaEntidade(e) })),
+])
+
+const rotulosDeAcao = {
+  login: 'Entrou no sistema',
+  logout: 'Saiu do sistema',
+  criou: 'Criou',
+  atualizou: 'Alterou',
+  excluiu: 'Excluiu',
+}
+
+const rotulosDeEntidade = {
+  User: 'Usuário',
+  Produto: 'Produto',
+  MateriaPrima: 'Matéria-prima',
+  Fornecedor: 'Fornecedor',
+  Lote: 'Lote de produção',
+}
+
+function rotuloDaAcao(acao) {
+  return rotulosDeAcao[acao] ?? acao
+}
+
+function rotuloDaEntidade(entidade) {
+  return rotulosDeEntidade[entidade] ?? entidade
+}
+
+/** Data e hora completas: numa auditoria, o minuto importa. */
+const dataHora = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+function formatarMomento(iso) {
+  if (!iso) return '—'
+  const data = new Date(iso)
+  return Number.isNaN(data.getTime()) ? '—' : dataHora.format(data)
+}
+
+function formatarValor(valor) {
+  if (valor === null || valor === undefined || valor === '') return '(vazio)'
+  if (typeof valor === 'boolean') return valor ? 'sim' : 'não'
+  if (typeof valor === 'object') return JSON.stringify(valor)
+  return String(valor)
+}
+
+async function carregar() {
+  carregando.value = true
+  erro.value = ''
+
+  try {
+    const resposta = await auditoriaApi.listar({
+      acao: filtros.acao || undefined,
+      entidade: filtros.entidade || undefined,
+      data_inicio: filtros.data_inicio || undefined,
+      data_fim: filtros.data_fim || undefined,
+      page: filtros.pagina,
+    })
+
+    registros.value = resposta.data
+    opcoes.value = resposta.opcoes
+    paginacao.value = {
+      ultimaPagina: resposta.meta.last_page,
+      total: resposta.meta.total,
+    }
+  } catch (e) {
+    erro.value = mensagemDeErro(e, 'Não foi possível carregar o registro de auditoria.')
+    registros.value = []
+  } finally {
+    carregando.value = false
+  }
+}
+
+let debounce
+watch(
+  () => [filtros.acao, filtros.entidade, filtros.data_inicio, filtros.data_fim],
+  () => {
+    clearTimeout(debounce)
+    debounce = setTimeout(() => {
+      filtros.pagina = 1
+      carregar()
+    }, 350)
+  },
+)
+
+watch(() => filtros.pagina, carregar)
+
+onMounted(carregar)
+</script>
+
+<template>
+  <section class="pilha pilha--md">
+    <header class="pilha">
+      <h1>Registro de auditoria</h1>
+      <p class="texto-secundario">
+        Quem fez o quê, quando e de onde. O registro é somente leitura: o sistema apenas
+        acrescenta linhas, nunca altera nem apaga — de outro modo deixaria de servir como prova
+        do que aconteceu.
+      </p>
+    </header>
+
+    <div class="cartao">
+      <div class="cartao__corpo">
+        <div class="filtros">
+          <CampoSelecao v-model="filtros.acao" rotulo="Ação" :opcoes="opcoesAcao" />
+          <CampoSelecao v-model="filtros.entidade" rotulo="Registro" :opcoes="opcoesEntidade" />
+          <CampoTexto v-model="filtros.data_inicio" rotulo="De" tipo="date" />
+          <CampoTexto v-model="filtros.data_fim" rotulo="Até" tipo="date" />
+        </div>
+      </div>
+    </div>
+
+    <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
+    <p v-else-if="carregando && !registros.length" class="texto-secundario">Carregando…</p>
+    <p v-else-if="!registros.length" class="cartao estado">
+      Nenhuma operação registrada para estes filtros.
+    </p>
+
+    <ol v-else class="linha-do-tempo">
+      <li v-for="registro in registros" :key="registro.id" class="evento">
+        <div class="evento__cabecalho">
+          <div class="pilha">
+            <strong class="evento__acao">
+              {{ rotuloDaAcao(registro.acao) }}
+              <span v-if="!['login', 'logout'].includes(registro.acao)" class="evento__entidade">
+                {{ rotuloDaEntidade(registro.entidade) }}
+                <span v-if="registro.entidade_id" class="numero">#{{ registro.entidade_id }}</span>
+              </span>
+            </strong>
+            <span class="texto-secundario">
+              {{ registro.usuario?.nome ?? 'Usuário removido' }}
+              <template v-if="registro.usuario?.email"> · {{ registro.usuario.email }}</template>
+            </span>
+          </div>
+          <div class="evento__meta">
+            <time class="numero">{{ formatarMomento(registro.registrado_em) }}</time>
+            <span class="numero texto-secundario">{{ registro.ip ?? '—' }}</span>
+          </div>
+        </div>
+
+        <!--
+          Em uma criação todo campo sairia de "(vazio)", e a coluna De viraria
+          uma fileira de tachados sem informação. Ali o que importa é o valor
+          registrado; a comparação só faz sentido numa alteração.
+        -->
+        <dl v-if="registro.alteracoes.length && registro.acao === 'criou'" class="valores">
+          <div v-for="alteracao in registro.alteracoes" :key="alteracao.campo">
+            <dt>{{ alteracao.campo }}</dt>
+            <dd>{{ formatarValor(alteracao.para) }}</dd>
+          </div>
+        </dl>
+
+        <table v-else-if="registro.alteracoes.length" class="alteracoes">
+          <caption class="apenas-leitor">Campos alterados</caption>
+          <thead>
+            <tr>
+              <th scope="col">Campo</th>
+              <th scope="col">De</th>
+              <th scope="col">Para</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="alteracao in registro.alteracoes" :key="alteracao.campo">
+              <td data-rotulo="Campo">{{ alteracao.campo }}</td>
+              <td data-rotulo="De" class="alteracoes__de">{{ formatarValor(alteracao.de) }}</td>
+              <td data-rotulo="Para" class="alteracoes__para">
+                {{ formatarValor(alteracao.para) }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </li>
+    </ol>
+
+    <PaginacaoSimples
+      v-model="filtros.pagina"
+      :ultima-pagina="paginacao.ultimaPagina"
+      :total="paginacao.total"
+    />
+  </section>
+</template>
+
+<style scoped>
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.estado {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--cinza-500);
+}
+
+.linha-do-tempo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.evento {
+  padding: 1rem 1.25rem;
+  background: var(--branco);
+  border: 1px solid var(--cinza-300);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.evento__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.evento__acao {
+  font-size: 1rem;
+}
+
+.evento__entidade {
+  font-weight: 500;
+  color: var(--cinza-700);
+}
+
+.evento__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.875rem;
+  color: var(--cinza-700);
+}
+
+.valores {
+  margin: 0.85rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.6rem 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--cinza-100);
+}
+
+.valores dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--cinza-500);
+}
+
+.valores dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.875rem;
+  word-break: break-word;
+}
+
+.alteracoes {
+  width: 100%;
+  margin-top: 0.85rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.alteracoes th {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--cinza-500);
+  border-bottom: 1px solid var(--cinza-300);
+}
+
+.alteracoes td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--cinza-100);
+  vertical-align: top;
+  word-break: break-word;
+}
+
+.alteracoes__de {
+  color: var(--vermelho-600);
+  text-decoration: line-through;
+}
+
+.alteracoes__para {
+  color: var(--verde-700);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .evento__meta {
+    align-items: flex-start;
+  }
+
+  .alteracoes,
+  .alteracoes tbody,
+  .alteracoes tr,
+  .alteracoes td {
+    display: block;
+    width: 100%;
+  }
+
+  .alteracoes thead {
+    display: none;
+  }
+
+  .alteracoes tr {
+    border: 1px solid var(--cinza-100);
+    border-radius: var(--raio-sm);
+    margin-top: 0.5rem;
+    padding: 0.25rem;
+  }
+
+  .alteracoes td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: none;
+    text-align: right;
+  }
+
+  .alteracoes td::before {
+    content: attr(data-rotulo);
+    font-weight: 600;
+    color: var(--cinza-500);
+    text-align: left;
+  }
+}
+</style>

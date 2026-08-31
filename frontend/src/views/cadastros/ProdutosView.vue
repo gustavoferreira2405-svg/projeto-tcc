@@ -81,7 +81,7 @@ async function alternarSituacao(produto) {
           :carregando="crud.carregando"
           :erro="crud.erroLista"
           :tem-acoes="auth.gerenciaCadastros"
-          mensagem-vazia="Nenhum produto cadastrado ainda."
+          :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum produto cadastrado ainda.'"
         >
           <template #celula-total_lotes="{ linha }">
             <span class="numero">{{ linha.total_lotes }}</span>

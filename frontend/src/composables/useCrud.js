@@ -14,13 +14,15 @@ import { errosDeValidacao, mensagemDeErro } from '@/api/http'
  * @param {Function} opcoes.formVazio  devolve o objeto inicial do formulário
  * @param {string} opcoes.rotuloItem   nome singular, usado nas mensagens
  */
-export function useCrud({ api, formVazio, rotuloItem }) {
+export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {} }) {
   const itens = ref([])
   const paginacao = ref({ paginaAtual: 1, ultimaPagina: 1, total: 0 })
   const carregando = ref(false)
   const erroLista = ref('')
 
-  const filtros = reactive({ busca: '', ativo: '', pagina: 1 })
+  // `filtrosIniciais` deixa cada tela acrescentar o que é próprio dela (o
+  // perfil, em usuários), sem que o composable precise conhecer cada caso.
+  const filtros = reactive({ busca: '', ativo: '', pagina: 1, ...filtrosIniciais })
 
   // Estado do formulário
   const modalAberto = ref(false)
@@ -39,16 +41,32 @@ export function useCrud({ api, formVazio, rotuloItem }) {
     editando.value ? `Editar ${rotuloItem}` : `Novo ${rotuloItem}`,
   )
 
+  /**
+   * Há algum filtro em uso. A lista vazia significa coisas diferentes nos dois
+   * casos: sem filtro é "ainda não cadastrou nada", com filtro é "nada bate
+   * com esta busca" — e dizer a primeira quando vale a segunda confunde.
+   */
+  const temFiltro = computed(() =>
+    Object.entries(filtros).some(
+      ([chave, valor]) => chave !== 'pagina' && valor !== '' && valor !== null,
+    ),
+  )
+
   async function carregar() {
     carregando.value = true
     erroLista.value = ''
 
+    // Filtro em branco não vai para a URL: `?ativo=` seria interpretado
+    // pelo back como "informado e vazio" em vez de "sem filtro".
+    const parametros = { page: filtros.pagina }
+    for (const [chave, valor] of Object.entries(filtros)) {
+      if (chave !== 'pagina' && valor !== '' && valor !== null && valor !== undefined) {
+        parametros[chave] = valor
+      }
+    }
+
     try {
-      const resposta = await api.listar({
-        busca: filtros.busca || undefined,
-        ativo: filtros.ativo === '' ? undefined : filtros.ativo,
-        page: filtros.pagina,
-      })
+      const resposta = await api.listar(parametros)
 
       itens.value = resposta.data
       paginacao.value = {
@@ -66,9 +84,15 @@ export function useCrud({ api, formVazio, rotuloItem }) {
 
   // Digitar na busca ou trocar o filtro volta para a primeira página:
   // permanecer na página 5 de um resultado que agora tem 1 página traria vazio.
+  // As chaves são fixadas uma vez, fora do watcher. Ler `filtros` inteiro
+  // dentro do getter (com Object.entries) tornaria `pagina` uma dependência:
+  // mudar de página dispararia este watcher, que reseta a página para 1, que
+  // dispara o watcher de página — um laço de requisições sem fim.
+  const chavesDeFiltro = Object.keys(filtros).filter((chave) => chave !== 'pagina')
+
   let debounce
   watch(
-    () => [filtros.busca, filtros.ativo],
+    () => chavesDeFiltro.map((chave) => filtros[chave]),
     () => {
       clearTimeout(debounce)
       debounce = setTimeout(() => {
@@ -165,6 +189,7 @@ export function useCrud({ api, formVazio, rotuloItem }) {
     erroLista,
     filtros,
     carregar,
+    temFiltro,
 
     modalAberto,
     editando,

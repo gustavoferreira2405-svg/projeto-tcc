@@ -1,0 +1,301 @@
+<script setup>
+import { computed, onMounted } from 'vue'
+
+import { usuariosApi } from '@/api/administracao'
+import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoTexto from '@/components/ui/CampoTexto.vue'
+import DistintivoSituacao from '@/components/ui/DistintivoSituacao.vue'
+import ModalDialogo from '@/components/ui/ModalDialogo.vue'
+import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
+import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
+import { useCrud } from '@/composables/useCrud'
+import { useAuthStore } from '@/stores/auth'
+import { useOpcoesStore } from '@/stores/opcoes'
+
+const auth = useAuthStore()
+const opcoes = useOpcoesStore()
+
+const crud = useCrud({
+  api: usuariosApi,
+  rotuloItem: 'usuário',
+  filtrosIniciais: { perfil: '' },
+  formVazio: () => ({
+    name: '',
+    email: '',
+    role: 'operador',
+    ativo: true,
+    password: '',
+    password_confirmation: '',
+  }),
+})
+
+const colunas = [
+  { chave: 'nome', rotulo: 'Nome' },
+  { chave: 'email', rotulo: 'E-mail' },
+  { chave: 'perfil_rotulo', rotulo: 'Perfil' },
+  { chave: 'total_lotes', rotulo: 'Lotes', alinhamento: 'direita' },
+  { chave: 'ativo', rotulo: 'Situação' },
+]
+
+const situacoes = [
+  { valor: '', rotulo: 'Todos' },
+  { valor: '1', rotulo: 'Somente ativos' },
+  { valor: '0', rotulo: 'Somente inativos' },
+]
+
+const perfis = computed(() => [{ valor: '', rotulo: 'Todos' }, ...opcoes.perfis])
+
+/** Quem está logado não pode se inativar nem mudar o próprio perfil. */
+function ehEuMesmo(usuario) {
+  return usuario.id === auth.usuario?.id
+}
+
+const editandoASiMesmo = computed(
+  () => crud.editando !== null && ehEuMesmo(crud.editando),
+)
+
+onMounted(() => {
+  opcoes.carregar()
+  crud.carregar()
+})
+</script>
+
+<template>
+  <section class="pilha pilha--md">
+    <header class="cabecalho">
+      <div class="pilha">
+        <h1>Usuários</h1>
+        <p class="texto-secundario">
+          Perfis de acesso do sistema. Usuários não são excluídos — apenas inativados, porque cada
+          lote guarda quem o registrou.
+        </p>
+      </div>
+      <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+        Novo usuário
+      </button>
+    </header>
+
+    <div class="cartao">
+      <div class="cartao__corpo pilha pilha--sm">
+        <div class="filtros">
+          <CampoTexto
+            v-model="crud.filtros.busca"
+            rotulo="Buscar"
+            tipo="search"
+            ajuda="Nome ou e-mail"
+          />
+          <CampoSelecao v-model="crud.filtros.perfil" rotulo="Perfil" :opcoes="perfis" />
+          <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
+        </div>
+
+        <TabelaCadastro
+          :colunas="colunas"
+          :linhas="crud.itens"
+          :carregando="crud.carregando"
+          :erro="crud.erroLista"
+          tem-acoes
+          :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum usuário encontrado.'"
+        >
+          <template #celula-nome="{ linha }">
+            {{ linha.nome }}
+            <span v-if="ehEuMesmo(linha)" class="etiqueta">você</span>
+          </template>
+
+          <template #celula-total_lotes="{ linha }">
+            <span class="numero">{{ linha.total_lotes }}</span>
+          </template>
+
+          <template #celula-ativo="{ linha }">
+            <DistintivoSituacao :ativo="linha.ativo" />
+          </template>
+
+          <template #acoes="{ linha }">
+            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
+              Editar
+            </button>
+            <button
+              v-if="!ehEuMesmo(linha) && linha.ativo"
+              class="botao-link botao-link--perigo"
+              type="button"
+              @click="crud.pedirExclusao(linha)"
+            >
+              Inativar
+            </button>
+          </template>
+        </TabelaCadastro>
+
+        <PaginacaoSimples
+          v-model="crud.filtros.pagina"
+          :ultima-pagina="crud.paginacao.ultimaPagina"
+          :total="crud.paginacao.total"
+        />
+      </div>
+    </div>
+
+    <!-- Formulário -->
+    <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
+      <form id="form-usuario" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
+        <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
+
+        <CampoTexto v-model="crud.form.name" rotulo="Nome" obrigatorio :erro="crud.erros.name" />
+
+        <CampoTexto
+          v-model="crud.form.email"
+          rotulo="E-mail"
+          tipo="email"
+          autocomplete="off"
+          obrigatorio
+          :erro="crud.erros.email"
+        />
+
+        <CampoSelecao
+          v-model="crud.form.role"
+          rotulo="Perfil de acesso"
+          obrigatorio
+          :opcoes="opcoes.perfis"
+          :erro="crud.erros.role"
+          :ajuda="
+            editandoASiMesmo
+              ? 'Você não pode mudar o próprio perfil: perderia o acesso a esta tela.'
+              : 'Operador registra lotes · Gestor administra cadastros · Administrador faz tudo'
+          "
+        />
+
+        <CampoTexto
+          v-model="crud.form.password"
+          :rotulo="crud.editando ? 'Nova senha' : 'Senha'"
+          tipo="password"
+          autocomplete="new-password"
+          :obrigatorio="!crud.editando"
+          :erro="crud.erros.password"
+          :ajuda="
+            crud.editando
+              ? 'Deixe em branco para manter a senha atual.'
+              : 'Pelo menos 8 caracteres.'
+          "
+        />
+
+        <CampoTexto
+          v-model="crud.form.password_confirmation"
+          rotulo="Confirmar senha"
+          tipo="password"
+          autocomplete="new-password"
+          :obrigatorio="!crud.editando"
+        />
+
+        <label v-if="!editandoASiMesmo" class="interruptor">
+          <input v-model="crud.form.ativo" type="checkbox" />
+          <span>Usuário ativo (pode entrar no sistema)</span>
+        </label>
+        <p v-if="crud.erros.ativo" class="campo__erro" role="alert">{{ crud.erros.ativo }}</p>
+      </form>
+
+      <template #acoes>
+        <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
+          Cancelar
+        </button>
+        <button
+          class="botao botao--primario"
+          type="submit"
+          form="form-usuario"
+          :disabled="crud.salvando"
+        >
+          {{ crud.salvando ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </template>
+    </ModalDialogo>
+
+    <!-- Confirmação de inativação -->
+    <ModalDialogo
+      :aberto="Boolean(crud.itemParaExcluir)"
+      titulo="Inativar usuário"
+      largura-maxima="460px"
+      @fechar="crud.cancelarExclusao()"
+    >
+      <div class="pilha pilha--sm">
+        <p v-if="crud.erroExclusao" class="alerta alerta--erro" role="alert">
+          {{ crud.erroExclusao }}
+        </p>
+        <p>
+          Inativar <strong>{{ crud.itemParaExcluir?.nome }}</strong>?
+        </p>
+        <p class="alerta alerta--info">
+          A pessoa deixa de entrar no sistema imediatamente e as sessões abertas caem. Os
+          {{ crud.itemParaExcluir?.total_lotes ?? 0 }} lote(s) que ela registrou continuam
+          intactos, com o nome dela preservado no histórico.
+        </p>
+      </div>
+
+      <template #acoes>
+        <button class="botao botao--secundario" type="button" @click="crud.cancelarExclusao()">
+          Cancelar
+        </button>
+        <button
+          class="botao botao--perigo"
+          type="button"
+          :disabled="crud.excluindo"
+          @click="crud.confirmarExclusao()"
+        >
+          {{ crud.excluindo ? 'Inativando…' : 'Inativar' }}
+        </button>
+      </template>
+    </ModalDialogo>
+  </section>
+</template>
+
+<style scoped>
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.cabecalho .pilha {
+  max-width: 62ch;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+}
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--alvo);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.interruptor input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--verde-700);
+}
+
+.etiqueta {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--verde-100);
+  color: var(--verde-900);
+}
+
+@media (max-width: 720px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .cabecalho .botao {
+    width: 100%;
+  }
+}
+</style>

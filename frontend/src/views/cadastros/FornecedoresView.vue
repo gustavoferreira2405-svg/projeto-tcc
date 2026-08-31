@@ -64,7 +64,7 @@ onMounted(() => crud.carregar())
           :carregando="crud.carregando"
           :erro="crud.erroLista"
           :tem-acoes="auth.gerenciaCadastros"
-          mensagem-vazia="Nenhum fornecedor cadastrado ainda."
+          :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum fornecedor cadastrado ainda.'"
         >
           <template #celula-documento="{ linha }">
             <span class="numero">{{ linha.documento || '—' }}</span>

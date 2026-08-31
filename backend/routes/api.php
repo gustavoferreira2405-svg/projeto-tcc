@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuditoriaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustoController;
 use App\Http\Controllers\Api\FornecedorController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Api\OpcoesController;
 use App\Http\Controllers\Api\ProdutoController;
 use App\Http\Controllers\Api\RastreabilidadeController;
 use App\Http\Controllers\Api\RelatorioController;
+use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -35,6 +37,11 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('opcoes', OpcoesController::class);
+
+    // ------------------------------------------ Administracao (so admin)
+    Route::apiResource('usuarios', UsuarioController::class)
+        ->parameters(['usuarios' => 'usuario']);
+    Route::get('auditoria', [AuditoriaController::class, 'index']);
 
     // ---------------------------------------------------------- Cadastros
     // Leitura liberada a qualquer perfil (o operador precisa consultar para

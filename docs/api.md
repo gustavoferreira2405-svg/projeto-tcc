@@ -87,7 +87,9 @@ o mesmo enum PHP usado na validação.
 
 ---
 
-## Usuários — perfil `admin`
+## Administração — perfil `admin`
+
+### Usuários — `/usuarios`
 
 | Método | Rota | Descrição |
 |---|---|---|
@@ -95,7 +97,61 @@ o mesmo enum PHP usado na validação.
 | POST | `/usuarios` | cria |
 | GET | `/usuarios/{id}` | detalha |
 | PUT | `/usuarios/{id}` | atualiza (senha opcional) |
-| DELETE | `/usuarios/{id}` | inativa (não apaga: o histórico de lotes referencia o usuário) |
+| DELETE | `/usuarios/{id}` | **inativa**, não apaga |
+
+Campos: `name`, `email` (único, normalizado para minúsculas), `password`
+(mín. 8, com `password_confirmation`), `role`, `ativo`.
+
+Na edição, `password` em branco significa **manter a senha atual** — quem só
+troca o perfil de um colega não precisa redefinir a senha dele.
+
+**`DELETE` inativa em vez de excluir.** Todo lote guarda quem o registrou;
+apagar o usuário deixaria o histórico produtivo sem responsável, e a FK é
+restritiva por isso. A inativação também **revoga os tokens** do usuário, então
+sessões abertas caem na hora.
+
+Três travas contra o administrador se trancar para fora:
+
+| Situação | Resposta |
+|---|---|
+| Mudar o próprio perfil | 422 |
+| Inativar a si mesmo (via `PUT` ou `DELETE`) | 422 / 403 |
+| Rebaixar ou inativar o **último** administrador ativo | 422 |
+
+Sem elas o sistema poderia ficar sem nenhum administrador — e ninguém mais
+conseguiria criar usuários ou reativar alguém sem acesso direto ao banco.
+
+### Auditoria — `GET /auditoria`
+
+`?user_id=&acao=&entidade=&data_inicio=&data_fim=&page=`
+
+Somente leitura. A tabela é **append-only**: a aplicação apenas insere, nunca
+altera nem apaga — de outro modo o registro deixaria de servir como prova do
+que aconteceu. Só `GET` existe; qualquer outro verbo devolve **405**.
+
+Cada item traz `alteracoes`, com **apenas os campos que mudaram**:
+
+```json
+{
+  "acao": "atualizou",
+  "entidade": "Produto",
+  "entidade_id": 1,
+  "usuario": { "id": 1, "nome": "Ana Ribeiro", "email": "…" },
+  "ip": "127.0.0.1",
+  "registrado_em": "2026-08-31T14:50:00+00:00",
+  "alteracoes": [
+    { "campo": "nome", "de": "Polpa de Manga", "para": "Polpa de Manga Tommy" }
+  ]
+}
+```
+
+Listar todas as colunas de um lote editado esconderia o que de fato mudou no
+meio de dezenas de campos iguais. `password` e `remember_token` nunca aparecem,
+nem com hash.
+
+A resposta inclui `opcoes.acoes` e `opcoes.entidades`, extraídas do próprio
+banco: a lista de filtros acompanha o que o sistema realmente registrou, sem
+uma constante para manter em dia.
 
 ---
 
@@ -520,7 +576,7 @@ O nome do arquivo carrega o período: `relatorio-custos-20260801-a-20260831.csv`
 | `/auth/*` | ✅ implementado (Etapa 1) |
 | `/opcoes` | ✅ implementado (Etapa 2) |
 | `/produtos`, `/materias-primas`, `/fornecedores` | ✅ implementado (Etapa 2) |
-| `/usuarios` | Etapa 7 |
+| `/usuarios`, `/auditoria` | ✅ implementado (Etapa 7) |
 | `/lotes`, `/lotes/proximo-codigo` | ✅ implementado (Etapa 3) |
 | `/rastreabilidade/*` | ✅ implementado (Etapa 4) |
 | `/custos`, `/custos/lote/{id}` | ✅ implementado (Etapa 5) |

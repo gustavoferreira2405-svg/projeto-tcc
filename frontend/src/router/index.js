@@ -92,6 +92,20 @@ const routes = [
     meta: { titulo: 'Fornecedores' },
   },
 
+  // ------------------------------------------ Administração (só admin)
+  {
+    path: '/admin/usuarios',
+    name: 'admin.usuarios',
+    component: () => import('@/views/admin/UsuariosView.vue'),
+    meta: { titulo: 'Usuários', exigePerfil: 'admin' },
+  },
+  {
+    path: '/admin/auditoria',
+    name: 'admin.auditoria',
+    component: () => import('@/views/admin/AuditoriaView.vue'),
+    meta: { titulo: 'Registro de auditoria', exigePerfil: 'admin' },
+  },
+
   {
     path: '/:pathMatch(.*)*',
     name: 'nao-encontrado',
@@ -119,6 +133,12 @@ router.beforeEach(async (to) => {
   }
 
   if (to.name === 'login' && auth.autenticado) {
+    return { name: 'painel' }
+  }
+
+  // O guard só esconde a rota; quem barra de verdade é a Policy no servidor.
+  // Digitar a URL na mão não dá acesso a nada — a API responde 403.
+  if (to.meta.exigePerfil && auth.perfil !== to.meta.exigePerfil) {
     return { name: 'painel' }
   }
 
