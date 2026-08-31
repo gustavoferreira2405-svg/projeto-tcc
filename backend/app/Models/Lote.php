@@ -59,6 +59,19 @@ class Lote extends Model
         return $this->hasMany(LoteMateriaPrima::class);
     }
 
+    /**
+     * Apenas a materia-prima principal — base do rendimento e do desperdicio.
+     *
+     * Existe como relacao propria para que as agregacoes possam somar so essa
+     * parcela por subconsulta (withSum), sem carregar as linhas em memoria.
+     *
+     * @return HasMany<LoteMateriaPrima, $this>
+     */
+    public function materiasPrimasPrincipais(): HasMany
+    {
+        return $this->hasMany(LoteMateriaPrima::class)->where('principal', true);
+    }
+
     /** @return HasMany<LoteCusto, $this> */
     public function custos(): HasMany
     {

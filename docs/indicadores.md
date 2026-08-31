@@ -23,6 +23,12 @@ volume_produzido = Σ P   (dos lotes do período/filtro)
 ```
 Unidade: a `unidade_medida` do lote. Origem: Produção e Controle de Lotes.
 
+> ⚠️ **Recorte com unidades mistas.** Se o filtro reúne produtos medidos em
+> unidades diferentes (kg e litro, por exemplo), essa soma deixa de ter
+> significado físico. A API devolve `unidades_distintas`; quando é maior que 1,
+> o painel avisa e sugere filtrar por um produto. O mesmo vale para o
+> rendimento agregado.
+
 ## 2. Consumo de matéria-prima
 
 ```

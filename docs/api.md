@@ -435,21 +435,28 @@ lotes devolve zeros e `custo_unitario_medio: null` — nunca divisão por zero.
 
 ## Módulo 4 — Painel Gerencial *(derivado, somente leitura)*
 
-Todos aceitam `?data_inicio=&data_fim=&produto_id=&lote_id=`.
+Todos aceitam `?data_inicio=&data_fim=&produto_id=&lote_id=`. O recorte usa a
+mesma classe `FiltroDeLotes` do módulo de custos — há teste verificando que os
+dois módulos devolvem o mesmo `custo_total` para o mesmo período.
+
+`POST` em qualquer rota deste módulo devolve **405**: se o painel recebesse
+lançamento, os indicadores deixariam de ser derivados do lote.
 
 ### `GET /indicadores` — os 6 cartões
 
 ```json
 {
   "data": {
-    "volume_produzido": "10457.4000",
-    "consumo_materia_prima": "17023.4000",
-    "rendimento_pct": "61.43",
-    "desperdicio_pct": "38.57",
-    "custo_total": "48210.55",
-    "custo_unitario_medio": "4.61",
-    "quantidade_lotes": 32,
-    "unidade_medida": "kg"
+    "quantidade_lotes": 96,
+    "volume_produzido": "32431.3288",
+    "consumo_materia_prima": "85553.2309",
+    "materia_prima_principal": "53044.8000",
+    "rendimento_pct": "61.14",
+    "desperdicio_pct": "38.86",
+    "custo_total": "183520.62",
+    "custo_unitario_medio": "5.6587",
+    "unidade_medida": "kg",
+    "unidades_distintas": 1
   }
 }
 ```
@@ -457,14 +464,52 @@ Todos aceitam `?data_inicio=&data_fim=&produto_id=&lote_id=`.
 `rendimento_pct` e `desperdicio_pct` vêm `null` quando não há matéria-prima
 principal no recorte — a interface mostra "—" em vez de dividir por zero.
 
+**`unidades_distintas`** conta as unidades de medida presentes no recorte.
+Quando é maior que 1, o volume somado mistura grandezas (kg com litro) e perde
+significado físico; `unidade_medida` vem `null` e a interface avisa. Filtrar
+por um produto resolve.
+
 ### `GET /indicadores/series` — gráfico de linha
-`&agrupar_por=dia|semana|mes`
+
+`&agrupar_por=dia|semana|mes` (padrão `mes`)
+
+Cada ponto traz os mesmos indicadores do recorte, mais `periodo`
+(`AAAA-MM-DD`, início do balde). Agrupado no banco com `date_trunc`.
 
 ### `GET /indicadores/comparativo` — gráfico de barras
-`&agrupar_por=produto|lote|materia_prima`
+
+`&agrupar_por=produto|lote|materia_prima` (padrão `produto`)
+
+Cada item traz `id`, `rotulo` e os mesmos indicadores.
+
+| Agrupamento | Observação |
+|---|---|
+| `produto` | todos os 6 indicadores |
+| `lote` | todos os 6; limitado aos 30 de maior produção |
+| `materia_prima` | só consumo e custo |
+
+No agrupamento por matéria-prima, `volume_produzido`, `rendimento_pct` e
+`custo_unitario_medio` vêm **`null`**, não zero: uma matéria-prima atravessa
+vários lotes e não produz nada sozinha. Zero sugeriria rendimento nulo, que é
+uma afirmação diferente de "não se aplica".
 
 ### `GET /relatorios/producao` e `GET /relatorios/custos`
-`&formato=json|csv`
+
+`&formato=json|csv` (padrão `json`)
+
+Em JSON, devolve `data` (lote a lote) e `resumo` do período. Em CSV, devolve um
+arquivo pronto para abrir no Excel em português do Brasil:
+
+- **BOM UTF-8** no início — sem ele o Excel lê os acentos como símbolos;
+- separador **ponto e vírgula**, porque no locale pt-BR a vírgula já é o
+  separador decimal;
+- números com **vírgula decimal**, pelo mesmo motivo.
+
+O nome do arquivo carrega o período: `relatorio-custos-20260801-a-20260831.csv`.
+
+> A SPA baixa o CSV via Axios com `responseType: 'blob'`, e não por um `<a href>`
+> direto: a API exige o token no cabeçalho `Authorization`, que um link comum
+> não envia — o download voltaria 401.
 
 ---
 
@@ -479,4 +524,4 @@ principal no recorte — a interface mostra "—" em vez de dividir por zero.
 | `/lotes`, `/lotes/proximo-codigo` | ✅ implementado (Etapa 3) |
 | `/rastreabilidade/*` | ✅ implementado (Etapa 4) |
 | `/custos`, `/custos/lote/{id}` | ✅ implementado (Etapa 5) |
-| `/indicadores/*`, `/relatorios/*` | Etapa 6 |
+| `/indicadores/*`, `/relatorios/*` | ✅ implementado (Etapa 6) |

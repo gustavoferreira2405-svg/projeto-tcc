@@ -3,11 +3,13 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustoController;
 use App\Http\Controllers\Api\FornecedorController;
+use App\Http\Controllers\Api\IndicadorController;
 use App\Http\Controllers\Api\LoteController;
 use App\Http\Controllers\Api\MateriaPrimaController;
 use App\Http\Controllers\Api\OpcoesController;
 use App\Http\Controllers\Api\ProdutoController;
 use App\Http\Controllers\Api\RastreabilidadeController;
+use App\Http\Controllers\Api\RelatorioController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -64,5 +66,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('custos', [CustoController::class, 'index']);
     Route::get('custos/lote/{lote}', [CustoController::class, 'doLote']);
 
-    // Etapa 6 — Dashboard:       /indicadores/*, /relatorios/*
+    // ---------------------------- Modulo 4: Painel gerencial (derivado)
+    // Os seis indicadores, calculados a cada consulta. Nao ha tabela de
+    // indicadores nem lancamento: o painel nao pede dado nenhum.
+    Route::prefix('indicadores')->group(function () {
+        Route::get('series', [IndicadorController::class, 'series']);
+        Route::get('comparativo', [IndicadorController::class, 'comparativo']);
+        Route::get('/', [IndicadorController::class, 'index']);
+    });
+
+    Route::prefix('relatorios')->group(function () {
+        Route::get('producao', [RelatorioController::class, 'producao']);
+        Route::get('custos', [RelatorioController::class, 'custos']);
+    });
 });
