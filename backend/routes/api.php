@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CustoController;
 use App\Http\Controllers\Api\FornecedorController;
 use App\Http\Controllers\Api\LoteController;
 use App\Http\Controllers\Api\MateriaPrimaController;
@@ -58,6 +59,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('lote/{codigoLote}', [RastreabilidadeController::class, 'montante']);
     });
 
-    // Etapa 5 — Custos:          /custos/*
+    // ------------------------------ Modulo 3: Gestao de custos (derivado)
+    // Nao ha lancamento de custo: os valores vem do registro do lote.
+    Route::get('custos', [CustoController::class, 'index']);
+    Route::get('custos/lote/{lote}', [CustoController::class, 'doLote']);
+
     // Etapa 6 — Dashboard:       /indicadores/*, /relatorios/*
 });

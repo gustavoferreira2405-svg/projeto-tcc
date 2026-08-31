@@ -4,6 +4,11 @@ namespace App\Services;
 
 use App\Enums\TipoCusto;
 use App\Models\Lote;
+use App\Models\LoteCusto;
+use App\Models\LoteMateriaPrima;
+use App\Support\FiltroDeLotes;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Deriva os custos de um lote. Nada aqui e armazenado: os valores sao
@@ -65,5 +70,121 @@ class CustoService
     public function totalDoLote(Lote $lote): float
     {
         return $this->paraLote($lote)['custo_total'];
+    }
+
+    /**
+     * Custos lote a lote no periodo, para comparacao.
+     *
+     * As somas vem por subconsulta (withSum), e nao carregando as linhas de
+     * cada lote em memoria: uma pagina de 15 lotes custaria centenas de linhas
+     * de materia-prima so para somar tres colunas.
+     *
+     * @return LengthAwarePaginator<int, Lote>
+     */
+    public function comparativo(FiltroDeLotes $filtro, int $porPagina): LengthAwarePaginator
+    {
+        return $filtro->consulta()
+            ->with('produto')
+            ->withSum('materiasPrimas as soma_materia_prima', 'custo_total')
+            ->withSum('custos as soma_outros_custos', 'valor')
+            ->orderByDesc('data_fabricacao')
+            ->orderByDesc('id')
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
+    /**
+     * Totais do periodo inteiro, nao apenas da pagina exibida.
+     *
+     * @return array<string, mixed>
+     */
+    public function resumoDoPeriodo(FiltroDeLotes $filtro): array
+    {
+        $custoMateriaPrima = round(
+            (float) LoteMateriaPrima::whereHas('lote', $filtro->paraRelacaoLote())->sum('custo_total'),
+            2
+        );
+
+        $custoPorTipo = [];
+        $somasPorTipo = LoteCusto::whereHas('lote', $filtro->paraRelacaoLote())
+            ->selectRaw('tipo, sum(valor) as total')
+            ->groupBy('tipo')
+            ->pluck('total', 'tipo');
+
+        foreach (TipoCusto::cases() as $tipo) {
+            $custoPorTipo[$tipo->value] = round((float) ($somasPorTipo[$tipo->value] ?? 0), 2);
+        }
+
+        $custoOutros = round(array_sum($custoPorTipo), 2);
+        $custoTotal = round($custoMateriaPrima + $custoOutros, 2);
+
+        $lotes = $filtro->consulta();
+        $quantidadeLotes = (clone $lotes)->count();
+        $volumeProduzido = round((float) (clone $lotes)->sum('quantidade_produzida'), 4);
+
+        return [
+            'quantidade_lotes' => $quantidadeLotes,
+            'volume_produzido' => $volumeProduzido,
+            'custo_materia_prima' => $custoMateriaPrima,
+            'custo_por_tipo' => $custoPorTipo,
+            'custo_outros' => $custoOutros,
+            'custo_total' => $custoTotal,
+            // Media PONDERADA pela producao, nao media simples dos custos
+            // unitarios: um lote de 1000 kg nao pode pesar o mesmo que um de
+            // 10 kg. Ver docs/indicadores.md, indicador 6.
+            'custo_unitario_medio' => $volumeProduzido > 0
+                ? round($custoTotal / $volumeProduzido, 4)
+                : null,
+        ];
+    }
+
+    /**
+     * Custos agregados por produto, para responder "qual produto sai mais caro".
+     *
+     * Uma consulta so, com as somas por subconsulta correlacionada — agrupar em
+     * PHP exigiria carregar todos os lotes do periodo.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function porProduto(FiltroDeLotes $filtro): array
+    {
+        $linhas = DB::query()
+            ->fromSub(
+                $filtro->consulta()
+                    ->select('lotes.id', 'lotes.produto_id', 'lotes.quantidade_produzida')
+                    ->withSum('materiasPrimas as soma_materia_prima', 'custo_total')
+                    ->withSum('custos as soma_outros_custos', 'valor'),
+                'lotes_com_custo'
+            )
+            ->join('produtos', 'produtos.id', '=', 'lotes_com_custo.produto_id')
+            ->selectRaw('
+                produtos.id as produto_id,
+                produtos.nome as produto,
+                produtos.unidade_medida,
+                count(*) as quantidade_lotes,
+                sum(lotes_com_custo.quantidade_produzida) as volume_produzido,
+                sum(coalesce(lotes_com_custo.soma_materia_prima, 0)) as custo_materia_prima,
+                sum(coalesce(lotes_com_custo.soma_outros_custos, 0)) as custo_outros
+            ')
+            ->groupBy('produtos.id', 'produtos.nome', 'produtos.unidade_medida')
+            ->orderBy('produtos.nome')
+            ->get();
+
+        return $linhas->map(function ($linha) {
+            $custoTotal = round((float) $linha->custo_materia_prima + (float) $linha->custo_outros, 2);
+            $volume = round((float) $linha->volume_produzido, 4);
+
+            return [
+                'produto_id' => (int) $linha->produto_id,
+                'produto' => $linha->produto,
+                'unidade_medida' => $linha->unidade_medida,
+                'quantidade_lotes' => (int) $linha->quantidade_lotes,
+                'volume_produzido' => $volume,
+                'custo_materia_prima' => round((float) $linha->custo_materia_prima, 2),
+                'custo_outros' => round((float) $linha->custo_outros, 2),
+                'custo_total' => $custoTotal,
+                'custo_unitario_medio' => $volume > 0 ? round($custoTotal / $volume, 4) : null,
+            ];
+        })->all();
     }
 }

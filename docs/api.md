@@ -352,23 +352,84 @@ nas contagens.
 
 ## Módulo 3 — Gestão de Custos *(derivado, somente leitura)*
 
+Não existe lançamento de custo. Os valores vêm de `lote_materias_primas` e
+`lote_custos`, gravados junto com o lote — uma tela de "lançar custo" separada
+quebraria a regra de entrada única. `POST /custos` devolve **405**.
+
 ### `GET /custos/lote/{id}`
+
+Composição do custo de um lote, com a origem de cada real: as linhas de
+matéria-prima que somam o custo de insumo e os demais custos por tipo.
 
 ```json
 {
   "data": {
-    "codigo_lote": "PMA-20260828-001",
-    "quantidade_produzida": "372.5000",
-    "custo_materia_prima": "1710.00",
-    "custo_por_tipo": { "mao_de_obra": "130.00", "indireto": "45.00", "outro": "0.00" },
-    "custo_total": "1885.00",
-    "custo_unitario": "5.06"
+    "lote": { "codigo_lote": "PMA-20260615-001", "quantidade_produzida": "372.5000", "…": "…" },
+    "materias_primas": [
+      { "nome": "Manga Tommy in natura", "lote_mp": "MA-2026-0345",
+        "quantidade_utilizada": "600.0000", "custo_unitario": "2.8500", "custo_total": "1710.00" }
+    ],
+    "outros_custos": [
+      { "tipo": "mao_de_obra", "tipo_rotulo": "Mão de obra", "descricao": "…", "valor": "130.00" }
+    ],
+    "custos_calculados": {
+      "custo_materia_prima": "1877.85",
+      "custo_por_tipo": { "mao_de_obra": "130.00", "indireto": "45.50", "outro": "0.00" },
+      "custo_outros": "175.50",
+      "custo_total": "2053.35",
+      "custo_unitario": "5.5123"
+    }
   }
 }
 ```
 
 ### `GET /custos`
-`?data_inicio=&data_fim=&produto_id=` — comparativo entre lotes do período.
+
+`?data_inicio=&data_fim=&produto_id=&page=&por_pagina=`
+
+Comparativo do período. A resposta traz três blocos:
+
+| Bloco | Abrangência |
+|---|---|
+| `data` | lotes da **página**, com custo total, unitário e `participacao_materia_prima_pct` |
+| `resumo` | o **período inteiro** |
+| `por_produto` | o **período inteiro**, agrupado por produto |
+
+`resumo` e `por_produto` cobrem o período todo de propósito: somar apenas a
+página exibida daria um total que muda conforme o gestor navega.
+
+```json
+{
+  "data": [
+    { "id": 12, "codigo_lote": "PMA-20260826-001", "produto": { "nome": "Polpa de Manga" },
+      "quantidade_produzida": "160.7124", "custo_total": "940.61",
+      "custo_unitario": "5.8528", "participacao_materia_prima_pct": "89.75" }
+  ],
+  "resumo": {
+    "quantidade_lotes": 96,
+    "volume_produzido": "32431.3288",
+    "custo_materia_prima": "162927.63",
+    "custo_por_tipo": { "mao_de_obra": "11747.75", "indireto": "5279.11", "outro": "3566.13" },
+    "custo_outros": "20592.99",
+    "custo_total": "183520.62",
+    "custo_unitario_medio": "5.6587"
+  },
+  "por_produto": [
+    { "produto": "Polpa de Acerola", "quantidade_lotes": 24, "volume_produzido": "6976.4561",
+      "custo_total": "53239.66", "custo_unitario_medio": "7.6313" }
+  ]
+}
+```
+
+`custo_unitario_medio` é **ponderado pela produção**, não a média simples dos
+custos unitários: um lote de 1000 kg não pode pesar o mesmo que um de 10 kg.
+Há teste cobrindo exatamente essa diferença.
+
+`participacao_materia_prima_pct` responde onde vale mexer para reduzir custo —
+em polpa de fruta a matéria-prima costuma passar de 85% do total.
+
+Com `data_fim` anterior a `data_inicio`, a resposta é **422**. Período sem
+lotes devolve zeros e `custo_unitario_medio: null` — nunca divisão por zero.
 
 ---
 
@@ -417,5 +478,5 @@ principal no recorte — a interface mostra "—" em vez de dividir por zero.
 | `/usuarios` | Etapa 7 |
 | `/lotes`, `/lotes/proximo-codigo` | ✅ implementado (Etapa 3) |
 | `/rastreabilidade/*` | ✅ implementado (Etapa 4) |
-| `/custos/*` | Etapa 5 |
+| `/custos`, `/custos/lote/{id}` | ✅ implementado (Etapa 5) |
 | `/indicadores/*`, `/relatorios/*` | Etapa 6 |
