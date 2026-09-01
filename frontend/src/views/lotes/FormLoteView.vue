@@ -13,6 +13,7 @@ import {
   formatarPercentual,
   formatarQuantidade,
 } from '@/composables/useFormatacao'
+import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const route = useRoute()
@@ -249,6 +250,8 @@ onMounted(async () => {
                 tipo="number"
                 passo="0.0001"
                 inputmode="decimal"
+                :minimo="LIMITES.QUANTIDADE_MINIMA"
+                :maximo="LIMITES.QUANTIDADE_MAXIMA"
                 obrigatorio
                 :erro="erros.quantidade_produzida"
                 ajuda="Quanto de produto acabado saiu deste lote"
@@ -260,6 +263,8 @@ onMounted(async () => {
                 v-model="form.data_fabricacao"
                 rotulo="Data de fabricação"
                 tipo="date"
+                :minimo="LIMITES.DATA_MINIMA"
+                :maximo="LIMITES.HOJE"
                 obrigatorio
                 :erro="erros.data_fabricacao"
               />
@@ -267,6 +272,8 @@ onMounted(async () => {
                 v-model="form.data_validade"
                 rotulo="Data de validade"
                 tipo="date"
+                :minimo="form.data_fabricacao || LIMITES.DATA_MINIMA"
+                :maximo="LIMITES.DATA_MAXIMA"
                 :erro="erros.data_validade"
                 ajuda="Opcional"
               />
@@ -276,6 +283,7 @@ onMounted(async () => {
               v-model="form.observacoes"
               rotulo="Observações"
               multilinha
+              :limite-caracteres="LIMITES.TEXTO_LONGO"
               :erro="erros.observacoes"
             />
 
@@ -372,6 +380,8 @@ onMounted(async () => {
                   tipo="number"
                   passo="0.0001"
                   inputmode="decimal"
+                  :minimo="LIMITES.QUANTIDADE_MINIMA"
+                  :maximo="LIMITES.QUANTIDADE_MAXIMA"
                   obrigatorio
                   :erro="erros[`materias_primas.${indice}.quantidade_utilizada`]"
                   :ajuda="

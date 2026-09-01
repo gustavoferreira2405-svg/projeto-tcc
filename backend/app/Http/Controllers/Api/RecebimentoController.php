@@ -29,7 +29,7 @@ class RecebimentoController extends Controller
         $this->authorize('viewAny', Recebimento::class);
 
         $recebimentos = Recebimento::query()
-            ->busca($request->query('busca'))
+            ->busca($this->termoDeBusca($request))
             ->when(
                 $request->filled('materia_prima_id'),
                 fn ($q) => $q->where('materia_prima_id', $request->query('materia_prima_id')),

@@ -6,6 +6,7 @@ import { mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
+import { LIMITES } from '@/limites'
 
 const registros = ref([])
 const opcoes = ref({ acoes: [], entidades: [] })
@@ -137,8 +138,20 @@ onMounted(carregar)
         <div class="filtros">
           <CampoSelecao v-model="filtros.acao" rotulo="Ação" :opcoes="opcoesAcao" />
           <CampoSelecao v-model="filtros.entidade" rotulo="Registro" :opcoes="opcoesEntidade" />
-          <CampoTexto v-model="filtros.data_inicio" rotulo="De" tipo="date" />
-          <CampoTexto v-model="filtros.data_fim" rotulo="Até" tipo="date" />
+          <CampoTexto
+            v-model="filtros.data_inicio"
+            rotulo="De"
+            tipo="date"
+            :minimo="LIMITES.DATA_MINIMA"
+            :maximo="LIMITES.HOJE"
+          />
+          <CampoTexto
+            v-model="filtros.data_fim"
+            rotulo="Até"
+            tipo="date"
+            :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
+            :maximo="LIMITES.HOJE"
+          />
         </div>
       </div>
     </div>

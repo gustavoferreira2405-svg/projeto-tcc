@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Fornecedor;
+use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -30,7 +31,7 @@ class FornecedorRequest extends FormRequest
             'nome' => [
                 'required',
                 'string',
-                'max:150',
+                'max:'.Limites::NOME_MAXIMO,
                 Rule::unique('fornecedores', 'nome')->ignore($this->route('fornecedor')),
             ],
             // CNPJ ou CPF. Aceita com ou sem mascara; a formatacao e normalizada
@@ -38,10 +39,10 @@ class FornecedorRequest extends FormRequest
             'documento' => [
                 'nullable',
                 'string',
-                'max:20',
+                'max:'.Limites::DOCUMENTO_MAXIMO,
                 Rule::unique('fornecedores', 'documento')->ignore($this->route('fornecedor')),
             ],
-            'contato' => ['nullable', 'string', 'max:150'],
+            'contato' => ['nullable', 'string', 'max:'.Limites::NOME_MAXIMO],
         ];
     }
 

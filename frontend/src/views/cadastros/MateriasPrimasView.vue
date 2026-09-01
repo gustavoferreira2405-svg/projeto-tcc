@@ -10,6 +10,7 @@ import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
 import { formatarMoeda } from '@/composables/useFormatacao'
+import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useOpcoesStore } from '@/stores/opcoes'
 
@@ -79,6 +80,7 @@ async function alternarSituacao(materiaPrima) {
             v-model="crud.filtros.busca"
             rotulo="Buscar"
             tipo="search"
+            :limite-caracteres="LIMITES.BUSCA"
             ajuda="Digite parte do nome da matéria-prima"
           />
           <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
@@ -133,7 +135,13 @@ async function alternarSituacao(materiaPrima) {
       <form id="form-materia-prima" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
         <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
 
-        <CampoTexto v-model="crud.form.nome" rotulo="Nome" obrigatorio :erro="crud.erros.nome" />
+        <CampoTexto
+          v-model="crud.form.nome"
+          rotulo="Nome"
+          :limite-caracteres="LIMITES.NOME"
+          obrigatorio
+          :erro="crud.erros.nome"
+        />
 
         <CampoSelecao
           v-model="crud.form.unidade_medida"
@@ -148,6 +156,8 @@ async function alternarSituacao(materiaPrima) {
           v-model="crud.form.custo_unitario_referencia"
           rotulo="Custo de referência (R$)"
           tipo="number"
+          minimo="0"
+          :maximo="LIMITES.VALOR_MAXIMO"
           passo="0.0001"
           inputmode="decimal"
           :erro="crud.erros.custo_unitario_referencia"

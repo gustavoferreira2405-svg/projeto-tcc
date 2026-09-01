@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Recebimento;
+use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -26,7 +27,7 @@ class RecebimentoRequest extends FormRequest
             'numero_lote' => [
                 'required',
                 'string',
-                'max:60',
+                'max:'.Limites::NUMERO_LOTE_MAXIMO,
                 // O par identifica a origem. Repetir criaria duas versoes da
                 // mesma entrega e quebraria o saldo.
                 Rule::unique('recebimentos', 'numero_lote')
@@ -34,12 +35,30 @@ class RecebimentoRequest extends FormRequest
                     ->ignore($this->route('recebimento')),
             ],
             'fornecedor_id' => ['nullable', 'integer', Rule::exists('fornecedores', 'id')],
-            'procedencia' => ['required', 'string', 'max:200'],
-            'quantidade_recebida' => ['nullable', 'numeric', 'gt:0', 'max:9999999999'],
-            'custo_unitario' => ['required', 'numeric', 'min:0', 'max:9999999999'],
-            'data_recebimento' => ['nullable', 'date', 'before_or_equal:today'],
-            'data_validade' => ['nullable', 'date', 'after_or_equal:data_recebimento'],
-            'observacoes' => ['nullable', 'string', 'max:2000'],
+            'procedencia' => ['required', 'string', 'max:'.Limites::PROCEDENCIA_MAXIMA],
+            'quantidade_recebida' => [
+                'nullable',
+                'numeric',
+                'min:'.Limites::QUANTIDADE_MINIMA,
+                'max:'.Limites::QUANTIDADE_MAXIMA,
+            ],
+            // O teto do preco existe junto com o da quantidade: o custo_total
+            // da linha de consumo e o produto dos dois, e precisa caber em
+            // numeric(14,2). Ver App\Support\Limites.
+            'custo_unitario' => ['required', 'numeric', 'min:0', 'max:'.Limites::VALOR_MAXIMO],
+            'data_recebimento' => [
+                'nullable',
+                'date',
+                'after_or_equal:'.Limites::dataMinima(),
+                'before_or_equal:today',
+            ],
+            'data_validade' => [
+                'nullable',
+                'date',
+                'after_or_equal:data_recebimento',
+                'before_or_equal:'.Limites::dataMaxima(),
+            ],
+            'observacoes' => ['nullable', 'string', 'max:'.Limites::TEXTO_LONGO_MAXIMO],
         ];
     }
 
@@ -87,9 +106,14 @@ class RecebimentoRequest extends FormRequest
     {
         return [
             'numero_lote.unique' => 'Já existe um recebimento desta matéria-prima com este número de lote.',
-            'quantidade_recebida.gt' => 'A quantidade recebida deve ser maior que zero.',
+            'quantidade_recebida.min' => 'A quantidade recebida deve ser maior que zero.',
+            'quantidade_recebida.max' => 'A quantidade recebida é alta demais. Confira o valor.',
+            'custo_unitario.min' => 'O preço não pode ser negativo.',
+            'custo_unitario.max' => 'O preço por unidade é alto demais. Confira o valor.',
             'data_recebimento.before_or_equal' => 'A data de recebimento não pode estar no futuro.',
+            'data_recebimento.after_or_equal' => 'A data de recebimento é antiga demais. Confira o ano digitado.',
             'data_validade.after_or_equal' => 'A validade não pode ser anterior ao recebimento.',
+            'data_validade.before_or_equal' => 'A validade está longe demais. Confira o ano digitado.',
         ];
     }
 

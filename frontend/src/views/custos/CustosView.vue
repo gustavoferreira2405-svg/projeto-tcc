@@ -12,6 +12,7 @@ import {
   formatarMoeda,
   formatarQuantidade,
 } from '@/composables/useFormatacao'
+import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const cadastros = useCadastrosStore()
@@ -122,8 +123,20 @@ onMounted(() => {
     <div class="cartao">
       <div class="cartao__corpo">
         <div class="filtros">
-          <CampoTexto v-model="filtros.data_inicio" rotulo="De" tipo="date" />
-          <CampoTexto v-model="filtros.data_fim" rotulo="Até" tipo="date" />
+          <CampoTexto
+            v-model="filtros.data_inicio"
+            rotulo="De"
+            tipo="date"
+            :minimo="LIMITES.DATA_MINIMA"
+            :maximo="LIMITES.HOJE"
+          />
+          <CampoTexto
+            v-model="filtros.data_fim"
+            rotulo="Até"
+            tipo="date"
+            :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
+            :maximo="LIMITES.HOJE"
+          />
           <CampoSelecao
             v-model="filtros.produto_id"
             rotulo="Produto"

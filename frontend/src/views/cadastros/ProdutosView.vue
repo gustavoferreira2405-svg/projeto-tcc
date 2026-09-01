@@ -9,6 +9,7 @@ import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
+import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useOpcoesStore } from '@/stores/opcoes'
 
@@ -70,6 +71,7 @@ async function alternarSituacao(produto) {
             v-model="crud.filtros.busca"
             rotulo="Buscar"
             tipo="search"
+            :limite-caracteres="LIMITES.BUSCA"
             ajuda="Digite parte do nome do produto"
           />
           <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
@@ -117,7 +119,13 @@ async function alternarSituacao(produto) {
       <form id="form-produto" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
         <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
 
-        <CampoTexto v-model="crud.form.nome" rotulo="Nome" obrigatorio :erro="crud.erros.nome" />
+        <CampoTexto
+          v-model="crud.form.nome"
+          rotulo="Nome"
+          :limite-caracteres="LIMITES.NOME"
+          obrigatorio
+          :erro="crud.erros.nome"
+        />
 
         <CampoSelecao
           v-model="crud.form.unidade_medida"
@@ -132,6 +140,7 @@ async function alternarSituacao(produto) {
           v-model="crud.form.descricao"
           rotulo="Descrição"
           multilinha
+          :limite-caracteres="LIMITES.TEXTO_LONGO"
           :erro="crud.erros.descricao"
         />
 

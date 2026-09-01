@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\UnidadeMedida;
 use App\Models\Produto;
+use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -31,13 +32,13 @@ class ProdutoRequest extends FormRequest
             'nome' => [
                 'required',
                 'string',
-                'max:150',
+                'max:'.Limites::NOME_MAXIMO,
                 // Nomes repetidos tornariam o painel ambiguo ("Polpa de Manga"
                 // aparecendo duas vezes com numeros diferentes).
                 Rule::unique('produtos', 'nome')->ignore($this->route('produto')),
             ],
             'unidade_medida' => ['required', Rule::in(UnidadeMedida::valores())],
-            'descricao' => ['nullable', 'string', 'max:2000'],
+            'descricao' => ['nullable', 'string', 'max:'.Limites::TEXTO_LONGO_MAXIMO],
             'ativo' => ['boolean'],
         ];
     }

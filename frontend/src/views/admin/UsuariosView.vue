@@ -9,6 +9,7 @@ import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
+import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useOpcoesStore } from '@/stores/opcoes'
 
@@ -82,6 +83,7 @@ onMounted(() => {
             v-model="crud.filtros.busca"
             rotulo="Buscar"
             tipo="search"
+            :limite-caracteres="LIMITES.BUSCA"
             ajuda="Nome ou e-mail"
           />
           <CampoSelecao v-model="crud.filtros.perfil" rotulo="Perfil" :opcoes="perfis" />
@@ -137,12 +139,19 @@ onMounted(() => {
       <form id="form-usuario" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
         <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
 
-        <CampoTexto v-model="crud.form.name" rotulo="Nome" obrigatorio :erro="crud.erros.name" />
+        <CampoTexto
+          v-model="crud.form.name"
+          rotulo="Nome"
+          :limite-caracteres="LIMITES.NOME"
+          obrigatorio
+          :erro="crud.erros.name"
+        />
 
         <CampoTexto
           v-model="crud.form.email"
           rotulo="E-mail"
           tipo="email"
+          :limite-caracteres="LIMITES.EMAIL"
           autocomplete="off"
           obrigatorio
           :erro="crud.erros.email"

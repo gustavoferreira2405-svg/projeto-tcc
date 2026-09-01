@@ -11,6 +11,7 @@ import CampoTexto from '@/components/ui/CampoTexto.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
+import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const route = useRoute()
@@ -241,6 +242,7 @@ onMounted(async () => {
             <CampoTexto
               v-model="codigoLote"
               rotulo="Código do lote de produção"
+              :limite-caracteres="LIMITES.BUSCA"
               ajuda="Exemplo: PMA-20260826-001"
             />
             <button class="botao botao--primario" type="submit" :disabled="carregando">
@@ -269,6 +271,7 @@ onMounted(async () => {
             <CampoTexto
               v-model="jusante.lote_mp"
               rotulo="Lote da matéria-prima"
+              :limite-caracteres="LIMITES.NUMERO_LOTE"
               ajuda="Número que veio na nota ou na embalagem do fornecedor"
             />
             <button class="botao botao--primario" type="submit" :disabled="carregando">
@@ -288,8 +291,18 @@ onMounted(async () => {
           </div>
 
           <div class="filtros">
-            <CampoTexto v-model="filtrosBusca.lote_mp" rotulo="Lote de origem" tipo="search" />
-            <CampoTexto v-model="filtrosBusca.procedencia" rotulo="Procedência" tipo="search" />
+            <CampoTexto
+              v-model="filtrosBusca.lote_mp"
+              rotulo="Lote de origem"
+              tipo="search"
+              :limite-caracteres="LIMITES.NUMERO_LOTE"
+            />
+            <CampoTexto
+              v-model="filtrosBusca.procedencia"
+              rotulo="Procedência"
+              tipo="search"
+              :limite-caracteres="LIMITES.PROCEDENCIA"
+            />
             <CampoSelecao
               v-model="filtrosBusca.materia_prima_id"
               rotulo="Matéria-prima"
@@ -302,8 +315,20 @@ onMounted(async () => {
               placeholder="Todos"
               :opcoes="cadastros.fornecedoresParaSelecao"
             />
-            <CampoTexto v-model="filtrosBusca.data_inicio" rotulo="De" tipo="date" />
-            <CampoTexto v-model="filtrosBusca.data_fim" rotulo="Até" tipo="date" />
+            <CampoTexto
+              v-model="filtrosBusca.data_inicio"
+              rotulo="De"
+              tipo="date"
+              :minimo="LIMITES.DATA_MINIMA"
+              :maximo="LIMITES.HOJE"
+            />
+            <CampoTexto
+              v-model="filtrosBusca.data_fim"
+              rotulo="Até"
+              tipo="date"
+              :minimo="filtrosBusca.data_inicio || LIMITES.DATA_MINIMA"
+              :maximo="LIMITES.HOJE"
+            />
           </div>
         </template>
 

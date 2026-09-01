@@ -21,7 +21,7 @@ class FornecedorController extends Controller
         $this->authorize('viewAny', Fornecedor::class);
 
         $fornecedores = Fornecedor::query()
-            ->busca($request->query('busca'))
+            ->busca($this->termoDeBusca($request))
             ->withCount('fornecimentos')
             ->orderBy('nome')
             ->paginate($this->porPagina($request))

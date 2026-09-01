@@ -13,6 +13,7 @@ import {
   formatarPercentual,
   formatarQuantidade,
 } from '@/composables/useFormatacao'
+import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const cadastros = useCadastrosStore()
@@ -113,15 +114,32 @@ onMounted(() => {
     <div class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <div class="filtros">
-          <CampoTexto v-model="filtros.codigo_lote" rotulo="Código do lote" tipo="search" />
+          <CampoTexto
+            v-model="filtros.codigo_lote"
+            rotulo="Código do lote"
+            tipo="search"
+            :limite-caracteres="LIMITES.BUSCA"
+          />
           <CampoSelecao
             v-model="filtros.produto_id"
             rotulo="Produto"
             placeholder="Todos"
             :opcoes="cadastros.produtosParaSelecao"
           />
-          <CampoTexto v-model="filtros.data_inicio" rotulo="De" tipo="date" />
-          <CampoTexto v-model="filtros.data_fim" rotulo="Até" tipo="date" />
+          <CampoTexto
+            v-model="filtros.data_inicio"
+            rotulo="De"
+            tipo="date"
+            :minimo="LIMITES.DATA_MINIMA"
+            :maximo="LIMITES.HOJE"
+          />
+          <CampoTexto
+            v-model="filtros.data_fim"
+            rotulo="Até"
+            tipo="date"
+            :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
+            :maximo="LIMITES.HOJE"
+          />
           <button class="botao botao--secundario filtros__limpar" type="button" @click="limparFiltros">
             Limpar
           </button>

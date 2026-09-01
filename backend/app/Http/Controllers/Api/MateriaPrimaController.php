@@ -21,7 +21,7 @@ class MateriaPrimaController extends Controller
         $this->authorize('viewAny', MateriaPrima::class);
 
         $materiasPrimas = MateriaPrima::query()
-            ->busca($request->query('busca'))
+            ->busca($this->termoDeBusca($request))
             ->when(
                 $request->filled('ativo'),
                 fn ($q) => $q->where('ativo', $request->boolean('ativo')),

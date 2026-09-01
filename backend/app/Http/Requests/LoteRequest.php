@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Lote;
 use App\Models\Produto;
 use App\Models\Recebimento;
+use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
@@ -33,10 +34,28 @@ class LoteRequest extends FormRequest
     {
         return [
             'produto_id' => ['required', 'integer', Rule::exists('produtos', 'id')],
-            'quantidade_produzida' => ['required', 'numeric', 'gt:0', 'max:9999999999'],
-            'data_fabricacao' => ['required', 'date', 'before_or_equal:today'],
-            'data_validade' => ['nullable', 'date', 'after_or_equal:data_fabricacao'],
-            'observacoes' => ['nullable', 'string', 'max:2000'],
+            'quantidade_produzida' => [
+                'required',
+                'numeric',
+                // min, e nao gt:0 — 0,00001 passa em gt:0 mas a coluna
+                // numeric(14,4) o arredonda para zero, criando um lote que
+                // produziu nada e deixa o custo unitario indefinido.
+                'min:'.Limites::QUANTIDADE_MINIMA,
+                'max:'.Limites::QUANTIDADE_MAXIMA,
+            ],
+            'data_fabricacao' => [
+                'required',
+                'date',
+                'after_or_equal:'.Limites::dataMinima(),
+                'before_or_equal:today',
+            ],
+            'data_validade' => [
+                'nullable',
+                'date',
+                'after_or_equal:data_fabricacao',
+                'before_or_equal:'.Limites::dataMaxima(),
+            ],
+            'observacoes' => ['nullable', 'string', 'max:'.Limites::TEXTO_LONGO_MAXIMO],
 
             // Um lote sem materia-prima nao teria rastreabilidade nem custo:
             // pelo menos uma linha e obrigatoria.
@@ -47,7 +66,14 @@ class LoteRequest extends FormRequest
             // mesma entrega.
             'materias_primas.*.recebimento_id' => ['required', 'integer', Rule::exists('recebimentos', 'id')],
             'materias_primas.*.principal' => ['boolean'],
-            'materias_primas.*.quantidade_utilizada' => ['required', 'numeric', 'gt:0', 'max:9999999999'],
+            'materias_primas.*.quantidade_utilizada' => [
+                'required',
+                'numeric',
+                'min:'.Limites::QUANTIDADE_MINIMA,
+                // O teto existe para o custo_total derivado (quantidade x
+                // preco) caber em numeric(14,2). Ver App\Support\Limites.
+                'max:'.Limites::QUANTIDADE_MAXIMA,
+            ],
         ];
     }
 
@@ -251,11 +277,15 @@ class LoteRequest extends FormRequest
         return [
             'materias_primas.required' => 'Informe pelo menos uma matéria-prima utilizada no lote.',
             'materias_primas.min' => 'Informe pelo menos uma matéria-prima utilizada no lote.',
-            'quantidade_produzida.gt' => 'A quantidade produzida deve ser maior que zero.',
             'data_fabricacao.before_or_equal' => 'A data de fabricação não pode estar no futuro.',
+            'data_fabricacao.after_or_equal' => 'A data de fabricação é antiga demais. Confira o ano digitado.',
+            'data_validade.before_or_equal' => 'A validade está longe demais. Confira o ano digitado.',
+            'quantidade_produzida.min' => 'A quantidade produzida deve ser maior que zero.',
+            'quantidade_produzida.max' => 'A quantidade produzida é alta demais para um lote. Confira o valor.',
+            'materias_primas.*.quantidade_utilizada.min' => 'A quantidade utilizada deve ser maior que zero.',
+            'materias_primas.*.quantidade_utilizada.max' => 'A quantidade utilizada é alta demais. Confira o valor.',
             'data_validade.after_or_equal' => 'A data de validade não pode ser anterior à data de fabricação.',
             'materias_primas.*.recebimento_id.required' => 'Escolha o lote de matéria-prima consumido.',
-            'materias_primas.*.quantidade_utilizada.gt' => 'A quantidade utilizada deve ser maior que zero.',
         ];
     }
 

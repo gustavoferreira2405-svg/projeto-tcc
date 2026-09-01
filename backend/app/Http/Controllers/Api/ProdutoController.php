@@ -21,7 +21,7 @@ class ProdutoController extends Controller
         $this->authorize('viewAny', Produto::class);
 
         $produtos = Produto::query()
-            ->busca($request->query('busca'))
+            ->busca($this->termoDeBusca($request))
             ->when(
                 $request->filled('ativo'),
                 fn ($q) => $q->where('ativo', $request->boolean('ativo')),

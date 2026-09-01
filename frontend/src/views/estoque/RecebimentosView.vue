@@ -9,6 +9,7 @@ import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
 import { formatarData, formatarMoeda, formatarQuantidade } from '@/composables/useFormatacao'
+import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const cadastros = useCadastrosStore()
@@ -92,6 +93,7 @@ onMounted(() => {
             v-model="crud.filtros.busca"
             rotulo="Buscar"
             tipo="search"
+            :limite-caracteres="LIMITES.BUSCA"
             ajuda="Número do lote ou procedência"
           />
           <CampoSelecao
@@ -200,6 +202,7 @@ onMounted(() => {
           <CampoTexto
             v-model="crud.form.numero_lote"
             rotulo="Número do lote"
+            :limite-caracteres="LIMITES.NUMERO_LOTE"
             obrigatorio
             :erro="crud.erros.numero_lote"
             ajuda="O que veio na nota ou na embalagem do fornecedor"
@@ -217,6 +220,7 @@ onMounted(() => {
           <CampoTexto
             v-model="crud.form.procedencia"
             rotulo="Procedência"
+            :limite-caracteres="LIMITES.PROCEDENCIA"
             obrigatorio
             :erro="crud.erros.procedencia"
             ajuda="Fazenda, região ou nota fiscal de origem"
@@ -230,6 +234,8 @@ onMounted(() => {
             tipo="number"
             passo="0.0001"
             inputmode="decimal"
+            :minimo="LIMITES.QUANTIDADE_MINIMA"
+            :maximo="LIMITES.QUANTIDADE_MAXIMA"
             :erro="crud.erros.quantidade_recebida"
             ajuda="Opcional. Sem ela o saldo desta entrega fica indisponível."
           />
@@ -239,6 +245,8 @@ onMounted(() => {
             tipo="number"
             passo="0.0001"
             inputmode="decimal"
+            minimo="0"
+            :maximo="LIMITES.VALOR_MAXIMO"
             obrigatorio
             :erro="crud.erros.custo_unitario"
             ajuda="É este preço que entra no custo dos lotes que usarem esta entrega."
@@ -250,12 +258,16 @@ onMounted(() => {
             v-model="crud.form.data_recebimento"
             rotulo="Data do recebimento"
             tipo="date"
+            :minimo="LIMITES.DATA_MINIMA"
+            :maximo="LIMITES.HOJE"
             :erro="crud.erros.data_recebimento"
           />
           <CampoTexto
             v-model="crud.form.data_validade"
             rotulo="Validade"
             tipo="date"
+            :minimo="crud.form.data_recebimento || LIMITES.DATA_MINIMA"
+            :maximo="LIMITES.DATA_MAXIMA"
             :erro="crud.erros.data_validade"
             ajuda="Opcional. Habilita o alerta de vencimento."
           />
@@ -265,6 +277,7 @@ onMounted(() => {
           v-model="crud.form.observacoes"
           rotulo="Observações"
           multilinha
+          :limite-caracteres="LIMITES.TEXTO_LONGO"
           :erro="crud.erros.observacoes"
         />
       </form>

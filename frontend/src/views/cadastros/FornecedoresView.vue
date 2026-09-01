@@ -7,6 +7,7 @@ import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
+import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -54,6 +55,7 @@ onMounted(() => crud.carregar())
             v-model="crud.filtros.busca"
             rotulo="Buscar"
             tipo="search"
+            :limite-caracteres="LIMITES.BUSCA"
             ajuda="Busca por nome ou por documento"
           />
         </div>
@@ -104,11 +106,18 @@ onMounted(() => crud.carregar())
       <form id="form-fornecedor" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
         <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
 
-        <CampoTexto v-model="crud.form.nome" rotulo="Nome" obrigatorio :erro="crud.erros.nome" />
+        <CampoTexto
+          v-model="crud.form.nome"
+          rotulo="Nome"
+          :limite-caracteres="LIMITES.NOME"
+          obrigatorio
+          :erro="crud.erros.nome"
+        />
 
         <CampoTexto
           v-model="crud.form.documento"
           rotulo="CNPJ ou CPF"
+          :limite-caracteres="LIMITES.DOCUMENTO"
           :erro="crud.erros.documento"
           ajuda="Opcional. Pode ser digitado com ou sem pontuação."
         />
@@ -116,6 +125,7 @@ onMounted(() => crud.carregar())
         <CampoTexto
           v-model="crud.form.contato"
           rotulo="Contato"
+          :limite-caracteres="LIMITES.NOME"
           :erro="crud.erros.contato"
           ajuda="Telefone ou e-mail para acionar em caso de recall."
         />

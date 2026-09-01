@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\PerfilUsuario;
 use App\Models\User;
+use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -32,7 +33,7 @@ class UsuarioRequest extends FormRequest
         $alvo = $this->alvo();
 
         return [
-            'name' => ['required', 'string', 'max:150'],
+            'name' => ['required', 'string', 'max:'.Limites::NOME_MAXIMO],
             'email' => [
                 'required',
                 'email',

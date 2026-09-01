@@ -24,8 +24,8 @@ class UsuarioController extends Controller
         $usuarios = User::query()
             ->when($request->filled('busca'), fn ($q) => $q->where(
                 fn ($grupo) => $grupo
-                    ->where('name', 'ilike', '%'.$request->query('busca').'%')
-                    ->orWhere('email', 'ilike', '%'.$request->query('busca').'%')
+                    ->where('name', 'ilike', '%'.$this->termoDeBusca($request).'%')
+                    ->orWhere('email', 'ilike', '%'.$this->termoDeBusca($request).'%')
             ))
             ->when($request->filled('perfil'), fn ($q) => $q->where('role', $request->query('perfil')))
             ->when($request->filled('ativo'), fn ($q) => $q->where('ativo', $request->boolean('ativo')))

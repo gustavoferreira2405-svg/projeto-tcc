@@ -66,6 +66,26 @@ class PlanilhaCsv
             return str_replace('.', ',', $valor);
         }
 
-        return (string) $valor;
+        return self::neutralizarFormula((string) $valor);
+    }
+
+    /**
+     * Impede injecao de formula (CSV injection).
+     *
+     * Excel e LibreOffice interpretam como FORMULA qualquer celula que comece
+     * com = + - @ ou com tab/CR. Um produto cadastrado como
+     * =HYPERLINK("http://site-malicioso","clique") viraria um link ativo na
+     * planilha de quem abrisse o relatorio — e o cadastro passa por todas as
+     * validacoes, porque e so um texto.
+     *
+     * O apostrofo inicial e a convencao das planilhas para "trate como texto":
+     * ele nao aparece na celula, mas desarma a interpretacao.
+     *
+     * Chega aqui apenas texto: os ramos numericos acima ja retornaram, entao
+     * um "-5,00" legitimo nunca e prefixado.
+     */
+    private static function neutralizarFormula(string $texto): string
+    {
+        return preg_match('/^[=+\-@\t\r]/', $texto) === 1 ? "'".$texto : $texto;
     }
 }
