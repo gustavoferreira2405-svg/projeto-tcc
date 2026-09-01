@@ -13,8 +13,11 @@ import { errosDeValidacao, mensagemDeErro } from '@/api/http'
  * @param {object} opcoes.api          cliente REST (produtosApi, etc.)
  * @param {Function} opcoes.formVazio  devolve o objeto inicial do formulário
  * @param {string} opcoes.rotuloItem   nome singular, usado nas mensagens
+ * @param {Function} [opcoes.aoMudar]  chamado após salvar ou excluir com
+ *   sucesso. As telas de cadastro usam para avisar o store de cadastros que
+ *   as listas dos formulários ficaram desatualizadas.
  */
-export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {} }) {
+export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMudar = null }) {
   const itens = ref([])
   const paginacao = ref({ paginaAtual: 1, ultimaPagina: 1, total: 0 })
   const carregando = ref(false)
@@ -141,6 +144,7 @@ export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {} }) {
       }
       fecharModal()
       await carregar()
+      aoMudar?.()
       return true
     } catch (erro) {
       erros.value = errosDeValidacao(erro)
@@ -171,6 +175,7 @@ export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {} }) {
       await api.excluir(itemParaExcluir.value.id)
       itemParaExcluir.value = null
       await carregar()
+      aoMudar?.()
     } catch (erro) {
       // A API devolve 422 com a explicação quando o registro já tem histórico.
       const porCampo = Object.values(errosDeValidacao(erro))

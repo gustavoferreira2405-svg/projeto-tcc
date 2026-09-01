@@ -11,15 +11,20 @@ import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
+import { useCadastrosStore } from '@/stores/cadastros'
 import { useOpcoesStore } from '@/stores/opcoes'
 
 const auth = useAuthStore()
 const opcoes = useOpcoesStore()
+const cadastros = useCadastrosStore()
 
 const crud = useCrud({
   api: produtosApi,
   rotuloItem: 'produto',
   formVazio: () => ({ nome: '', unidade_medida: 'kg', descricao: '', ativo: true }),
+  // O formulário do lote lista os produtos ativos. Sem avisar o store, um
+  // produto criado aqui só apareceria lá depois de recarregar a página.
+  aoMudar: () => cadastros.invalidar(),
 })
 
 const colunas = [

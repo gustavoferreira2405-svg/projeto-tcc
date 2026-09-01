@@ -9,13 +9,17 @@ import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
+import { useCadastrosStore } from '@/stores/cadastros'
 
 const auth = useAuthStore()
+const cadastros = useCadastrosStore()
 
 const crud = useCrud({
   api: fornecedoresApi,
   rotuloItem: 'fornecedor',
   formVazio: () => ({ nome: '', documento: '', contato: '' }),
+  // O formulário de recebimento lista os fornecedores.
+  aoMudar: () => cadastros.invalidar(),
 })
 
 const colunas = [

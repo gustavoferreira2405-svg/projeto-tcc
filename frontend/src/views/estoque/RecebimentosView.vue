@@ -29,6 +29,9 @@ const crud = useCrud({
     data_validade: '',
     observacoes: '',
   }),
+  // O formulário do lote oferece as entregas com saldo. Uma entrega criada
+  // aqui precisa aparecer lá; uma editada pode ter mudado de saldo.
+  aoMudar: () => cadastros.invalidar(),
 })
 
 const colunas = [

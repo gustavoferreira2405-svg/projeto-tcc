@@ -173,6 +173,11 @@ async function salvar() {
       ? await lotesApi.atualizar(editandoId.value, dados)
       : await lotesApi.criar(dados)
 
+    // O consumo mudou o saldo das entregas usadas — alguma pode ter esgotado.
+    // Sem isto, o próximo lote ainda ofereceria a entrega com o saldo antigo,
+    // e o operador só descobriria ao receber o erro de validação.
+    cadastros.invalidar()
+
     router.push({ name: 'lotes.detalhe', params: { id: lote.id } })
   } catch (erro) {
     erros.value = errosDeValidacao(erro)

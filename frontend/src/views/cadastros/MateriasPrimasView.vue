@@ -12,10 +12,12 @@ import { useCrud } from '@/composables/useCrud'
 import { formatarMoeda } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
+import { useCadastrosStore } from '@/stores/cadastros'
 import { useOpcoesStore } from '@/stores/opcoes'
 
 const auth = useAuthStore()
 const opcoes = useOpcoesStore()
+const cadastros = useCadastrosStore()
 
 const crud = useCrud({
   api: materiasPrimasApi,
@@ -26,6 +28,8 @@ const crud = useCrud({
     custo_unitario_referencia: '',
     ativo: true,
   }),
+  // O formulário de recebimento lista as matérias-primas ativas.
+  aoMudar: () => cadastros.invalidar(),
 })
 
 const colunas = [

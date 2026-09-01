@@ -64,6 +64,26 @@ export const useCadastrosStore = defineStore('cadastros', () => {
     return fornecedores.value.find((f) => f.id === Number(id)) ?? null
   }
 
+  /**
+   * Marca as listas como desatualizadas.
+   *
+   * Chamado sempre que um cadastro é criado, editado, inativado ou removido —
+   * e também depois de registrar um lote, porque o consumo muda o saldo das
+   * entregas.
+   *
+   * Sem isto, o store carregava uma vez por sessão: quem cadastrasse um
+   * fornecedor novo não o encontrava no formulário de recebimento, e um
+   * produto inativado continuava aparecendo como opção. A única saída era
+   * recarregar a página inteira.
+   *
+   * Não recarrega na hora de propósito. Quem precisa das listas já chama
+   * carregar() no próprio onMounted; recarregar aqui dispararia quatro
+   * requisições que talvez ninguém use.
+   */
+  function invalidar() {
+    carregado.value = false
+  }
+
   async function carregar(forcar = false) {
     if (carregado.value && !forcar) return
     if (promessaEmAndamento) return promessaEmAndamento
@@ -110,5 +130,6 @@ export const useCadastrosStore = defineStore('cadastros', () => {
     materiaPrimaPorId,
     fornecedorPorId,
     carregar,
+    invalidar,
   }
 })
