@@ -124,9 +124,9 @@ Aqui há **dois caminhos**, e a escolha importa.
 
 ### Caminho A — restaurar o backup (recomendado para apresentar)
 
-Traz exatamente os mesmos 85 lotes, 45 recebimentos e os mesmos valores que
-aparecem na documentação (custo de matéria-prima de R$ 149.077,56, custo de
-R$ 5,0759 por kg).
+Traz exatamente os mesmos 6 lotes, 12 recebimentos e os mesmos valores que
+aparecem na documentação (custo de matéria-prima de R$ 10.867,30, custo de
+R$ 4,5015 por kg).
 
 ```bash
 psql -U postgres -c "CREATE DATABASE agroindustria_tcc WITH ENCODING 'UTF8' TEMPLATE template0;"
@@ -190,8 +190,8 @@ Rode esta lista antes de considerar o ambiente pronto:
 
 - [ ] `php -v` responde 8.3 ou superior
 - [ ] `node -v` responde 20 ou superior
-- [ ] O painel abre e mostra **85 lotes**
-- [ ] O indicador 5 mostra **R$ 149.077,56**
+- [ ] O painel abre e mostra **6 lotes**
+- [ ] O indicador 5 mostra **R$ 10.867,30**
 - [ ] O formulário de lote lista entregas com saldo
 - [ ] `php artisan test` passa 192 testes
 
