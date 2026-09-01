@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 import { fornecedoresApi, materiasPrimasApi, produtosApi } from '@/api/cadastros'
+import { recebimentosApi } from '@/api/estoque'
 
 /**
  * Listas de apoio ao formulário do lote.
@@ -14,6 +15,7 @@ export const useCadastrosStore = defineStore('cadastros', () => {
   const produtos = ref([])
   const materiasPrimas = ref([])
   const fornecedores = ref([])
+  const recebimentos = ref([])
   const carregado = ref(false)
   const carregando = ref(false)
 
@@ -30,6 +32,25 @@ export const useCadastrosStore = defineStore('cadastros', () => {
   const fornecedoresParaSelecao = computed(() =>
     fornecedores.value.map((f) => ({ valor: f.id, rotulo: f.nome })),
   )
+
+  /**
+   * Entregas que ainda tem saldo, para o formulario do lote.
+   *
+   * O operador escolhe a ENTREGA, nao a materia-prima solta: origem,
+   * fornecedor e preco vem junto, e o sistema sabe quanto ainda ha.
+   */
+  const recebimentosParaSelecao = computed(() =>
+    recebimentos.value.map((r) => ({
+      valor: r.id,
+      rotulo: `${r.materia_prima?.nome} · lote ${r.numero_lote}${
+        r.saldo !== null ? ` · saldo ${Number(r.saldo).toLocaleString('pt-BR')} ${r.materia_prima?.unidade_medida}` : ''
+      }`,
+    })),
+  )
+
+  function recebimentoPorId(id) {
+    return recebimentos.value.find((r) => r.id === Number(id)) ?? null
+  }
 
   function produtoPorId(id) {
     return produtos.value.find((p) => p.id === Number(id)) ?? null
@@ -54,11 +75,15 @@ export const useCadastrosStore = defineStore('cadastros', () => {
       produtosApi.listar(paginaCheia),
       materiasPrimasApi.listar(paginaCheia),
       fornecedoresApi.listar({ por_pagina: 100 }),
+      // Só entregas com saldo: oferecer uma entrega esgotada levaria o
+      // operador a um erro de validação que ele não teria como prever.
+      recebimentosApi.listar({ por_pagina: 100, com_saldo: 1 }),
     ])
-      .then(([resProdutos, resMaterias, resFornecedores]) => {
+      .then(([resProdutos, resMaterias, resFornecedores, resRecebimentos]) => {
         produtos.value = resProdutos.data
         materiasPrimas.value = resMaterias.data
         fornecedores.value = resFornecedores.data
+        recebimentos.value = resRecebimentos.data
         carregado.value = true
       })
       .finally(() => {
@@ -73,11 +98,14 @@ export const useCadastrosStore = defineStore('cadastros', () => {
     produtos,
     materiasPrimas,
     fornecedores,
+    recebimentos,
     carregado,
     carregando,
     produtosParaSelecao,
     materiasPrimasParaSelecao,
     fornecedoresParaSelecao,
+    recebimentosParaSelecao,
+    recebimentoPorId,
     produtoPorId,
     materiaPrimaPorId,
     fornecedorPorId,

@@ -313,3 +313,8 @@ a {
   display: block;
   font-size: 0.875rem;
 }
+
+/* Número que ultrapassou um limite (saldo negativo, por exemplo) */
+.numero--negativo {
+  color: var(--vermelho-600);
+}

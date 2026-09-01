@@ -7,7 +7,12 @@ import { lotesApi } from '@/api/lotes'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import { useDerivacao } from '@/composables/useDerivacao'
-import { formatarMoeda, formatarPercentual, formatarQuantidade } from '@/composables/useFormatacao'
+import {
+  formatarData,
+  formatarMoeda,
+  formatarPercentual,
+  formatarQuantidade,
+} from '@/composables/useFormatacao'
 import { useCadastrosStore } from '@/stores/cadastros'
 import { useOpcoesStore } from '@/stores/opcoes'
 
@@ -34,15 +39,18 @@ const salvando = ref(false)
 const carregando = ref(false)
 const codigoPrevisto = ref('')
 
+/**
+ * O operador escolhe a ENTREGA recebida, não a matéria-prima solta.
+ *
+ * Origem, procedência, fornecedor e preço vêm do recebimento — nada disso é
+ * redigitado. Antes, cada lote repetia esses dados, e dois lotes da mesma
+ * entrega podiam registrar procedências diferentes.
+ */
 function linhaMateriaPrimaVazia(principal = false) {
   return {
-    materia_prima_id: '',
-    fornecedor_id: '',
-    lote_mp: '',
-    procedencia: '',
+    recebimento_id: '',
     principal,
     quantidade_utilizada: '',
-    custo_unitario: '',
   }
 }
 
@@ -51,8 +59,22 @@ function linhaCustoVazia() {
 }
 
 // ------------------------------------------------------------- Derivação
+/**
+ * As linhas com o preço resolvido a partir da entrega escolhida.
+ *
+ * O custo unitário não está mais no formulário — ele é propriedade da compra,
+ * não do consumo. A prévia precisa dele para calcular, então busca no
+ * recebimento, exatamente como o servidor fará ao salvar.
+ */
+const linhasComPreco = computed(() =>
+  form.value.materias_primas.map((linha) => ({
+    ...linha,
+    custo_unitario: custoUnitarioDaLinha(linha),
+  })),
+)
+
 const derivados = useDerivacao(
-  computed(() => form.value.materias_primas),
+  linhasComPreco,
   computed(() => form.value.custos),
   computed(() => form.value.quantidade_produzida),
 )
@@ -70,8 +92,13 @@ const indicePrincipal = computed({
   },
 })
 
+/** A entrega escolhida em cada linha, com origem, preço e saldo. */
+function recebimentoDaLinha(linha) {
+  return cadastros.recebimentoPorId(linha.recebimento_id)
+}
+
 const materiaPrimaPrincipal = computed(
-  () => cadastros.materiaPrimaPorId(form.value.materias_primas[indicePrincipal.value]?.materia_prima_id),
+  () => recebimentoDaLinha(form.value.materias_primas[indicePrincipal.value] ?? {})?.materia_prima ?? null,
 )
 
 /** Rendimento só é comparável se produto e MP principal usam a mesma unidade. */
@@ -103,18 +130,28 @@ function removerCusto(indice) {
   form.value.custos.splice(indice, 1)
 }
 
-/** Ao escolher a matéria-prima, sugere o custo de referência cadastrado. */
-function aoEscolherMateriaPrima(linha) {
-  const materiaPrima = cadastros.materiaPrimaPorId(linha.materia_prima_id)
-  if (materiaPrima?.custo_unitario_referencia && !linha.custo_unitario) {
-    linha.custo_unitario = materiaPrima.custo_unitario_referencia
-  }
+/** O preço vem da entrega — o operador não digita custo no lote. */
+function custoUnitarioDaLinha(linha) {
+  return Number(recebimentoDaLinha(linha)?.custo_unitario) || 0
 }
 
 function custoTotalDaLinha(linha) {
-  const quantidade = Number(linha.quantidade_utilizada) || 0
-  const unitario = Number(linha.custo_unitario) || 0
-  return quantidade * unitario
+  return (Number(linha.quantidade_utilizada) || 0) * custoUnitarioDaLinha(linha)
+}
+
+/** Saldo da entrega escolhida. Null quando a quantidade recebida é desconhecida. */
+function saldoDaLinha(linha) {
+  const saldo = recebimentoDaLinha(linha)?.saldo
+  return saldo === null || saldo === undefined ? null : Number(saldo)
+}
+
+/**
+ * Avisa antes de enviar quando a quantidade lançada passa do saldo. O
+ * back-end barra de qualquer forma; o aviso aqui evita a viagem perdida.
+ */
+function excedeSaldo(linha) {
+  const saldo = saldoDaLinha(linha)
+  return saldo !== null && (Number(linha.quantidade_utilizada) || 0) > saldo
 }
 
 // -------------------------------------------------------- Código previsto
@@ -174,13 +211,9 @@ async function carregarParaEdicao() {
       data_validade: lote.data_validade ?? '',
       observacoes: lote.observacoes ?? '',
       materias_primas: lote.materias_primas.map((mp) => ({
-        materia_prima_id: mp.materia_prima_id,
-        fornecedor_id: mp.fornecedor_id ?? '',
-        lote_mp: mp.lote_mp,
-        procedencia: mp.procedencia,
+        recebimento_id: mp.recebimento_id,
         principal: mp.principal,
         quantidade_utilizada: mp.quantidade_utilizada,
-        custo_unitario: mp.custo_unitario,
       })),
       custos: lote.custos.map((c) => ({
         tipo: c.tipo,
@@ -323,67 +356,75 @@ onMounted(async () => {
                 </button>
               </div>
 
-              <div class="grade grade--2">
-                <CampoSelecao
-                  v-model="linha.materia_prima_id"
-                  rotulo="Matéria-prima"
-                  obrigatorio
-                  placeholder="Selecione"
-                  :opcoes="cadastros.materiasPrimasParaSelecao"
-                  :erro="erros[`materias_primas.${indice}.materia_prima_id`]"
-                  @update:model-value="aoEscolherMateriaPrima(linha)"
-                />
-                <CampoSelecao
-                  v-model="linha.fornecedor_id"
-                  rotulo="Fornecedor"
-                  placeholder="Não informado"
-                  :opcoes="cadastros.fornecedoresParaSelecao"
-                  :erro="erros[`materias_primas.${indice}.fornecedor_id`]"
-                />
-              </div>
+              <CampoSelecao
+                v-model="linha.recebimento_id"
+                rotulo="Lote de matéria-prima recebido"
+                obrigatorio
+                placeholder="Selecione a entrega consumida"
+                :opcoes="cadastros.recebimentosParaSelecao"
+                :erro="erros[`materias_primas.${indice}.recebimento_id`]"
+                ajuda="A origem, o fornecedor e o preço vêm da entrega — você não redigita nada disso."
+              />
 
-              <div class="grade grade--2">
-                <CampoTexto
-                  v-model="linha.lote_mp"
-                  rotulo="Lote da matéria-prima"
-                  obrigatorio
-                  :erro="erros[`materias_primas.${indice}.lote_mp`]"
-                  ajuda="Número que veio na nota ou na embalagem"
-                />
-                <CampoTexto
-                  v-model="linha.procedencia"
-                  rotulo="Procedência"
-                  obrigatorio
-                  :erro="erros[`materias_primas.${indice}.procedencia`]"
-                  ajuda="Fazenda, região ou nota fiscal de origem"
-                />
-              </div>
+              <!-- Origem resolvida a partir da entrega, só para conferência -->
+              <dl v-if="recebimentoDaLinha(linha)" class="origem">
+                <div>
+                  <dt>Procedência</dt>
+                  <dd>{{ recebimentoDaLinha(linha).procedencia }}</dd>
+                </div>
+                <div>
+                  <dt>Fornecedor</dt>
+                  <dd>{{ recebimentoDaLinha(linha).fornecedor?.nome ?? 'Não informado' }}</dd>
+                </div>
+                <div>
+                  <dt>Preço pago</dt>
+                  <dd class="numero">{{ formatarMoeda(custoUnitarioDaLinha(linha)) }}</dd>
+                </div>
+                <div v-if="recebimentoDaLinha(linha).data_validade">
+                  <dt>Validade</dt>
+                  <dd>{{ formatarData(recebimentoDaLinha(linha).data_validade) }}</dd>
+                </div>
+              </dl>
 
               <div class="grade grade--3">
                 <CampoTexto
                   v-model="linha.quantidade_utilizada"
-                  rotulo="Quantidade"
+                  rotulo="Quantidade utilizada"
                   tipo="number"
                   passo="0.0001"
                   inputmode="decimal"
                   obrigatorio
                   :erro="erros[`materias_primas.${indice}.quantidade_utilizada`]"
-                />
-                <CampoTexto
-                  v-model="linha.custo_unitario"
-                  rotulo="Custo unitário (R$)"
-                  tipo="number"
-                  passo="0.0001"
-                  inputmode="decimal"
-                  obrigatorio
-                  :erro="erros[`materias_primas.${indice}.custo_unitario`]"
+                  :ajuda="
+                    saldoDaLinha(linha) !== null
+                      ? `Saldo disponível: ${formatarQuantidade(saldoDaLinha(linha), recebimentoDaLinha(linha)?.materia_prima?.unidade_medida)}`
+                      : undefined
+                  "
                 />
                 <div class="calculado">
                   <span class="campo__rotulo">Custo desta linha</span>
                   <strong class="numero">{{ formatarMoeda(custoTotalDaLinha(linha)) }}</strong>
-                  <span class="campo__ajuda">quantidade × custo unitário</span>
+                  <span class="campo__ajuda">quantidade × preço da entrega</span>
+                </div>
+                <div v-if="saldoDaLinha(linha) !== null" class="calculado">
+                  <span class="campo__rotulo">Sobra após este lote</span>
+                  <strong class="numero" :class="{ 'numero--negativo': excedeSaldo(linha) }">
+                    {{
+                      formatarQuantidade(
+                        saldoDaLinha(linha) - (Number(linha.quantidade_utilizada) || 0),
+                        recebimentoDaLinha(linha)?.materia_prima?.unidade_medida,
+                      )
+                    }}
+                  </strong>
+                  <span class="campo__ajuda">saldo − quantidade utilizada</span>
                 </div>
               </div>
+
+              <p v-if="excedeSaldo(linha)" class="alerta alerta--atencao">
+                Esta entrega tem apenas
+                {{ formatarQuantidade(saldoDaLinha(linha), recebimentoDaLinha(linha)?.materia_prima?.unidade_medida) }}
+                em saldo. Não é possível consumir mais do que entrou.
+              </p>
             </div>
 
             <div>
@@ -593,6 +634,31 @@ onMounted(async () => {
   width: 20px;
   height: 20px;
   accent-color: var(--verde-700);
+}
+
+/* Origem resolvida a partir da entrega: leitura, nao entrada */
+.origem {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem 1rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--branco);
+  border: 1px dashed var(--cinza-300);
+  border-radius: var(--raio-sm);
+}
+
+.origem dt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--cinza-500);
+}
+
+.origem dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.875rem;
 }
 
 .calculado {

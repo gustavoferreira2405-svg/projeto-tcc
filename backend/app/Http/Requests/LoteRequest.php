@@ -4,9 +4,10 @@ namespace App\Http\Requests;
 
 use App\Enums\TipoCusto;
 use App\Models\Lote;
-use App\Models\MateriaPrima;
 use App\Models\Produto;
+use App\Models\Recebimento;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -21,9 +22,11 @@ class LoteRequest extends FormRequest
             : $this->user()->can('create', Lote::class);
     }
 
-    private function ehEdicao(): bool
+    private function loteEmEdicao(): ?Lote
     {
-        return $this->route('lote') instanceof Lote;
+        $lote = $this->route('lote');
+
+        return $lote instanceof Lote ? $lote : null;
     }
 
     /** @return array<string, mixed> */
@@ -39,13 +42,13 @@ class LoteRequest extends FormRequest
             // Um lote sem materia-prima nao teria rastreabilidade nem custo:
             // pelo menos uma linha e obrigatoria.
             'materias_primas' => ['required', 'array', 'min:1', 'max:50'],
-            'materias_primas.*.materia_prima_id' => ['required', 'integer', Rule::exists('materias_primas', 'id')],
-            'materias_primas.*.fornecedor_id' => ['nullable', 'integer', Rule::exists('fornecedores', 'id')],
-            'materias_primas.*.lote_mp' => ['required', 'string', 'max:60'],
-            'materias_primas.*.procedencia' => ['required', 'string', 'max:200'],
+            // O operador escolhe o RECEBIMENTO, nao a materia-prima solta. A
+            // origem, o fornecedor e o preco vem de la — nada disso e
+            // redigitado, o que elimina a divergencia entre lotes que usam a
+            // mesma entrega.
+            'materias_primas.*.recebimento_id' => ['required', 'integer', Rule::exists('recebimentos', 'id')],
             'materias_primas.*.principal' => ['boolean'],
             'materias_primas.*.quantidade_utilizada' => ['required', 'numeric', 'gt:0', 'max:9999999999'],
-            'materias_primas.*.custo_unitario' => ['required', 'numeric', 'min:0', 'max:9999999999'],
 
             'custos' => ['nullable', 'array', 'max:50'],
             'custos.*.tipo' => ['required', Rule::in(TipoCusto::valores())],
@@ -71,8 +74,9 @@ class LoteRequest extends FormRequest
         $validator->after(function (Validator $validator) {
             $this->validarMateriaPrimaPrincipal($validator);
             $this->validarLinhasRepetidas($validator);
+            $this->validarSaldoDisponivel($validator);
 
-            if (! $this->ehEdicao()) {
+            if ($this->loteEmEdicao() === null) {
                 $this->validarCadastrosAtivos($validator);
             }
         });
@@ -110,8 +114,8 @@ class LoteRequest extends FormRequest
     }
 
     /**
-     * A mesma materia-prima com o mesmo lote de origem duas vezes no mesmo
-     * lote e quase sempre erro de digitacao, e dobraria o consumo registrado.
+     * O mesmo recebimento duas vezes no mesmo lote e quase sempre erro de
+     * digitacao, e dobraria o consumo registrado daquela entrega.
      */
     private function validarLinhasRepetidas(Validator $validator): void
     {
@@ -124,16 +128,76 @@ class LoteRequest extends FormRequest
         $vistos = [];
 
         foreach ($linhas as $indice => $linha) {
-            $chave = ($linha['materia_prima_id'] ?? '').'|'.mb_strtolower(trim((string) ($linha['lote_mp'] ?? '')));
+            $recebimentoId = $linha['recebimento_id'] ?? null;
 
-            if (isset($vistos[$chave])) {
+            if ($recebimentoId !== null && isset($vistos[$recebimentoId])) {
                 $validator->errors()->add(
-                    "materias_primas.{$indice}.lote_mp",
-                    'Esta matéria-prima já foi lançada com este mesmo lote de origem.',
+                    "materias_primas.{$indice}.recebimento_id",
+                    'Este lote de matéria-prima já foi lançado nesta produção. Some as quantidades em uma linha só.',
                 );
             }
 
-            $vistos[$chave] = true;
+            $vistos[$recebimentoId] = true;
+        }
+    }
+
+    /**
+     * Nao se pode consumir mais do que entrou.
+     *
+     * Esta e a regra que torna o estoque real: o saldo nao e um numero mantido
+     * em paralelo que pode divergir da producao — ele restringe a producao no
+     * momento do registro.
+     *
+     * Recebimentos sem quantidade conhecida (reconstituidos do historico) nao
+     * sao verificados: sem o total recebido nao ha saldo contra o que comparar,
+     * e barrar o lancamento seria pior do que aceita-lo.
+     */
+    private function validarSaldoDisponivel(Validator $validator): void
+    {
+        $linhas = $this->input('materias_primas');
+
+        if (! is_array($linhas) || $linhas === []) {
+            return;
+        }
+
+        $loteEmEdicao = $this->loteEmEdicao();
+
+        $recebimentos = Recebimento::with('materiaPrima')
+            ->whereIn('id', array_filter(array_column($linhas, 'recebimento_id')))
+            ->withSum('consumos as total_consumido', 'quantidade_utilizada')
+            ->get()
+            ->keyBy('id');
+
+        // Numa edicao, o consumo do proprio lote sera substituido — considera-lo
+        // faria o lote competir com a sua propria versao anterior.
+        $consumoDoProprioLote = $loteEmEdicao === null
+            ? collect()
+            : $loteEmEdicao->materiasPrimas()
+                ->selectRaw('recebimento_id, sum(quantidade_utilizada) as usado')
+                ->groupBy('recebimento_id')
+                ->pluck('usado', 'recebimento_id');
+
+        foreach ($linhas as $indice => $linha) {
+            $recebimento = $recebimentos[$linha['recebimento_id'] ?? null] ?? null;
+
+            if ($recebimento === null || $recebimento->quantidade_recebida === null) {
+                continue;
+            }
+
+            $jaConsumido = (float) ($recebimento->total_consumido ?? 0)
+                - (float) ($consumoDoProprioLote[$recebimento->id] ?? 0);
+
+            $disponivel = round((float) $recebimento->quantidade_recebida - $jaConsumido, 4);
+            $solicitado = (float) ($linha['quantidade_utilizada'] ?? 0);
+
+            if ($solicitado > $disponivel) {
+                $unidade = $recebimento->materiaPrima->unidade_medida;
+                $validator->errors()->add(
+                    "materias_primas.{$indice}.quantidade_utilizada",
+                    "O lote {$recebimento->numero_lote} tem apenas {$this->numero($disponivel)} {$unidade} "
+                        ."em saldo, e você lançou {$this->numero($solicitado)} {$unidade}.",
+                );
+            }
         }
     }
 
@@ -155,20 +219,36 @@ class LoteRequest extends FormRequest
             return;
         }
 
-        $inativas = MateriaPrima::whereIn('id', array_column($linhas, 'materia_prima_id'))
-            ->where('ativo', false)
-            ->pluck('nome', 'id');
+        $inativas = $this->materiasPrimasInativasDosRecebimentos($linhas);
 
         foreach ($linhas as $indice => $linha) {
-            $nome = $inativas[$linha['materia_prima_id'] ?? null] ?? null;
+            $nome = $inativas[$linha['recebimento_id'] ?? null] ?? null;
 
             if ($nome !== null) {
                 $validator->errors()->add(
-                    "materias_primas.{$indice}.materia_prima_id",
+                    "materias_primas.{$indice}.recebimento_id",
                     "A matéria-prima {$nome} está inativa e não pode ser usada em novos lotes.",
                 );
             }
         }
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $linhas
+     * @return Collection<int, string>
+     */
+    private function materiasPrimasInativasDosRecebimentos(array $linhas): Collection
+    {
+        return Recebimento::with('materiaPrima')
+            ->whereIn('id', array_filter(array_column($linhas, 'recebimento_id')))
+            ->get()
+            ->filter(fn (Recebimento $r) => ! $r->materiaPrima->ativo)
+            ->mapWithKeys(fn (Recebimento $r) => [$r->id => $r->materiaPrima->nome]);
+    }
+
+    private function numero(float $valor): string
+    {
+        return rtrim(rtrim(number_format($valor, 4, ',', '.'), '0'), ',');
     }
 
     /** @return array<string, string> */
@@ -180,8 +260,8 @@ class LoteRequest extends FormRequest
             'quantidade_produzida.gt' => 'A quantidade produzida deve ser maior que zero.',
             'data_fabricacao.before_or_equal' => 'A data de fabricação não pode estar no futuro.',
             'data_validade.after_or_equal' => 'A data de validade não pode ser anterior à data de fabricação.',
+            'materias_primas.*.recebimento_id.required' => 'Escolha o lote de matéria-prima consumido.',
             'materias_primas.*.quantidade_utilizada.gt' => 'A quantidade utilizada deve ser maior que zero.',
-            'materias_primas.*.custo_unitario.min' => 'O custo unitário não pode ser negativo.',
             'custos.*.valor.min' => 'O valor do custo não pode ser negativo.',
             'custos.*.tipo.in' => 'Escolha um tipo de custo da lista.',
         ];
@@ -191,12 +271,8 @@ class LoteRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'materias_primas.*.materia_prima_id' => 'matéria-prima',
-            'materias_primas.*.fornecedor_id' => 'fornecedor',
-            'materias_primas.*.lote_mp' => 'lote da matéria-prima',
-            'materias_primas.*.procedencia' => 'procedência',
+            'materias_primas.*.recebimento_id' => 'lote de matéria-prima',
             'materias_primas.*.quantidade_utilizada' => 'quantidade utilizada',
-            'materias_primas.*.custo_unitario' => 'custo unitário',
             'custos.*.tipo' => 'tipo de custo',
             'custos.*.descricao' => 'descrição do custo',
             'custos.*.valor' => 'valor do custo',

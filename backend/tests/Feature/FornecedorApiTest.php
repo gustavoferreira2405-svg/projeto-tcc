@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Fornecedor;
-use App\Models\LoteMateriaPrima;
+use App\Models\Recebimento;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -109,13 +109,17 @@ class FornecedorApiTest extends TestCase
     }
 
     /**
-     * O fornecedor vinculado a um lote e a prova documental da procedencia
-     * daquela materia-prima. Excluir apagaria a origem registrada.
+     * O fornecedor vinculado a um recebimento e a prova documental da
+     * procedencia daquela materia-prima. Excluir apagaria a origem registrada.
+     *
+     * O vinculo mudou de lugar: antes ficava em cada linha de consumo, agora
+     * fica no recebimento — e a entrega que tem fornecedor, nao cada uso da
+     * materia-prima na producao.
      */
-    public function test_fornecedor_vinculado_a_lote_nao_pode_ser_excluido(): void
+    public function test_fornecedor_vinculado_a_recebimento_nao_pode_ser_excluido(): void
     {
         $fornecedor = Fornecedor::factory()->create();
-        LoteMateriaPrima::factory()->create(['fornecedor_id' => $fornecedor->id]);
+        Recebimento::factory()->create(['fornecedor_id' => $fornecedor->id]);
 
         $this->actingAs($this->gestor(), 'sanctum')
             ->deleteJson("/api/fornecedores/{$fornecedor->id}")

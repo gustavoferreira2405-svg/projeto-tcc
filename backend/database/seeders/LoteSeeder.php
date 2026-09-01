@@ -7,18 +7,23 @@ use App\Models\Fornecedor;
 use App\Models\Lote;
 use App\Models\MateriaPrima;
 use App\Models\Produto;
+use App\Models\Recebimento;
 use App\Models\User;
 use App\Services\CodigoLoteService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Gera um historico produtivo realista de 8 meses.
  *
- * Cada lote e criado como o sistema o criaria: um unico registro com suas
- * materias-primas e custos. Nenhum indicador e gravado — todos serao
- * derivados destes dados.
+ * Trabalha em duas passagens porque a ordem importa: primeiro calcula quanto
+ * cada lote vai consumir, depois cria os recebimentos com quantidade suficiente
+ * para cobrir esse consumo, e so entao grava os lotes. Fazer o contrario
+ * produziria saldo negativo — consumo maior do que a entrega registrada.
+ *
+ * Nenhum indicador e gravado: todos serao derivados destes dados.
  */
 class LoteSeeder extends Seeder
 {
@@ -34,6 +39,27 @@ class LoteSeeder extends Seeder
 
     private const CIDADES = ['Barras/PI', 'Uniao/PI', 'Teresina/PI', 'Altos/PI'];
 
+    /**
+     * Insumos duraveis: a sobra atravessa os meses e vira estoque.
+     *
+     * O acido citrico fica proposital logo abaixo do minimo cadastrado, para
+     * que a tela de alertas tenha um caso real na demonstracao.
+     */
+    private const FOLGA_DE_INSUMOS = [
+        'Acido citrico' => 1.02,
+        'Embalagem plastica 1kg' => 1.20,
+    ];
+
+    /**
+     * Fruta in natura nao estoca: o que chega e processado no mes.
+     *
+     * Deixar sobra de fruta atravessando os meses produziria o absurdo de 400 kg
+     * de manga de fevereiro ainda em estoque em setembro, vencida ha 200 dias.
+     * Por isso a entrega do mes cobre exatamente o consumo do mes — exceto a do
+     * mes corrente, que ainda esta na camara fria e por isso tem sobra.
+     */
+    private const FOLGA_DA_FRUTA_NO_MES_CORRENTE = 1.15;
+
     public function run(): void
     {
         mt_srand(20260828); // historico reproduzivel entre execucoes
@@ -48,19 +74,38 @@ class LoteSeeder extends Seeder
         ])->get();
         $fornecedorInsumos = Fornecedor::where('nome', 'Distribuidora Insumos Norte')->firstOrFail();
 
-        $acidoCitrico = $materiasPrimas['Acido citrico'];
-        $embalagem = $materiasPrimas['Embalagem plastica 1kg'];
-        $codigos = new CodigoLoteService;
+        // 1a passagem: planeja os lotes sem gravar nada.
+        $planejados = $this->planejarLotes($produtos, CarbonImmutable::today());
 
-        $hoje = CarbonImmutable::today();
+        // 2a passagem: cria os recebimentos que cobrem o consumo planejado.
+        $recebimentos = $this->criarRecebimentos(
+            $planejados,
+            $materiasPrimas,
+            $fornecedoresFruta,
+            $fornecedorInsumos,
+            $registrantes->first(),
+        );
+
+        // 3a passagem: grava os lotes consumindo dos recebimentos.
+        foreach ($planejados as $plano) {
+            $this->criarLote($plano, $recebimentos, $produtos, $registrantes->random());
+        }
+    }
+
+    /**
+     * Calcula quantidade produzida e consumo de cada lote, sem tocar no banco.
+     *
+     * @param  Collection<string, Produto>  $produtos
+     * @return array<int, array<string, mixed>>
+     */
+    private function planejarLotes($produtos, CarbonImmutable $hoje): array
+    {
+        $planejados = [];
 
         for ($mesAtras = self::MESES_DE_HISTORICO - 1; $mesAtras >= 0; $mesAtras--) {
             $mes = $hoje->subMonths($mesAtras)->startOfMonth();
 
             foreach (self::PERFIS as $nomeProduto => $perfil) {
-                $produto = $produtos[$nomeProduto];
-                $materiaPrima = $materiasPrimas[$perfil['mp']];
-
                 for ($i = 0; $i < $perfil['lotes_mes']; $i++) {
                     $dataFabricacao = $mes->setDay(min($mes->daysInMonth, mt_rand(1, 28)));
 
@@ -68,59 +113,99 @@ class LoteSeeder extends Seeder
                         continue;
                     }
 
-                    $this->criarLote(
-                        $codigos,
-                        $produto,
-                        $materiaPrima,
-                        $acidoCitrico,
-                        $embalagem,
-                        $fornecedoresFruta->random(),
-                        $fornecedorInsumos,
-                        $registrantes->random(),
-                        $dataFabricacao,
-                        $perfil['rendimento'],
-                    );
+                    $quantidadeFruta = round(mt_rand(2000, 9000) / 10, 4);
+                    $rendimento = $perfil['rendimento'] + (mt_rand(-50, 50) / 1000);
+                    $quantidadeProduzida = round($quantidadeFruta * $rendimento, 4);
+
+                    $planejados[] = [
+                        'produto' => $nomeProduto,
+                        'unidade_medida' => $produtos[$nomeProduto]->unidade_medida,
+                        'data_fabricacao' => $dataFabricacao,
+                        'competencia' => $mes->format('Ym'),
+                        'quantidade_produzida' => $quantidadeProduzida,
+                        'consumos' => [
+                            $perfil['mp'] => $quantidadeFruta,
+                            'Acido citrico' => round($quantidadeProduzida * 0.001, 4),
+                            'Embalagem plastica 1kg' => (float) ceil($quantidadeProduzida),
+                        ],
+                    ];
                 }
             }
         }
+
+        return $planejados;
     }
 
-    private function criarLote(
-        CodigoLoteService $codigos,
-        Produto $produto,
-        MateriaPrima $materiaPrima,
-        MateriaPrima $acidoCitrico,
-        MateriaPrima $embalagem,
-        Fornecedor $fornecedorFruta,
+    /**
+     * Cria um recebimento por (materia-prima, mes), com quantidade suficiente
+     * para o consumo planejado mais uma folga que vira saldo em estoque.
+     *
+     * @param  array<int, array<string, mixed>>  $planejados
+     * @return array<string, Recebimento> chaveado por "materia-prima|competencia"
+     */
+    private function criarRecebimentos(
+        array $planejados,
+        $materiasPrimas,
+        $fornecedoresFruta,
         Fornecedor $fornecedorInsumos,
         User $registrante,
-        CarbonImmutable $dataFabricacao,
-        float $rendimentoBase,
-    ): void {
-        DB::transaction(function () use (
-            $codigos,
-            $produto,
-            $materiaPrima,
-            $acidoCitrico,
-            $embalagem,
-            $fornecedorFruta,
-            $fornecedorInsumos,
-            $registrante,
-            $dataFabricacao,
-            $rendimentoBase
-        ) {
-            // Fruta recebida e rendimento real do dia (variacao de +/- 5 p.p.)
-            $quantidadeFruta = round(mt_rand(2000, 9000) / 10, 4);
-            $rendimento = $rendimentoBase + (mt_rand(-50, 50) / 1000);
-            $quantidadeProduzida = round($quantidadeFruta * $rendimento, 4);
+    ): array {
+        $consumoPorLote = [];
 
-            // Preco pago varia +/- 15% em torno da referencia (sazonalidade)
-            $precoFruta = round((float) $materiaPrima->custo_unitario_referencia * (mt_rand(85, 115) / 100), 4);
+        foreach ($planejados as $plano) {
+            foreach ($plano['consumos'] as $nomeMp => $quantidade) {
+                $chave = $nomeMp.'|'.$plano['competencia'];
+                $consumoPorLote[$chave] ??= ['nome' => $nomeMp, 'competencia' => $plano['competencia'], 'total' => 0];
+                $consumoPorLote[$chave]['total'] += $quantidade;
+            }
+        }
+
+        $recebimentos = [];
+
+        foreach ($consumoPorLote as $chave => $consumo) {
+            $materiaPrima = $materiasPrimas[$consumo['nome']];
+            $ehInsumo = in_array($consumo['nome'], ['Acido citrico', 'Embalagem plastica 1kg'], true);
+            $fornecedor = $ehInsumo ? $fornecedorInsumos : $fornecedoresFruta->random();
+
+            $mes = CarbonImmutable::createFromFormat('Ym', $consumo['competencia'])->startOfMonth();
+            $folga = $this->folgaDeEstoque($consumo['nome'], $mes);
+
+            $recebimentos[$chave] = Recebimento::create([
+                'materia_prima_id' => $materiaPrima->id,
+                'numero_lote' => $this->numeroDoLote($consumo['nome'], $mes),
+                'fornecedor_id' => $fornecedor->id,
+                'procedencia' => $ehInsumo
+                    ? 'Distribuidora Insumos Norte - Teresina/PI'
+                    : $fornecedor->nome.' - '.self::CIDADES[array_rand(self::CIDADES)],
+                'quantidade_recebida' => round($consumo['total'] * $folga, 4),
+                'custo_unitario' => $ehInsumo
+                    ? (float) $materiaPrima->custo_unitario_referencia
+                    // Fruta: o preco pago varia +/- 15% com a sazonalidade.
+                    : round((float) $materiaPrima->custo_unitario_referencia * (mt_rand(85, 115) / 100), 4),
+                'data_recebimento' => $mes->setDay(1),
+                'data_validade' => $this->validadeDoInsumo($consumo['nome'], $mes),
+                'user_id' => $registrante->id,
+            ]);
+        }
+
+        return $recebimentos;
+    }
+
+    /**
+     * @param  array<string, mixed>  $plano
+     * @param  array<string, Recebimento>  $recebimentos
+     * @param  Collection<string, Produto>  $produtos
+     */
+    private function criarLote(array $plano, array $recebimentos, $produtos, User $registrante): void
+    {
+        DB::transaction(function () use ($plano, $recebimentos, $produtos, $registrante) {
+            $produto = $produtos[$plano['produto']];
+            $dataFabricacao = $plano['data_fabricacao'];
 
             $lote = Lote::create([
-                'codigo_lote' => $codigos->gerar($produto, $dataFabricacao),
+                'codigo_lote' => (new CodigoLoteService)->gerar($produto, $dataFabricacao),
                 'produto_id' => $produto->id,
-                'quantidade_produzida' => $quantidadeProduzida,
+                'quantidade_produzida' => $plano['quantidade_produzida'],
                 'unidade_medida' => $produto->unidade_medida,
                 'data_fabricacao' => $dataFabricacao,
                 'data_validade' => $dataFabricacao->addMonths(12),
@@ -130,47 +215,43 @@ class LoteSeeder extends Seeder
                 'updated_at' => $dataFabricacao->setTime(mt_rand(7, 16), mt_rand(0, 59)),
             ]);
 
-            // MP principal: base do rendimento e do desperdicio
-            $this->adicionarMateriaPrima($lote, $materiaPrima, $fornecedorFruta, [
-                'lote_mp' => $this->numeroLoteMp($materiaPrima, $dataFabricacao),
-                'procedencia' => $fornecedorFruta->nome.' - '.self::CIDADES[array_rand(self::CIDADES)],
-                'principal' => true,
-                'quantidade_utilizada' => $quantidadeFruta,
-                'custo_unitario' => $precoFruta,
-            ]);
+            $primeira = true;
 
-            // Insumos secundarios: entram no custo, nao no rendimento
-            $this->adicionarMateriaPrima($lote, $acidoCitrico, $fornecedorInsumos, [
-                'lote_mp' => 'AC-'.$dataFabricacao->format('Ym').'-'.str_pad((string) mt_rand(1, 99), 2, '0', STR_PAD_LEFT),
-                'procedencia' => 'Distribuidora Insumos Norte - Teresina/PI',
-                'principal' => false,
-                'quantidade_utilizada' => round($quantidadeProduzida * 0.001, 4),
-                'custo_unitario' => (float) $acidoCitrico->custo_unitario_referencia,
-            ]);
+            foreach ($plano['consumos'] as $nomeMp => $quantidade) {
+                $recebimento = $recebimentos[$nomeMp.'|'.$plano['competencia']];
+                $custoUnitario = (float) $recebimento->custo_unitario;
 
-            $this->adicionarMateriaPrima($lote, $embalagem, $fornecedorInsumos, [
-                'lote_mp' => 'EMB-'.$dataFabricacao->format('Ym'),
-                'procedencia' => 'Distribuidora Insumos Norte - Teresina/PI',
-                'principal' => false,
-                'quantidade_utilizada' => ceil($quantidadeProduzida),
-                'custo_unitario' => (float) $embalagem->custo_unitario_referencia,
-            ]);
+                $lote->materiasPrimas()->create([
+                    'recebimento_id' => $recebimento->id,
+                    'materia_prima_id' => $recebimento->materia_prima_id,
+                    // A fruta vem primeiro no plano e e a base do rendimento.
+                    'principal' => $primeira,
+                    'quantidade_utilizada' => $quantidade,
+                    'custo_unitario' => $custoUnitario,
+                    // Derivado, nunca digitado — mesma regra do LoteService.
+                    'custo_total' => round($quantidade * $custoUnitario, 2),
+                ]);
+
+                $primeira = false;
+            }
+
+            $produzido = $plano['quantidade_produzida'];
 
             $lote->custos()->createMany([
                 [
                     'tipo' => 'mao_de_obra',
                     'descricao' => 'Equipe de processamento e envase',
-                    'valor' => round($quantidadeProduzida * (mt_rand(30, 42) / 100), 2),
+                    'valor' => round($produzido * (mt_rand(30, 42) / 100), 2),
                 ],
                 [
                     'tipo' => 'indireto',
                     'descricao' => 'Energia eletrica e camara fria',
-                    'valor' => round($quantidadeProduzida * (mt_rand(8, 16) / 100), 2),
+                    'valor' => round($produzido * (mt_rand(8, 16) / 100), 2),
                 ],
                 [
                     'tipo' => 'indireto',
                     'descricao' => 'Agua tratada e higienizacao',
-                    'valor' => round($quantidadeProduzida * (mt_rand(3, 7) / 100), 2),
+                    'valor' => round($produzido * (mt_rand(3, 7) / 100), 2),
                 ],
             ]);
 
@@ -184,23 +265,47 @@ class LoteSeeder extends Seeder
         });
     }
 
-    /** @param  array<string, mixed>  $dados */
-    private function adicionarMateriaPrima(Lote $lote, MateriaPrima $materiaPrima, Fornecedor $fornecedor, array $dados): void
+    /**
+     * Quanto a entrega excede o consumo do mes.
+     *
+     * Insumos duraveis acumulam sobra; fruta so sobra no mes corrente, porque
+     * a dos meses anteriores ja foi processada ou descartada.
+     */
+    private function folgaDeEstoque(string $nomeMateriaPrima, CarbonImmutable $mes): float
     {
-        $lote->materiasPrimas()->create([
-            ...$dados,
-            'materia_prima_id' => $materiaPrima->id,
-            'fornecedor_id' => $fornecedor->id,
-            // Derivado, nunca digitado — mesma regra aplicada pelo LoteService.
-            'custo_total' => round($dados['quantidade_utilizada'] * $dados['custo_unitario'], 2),
-        ]);
+        if (isset(self::FOLGA_DE_INSUMOS[$nomeMateriaPrima])) {
+            return self::FOLGA_DE_INSUMOS[$nomeMateriaPrima];
+        }
+
+        return $mes->isSameMonth(CarbonImmutable::today())
+            ? self::FOLGA_DA_FRUTA_NO_MES_CORRENTE
+            : 1.0;
     }
 
-    private function numeroLoteMp(MateriaPrima $materiaPrima, CarbonImmutable $data): string
+    private function numeroDoLote(string $nomeMateriaPrima, CarbonImmutable $mes): string
     {
-        $sigla = strtoupper(substr($materiaPrima->nome, 0, 2));
-        $sequencial = str_pad((string) mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+        $sigla = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $nomeMateriaPrima) ?: 'MP', 0, 2));
 
-        return $sigla.'-'.$data->format('Y').'-'.$sequencial;
+        return $sigla.'-'.$mes->format('Ym').'-'.str_pad((string) mt_rand(1, 999), 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Fruta in natura nao recebe validade longa; os insumos recebem. O lote de
+     * embalagem do mes corrente vence em 20 dias, para que o alerta de validade
+     * tenha um caso real na demonstracao.
+     */
+    private function validadeDoInsumo(string $nomeMateriaPrima, CarbonImmutable $mes): ?string
+    {
+        if ($nomeMateriaPrima === 'Acido citrico') {
+            return $mes->addMonths(18)->toDateString();
+        }
+
+        if ($nomeMateriaPrima === 'Embalagem plastica 1kg') {
+            return $mes->isSameMonth(CarbonImmutable::today())
+                ? CarbonImmutable::today()->addDays(20)->toDateString()
+                : $mes->addMonths(24)->toDateString();
+        }
+
+        return $mes->addDays(mt_rand(10, 25))->toDateString();
     }
 }

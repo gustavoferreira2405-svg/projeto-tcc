@@ -1,0 +1,374 @@
+<script setup>
+import { computed, onMounted } from 'vue'
+
+import { recebimentosApi } from '@/api/estoque'
+import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ModalDialogo from '@/components/ui/ModalDialogo.vue'
+import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
+import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
+import { useCrud } from '@/composables/useCrud'
+import { formatarData, formatarMoeda, formatarQuantidade } from '@/composables/useFormatacao'
+import { useCadastrosStore } from '@/stores/cadastros'
+
+const cadastros = useCadastrosStore()
+
+const crud = useCrud({
+  api: recebimentosApi,
+  rotuloItem: 'recebimento',
+  filtrosIniciais: { materia_prima_id: '', fornecedor_id: '' },
+  formVazio: () => ({
+    materia_prima_id: '',
+    numero_lote: '',
+    fornecedor_id: '',
+    procedencia: '',
+    quantidade_recebida: '',
+    custo_unitario: '',
+    data_recebimento: new Date().toISOString().slice(0, 10),
+    data_validade: '',
+    observacoes: '',
+  }),
+})
+
+const colunas = [
+  { chave: 'numero_lote', rotulo: 'Lote' },
+  { chave: 'materia_prima', rotulo: 'Matéria-prima' },
+  { chave: 'fornecedor', rotulo: 'Fornecedor' },
+  { chave: 'data_recebimento', rotulo: 'Recebido em' },
+  { chave: 'quantidade_recebida', rotulo: 'Recebido', alinhamento: 'direita' },
+  { chave: 'saldo', rotulo: 'Saldo', alinhamento: 'direita' },
+  { chave: 'data_validade', rotulo: 'Validade' },
+]
+
+const materiasPrimas = computed(() => [
+  { valor: '', rotulo: 'Todas' },
+  ...cadastros.materiasPrimasParaSelecao,
+])
+
+const fornecedores = computed(() => [
+  { valor: '', rotulo: 'Todos' },
+  ...cadastros.fornecedoresParaSelecao,
+])
+
+/** A matéria-prima escolhida no formulário, para exibir a unidade certa. */
+const unidadeDoFormulario = computed(
+  () => cadastros.materiaPrimaPorId(crud.form.materia_prima_id)?.unidade_medida ?? '',
+)
+
+function diasParaVencer(recebimento) {
+  if (!recebimento.data_validade) return null
+  const hoje = new Date()
+  hoje.setHours(0, 0, 0, 0)
+  const validade = new Date(...recebimento.data_validade.split('-').map((p, i) => (i === 1 ? Number(p) - 1 : Number(p))))
+  return Math.round((validade - hoje) / 86400000)
+}
+
+onMounted(() => {
+  cadastros.carregar()
+  crud.carregar()
+})
+</script>
+
+<template>
+  <section class="pilha pilha--md">
+    <header class="cabecalho">
+      <div class="pilha">
+        <h1>Recebimentos de matéria-prima</h1>
+        <p class="texto-secundario">
+          O primeiro dos dois registros operacionais do sistema. Comprar matéria-prima é um evento
+          anterior e externo à produção, então não pode ser derivado dela — sem este registro o
+          saldo de estoque não teria de onde partir.
+        </p>
+      </div>
+      <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+        Registrar recebimento
+      </button>
+    </header>
+
+    <div class="cartao">
+      <div class="cartao__corpo pilha pilha--sm">
+        <div class="filtros">
+          <CampoTexto
+            v-model="crud.filtros.busca"
+            rotulo="Buscar"
+            tipo="search"
+            ajuda="Número do lote ou procedência"
+          />
+          <CampoSelecao
+            v-model="crud.filtros.materia_prima_id"
+            rotulo="Matéria-prima"
+            :opcoes="materiasPrimas"
+          />
+          <CampoSelecao
+            v-model="crud.filtros.fornecedor_id"
+            rotulo="Fornecedor"
+            :opcoes="fornecedores"
+          />
+        </div>
+
+        <TabelaCadastro
+          :colunas="colunas"
+          :linhas="crud.itens"
+          :carregando="crud.carregando"
+          :erro="crud.erroLista"
+          tem-acoes
+          :mensagem-vazia="
+            crud.temFiltro
+              ? 'Nenhum recebimento para os filtros aplicados.'
+              : 'Nenhum recebimento registrado ainda.'
+          "
+        >
+          <template #celula-numero_lote="{ linha }">
+            <strong class="numero">{{ linha.numero_lote }}</strong>
+          </template>
+
+          <template #celula-materia_prima="{ linha }">
+            {{ linha.materia_prima?.nome ?? '—' }}
+          </template>
+
+          <template #celula-fornecedor="{ linha }">
+            {{ linha.fornecedor?.nome ?? '—' }}
+          </template>
+
+          <template #celula-data_recebimento="{ linha }">
+            {{ formatarData(linha.data_recebimento) }}
+          </template>
+
+          <template #celula-quantidade_recebida="{ linha }">
+            <span class="numero">
+              {{ formatarQuantidade(linha.quantidade_recebida, linha.materia_prima?.unidade_medida) }}
+            </span>
+          </template>
+
+          <template #celula-saldo="{ linha }">
+            <strong class="numero" :class="{ 'numero--zerado': Number(linha.saldo) === 0 }">
+              {{ formatarQuantidade(linha.saldo, linha.materia_prima?.unidade_medida) }}
+            </strong>
+            <span v-if="linha.quantidade_recebida === null" class="campo__ajuda"> desconhecido </span>
+          </template>
+
+          <template #celula-data_validade="{ linha }">
+            {{ formatarData(linha.data_validade) }}
+            <span
+              v-if="diasParaVencer(linha) !== null && diasParaVencer(linha) <= 30 && Number(linha.saldo) > 0"
+              class="etiqueta etiqueta--alerta"
+            >
+              {{ diasParaVencer(linha) < 0 ? 'vencido' : `${diasParaVencer(linha)}d` }}
+            </span>
+          </template>
+
+          <template #acoes="{ linha }">
+            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
+            <button
+              v-if="!linha.total_lotes_atendidos"
+              class="botao-link botao-link--perigo"
+              type="button"
+              @click="crud.pedirExclusao(linha)"
+            >
+              Excluir
+            </button>
+          </template>
+        </TabelaCadastro>
+
+        <PaginacaoSimples
+          v-model="crud.filtros.pagina"
+          :ultima-pagina="crud.paginacao.ultimaPagina"
+          :total="crud.paginacao.total"
+        />
+      </div>
+    </div>
+
+    <!-- Formulário -->
+    <ModalDialogo
+      :aberto="crud.modalAberto"
+      :titulo="crud.tituloForm"
+      largura-maxima="620px"
+      @fechar="crud.fecharModal()"
+    >
+      <form id="form-recebimento" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
+        <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
+
+        <div class="grade">
+          <CampoSelecao
+            v-model="crud.form.materia_prima_id"
+            rotulo="Matéria-prima"
+            obrigatorio
+            placeholder="Selecione"
+            :opcoes="cadastros.materiasPrimasParaSelecao"
+            :erro="crud.erros.materia_prima_id"
+          />
+          <CampoTexto
+            v-model="crud.form.numero_lote"
+            rotulo="Número do lote"
+            obrigatorio
+            :erro="crud.erros.numero_lote"
+            ajuda="O que veio na nota ou na embalagem do fornecedor"
+          />
+        </div>
+
+        <div class="grade">
+          <CampoSelecao
+            v-model="crud.form.fornecedor_id"
+            rotulo="Fornecedor"
+            placeholder="Não informado"
+            :opcoes="cadastros.fornecedoresParaSelecao"
+            :erro="crud.erros.fornecedor_id"
+          />
+          <CampoTexto
+            v-model="crud.form.procedencia"
+            rotulo="Procedência"
+            obrigatorio
+            :erro="crud.erros.procedencia"
+            ajuda="Fazenda, região ou nota fiscal de origem"
+          />
+        </div>
+
+        <div class="grade">
+          <CampoTexto
+            v-model="crud.form.quantidade_recebida"
+            :rotulo="`Quantidade recebida${unidadeDoFormulario ? ` (${unidadeDoFormulario})` : ''}`"
+            tipo="number"
+            passo="0.0001"
+            inputmode="decimal"
+            :erro="crud.erros.quantidade_recebida"
+            ajuda="Opcional. Sem ela o saldo desta entrega fica indisponível."
+          />
+          <CampoTexto
+            v-model="crud.form.custo_unitario"
+            rotulo="Preço pago por unidade (R$)"
+            tipo="number"
+            passo="0.0001"
+            inputmode="decimal"
+            obrigatorio
+            :erro="crud.erros.custo_unitario"
+            ajuda="É este preço que entra no custo dos lotes que usarem esta entrega."
+          />
+        </div>
+
+        <div class="grade">
+          <CampoTexto
+            v-model="crud.form.data_recebimento"
+            rotulo="Data do recebimento"
+            tipo="date"
+            :erro="crud.erros.data_recebimento"
+          />
+          <CampoTexto
+            v-model="crud.form.data_validade"
+            rotulo="Validade"
+            tipo="date"
+            :erro="crud.erros.data_validade"
+            ajuda="Opcional. Habilita o alerta de vencimento."
+          />
+        </div>
+
+        <CampoTexto
+          v-model="crud.form.observacoes"
+          rotulo="Observações"
+          multilinha
+          :erro="crud.erros.observacoes"
+        />
+      </form>
+
+      <template #acoes>
+        <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
+          Cancelar
+        </button>
+        <button
+          class="botao botao--primario"
+          type="submit"
+          form="form-recebimento"
+          :disabled="crud.salvando"
+        >
+          {{ crud.salvando ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </template>
+    </ModalDialogo>
+
+    <!-- Exclusão -->
+    <ModalDialogo
+      :aberto="Boolean(crud.itemParaExcluir)"
+      titulo="Excluir recebimento"
+      largura-maxima="460px"
+      @fechar="crud.cancelarExclusao()"
+    >
+      <div class="pilha pilha--sm">
+        <p v-if="crud.erroExclusao" class="alerta alerta--erro" role="alert">
+          {{ crud.erroExclusao }}
+        </p>
+        <p>
+          Excluir a entrega <strong class="numero">{{ crud.itemParaExcluir?.numero_lote }}</strong
+          >?
+        </p>
+        <p class="alerta alerta--info">
+          Só é possível excluir entregas que ainda não foram usadas na produção. Uma entrega já
+          consumida é a origem registrada daquela matéria-prima — apagá-la romperia a
+          rastreabilidade.
+        </p>
+      </div>
+
+      <template #acoes>
+        <button class="botao botao--secundario" type="button" @click="crud.cancelarExclusao()">
+          Cancelar
+        </button>
+        <button
+          class="botao botao--perigo"
+          type="button"
+          :disabled="crud.excluindo"
+          @click="crud.confirmarExclusao()"
+        >
+          {{ crud.excluindo ? 'Excluindo…' : 'Excluir' }}
+        </button>
+      </template>
+    </ModalDialogo>
+  </section>
+</template>
+
+<style scoped>
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.cabecalho .pilha {
+  max-width: 68ch;
+}
+
+.filtros,
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.filtros {
+  padding-bottom: 0.5rem;
+}
+
+.numero--zerado {
+  color: var(--cinza-500);
+}
+
+.etiqueta {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.etiqueta--alerta {
+  background: var(--laranja-100);
+  color: #7a3c06;
+  border: 1px solid #f5c98a;
+}
+
+@media (max-width: 720px) {
+  .cabecalho .botao {
+    width: 100%;
+  }
+}
+</style>

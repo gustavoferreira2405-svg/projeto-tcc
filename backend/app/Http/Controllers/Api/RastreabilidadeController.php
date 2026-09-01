@@ -5,12 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\LoteMateriaPrimaResource;
 use App\Models\Lote;
-use App\Models\MateriaPrima;
+use App\Models\Recebimento;
 use App\Services\RastreabilidadeService;
 use App\Support\Decimal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Modulo derivado, 100% de leitura.
@@ -69,20 +70,45 @@ class RastreabilidadeController extends Controller
         $this->authorize('viewAny', Lote::class);
 
         $dados = $request->validate([
-            'materia_prima_id' => ['required', 'integer', 'exists:materias_primas,id'],
-            'lote_mp' => ['required', 'string', 'max:60'],
+            // Atalho direto quando a origem ja e conhecida pelo id.
+            'recebimento_id' => ['nullable', 'integer', 'exists:recebimentos,id'],
+            // Caminho do gestor: o numero impresso na embalagem do fornecedor.
+            'materia_prima_id' => ['nullable', 'integer', 'exists:materias_primas,id'],
+            'lote_mp' => ['nullable', 'string', 'max:60'],
         ]);
 
-        $materiaPrima = MateriaPrima::findOrFail($dados['materia_prima_id']);
-        $percurso = $this->rastreabilidade->jusante($materiaPrima, $dados['lote_mp']);
+        $recebimento = $this->resolverRecebimento($dados);
+        $percurso = $this->rastreabilidade->jusante($recebimento);
 
         $percurso['resumo'] = [
             'lotes_afetados' => $percurso['resumo']['lotes_afetados'],
+            'quantidade_recebida' => Decimal::quantidade($percurso['resumo']['quantidade_recebida']),
             'quantidade_total_consumida' => Decimal::quantidade($percurso['resumo']['quantidade_total_consumida']),
+            'saldo_em_estoque' => Decimal::quantidade($percurso['resumo']['saldo_em_estoque']),
             'volume_total_produzido' => Decimal::quantidade($percurso['resumo']['volume_total_produzido']),
         ];
 
         return response()->json(['data' => $percurso]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $dados
+     */
+    private function resolverRecebimento(array $dados): Recebimento
+    {
+        if (filled($dados['recebimento_id'] ?? null)) {
+            return Recebimento::findOrFail($dados['recebimento_id']);
+        }
+
+        if (blank($dados['materia_prima_id'] ?? null) || blank($dados['lote_mp'] ?? null)) {
+            throw ValidationException::withMessages([
+                'lote_mp' => 'Informe o recebimento, ou a matéria-prima junto com o número do lote.',
+            ]);
+        }
+
+        return Recebimento::where('materia_prima_id', $dados['materia_prima_id'])
+            ->where('numero_lote', $dados['lote_mp'])
+            ->firstOrFail();
     }
 
     /**

@@ -7,6 +7,7 @@ use App\Models\Lote;
 use App\Models\LoteMateriaPrima;
 use App\Models\MateriaPrima;
 use App\Models\Produto;
+use App\Models\Recebimento;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -33,6 +34,32 @@ class RastreabilidadeApiTest extends TestCase
         $this->distribuidora = Fornecedor::factory()->create(['nome' => 'Distribuidora Insumos Norte']);
     }
 
+    /**
+     * O recebimento de um lote de origem, criado uma vez so.
+     *
+     * Antes cada linha de consumo repetia numero, procedencia e fornecedor;
+     * agora a origem e uma entidade, e varios lotes de producao apontam para
+     * o mesmo registro.
+     */
+    private function recebimento(
+        MateriaPrima $materiaPrima,
+        string $numeroLote,
+        Fornecedor $fornecedor,
+        string $procedencia,
+    ): Recebimento {
+        return Recebimento::firstOrCreate(
+            ['materia_prima_id' => $materiaPrima->id, 'numero_lote' => $numeroLote],
+            [
+                'fornecedor_id' => $fornecedor->id,
+                'procedencia' => $procedencia,
+                'quantidade_recebida' => 100000,
+                'custo_unitario' => 2.85,
+                'data_recebimento' => now()->subMonth()->toDateString(),
+                'user_id' => User::factory()->create()->id,
+            ],
+        );
+    }
+
     /** Cria um lote com uma fruta principal e, opcionalmente, uma embalagem. */
     private function loteCom(string $codigo, string $loteFruta, ?string $loteEmbalagem = null): Lote
     {
@@ -44,10 +71,13 @@ class RastreabilidadeApiTest extends TestCase
 
         LoteMateriaPrima::factory()->create([
             'lote_id' => $lote->id,
+            'recebimento_id' => $this->recebimento(
+                $this->fruta,
+                $loteFruta,
+                $this->fazenda,
+                'Fazenda Santa Rita - Barras/PI',
+            )->id,
             'materia_prima_id' => $this->fruta->id,
-            'fornecedor_id' => $this->fazenda->id,
-            'lote_mp' => $loteFruta,
-            'procedencia' => 'Fazenda Santa Rita - Barras/PI',
             'principal' => true,
             'quantidade_utilizada' => 500,
         ]);
@@ -55,10 +85,13 @@ class RastreabilidadeApiTest extends TestCase
         if ($loteEmbalagem) {
             LoteMateriaPrima::factory()->secundaria()->create([
                 'lote_id' => $lote->id,
+                'recebimento_id' => $this->recebimento(
+                    $this->embalagem,
+                    $loteEmbalagem,
+                    $this->distribuidora,
+                    'Distribuidora Insumos Norte - Teresina/PI',
+                )->id,
                 'materia_prima_id' => $this->embalagem->id,
-                'fornecedor_id' => $this->distribuidora->id,
-                'lote_mp' => $loteEmbalagem,
-                'procedencia' => 'Distribuidora Insumos Norte - Teresina/PI',
                 'quantidade_utilizada' => 300,
             ]);
         }
@@ -166,6 +199,8 @@ class RastreabilidadeApiTest extends TestCase
             // 300 + 300 produzidos nos dois lotes atingidos
             ->assertJsonPath('data.resumo.volume_total_produzido', '600.0000')
             ->assertJsonPath('data.resumo.quantidade_total_consumida', '600.0000')
+            // O que daquela entrega ainda esta na fabrica — num recall, e o que da para reter
+            ->assertJsonPath('data.resumo.saldo_em_estoque', '99400.0000')
             ->assertJsonCount(2, 'data.lotes')
             ->assertJsonPath('data.fornecedores.0.nome', 'Distribuidora Insumos Norte');
     }
@@ -196,21 +231,47 @@ class RastreabilidadeApiTest extends TestCase
             ->assertJsonPath('data.resumo.lotes_afetados', 1);
     }
 
-    public function test_jusante_sem_resultado_devolve_lista_vazia(): void
+    /** Entrega recebida mas ainda nao usada: a consulta responde, com zero lotes. */
+    public function test_jusante_de_entrega_ainda_nao_consumida_devolve_lista_vazia(): void
     {
+        $this->recebimento($this->fruta, 'MA-2026-9999', $this->fazenda, 'Fazenda Santa Rita');
+
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
-            ->getJson("/api/rastreabilidade/jusante?materia_prima_id={$this->fruta->id}&lote_mp=INEXISTENTE")
+            ->getJson("/api/rastreabilidade/jusante?materia_prima_id={$this->fruta->id}&lote_mp=MA-2026-9999")
             ->assertOk()
             ->assertJsonPath('data.resumo.lotes_afetados', 0)
+            // Nada foi consumido, entao a entrega inteira ainda esta em estoque
+            ->assertJsonPath('data.resumo.saldo_em_estoque', '100000.0000')
             ->assertJsonCount(0, 'data.lotes');
     }
 
-    public function test_jusante_exige_materia_prima_e_lote(): void
+    /** Lote de origem que nunca foi recebido nao existe para o sistema. */
+    public function test_jusante_de_origem_inexistente_devolve_404(): void
+    {
+        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+            ->getJson("/api/rastreabilidade/jusante?materia_prima_id={$this->fruta->id}&lote_mp=NUNCA-RECEBIDO")
+            ->assertNotFound();
+    }
+
+    public function test_jusante_exige_a_identificacao_da_origem(): void
     {
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->getJson('/api/rastreabilidade/jusante')
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['materia_prima_id', 'lote_mp']);
+            ->assertJsonValidationErrors('lote_mp');
+    }
+
+    /** Atalho: quando a origem ja e conhecida pelo id do recebimento. */
+    public function test_jusante_aceita_o_id_do_recebimento(): void
+    {
+        $this->loteCom('PMA-20260301-001', 'MA-2026-0001');
+        $recebimento = Recebimento::where('numero_lote', 'MA-2026-0001')->firstOrFail();
+
+        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+            ->getJson("/api/rastreabilidade/jusante?recebimento_id={$recebimento->id}")
+            ->assertOk()
+            ->assertJsonPath('data.lote_mp', 'MA-2026-0001')
+            ->assertJsonPath('data.resumo.lotes_afetados', 1);
     }
 
     // ================================================== Busca livre

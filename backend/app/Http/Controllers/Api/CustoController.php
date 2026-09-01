@@ -28,7 +28,7 @@ class CustoController extends Controller
     {
         $this->authorize('view', $lote);
 
-        $lote->load(['produto', 'materiasPrimas.materiaPrima', 'custos']);
+        $lote->load(['produto', 'materiasPrimas.materiaPrima', 'materiasPrimas.recebimento', 'custos']);
         $custos = $this->custos->paraLote($lote);
 
         return response()->json([
@@ -44,7 +44,7 @@ class CustoController extends Controller
                 // De onde vem cada real do custo de materia-prima
                 'materias_primas' => $lote->materiasPrimas->map(fn ($mp) => [
                     'nome' => $mp->materiaPrima->nome,
-                    'lote_mp' => $mp->lote_mp,
+                    'lote_mp' => $mp->recebimento->numero_lote,
                     'quantidade_utilizada' => $mp->quantidade_utilizada,
                     'unidade_medida' => $mp->materiaPrima->unidade_medida,
                     'custo_unitario' => $mp->custo_unitario,

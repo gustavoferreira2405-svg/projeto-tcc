@@ -4,17 +4,21 @@ namespace App\Services;
 
 use App\Models\Lote;
 use App\Models\LoteMateriaPrima;
-use App\Models\MateriaPrima;
+use App\Models\Recebimento;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 
 /**
  * Reconstitui o percurso do produto nos dois sentidos, sem nenhum dado extra:
- * tudo vem do que foi registrado em lote_materias_primas no momento do lote.
+ * tudo vem do recebimento e do consumo registrado no lote de producao.
  *
- * MONTANTE  lote de producao -> materia-prima -> lote de origem -> fornecedor
- * JUSANTE   lote de materia-prima -> todos os lotes de producao que o usaram
+ * MONTANTE  lote de producao -> recebimento -> fornecedor e procedencia
+ * JUSANTE   recebimento -> todos os lotes de producao que o consumiram
+ *
+ * Desde que o lote de materia-prima virou entidade (Recebimento), a origem e
+ * gravada uma vez so. Antes ela era repetida em cada linha de consumo, e duas
+ * linhas da mesma entrega podiam divergir — a consulta tinha de agrupar por
+ * (materia_prima_id, lote_mp) para reconstituir o que agora e uma chave.
  *
  * O sistema nao acompanha venda nem expedicao (fora de escopo), entao "jusante"
  * termina no lote de producao. E ate onde a informacao registrada alcanca.
@@ -25,7 +29,7 @@ class RastreabilidadeService
      * Percurso a montante de um lote de producao.
      *
      * Para cada materia-prima consumida, informa quantos OUTROS lotes usaram o
-     * mesmo lote de origem. E o gancho do recall: partindo de um produto com
+     * mesmo recebimento. E o gancho do recall: partindo de um produto com
      * problema, mostra de imediato o tamanho do estrago.
      *
      * @return array<string, mixed>
@@ -36,33 +40,38 @@ class RastreabilidadeService
             'produto',
             'usuario',
             'materiasPrimas.materiaPrima',
-            'materiasPrimas.fornecedor',
+            'materiasPrimas.recebimento.fornecedor',
         ]);
 
-        $alcance = $this->lotesPorOrigem($lote->materiasPrimas);
+        $alcance = $this->lotesPorRecebimento(
+            $lote->materiasPrimas->pluck('recebimento_id')->all()
+        );
 
         $origens = $lote->materiasPrimas->map(function (LoteMateriaPrima $linha) use ($alcance) {
-            $chave = $this->chaveDeOrigem($linha->materia_prima_id, $linha->lote_mp);
+            $recebimento = $linha->recebimento;
 
             return [
                 'id' => $linha->id,
+                'recebimento_id' => $recebimento->id,
                 'materia_prima' => [
                     'id' => $linha->materiaPrima->id,
                     'nome' => $linha->materiaPrima->nome,
                     'unidade_medida' => $linha->materiaPrima->unidade_medida,
                 ],
-                'lote_mp' => $linha->lote_mp,
-                'procedencia' => $linha->procedencia,
+                'lote_mp' => $recebimento->numero_lote,
+                'procedencia' => $recebimento->procedencia,
                 'principal' => $linha->principal,
                 'quantidade_utilizada' => $linha->quantidade_utilizada,
-                'fornecedor' => $linha->fornecedor ? [
-                    'id' => $linha->fornecedor->id,
-                    'nome' => $linha->fornecedor->nome,
-                    'documento' => $linha->fornecedor->documento,
-                    'contato' => $linha->fornecedor->contato,
+                'data_recebimento' => $recebimento->data_recebimento?->toDateString(),
+                'data_validade_mp' => $recebimento->data_validade?->toDateString(),
+                'fornecedor' => $recebimento->fornecedor ? [
+                    'id' => $recebimento->fornecedor->id,
+                    'nome' => $recebimento->fornecedor->nome,
+                    'documento' => $recebimento->fornecedor->documento,
+                    'contato' => $recebimento->fornecedor->contato,
                 ] : null,
                 // Menos o proprio lote consultado.
-                'outros_lotes_afetados' => max(($alcance[$chave] ?? 1) - 1, 0),
+                'outros_lotes_afetados' => max(($alcance[$recebimento->id] ?? 1) - 1, 0),
             ];
         })->values();
 
@@ -72,25 +81,26 @@ class RastreabilidadeService
             'resumo' => [
                 'total_materias_primas' => $origens->count(),
                 'fornecedores_envolvidos' => $lote->materiasPrimas
-                    ->pluck('fornecedor_id')->filter()->unique()->count(),
+                    ->pluck('recebimento.fornecedor_id')->filter()->unique()->count(),
                 'outros_lotes_alcancados' => $this->outrosLotesAlcancados($lote),
             ],
         ];
     }
 
     /**
-     * Percurso a jusante: de um lote de materia-prima ate todos os lotes de
-     * producao que o consumiram. E a consulta de recall.
+     * Percurso a jusante: de um recebimento ate todos os lotes de producao que
+     * o consumiram. E a consulta de recall.
      *
      * @return array<string, mixed>
      */
-    public function jusante(MateriaPrima $materiaPrima, string $loteMp): array
+    public function jusante(Recebimento $recebimento): array
     {
+        $recebimento->loadMissing(['materiaPrima', 'fornecedor']);
+
         $consumos = LoteMateriaPrima::query()
-            ->where('materia_prima_id', $materiaPrima->id)
-            ->where('lote_mp', $loteMp)
+            ->where('recebimento_id', $recebimento->id)
             ->whereHas('lote')
-            ->with(['lote.produto', 'lote.usuario', 'fornecedor'])
+            ->with(['lote.produto', 'lote.usuario'])
             ->get();
 
         $lotesAfetados = $consumos->map(fn (LoteMateriaPrima $consumo) => [
@@ -111,29 +121,34 @@ class RastreabilidadeService
             ->sortByDesc('data_fabricacao')
             ->values();
 
+        $consumido = round($consumos->sum(fn ($c) => (float) $c->quantidade_utilizada), 4);
+        $recebido = $recebimento->quantidade_recebida === null
+            ? null
+            : (float) $recebimento->quantidade_recebida;
+
         return [
             'materia_prima' => [
-                'id' => $materiaPrima->id,
-                'nome' => $materiaPrima->nome,
-                'unidade_medida' => $materiaPrima->unidade_medida,
+                'id' => $recebimento->materiaPrima->id,
+                'nome' => $recebimento->materiaPrima->nome,
+                'unidade_medida' => $recebimento->materiaPrima->unidade_medida,
             ],
-            'lote_mp' => $loteMp,
-            // Um mesmo lote de MP pode ter chegado por mais de um fornecedor
-            // se o operador registrou assim; a consulta nao esconde isso.
-            'fornecedores' => $consumos->pluck('fornecedor')->filter()->unique('id')
+            'recebimento_id' => $recebimento->id,
+            'lote_mp' => $recebimento->numero_lote,
+            'fornecedores' => collect([$recebimento->fornecedor])->filter()
                 ->map(fn ($f) => [
                     'id' => $f->id,
                     'nome' => $f->nome,
                     'documento' => $f->documento,
                     'contato' => $f->contato,
                 ])->values(),
-            'procedencias' => $consumos->pluck('procedencia')->unique()->values(),
+            'procedencias' => collect([$recebimento->procedencia]),
             'resumo' => [
                 'lotes_afetados' => $lotesAfetados->count(),
-                'quantidade_total_consumida' => round(
-                    $consumos->sum(fn ($c) => (float) $c->quantidade_utilizada),
-                    4
-                ),
+                'quantidade_recebida' => $recebido,
+                'quantidade_total_consumida' => $consumido,
+                // Quanto daquela entrega ainda esta na fabrica: num recall, e o
+                // que da para reter antes de virar produto.
+                'saldo_em_estoque' => $recebido === null ? null : round($recebido - $consumido, 4),
                 'volume_total_produzido' => round(
                     $consumos->sum(fn ($c) => (float) $c->lote->quantidade_produzida),
                     4
@@ -155,18 +170,27 @@ class RastreabilidadeService
     {
         return LoteMateriaPrima::query()
             ->whereHas('lote')
-            ->with(['lote.produto', 'materiaPrima', 'fornecedor'])
+            ->with(['lote.produto', 'materiaPrima', 'recebimento.fornecedor'])
             ->when(
                 filled($filtros['lote_mp'] ?? null),
-                fn (Builder $q) => $q->where('lote_mp', 'ilike', '%'.$filtros['lote_mp'].'%'),
+                fn (Builder $q) => $q->whereHas(
+                    'recebimento',
+                    fn (Builder $r) => $r->where('numero_lote', 'ilike', '%'.$filtros['lote_mp'].'%'),
+                ),
             )
             ->when(
                 filled($filtros['procedencia'] ?? null),
-                fn (Builder $q) => $q->where('procedencia', 'ilike', '%'.$filtros['procedencia'].'%'),
+                fn (Builder $q) => $q->whereHas(
+                    'recebimento',
+                    fn (Builder $r) => $r->where('procedencia', 'ilike', '%'.$filtros['procedencia'].'%'),
+                ),
             )
             ->when(
                 filled($filtros['fornecedor_id'] ?? null),
-                fn (Builder $q) => $q->where('fornecedor_id', $filtros['fornecedor_id']),
+                fn (Builder $q) => $q->whereHas(
+                    'recebimento',
+                    fn (Builder $r) => $r->where('fornecedor_id', $filtros['fornecedor_id']),
+                ),
             )
             ->when(
                 filled($filtros['materia_prima_id'] ?? null),
@@ -192,61 +216,45 @@ class RastreabilidadeService
     }
 
     /**
-     * Quantos lotes de producao usaram cada par (materia-prima, lote de origem).
+     * Quantos lotes de producao distintos usaram cada recebimento.
      *
-     * Uma consulta agrupada para todas as linhas de uma vez: fazer uma contagem
-     * por linha geraria N+1 justamente na tela que precisa responder rapido.
+     * Uma consulta agrupada para todos de uma vez: uma contagem por linha
+     * geraria N+1 justamente na tela que precisa responder rapido.
      *
-     * @param  Collection<int, LoteMateriaPrima>  $linhas
-     * @return array<string, int>
+     * @param  array<int, int>  $recebimentoIds
+     * @return array<int, int>
      */
-    private function lotesPorOrigem(Collection $linhas): array
+    private function lotesPorRecebimento(array $recebimentoIds): array
     {
-        if ($linhas->isEmpty()) {
+        if ($recebimentoIds === []) {
             return [];
         }
 
-        $contagens = LoteMateriaPrima::query()
-            ->selectRaw('materia_prima_id, lote_mp, count(distinct lote_id) as total')
-            ->whereIn('materia_prima_id', $linhas->pluck('materia_prima_id')->unique())
-            ->whereIn('lote_mp', $linhas->pluck('lote_mp')->unique())
+        return LoteMateriaPrima::query()
+            ->selectRaw('recebimento_id, count(distinct lote_id) as total')
+            ->whereIn('recebimento_id', $recebimentoIds)
             // whereHas garante que lotes excluidos (soft delete) nao contem
             ->whereHas('lote')
-            ->groupBy('materia_prima_id', 'lote_mp')
-            ->get();
-
-        $mapa = [];
-
-        foreach ($contagens as $contagem) {
-            $mapa[$this->chaveDeOrigem($contagem->materia_prima_id, $contagem->lote_mp)] = (int) $contagem->total;
-        }
-
-        return $mapa;
+            ->groupBy('recebimento_id')
+            ->pluck('total', 'recebimento_id')
+            ->map(fn ($total) => (int) $total)
+            ->all();
     }
 
     /** Lotes distintos que compartilham alguma origem com este, sem contar ele. */
     private function outrosLotesAlcancados(Lote $lote): int
     {
-        if ($lote->materiasPrimas->isEmpty()) {
+        $recebimentos = $lote->materiasPrimas->pluck('recebimento_id')->filter();
+
+        if ($recebimentos->isEmpty()) {
             return 0;
         }
 
         return LoteMateriaPrima::query()
             ->whereHas('lote')
             ->where('lote_id', '!=', $lote->id)
-            ->where(function (Builder $query) use ($lote) {
-                foreach ($lote->materiasPrimas as $linha) {
-                    $query->orWhere(fn (Builder $par) => $par
-                        ->where('materia_prima_id', $linha->materia_prima_id)
-                        ->where('lote_mp', $linha->lote_mp));
-                }
-            })
+            ->whereIn('recebimento_id', $recebimentos)
             ->distinct()
             ->count('lote_id');
-    }
-
-    private function chaveDeOrigem(int $materiaPrimaId, string $loteMp): string
-    {
-        return $materiaPrimaId.'|'.$loteMp;
     }
 }

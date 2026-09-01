@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Lote;
 use App\Models\Produto;
+use App\Models\Recebimento;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
@@ -94,19 +95,35 @@ class LoteService
     }
 
     /**
+     * Grava o consumo de materia-prima do lote.
+     *
+     * O cliente informa apenas QUAL recebimento foi consumido e QUANTO. A
+     * origem (numero do lote, procedencia, fornecedor) vem do recebimento, e o
+     * preco tambem — o operador nao redigita nada disso, o que elimina a
+     * divergencia que existia quando cada linha repetia esses dados.
+     *
+     * O custo_unitario e copiado para ca de proposito: e a fotografia do preco
+     * no momento do lote. Corrigir o preco de um recebimento depois nao pode
+     * reescrever o custo de lotes ja fechados.
+     *
      * @param  array<int, array<string, mixed>>  $linhas
      */
     private function gravarMateriasPrimas(Lote $lote, array $linhas): void
     {
+        $recebimentos = Recebimento::whereIn('id', array_column($linhas, 'recebimento_id'))
+            ->get()
+            ->keyBy('id');
+
         foreach ($linhas as $linha) {
+            $recebimento = $recebimentos[$linha['recebimento_id']];
             $quantidade = (float) $linha['quantidade_utilizada'];
-            $custoUnitario = (float) $linha['custo_unitario'];
+            $custoUnitario = (float) $recebimento->custo_unitario;
 
             $lote->materiasPrimas()->create([
-                'materia_prima_id' => $linha['materia_prima_id'],
-                'fornecedor_id' => $linha['fornecedor_id'] ?? null,
-                'lote_mp' => $linha['lote_mp'],
-                'procedencia' => $linha['procedencia'],
+                'recebimento_id' => $recebimento->id,
+                // Denormalizado a partir do recebimento para que as agregacoes
+                // por materia-prima nao precisem de mais um join.
+                'materia_prima_id' => $recebimento->materia_prima_id,
                 'principal' => (bool) ($linha['principal'] ?? false),
                 'quantidade_utilizada' => $quantidade,
                 'custo_unitario' => $custoUnitario,

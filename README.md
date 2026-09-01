@@ -5,15 +5,21 @@ açúcar mascavo) gerirem a produção de forma integrada.
 
 ## A regra de ouro
 
-**Um único registro operacional — o lançamento do lote de produção — gera
-automaticamente todas as demais informações gerenciais.**
+**Dois registros operacionais — o recebimento da matéria-prima e o lançamento
+do lote de produção — geram automaticamente todas as demais informações
+gerenciais.**
+
+O recebimento não pode ser derivado da produção: comprar matéria-prima é um
+evento anterior e externo a ela. Sem ele, o saldo de estoque não teria primeiro
+termo — estoque é, por definição, entradas menos saídas.
 
 Não existe tela de lançamento manual de indicadores, rendimento, desperdício ou
 custos. Tudo é derivado do lote.
 
-Isso é visível na própria API: o único verbo de escrita de dados operacionais é
-`POST /api/lotes`. Rastreabilidade, custos e indicadores são exclusivamente de
-leitura.
+Isso é visível na própria API: os únicos verbos de escrita de dados
+operacionais são `POST /api/recebimentos` e `POST /api/lotes`.
+Rastreabilidade, estoque, custos e indicadores são exclusivamente de leitura —
+cada um tem um teste que confirma que `POST` devolve 405.
 
 ```
                     ┌─────────────────────────┐
@@ -30,9 +36,11 @@ leitura.
 ## O que este sistema não é
 
 - Não é um ERP.
-- Não faz controle operacional de estoque (sem saldos, sem entradas e saídas
-  independentes, sem alertas de reposição). O consumo de matéria-prima é
-  **derivado** do lote, não controlado.
+- Não mantém estoque como controle paralelo: o saldo é **derivado** do que foi
+  recebido menos o que os lotes consumiram, calculado a cada consulta. Não há
+  tabela de movimentação nem lançamento de entrada e saída.
+- Não controla estoque de **produto acabado**: isso exigiria registrar a
+  expedição, que está fora do escopo. Sem ela o saldo só cresceria.
 - Não usa QR Code nem etiquetagem: a rastreabilidade é ancorada no número do lote.
 - Não trata preço de venda nem margem de lucro.
 

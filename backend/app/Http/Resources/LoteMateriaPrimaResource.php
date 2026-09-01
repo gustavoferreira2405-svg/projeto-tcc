@@ -3,18 +3,28 @@
 namespace App\Http\Resources;
 
 use App\Models\LoteMateriaPrima;
+use App\Models\Recebimento;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin LoteMateriaPrima */
+/**
+ * @mixin LoteMateriaPrima
+ *
+ * A origem (numero do lote, procedencia, fornecedor) vem do recebimento, nao
+ * mais de colunas repetidas nesta linha. Os campos continuam no mesmo lugar do
+ * JSON para nao quebrar quem consome a API — o que mudou foi de onde saem.
+ */
 class LoteMateriaPrimaResource extends JsonResource
 {
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        $recebimento = $this->whenLoaded('recebimento');
+
         return [
             'id' => $this->id,
             'lote_id' => $this->lote_id,
+            'recebimento_id' => $this->recebimento_id,
             // Presente na busca de rastreabilidade, onde a linha de consumo e
             // o resultado e o lote de producao e o destino a alcancar.
             'lote' => $this->whenLoaded('lote', fn () => [
@@ -31,15 +41,18 @@ class LoteMateriaPrimaResource extends JsonResource
                 'nome' => $this->materiaPrima->nome,
                 'unidade_medida' => $this->materiaPrima->unidade_medida,
             ]),
-            'fornecedor_id' => $this->fornecedor_id,
-            'fornecedor' => $this->whenLoaded('fornecedor', fn () => $this->fornecedor ? [
-                'id' => $this->fornecedor->id,
-                'nome' => $this->fornecedor->nome,
-                'documento' => $this->fornecedor->documento,
-                'contato' => $this->fornecedor->contato,
-            ] : null),
-            'lote_mp' => $this->lote_mp,
-            'procedencia' => $this->procedencia,
+            'lote_mp' => $this->whenLoaded('recebimento', fn () => $this->recebimento->numero_lote),
+            'procedencia' => $this->whenLoaded('recebimento', fn () => $this->recebimento->procedencia),
+            'fornecedor_id' => $this->whenLoaded('recebimento', fn () => $this->recebimento->fornecedor_id),
+            'fornecedor' => $this->when(
+                $recebimento instanceof Recebimento && $recebimento->relationLoaded('fornecedor'),
+                fn () => $this->recebimento->fornecedor ? [
+                    'id' => $this->recebimento->fornecedor->id,
+                    'nome' => $this->recebimento->fornecedor->nome,
+                    'documento' => $this->recebimento->fornecedor->documento,
+                    'contato' => $this->recebimento->fornecedor->contato,
+                ] : null,
+            ),
             'principal' => $this->principal,
             'quantidade_utilizada' => $this->quantidade_utilizada,
             'custo_unitario' => $this->custo_unitario,

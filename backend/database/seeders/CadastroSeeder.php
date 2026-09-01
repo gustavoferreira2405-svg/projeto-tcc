@@ -22,13 +22,16 @@ class CadastroSeeder extends Seeder
             Produto::updateOrCreate(['nome' => $produto['nome']], $produto + ['ativo' => true]);
         }
 
+        // estoque_minimo so nas materias-primas DURAVEIS. Fruta in natura e
+        // comprada por demanda e processada em poucos dias — um "minimo" de
+        // fruta fresca dispararia alerta o tempo todo sem significar nada.
         $materiasPrimas = [
             ['nome' => 'Manga Tommy in natura', 'unidade_medida' => 'kg', 'custo_unitario_referencia' => 2.8000],
             ['nome' => 'Acerola in natura', 'unidade_medida' => 'kg', 'custo_unitario_referencia' => 3.5000],
             ['nome' => 'Goiaba in natura', 'unidade_medida' => 'kg', 'custo_unitario_referencia' => 2.2000],
             ['nome' => 'Caju in natura', 'unidade_medida' => 'kg', 'custo_unitario_referencia' => 2.6000],
-            ['nome' => 'Acido citrico', 'unidade_medida' => 'kg', 'custo_unitario_referencia' => 18.0000],
-            ['nome' => 'Embalagem plastica 1kg', 'unidade_medida' => 'un', 'custo_unitario_referencia' => 0.4500],
+            ['nome' => 'Acido citrico', 'unidade_medida' => 'kg', 'custo_unitario_referencia' => 18.0000, 'estoque_minimo' => 5.0000],
+            ['nome' => 'Embalagem plastica 1kg', 'unidade_medida' => 'un', 'custo_unitario_referencia' => 0.4500, 'estoque_minimo' => 2000.0000],
         ];
 
         foreach ($materiasPrimas as $mp) {

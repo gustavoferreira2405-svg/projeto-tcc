@@ -14,7 +14,9 @@ const menuAberto = ref(false)
 // módulo em si: alimenta o registro do lote.
 const modulos = [
   { rota: 'painel', rotulo: 'Painel', icone: '▦' },
+  { rota: 'recebimentos', rotulo: 'Recebimentos', icone: '⇥' },
   { rota: 'lotes', rotulo: 'Lotes de produção', icone: '▣' },
+  { rota: 'estoque', rotulo: 'Estoque', icone: '▤' },
   { rota: 'rastreabilidade', rotulo: 'Rastreabilidade', icone: '⇄' },
   { rota: 'custos', rotulo: 'Custos', icone: '₵' },
 ]

@@ -8,10 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Consumo de materia-prima em um lote.
+ * Consumo de materia-prima em um lote de producao.
  *
- * Carrega ao mesmo tempo o consumo (indicadores), a origem (rastreabilidade)
- * e o custo de MP (gestao de custos) — a partir de um unico registro.
+ * A origem (numero do lote, procedencia, fornecedor) nao vive mais aqui: fica
+ * no Recebimento, gravada uma vez so. Antes era repetida em cada linha, e duas
+ * linhas da MESMA entrega podiam divergir.
+ *
+ * O que permanece aqui e o que pertence ao consumo: quanto foi usado, se e a
+ * materia-prima principal do lote, e o custo. O custo_unitario e uma fotografia
+ * do preco no momento do lote — corrigir o preco de um recebimento depois nao
+ * pode reescrever o custo de lotes ja fechados.
  */
 class LoteMateriaPrima extends Model
 {
@@ -22,10 +28,8 @@ class LoteMateriaPrima extends Model
 
     protected $fillable = [
         'lote_id',
+        'recebimento_id',
         'materia_prima_id',
-        'fornecedor_id',
-        'lote_mp',
-        'procedencia',
         'principal',
         'quantidade_utilizada',
         'custo_unitario',
@@ -48,15 +52,15 @@ class LoteMateriaPrima extends Model
         return $this->belongsTo(Lote::class);
     }
 
+    /** @return BelongsTo<Recebimento, $this> */
+    public function recebimento(): BelongsTo
+    {
+        return $this->belongsTo(Recebimento::class);
+    }
+
     /** @return BelongsTo<MateriaPrima, $this> */
     public function materiaPrima(): BelongsTo
     {
         return $this->belongsTo(MateriaPrima::class);
-    }
-
-    /** @return BelongsTo<Fornecedor, $this> */
-    public function fornecedor(): BelongsTo
-    {
-        return $this->belongsTo(Fornecedor::class);
     }
 }

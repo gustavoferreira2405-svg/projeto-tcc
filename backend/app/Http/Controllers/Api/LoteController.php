@@ -16,10 +16,11 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 
 /**
- * O unico controller de escrita de dados operacionais do sistema.
+ * O segundo dos dois registros operacionais do sistema — o primeiro e o
+ * recebimento de materia-prima.
  *
- * Rastreabilidade, custos e indicadores nao tem controller de escrita porque
- * derivam do que e gravado aqui.
+ * Rastreabilidade, estoque, custos e indicadores nao tem controller de escrita
+ * porque derivam do que e gravado aqui e no recebimento.
  */
 class LoteController extends Controller
 {
@@ -28,7 +29,7 @@ class LoteController extends Controller
         'produto',
         'usuario',
         'materiasPrimas.materiaPrima',
-        'materiasPrimas.fornecedor',
+        'materiasPrimas.recebimento.fornecedor',
         'custos',
     ];
 

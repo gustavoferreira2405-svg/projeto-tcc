@@ -1,0 +1,337 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+
+import { estoqueApi } from '@/api/estoque'
+import { mensagemDeErro } from '@/api/http'
+import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
+import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
+import { useCadastrosStore } from '@/stores/cadastros'
+
+const cadastros = useCadastrosStore()
+
+const saldos = ref([])
+const resumo = ref(null)
+const lotes = ref([])
+const alertas = ref(null)
+const carregando = ref(false)
+const erro = ref('')
+
+const materiaPrimaSelecionada = ref('')
+const somenteComSaldo = ref(true)
+
+const colunasSaldo = [
+  { chave: 'nome', rotulo: 'Matéria-prima' },
+  { chave: 'total_recebido', rotulo: 'Recebido', alinhamento: 'direita' },
+  { chave: 'total_consumido', rotulo: 'Consumido', alinhamento: 'direita' },
+  { chave: 'saldo', rotulo: 'Saldo', alinhamento: 'direita' },
+  { chave: 'estoque_minimo', rotulo: 'Mínimo', alinhamento: 'direita' },
+]
+
+const colunasLotes = [
+  { chave: 'numero_lote', rotulo: 'Lote' },
+  { chave: 'materia_prima', rotulo: 'Matéria-prima' },
+  { chave: 'fornecedor', rotulo: 'Fornecedor' },
+  { chave: 'quantidade_recebida', rotulo: 'Recebido', alinhamento: 'direita' },
+  { chave: 'quantidade_consumida', rotulo: 'Consumido', alinhamento: 'direita' },
+  { chave: 'saldo', rotulo: 'Saldo', alinhamento: 'direita' },
+  { chave: 'data_validade', rotulo: 'Validade' },
+]
+
+const opcoesMateriaPrima = computed(() => [
+  { valor: '', rotulo: 'Todas' },
+  ...cadastros.materiasPrimasParaSelecao,
+])
+
+const opcoesSaldo = [
+  { valor: true, rotulo: 'Só com saldo' },
+  { valor: false, rotulo: 'Todos os lotes' },
+]
+
+async function carregar() {
+  carregando.value = true
+  erro.value = ''
+
+  try {
+    const [resSaldo, resAlertas] = await Promise.all([estoqueApi.saldo(), estoqueApi.alertas()])
+    saldos.value = resSaldo.data
+    resumo.value = resSaldo.resumo
+    alertas.value = resAlertas
+    await carregarLotes()
+  } catch (e) {
+    erro.value = mensagemDeErro(e, 'Não foi possível carregar o estoque.')
+  } finally {
+    carregando.value = false
+  }
+}
+
+async function carregarLotes() {
+  lotes.value = await estoqueApi.porLote({
+    materia_prima_id: materiaPrimaSelecionada.value || undefined,
+    com_saldo: somenteComSaldo.value ? 1 : undefined,
+  })
+}
+
+onMounted(async () => {
+  await cadastros.carregar()
+  await carregar()
+})
+</script>
+
+<template>
+  <section class="pilha pilha--md">
+    <header class="pilha">
+      <h1>Estoque de matéria-prima</h1>
+      <p class="texto-secundario">
+        O saldo não é lançado nem mantido em paralelo: é
+        <strong>o que foi recebido menos o que os lotes consumiram</strong>, calculado a cada
+        consulta. Por isso não tem como divergir da produção.
+      </p>
+    </header>
+
+    <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
+    <p v-else-if="carregando && !resumo" class="texto-secundario">Carregando…</p>
+
+    <template v-if="resumo">
+      <!-- ============================================== Alertas -->
+      <div v-if="alertas?.total" class="cartao cartao--alerta">
+        <div class="cartao__corpo pilha pilha--sm">
+          <h2>Precisa de atenção ({{ alertas.total }})</h2>
+
+          <ul v-if="alertas.abaixo_do_minimo.length" class="alertas">
+            <li v-for="item in alertas.abaixo_do_minimo" :key="`min-${item.materia_prima_id}`">
+              <span class="alertas__tipo alertas__tipo--minimo">repor</span>
+              <strong>{{ item.nome }}</strong> está com
+              {{ formatarQuantidade(item.saldo, item.unidade_medida) }}, abaixo do mínimo de
+              {{ formatarQuantidade(item.estoque_minimo, item.unidade_medida) }}.
+            </li>
+          </ul>
+
+          <ul v-if="alertas.vencendo.length" class="alertas">
+            <li v-for="item in alertas.vencendo" :key="`val-${item.recebimento_id}`">
+              <span class="alertas__tipo alertas__tipo--validade">validade</span>
+              Lote <strong class="numero">{{ item.numero_lote }}</strong> de
+              {{ item.materia_prima.nome }} —
+              {{ formatarQuantidade(item.saldo, item.materia_prima.unidade_medida) }} em estoque,
+              <template v-if="item.dias_para_vencer < 0">
+                <strong>vencido há {{ Math.abs(item.dias_para_vencer) }} dias</strong>.
+              </template>
+              <template v-else>
+                vence em <strong>{{ item.dias_para_vencer }} dias</strong>.
+              </template>
+            </li>
+          </ul>
+
+          <p class="texto-secundario">
+            Só entram aqui lotes que ainda têm sobra — avisar sobre um lote esgotado não ajudaria,
+            não há o que reter nem descartar.
+          </p>
+        </div>
+      </div>
+
+      <!-- ============================================== Saldo por MP -->
+      <div class="cartao">
+        <div class="cartao__corpo pilha pilha--sm">
+          <div class="pilha">
+            <h2>Saldo por matéria-prima</h2>
+            <p class="texto-secundario">
+              {{ resumo.materias_primas }} matéria(s)-prima(s) ·
+              {{ resumo.abaixo_do_minimo }} abaixo do mínimo
+            </p>
+          </div>
+
+          <TabelaCadastro :colunas="colunasSaldo" :linhas="saldos" :carregando="false">
+            <template #celula-nome="{ linha }">
+              {{ linha.nome }}
+              <span v-if="linha.saldo_incompleto" class="etiqueta etiqueta--aviso" :title="`${linha.recebimentos_sem_quantidade} entrega(s) sem quantidade conhecida`">
+                saldo parcial
+              </span>
+            </template>
+            <template #celula-total_recebido="{ linha }">
+              <span class="numero">{{ formatarQuantidade(linha.total_recebido, linha.unidade_medida) }}</span>
+            </template>
+            <template #celula-total_consumido="{ linha }">
+              <span class="numero">{{ formatarQuantidade(linha.total_consumido, linha.unidade_medida) }}</span>
+            </template>
+            <template #celula-saldo="{ linha }">
+              <strong class="numero" :class="{ 'numero--alerta': linha.abaixo_do_minimo }">
+                {{ formatarQuantidade(linha.saldo, linha.unidade_medida) }}
+              </strong>
+            </template>
+            <template #celula-estoque_minimo="{ linha }">
+              <span class="numero texto-secundario">
+                {{ linha.estoque_minimo === null ? '—' : formatarQuantidade(linha.estoque_minimo) }}
+              </span>
+            </template>
+          </TabelaCadastro>
+
+          <p class="texto-secundario">
+            Matéria-prima sem mínimo cadastrado não gera alerta. Fruta fresca, por exemplo, é
+            comprada por demanda — um mínimo ali dispararia aviso o tempo todo sem significar nada.
+          </p>
+        </div>
+      </div>
+
+      <!-- ============================================== Saldo por lote -->
+      <div class="cartao">
+        <div class="cartao__corpo pilha pilha--sm">
+          <div class="secao__topo">
+            <div class="pilha">
+              <h2>Saldo lote a lote</h2>
+              <p class="texto-secundario">
+                De qual entrega ainda há sobra, e qual vence primeiro. Ordenado por validade.
+              </p>
+            </div>
+            <div class="controles">
+              <CampoSelecao
+                v-model="materiaPrimaSelecionada"
+                rotulo="Matéria-prima"
+                :opcoes="opcoesMateriaPrima"
+                @update:model-value="carregarLotes"
+              />
+              <CampoSelecao
+                v-model="somenteComSaldo"
+                rotulo="Exibir"
+                :opcoes="opcoesSaldo"
+                @update:model-value="carregarLotes"
+              />
+            </div>
+          </div>
+
+          <TabelaCadastro
+            :colunas="colunasLotes"
+            :linhas="lotes"
+            :carregando="false"
+            mensagem-vazia="Nenhum lote de matéria-prima com saldo."
+          >
+            <template #celula-numero_lote="{ linha }">
+              <strong class="numero">{{ linha.numero_lote }}</strong>
+            </template>
+            <template #celula-materia_prima="{ linha }">
+              {{ linha.materia_prima.nome }}
+            </template>
+            <template #celula-fornecedor="{ linha }">
+              {{ linha.fornecedor ?? '—' }}
+            </template>
+            <template #celula-quantidade_recebida="{ linha }">
+              <span class="numero">
+                {{ formatarQuantidade(linha.quantidade_recebida, linha.materia_prima.unidade_medida) }}
+              </span>
+            </template>
+            <template #celula-quantidade_consumida="{ linha }">
+              <span class="numero">
+                {{ formatarQuantidade(linha.quantidade_consumida, linha.materia_prima.unidade_medida) }}
+              </span>
+            </template>
+            <template #celula-saldo="{ linha }">
+              <strong class="numero">
+                {{ formatarQuantidade(linha.saldo, linha.materia_prima.unidade_medida) }}
+              </strong>
+            </template>
+            <template #celula-data_validade="{ linha }">
+              {{ formatarData(linha.data_validade) }}
+              <span
+                v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= 30"
+                class="etiqueta etiqueta--alerta"
+              >
+                {{ linha.dias_para_vencer < 0 ? 'vencido' : `${linha.dias_para_vencer}d` }}
+              </span>
+            </template>
+          </TabelaCadastro>
+        </div>
+      </div>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.cartao--alerta {
+  border-color: var(--laranja-600);
+  border-width: 2px;
+  background: var(--laranja-100);
+}
+
+.alertas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.alertas li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.alertas__tipo {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.alertas__tipo--minimo {
+  background: var(--vermelho-100);
+  color: #7a271a;
+  border: 1px solid #fda29b;
+}
+
+.alertas__tipo--validade {
+  background: var(--branco);
+  color: #7a3c06;
+  border: 1px solid #f5c98a;
+}
+
+.secao__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.controles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.numero--alerta {
+  color: var(--vermelho-600);
+}
+
+.etiqueta {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.etiqueta--alerta {
+  background: var(--laranja-100);
+  color: #7a3c06;
+  border: 1px solid #f5c98a;
+}
+
+.etiqueta--aviso {
+  background: var(--cinza-100);
+  color: var(--cinza-700);
+  border: 1px solid var(--cinza-300);
+}
+
+@media (max-width: 860px) {
+  .controles {
+    width: 100%;
+  }
+}
+</style>

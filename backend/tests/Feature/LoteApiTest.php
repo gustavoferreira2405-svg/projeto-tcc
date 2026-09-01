@@ -7,6 +7,7 @@ use App\Models\Fornecedor;
 use App\Models\Lote;
 use App\Models\MateriaPrima;
 use App\Models\Produto;
+use App\Models\Recebimento;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -17,11 +18,9 @@ class LoteApiTest extends TestCase
 
     private Produto $produto;
 
-    private MateriaPrima $fruta;
+    private Recebimento $recebimentoDaFruta;
 
-    private MateriaPrima $embalagem;
-
-    private Fornecedor $fornecedor;
+    private Recebimento $recebimentoDaEmbalagem;
 
     protected function setUp(): void
     {
@@ -31,15 +30,35 @@ class LoteApiTest extends TestCase
             'nome' => 'Polpa de Manga',
             'unidade_medida' => 'kg',
         ]);
-        $this->fruta = MateriaPrima::factory()->create([
-            'nome' => 'Manga Tommy in natura',
-            'unidade_medida' => 'kg',
+
+        $fornecedor = Fornecedor::factory()->create();
+        $registrante = User::factory()->create();
+
+        $this->recebimentoDaFruta = Recebimento::factory()->create([
+            'materia_prima_id' => MateriaPrima::factory()->create([
+                'nome' => 'Manga Tommy in natura',
+                'unidade_medida' => 'kg',
+            ])->id,
+            'numero_lote' => 'MA-2026-9001',
+            'fornecedor_id' => $fornecedor->id,
+            'procedencia' => 'Sitio Boa Esperanca - Barras/PI',
+            'quantidade_recebida' => 1000,
+            'custo_unitario' => 2.85,
+            'user_id' => $registrante->id,
         ]);
-        $this->embalagem = MateriaPrima::factory()->create([
-            'nome' => 'Embalagem plastica 1kg',
-            'unidade_medida' => 'un',
+
+        $this->recebimentoDaEmbalagem = Recebimento::factory()->create([
+            'materia_prima_id' => MateriaPrima::factory()->create([
+                'nome' => 'Embalagem plastica 1kg',
+                'unidade_medida' => 'un',
+            ])->id,
+            'numero_lote' => 'EMB-202608',
+            'fornecedor_id' => $fornecedor->id,
+            'procedencia' => 'Distribuidora Insumos Norte',
+            'quantidade_recebida' => 5000,
+            'custo_unitario' => 0.45,
+            'user_id' => $registrante->id,
         ]);
-        $this->fornecedor = Fornecedor::factory()->create();
     }
 
     /** @param array<string, mixed> $sobrescrever */
@@ -51,24 +70,18 @@ class LoteApiTest extends TestCase
             'data_fabricacao' => now()->toDateString(),
             'data_validade' => now()->addYear()->toDateString(),
             'observacoes' => null,
+            // O operador escolhe o RECEBIMENTO e informa quanto usou. Origem,
+            // fornecedor e preco vem de la — nada disso e redigitado.
             'materias_primas' => [
                 [
-                    'materia_prima_id' => $this->fruta->id,
-                    'fornecedor_id' => $this->fornecedor->id,
-                    'lote_mp' => 'MA-2026-9001',
-                    'procedencia' => 'Sitio Boa Esperanca - Barras/PI',
+                    'recebimento_id' => $this->recebimentoDaFruta->id,
                     'principal' => true,
                     'quantidade_utilizada' => 600,
-                    'custo_unitario' => 2.85,
                 ],
                 [
-                    'materia_prima_id' => $this->embalagem->id,
-                    'fornecedor_id' => $this->fornecedor->id,
-                    'lote_mp' => 'EMB-202608',
-                    'procedencia' => 'Distribuidora Insumos Norte',
+                    'recebimento_id' => $this->recebimentoDaEmbalagem->id,
                     'principal' => false,
                     'quantidade_utilizada' => 373,
-                    'custo_unitario' => 0.45,
                 ],
             ],
             'custos' => [
@@ -110,13 +123,9 @@ class LoteApiTest extends TestCase
         $primeiro = $this->actingAs($gestor, 'sanctum')->postJson('/api/lotes', $this->payload());
         $segundo = $this->actingAs($gestor, 'sanctum')->postJson('/api/lotes', $this->payload([
             'materias_primas' => [[
-                'materia_prima_id' => $this->fruta->id,
-                'fornecedor_id' => $this->fornecedor->id,
-                'lote_mp' => 'MA-2026-9002',
-                'procedencia' => 'Outra origem',
+                'recebimento_id' => $this->recebimentoDaFruta->id,
                 'principal' => true,
-                'quantidade_utilizada' => 500,
-                'custo_unitario' => 3.00,
+                'quantidade_utilizada' => 300,
             ]],
         ]));
 
@@ -145,19 +154,110 @@ class LoteApiTest extends TestCase
     }
 
     /**
-     * Se o custo total pudesse ser digitado, ele deixaria de ser derivado —
-     * um valor divergente de quantidade x preco quebraria toda a analise.
+     * O preco vem do recebimento, nao do payload. Se pudesse ser digitado no
+     * lote, dois lotes da mesma entrega poderiam registrar precos diferentes.
      */
-    public function test_custo_total_da_materia_prima_e_calculado_e_ignora_o_que_o_cliente_enviar(): void
+    public function test_custo_unitario_vem_do_recebimento_e_ignora_o_que_o_cliente_enviar(): void
     {
         $payload = $this->payload();
+        $payload['materias_primas'][0]['custo_unitario'] = 999.99;
         $payload['materias_primas'][0]['custo_total'] = 999999;
 
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->postJson('/api/lotes', $payload)
             ->assertCreated()
-            // 600 x 2,85
+            // 600 x 2,85 — o preco do recebimento
+            ->assertJsonPath('data.materias_primas.0.custo_unitario', '2.8500')
             ->assertJsonPath('data.materias_primas.0.custo_total', '1710.00');
+    }
+
+    /** A origem exibida no lote vem do recebimento, gravada uma vez so. */
+    public function test_origem_do_consumo_vem_do_recebimento(): void
+    {
+        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+            ->postJson('/api/lotes', $this->payload())
+            ->assertCreated()
+            ->assertJsonPath('data.materias_primas.0.lote_mp', 'MA-2026-9001')
+            ->assertJsonPath('data.materias_primas.0.procedencia', 'Sitio Boa Esperanca - Barras/PI')
+            ->assertJsonPath('data.materias_primas.0.recebimento_id', $this->recebimentoDaFruta->id);
+    }
+
+    // ================================================== Saldo de estoque
+
+    /**
+     * A regra que torna o estoque real: o saldo nao e um numero mantido em
+     * paralelo que pode divergir da producao — ele restringe a producao.
+     */
+    public function test_nao_se_pode_consumir_mais_do_que_ha_em_saldo(): void
+    {
+        $payload = $this->payload();
+        // O recebimento tem 1000 kg; o lote tenta usar 1200
+        $payload['materias_primas'][0]['quantidade_utilizada'] = 1200;
+
+        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+            ->postJson('/api/lotes', $payload);
+
+        $resposta->assertStatus(422)
+            ->assertJsonValidationErrors('materias_primas.0.quantidade_utilizada');
+
+        // A mensagem diz o saldo disponivel, para o operador saber quanto pode usar
+        $mensagem = $resposta->json('errors')['materias_primas.0.quantidade_utilizada'][0];
+        $this->assertStringContainsString('em saldo', $mensagem);
+        $this->assertStringContainsString('MA-2026-9001', $mensagem);
+
+        $this->assertDatabaseCount('lotes', 0);
+    }
+
+    public function test_saldo_considera_o_que_outros_lotes_ja_consumiram(): void
+    {
+        $gestor = User::factory()->gestor()->create();
+
+        // Primeiro lote consome 600 dos 1000 disponiveis
+        $this->actingAs($gestor, 'sanctum')->postJson('/api/lotes', $this->payload())->assertCreated();
+
+        // Restam 400; um segundo lote pedindo 500 deve ser barrado
+        $segundo = $this->payload();
+        $segundo['materias_primas'][0]['quantidade_utilizada'] = 500;
+
+        $this->actingAs($gestor, 'sanctum')
+            ->postJson('/api/lotes', $segundo)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('materias_primas.0.quantidade_utilizada');
+    }
+
+    /**
+     * Na edicao, o consumo do proprio lote sera substituido — considera-lo
+     * faria o lote competir com a sua propria versao anterior.
+     */
+    public function test_edicao_nao_faz_o_lote_competir_com_a_propria_versao(): void
+    {
+        $gestor = User::factory()->gestor()->create();
+
+        $id = $this->actingAs($gestor, 'sanctum')
+            ->postJson('/api/lotes', $this->payload())->json('data.id');
+
+        // Reenviar os mesmos 600 kg tem de passar: eles voltam ao saldo antes
+        // de serem consumidos de novo.
+        $this->actingAs($gestor, 'sanctum')
+            ->putJson("/api/lotes/{$id}", $this->payload())
+            ->assertOk();
+    }
+
+    /**
+     * Recebimento reconstituido do historico nao tem total conhecido. Sem
+     * saldo contra o que comparar, barrar o lancamento seria pior do que
+     * aceita-lo.
+     */
+    public function test_recebimento_sem_quantidade_conhecida_nao_bloqueia_o_lote(): void
+    {
+        $this->recebimentoDaFruta->update(['quantidade_recebida' => null]);
+
+        $payload = $this->payload();
+        $payload['materias_primas'][0]['quantidade_utilizada'] = 999999;
+
+        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+            ->postJson('/api/lotes', $payload)
+            ->assertCreated();
     }
 
     // ================================================== Derivacao
@@ -195,7 +295,6 @@ class LoteApiTest extends TestCase
 
         $this->assertIsString($custos['custo_total']);
         $this->assertIsString($custos['custo_por_tipo']['outro']);
-        // Valor redondo mantem as casas decimais em vez de virar inteiro
         $this->assertSame('100.00', $custos['custo_por_tipo']['mao_de_obra']);
         $this->assertSame('0.00', $custos['custo_por_tipo']['indireto']);
     }
@@ -265,7 +364,8 @@ class LoteApiTest extends TestCase
             ->assertJsonPath('errors.materias_primas.0', 'Apenas uma matéria-prima pode ser a principal.');
     }
 
-    public function test_mesma_materia_prima_com_mesmo_lote_de_origem_e_rejeitada(): void
+    /** O mesmo recebimento duas vezes dobraria o consumo daquela entrega. */
+    public function test_o_mesmo_recebimento_nao_pode_repetir_no_lote(): void
     {
         $payload = $this->payload();
         $payload['materias_primas'][1] = array_replace(
@@ -276,7 +376,7 @@ class LoteApiTest extends TestCase
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->postJson('/api/lotes', $payload)
             ->assertStatus(422)
-            ->assertJsonValidationErrors('materias_primas.1.lote_mp');
+            ->assertJsonValidationErrors('materias_primas.1.recebimento_id');
     }
 
     // ================================================== Validacoes
@@ -330,12 +430,12 @@ class LoteApiTest extends TestCase
 
     public function test_materia_prima_inativa_nao_entra_em_lote_novo(): void
     {
-        $this->fruta->update(['ativo' => false]);
+        $this->recebimentoDaFruta->materiaPrima->update(['ativo' => false]);
 
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload())
             ->assertStatus(422)
-            ->assertJsonValidationErrors('materias_primas.0.materia_prima_id');
+            ->assertJsonValidationErrors('materias_primas.0.recebimento_id');
     }
 
     public function test_tipo_de_custo_materia_prima_nao_existe(): void

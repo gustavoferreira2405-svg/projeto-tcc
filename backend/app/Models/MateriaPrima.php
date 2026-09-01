@@ -27,6 +27,7 @@ class MateriaPrima extends Model
         'nome',
         'unidade_medida',
         'custo_unitario_referencia',
+        'estoque_minimo',
         'ativo',
     ];
 
@@ -34,14 +35,29 @@ class MateriaPrima extends Model
     {
         return [
             'custo_unitario_referencia' => 'decimal:4',
+            'estoque_minimo' => 'decimal:4',
             'ativo' => 'boolean',
         ];
     }
 
-    /** @return HasMany<LoteMateriaPrima, $this> */
+    /**
+     * Consumo desta materia-prima nos lotes de producao.
+     *
+     * Ignora lotes excluidos: um lote removido nao consumiu nada de fato, e
+     * mante-lo na conta faria o saldo divergir do painel e dos custos.
+     *
+     * @return HasMany<LoteMateriaPrima, $this>
+     */
     public function consumos(): HasMany
     {
-        return $this->hasMany(LoteMateriaPrima::class);
+        return $this->hasMany(LoteMateriaPrima::class)->whereHas('lote');
+    }
+
+    /** Entregas recebidas desta materia-prima — a origem do saldo. */
+    /** @return HasMany<Recebimento, $this> */
+    public function recebimentos(): HasMany
+    {
+        return $this->hasMany(Recebimento::class);
     }
 
     /** @param Builder<MateriaPrima> $query */

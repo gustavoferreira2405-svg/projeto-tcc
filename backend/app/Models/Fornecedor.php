@@ -21,10 +21,17 @@ class Fornecedor extends Model
         'contato',
     ];
 
-    /** @return HasMany<LoteMateriaPrima, $this> */
+    /**
+     * Entregas registradas deste fornecedor.
+     *
+     * O vinculo passou de lote_materias_primas para recebimentos: e a entrega
+     * que tem fornecedor, nao cada uso da materia-prima na producao.
+     *
+     * @return HasMany<Recebimento, $this>
+     */
     public function fornecimentos(): HasMany
     {
-        return $this->hasMany(LoteMateriaPrima::class);
+        return $this->hasMany(Recebimento::class);
     }
 
     /** @param Builder<Fornecedor> $query */

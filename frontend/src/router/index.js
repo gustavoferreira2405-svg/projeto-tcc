@@ -27,6 +27,20 @@ const routes = [
     meta: { titulo: 'Painel gerencial' },
   },
 
+  // ------------------------- Recebimento e estoque de matéria-prima
+  {
+    path: '/recebimentos',
+    name: 'recebimentos',
+    component: () => import('@/views/estoque/RecebimentosView.vue'),
+    meta: { titulo: 'Recebimentos' },
+  },
+  {
+    path: '/estoque',
+    name: 'estoque',
+    component: () => import('@/views/estoque/EstoqueView.vue'),
+    meta: { titulo: 'Estoque de matéria-prima' },
+  },
+
   // ------------------------------------------------- Módulo 1: Lotes
   {
     path: '/lotes',

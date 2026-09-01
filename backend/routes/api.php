@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuditoriaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustoController;
+use App\Http\Controllers\Api\EstoqueController;
 use App\Http\Controllers\Api\FornecedorController;
 use App\Http\Controllers\Api\IndicadorController;
 use App\Http\Controllers\Api\LoteController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Api\MateriaPrimaController;
 use App\Http\Controllers\Api\OpcoesController;
 use App\Http\Controllers\Api\ProdutoController;
 use App\Http\Controllers\Api\RastreabilidadeController;
+use App\Http\Controllers\Api\RecebimentoController;
 use App\Http\Controllers\Api\RelatorioController;
 use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -21,9 +23,14 @@ use Illuminate\Support\Facades\Route;
 | Toda a comunicacao com a SPA em Vue passa por aqui. A camada de
 | apresentacao nao acessa o banco nem regras de negocio diretamente.
 |
-| Observacao de arquitetura: o unico verbo de escrita de dados operacionais
-| e POST /lotes. Rastreabilidade, custos e indicadores sao exclusivamente
-| de leitura, porque derivam do lote.
+| Observacao de arquitetura: existem apenas DOIS registros operacionais —
+| POST /recebimentos (o que entra) e POST /lotes (o que e produzido).
+| Rastreabilidade, estoque, custos e indicadores sao exclusivamente de
+| leitura, porque derivam desses dois.
+|
+| O recebimento nao pode ser derivado da producao: comprar materia-prima e
+| um evento anterior e externo a ela. Sem ele, o saldo de estoque nao teria
+| primeiro termo.
 */
 
 Route::prefix('auth')->group(function () {
@@ -54,7 +61,21 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('fornecedores', FornecedorController::class)
         ->parameters(['fornecedores' => 'fornecedor']);
 
-    // ------------------------------------ Modulo 1: Lotes (ENTRADA UNICA)
+    // ------------------------- Recebimento: o 1o registro operacional
+    // Comprar materia-prima e um evento anterior e externo a producao,
+    // entao nao pode ser derivado dela. Sem este registro o estoque nao
+    // tem primeiro termo.
+    Route::apiResource('recebimentos', RecebimentoController::class);
+
+    // --------------------------- Estoque de materia-prima (derivado)
+    // saldo = recebido - consumido. Sem tabela de movimentacao.
+    Route::prefix('estoque')->group(function () {
+        Route::get('alertas', [EstoqueController::class, 'alertas']);
+        Route::get('lotes', [EstoqueController::class, 'porLote']);
+        Route::get('/', [EstoqueController::class, 'index']);
+    });
+
+    // ------------------------ Modulo 1: Lotes (2o registro operacional)
     // O unico grupo de rotas com verbos de escrita de dados operacionais.
     Route::get('lotes/proximo-codigo', [LoteController::class, 'proximoCodigo']);
     Route::apiResource('lotes', LoteController::class);
