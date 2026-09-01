@@ -75,6 +75,10 @@ projeto-tcc/
 └─ docs/       modelo de dados, contrato da API e fórmulas dos indicadores
 ```
 
+Para montar o projeto em um computador novo, o passo a passo completo está em
+[docs/montar-em-outra-maquina.md](docs/montar-em-outra-maquina.md), incluindo a
+restauração do banco com os dados usados na documentação.
+
 ## Pré-requisitos
 
 | Software | Versão mínima | Verificar com |
