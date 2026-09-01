@@ -9,7 +9,7 @@ import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
-import { formatarMoeda } from '@/composables/useFormatacao'
+import { formatarMoeda, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useCadastrosStore } from '@/stores/cadastros'
@@ -26,6 +26,7 @@ const crud = useCrud({
     nome: '',
     unidade_medida: 'kg',
     custo_unitario_referencia: '',
+    estoque_minimo: '',
     ativo: true,
   }),
   // O formulário de recebimento lista as matérias-primas ativas.
@@ -36,6 +37,7 @@ const colunas = [
   { chave: 'nome', rotulo: 'Matéria-prima' },
   { chave: 'unidade_medida', rotulo: 'Unidade' },
   { chave: 'custo_unitario_referencia', rotulo: 'Custo de referência', alinhamento: 'direita' },
+  { chave: 'estoque_minimo', rotulo: 'Estoque mínimo', alinhamento: 'direita' },
   { chave: 'total_consumos', rotulo: 'Usos', alinhamento: 'direita' },
   { chave: 'ativo', rotulo: 'Situação' },
 ]
@@ -102,6 +104,13 @@ async function alternarSituacao(materiaPrima) {
             <span class="numero">{{ formatarMoeda(linha.custo_unitario_referencia) }}</span>
           </template>
 
+          <template #celula-estoque_minimo="{ linha }">
+            <span v-if="linha.estoque_minimo === null" class="texto-secundario">sem alerta</span>
+            <span v-else class="numero">
+              {{ formatarQuantidade(linha.estoque_minimo, linha.unidade_medida) }}
+            </span>
+          </template>
+
           <template #celula-total_consumos="{ linha }">
             <span class="numero">{{ linha.total_consumos }}</span>
           </template>
@@ -166,6 +175,18 @@ async function alternarSituacao(materiaPrima) {
           inputmode="decimal"
           :erro="crud.erros.custo_unitario_referencia"
           ajuda="Opcional. Só sugere um valor ao registrar o lote. O custo que vale nos cálculos é o preço real daquela compra."
+        />
+
+        <CampoTexto
+          v-model="crud.form.estoque_minimo"
+          :rotulo="`Estoque mínimo (${crud.form.unidade_medida})`"
+          tipo="number"
+          minimo="0"
+          :maximo="LIMITES.QUANTIDADE_MAXIMA"
+          passo="0.0001"
+          inputmode="decimal"
+          :erro="crud.erros.estoque_minimo"
+          ajuda="Opcional. Abaixo deste saldo, a matéria-prima entra no alerta de reposição do estoque. Deixe vazio para insumos comprados por demanda, como fruta fresca, em que um mínimo dispararia aviso o tempo todo."
         />
 
         <label class="interruptor">

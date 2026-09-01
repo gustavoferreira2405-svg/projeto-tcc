@@ -39,6 +39,10 @@ class MateriaPrimaRequest extends FormRequest
             // Opcional: serve apenas para pre-preencher o formulario do lote.
             // O custo que entra nos calculos e o registrado na linha do lote.
             'custo_unitario_referencia' => ['nullable', 'numeric', 'min:0', 'max:'.Limites::VALOR_MAXIMO],
+            // Opcional de proposito. Sem valor, a materia-prima nao entra no
+            // alerta de reposicao: fruta in natura e comprada por demanda, e um
+            // minimo ali dispararia aviso o tempo todo sem significar nada.
+            'estoque_minimo' => ['nullable', 'numeric', 'min:0', 'max:'.Limites::QUANTIDADE_MAXIMA],
             'ativo' => ['boolean'],
         ];
     }
@@ -57,6 +61,7 @@ class MateriaPrimaRequest extends FormRequest
             'nome.unique' => 'Já existe uma matéria-prima com este nome.',
             'unidade_medida.in' => 'Escolha uma unidade de medida da lista.',
             'custo_unitario_referencia.min' => 'O custo de referência não pode ser negativo.',
+            'estoque_minimo.min' => 'O estoque mínimo não pode ser negativo.',
         ];
     }
 }

@@ -46,6 +46,56 @@ class MateriaPrimaApiTest extends TestCase
         $this->assertDatabaseHas('materias_primas', ['nome' => 'Manga Tommy in natura']);
     }
 
+    /**
+     * O estoque minimo alimenta o alerta de reposicao. Ate a etapa 9 o campo
+     * existia no banco e era usado pelo EstoqueService, mas nao passava pelo
+     * FormRequest nem aparecia no Resource: so dava para definir direto no
+     * banco. Este teste fecha o caminho de ponta a ponta.
+     */
+    public function test_estoque_minimo_e_gravado_e_devolvido(): void
+    {
+        $resposta = $this->actingAs($this->gestor(), 'sanctum')
+            ->postJson('/api/materias-primas', [
+                'nome' => 'Acido citrico',
+                'unidade_medida' => 'kg',
+                'estoque_minimo' => 8,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.estoque_minimo', '8.0000');
+
+        $this->assertDatabaseHas('materias_primas', [
+            'id' => $resposta->json('data.id'),
+            'estoque_minimo' => 8,
+        ]);
+    }
+
+    /**
+     * Sem minimo a materia-prima nao entra no alerta. E o caso da fruta in
+     * natura, comprada por demanda: um minimo ali avisaria o tempo todo.
+     */
+    public function test_estoque_minimo_e_opcional(): void
+    {
+        $this->actingAs($this->gestor(), 'sanctum')
+            ->postJson('/api/materias-primas', [
+                'nome' => 'Manga Tommy in natura',
+                'unidade_medida' => 'kg',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.estoque_minimo', null);
+    }
+
+    public function test_estoque_minimo_negativo_e_rejeitado(): void
+    {
+        $this->actingAs($this->gestor(), 'sanctum')
+            ->postJson('/api/materias-primas', [
+                'nome' => 'Acido citrico',
+                'unidade_medida' => 'kg',
+                'estoque_minimo' => -5,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('estoque_minimo');
+    }
+
     public function test_custo_de_referencia_e_opcional(): void
     {
         $this->actingAs($this->gestor(), 'sanctum')
