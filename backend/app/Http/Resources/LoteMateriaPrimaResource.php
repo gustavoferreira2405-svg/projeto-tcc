@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * A origem (numero do lote, procedencia, fornecedor) vem do recebimento, nao
  * mais de colunas repetidas nesta linha. Os campos continuam no mesmo lugar do
- * JSON para nao quebrar quem consome a API — o que mudou foi de onde saem.
+ * JSON para nao quebrar quem consome a API. O que mudou foi de onde saem.
  */
 class LoteMateriaPrimaResource extends JsonResource
 {

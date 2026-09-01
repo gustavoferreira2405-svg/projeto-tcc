@@ -1,7 +1,7 @@
 /**
  * Espelho dos limites de entrada definidos no servidor.
  *
- * A fonte da verdade é backend/app/Support/Limites.php — se mudar lá, muda
+ * A fonte da verdade é backend/app/Support/Limites.php. Se mudar lá, muda
  * aqui. O que estes valores fazem é diferente do que a validação do servidor
  * faz, e vale a distinção:
  *
@@ -27,7 +27,7 @@ function comDeslocamentoDeAnos(anos) {
 export const LIMITES = {
   // --------------------------------------------------------------- Números
   /** Teto de quantidade e de preço. O produto dos dois precisa caber em
-   *  numeric(14,2) — ver o comentário em Limites.php. */
+   *  numeric(14,2). Ver o comentário em Limites.php. */
   QUANTIDADE_MAXIMA: 999999.9999,
   QUANTIDADE_MINIMA: 0.0001,
   VALOR_MAXIMO: 999999.9999,

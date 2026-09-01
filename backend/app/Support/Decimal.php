@@ -34,7 +34,7 @@ class Decimal
     }
 
     /**
-     * Custo por unidade: 4 casas. Duas nao bastam — um insumo de R$ 0,0045
+     * Custo por unidade: 4 casas. Duas nao bastam. Um insumo de R$ 0,0045
      * por unidade viraria R$ 0,00.
      */
     public static function custoUnitario(int|float|string|null $valor): ?string

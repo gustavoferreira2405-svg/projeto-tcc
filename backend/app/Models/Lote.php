@@ -60,7 +60,7 @@ class Lote extends Model
     }
 
     /**
-     * Apenas a materia-prima principal — base do rendimento e do desperdicio.
+     * Apenas a materia-prima principal. Base do rendimento e do desperdicio.
      *
      * Existe como relacao propria para que as agregacoes possam somar so essa
      * parcela por subconsulta (withSum), sem carregar as linhas em memoria.

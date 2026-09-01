@@ -16,13 +16,13 @@ use Illuminate\Support\Facades\DB;
  *
  * Apura o CUSTO DIRETO DE MATERIA-PRIMA: quantidade_utilizada x custo_unitario,
  * onde a quantidade foi observada no lote e o preco e o efetivamente pago
- * naquela compra. Nao ha rateio nem estimativa — e apropriacao direta, e por
+ * naquela compra. Nao ha rateio nem estimativa. E apropriacao direta, e por
  * isso o numero e verificavel linha a linha.
  *
  * NAO apura mao de obra, energia, agua nem depreciacao. Essas despesas sao
  * medidas em base mensal e so chegariam a um lote especifico por um criterio de
  * rateio, que e escolha contabil do gestor e nao fato observado na producao.
- * Registra-las exigiria um lancamento paralelo — exatamente o que o sistema se
+ * Registra-las exigiria um lancamento paralelo, exatamente o que o sistema se
  * propoe a dispensar.
  *
  * Por isso o indicador se chama "custo de materia-prima", e nunca "custo de
@@ -117,7 +117,7 @@ class CustoService
      * Custos agregados por produto, para responder "qual produto consome mais
      * materia-prima por unidade produzida".
      *
-     * Uma consulta so, com a soma por subconsulta correlacionada — agrupar em
+     * Uma consulta so, com a soma por subconsulta correlacionada. Agrupar em
      * PHP exigiria carregar todos os lotes do periodo.
      *
      * @return array<int, array<string, mixed>>

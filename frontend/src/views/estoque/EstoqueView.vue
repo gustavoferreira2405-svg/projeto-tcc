@@ -123,8 +123,8 @@ onMounted(async () => {
           </ul>
 
           <p class="texto-secundario">
-            Só entram aqui lotes que ainda têm sobra — avisar sobre um lote esgotado não ajudaria,
-            não há o que reter nem descartar.
+            Só entram aqui lotes que ainda têm sobra. Avisar sobre um lote esgotado não
+            ajudaria, porque não há o que reter nem descartar.
           </p>
         </div>
       </div>
@@ -167,7 +167,7 @@ onMounted(async () => {
 
           <p class="texto-secundario">
             Matéria-prima sem mínimo cadastrado não gera alerta. Fruta fresca, por exemplo, é
-            comprada por demanda — um mínimo ali dispararia aviso o tempo todo sem significar nada.
+            comprada por demanda, e um mínimo ali dispararia aviso o tempo todo sem significar nada.
           </p>
         </div>
       </div>

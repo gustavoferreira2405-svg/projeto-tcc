@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * Desde que o lote de materia-prima virou entidade (Recebimento), a origem e
  * gravada uma vez so. Antes ela era repetida em cada linha de consumo, e duas
- * linhas da mesma entrega podiam divergir — a consulta tinha de agrupar por
+ * linhas da mesma entrega podiam divergir. A consulta tinha de agrupar por
  * (materia_prima_id, lote_mp) para reconstituir o que agora e uma chave.
  *
  * O sistema nao acompanha venda nem expedicao (fora de escopo), entao "jusante"
@@ -160,7 +160,7 @@ class RastreabilidadeService
 
     /**
      * Busca livre pelas linhas de consumo. Serve para achar o ponto de partida
-     * quando o gestor so tem um pedaco da informacao — o numero que veio na
+     * quando o gestor so tem um pedaco da informacao. O numero que veio na
      * nota, o nome da fazenda ou o fornecedor.
      *
      * @param  array<string, mixed>  $filtros

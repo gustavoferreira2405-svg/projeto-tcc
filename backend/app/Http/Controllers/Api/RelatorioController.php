@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Relatorios gerenciais. Somente leitura, derivados dos mesmos services do
- * painel — nao ha um segundo caminho de calculo que pudesse divergir dele.
+ * painel. Nao ha um segundo caminho de calculo que pudesse divergir dele.
  */
 class RelatorioController extends Controller
 {

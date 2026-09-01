@@ -14,7 +14,7 @@ export const painelApi = {
    * Baixa o relatório em CSV.
    *
    * Passa pelo Axios, e não por um <a href> direto: a API exige o token no
-   * cabeçalho Authorization, que um link comum não envia — o download voltaria
+   * cabeçalho Authorization, que um link comum não envia. O download voltaria
    * 401. O arquivo chega como blob e é salvo por um link temporário.
    */
   baixarCsv: async (tipo, params) => {

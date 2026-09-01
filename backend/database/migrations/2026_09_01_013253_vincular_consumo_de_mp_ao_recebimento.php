@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Schema;
  * O que NAO migra para o recebimento e custo_unitario. Ele permanece aqui como
  * fotografia do preco no momento do lote: se alguem corrigir o preco de um
  * recebimento depois, o custo dos lotes ja registrados nao pode mudar
- * retroativamente — e fato financeiro consolidado. Ja a procedencia, se
+ * retroativamente. E fato financeiro consolidado. Ja a procedencia, se
  * corrigida, deve propagar, porque ali a correcao e do dado, nao do fato.
  */
 return new class extends Migration

@@ -71,7 +71,7 @@ class RecebimentoRequest extends FormRequest
 
     /**
      * A quantidade recebida nao pode ficar menor do que o que ja saiu para a
-     * producao — isso produziria saldo negativo, que nao existe fisicamente e
+     * producao. Isso produziria saldo negativo, que nao existe fisicamente e
      * indicaria erro de digitacao em algum dos dois lados.
      */
     private function naoReduzirAbaixoDoConsumido(Validator $validator): void

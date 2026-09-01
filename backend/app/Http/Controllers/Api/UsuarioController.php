@@ -76,7 +76,7 @@ class UsuarioController extends Controller
      * Inativa em vez de excluir.
      *
      * Todo lote guarda quem o registrou; apagar o usuario deixaria o historico
-     * produtivo sem responsavel — e a FK e restritiva justamente por isso.
+     * produtivo sem responsavel, e a FK e restritiva justamente por isso.
      */
     public function destroy(User $usuario): JsonResponse
     {

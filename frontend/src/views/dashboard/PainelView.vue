@@ -237,7 +237,7 @@ onMounted(() => {
       <p v-if="misturaUnidades" class="alerta alerta--atencao">
         O recorte selecionado reúne produtos medidos em unidades diferentes
         ({{ indicadores.unidades_distintas }} unidades). O volume somado e o rendimento perdem
-        significado físico assim — filtre por um produto para uma leitura confiável.
+        significado físico assim. Filtre por um produto para uma leitura confiável.
       </p>
 
       <!-- ============================== Os 6 indicadores -->

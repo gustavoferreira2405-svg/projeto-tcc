@@ -16,7 +16,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 
 /**
- * O segundo dos dois registros operacionais do sistema — o primeiro e o
+ * O segundo dos dois registros operacionais do sistema. O primeiro e o
  * recebimento de materia-prima.
  *
  * Rastreabilidade, estoque, custos e indicadores nao tem controller de escrita

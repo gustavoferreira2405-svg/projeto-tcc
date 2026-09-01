@@ -5,18 +5,18 @@ açúcar mascavo) gerirem a produção de forma integrada.
 
 ## A regra de ouro
 
-**Dois registros operacionais — o recebimento da matéria-prima e o lançamento
-do lote de produção — geram automaticamente todas as demais informações
+**Dois registros operacionais. O recebimento da matéria-prima e o lançamento
+do lote de produção. Geram automaticamente todas as demais informações
 gerenciais.**
 
 O recebimento não pode ser derivado da produção: comprar matéria-prima é um
 evento anterior e externo a ela. Sem ele, o saldo de estoque não teria primeiro
-termo — estoque é, por definição, entradas menos saídas.
+termo. Estoque é, por definição, entradas menos saídas.
 
 Não existe tela de lançamento manual de indicadores, rendimento, desperdício ou
 custos. Tudo é derivado dos dois registros.
 
-O módulo de custos apura **apenas o custo direto de matéria-prima** — quantidade
+O módulo de custos apura **apenas o custo direto de matéria-prima**. Quantidade
 consumida × preço pago na entrega. Mão de obra, energia e água estão fora de
 propósito: só chegariam a um lote por critério de rateio, o que exigiria um
 lançamento paralelo. Ver `docs/indicadores.md`, indicador 5.
@@ -196,9 +196,9 @@ php artisan migrate:fresh --seed
 
 ## Documentação
 
-- [`docs/modelo-dados.md`](docs/modelo-dados.md) — DER e dicionário de dados
-- [`docs/api.md`](docs/api.md) — contrato REST
-- [`docs/indicadores.md`](docs/indicadores.md) — as fórmulas dos 6 indicadores
+- [`docs/modelo-dados.md`](docs/modelo-dados.md). DER e dicionário de dados
+- [`docs/api.md`](docs/api.md). Contrato REST
+- [`docs/indicadores.md`](docs/indicadores.md). As fórmulas dos 6 indicadores
 
 ## Testes
 

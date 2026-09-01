@@ -23,7 +23,7 @@ class CadastroSeeder extends Seeder
         }
 
         // estoque_minimo so nas materias-primas DURAVEIS. Fruta in natura e
-        // comprada por demanda e processada em poucos dias — um "minimo" de
+        // comprada por demanda e processada em poucos dias. Um "minimo" de
         // fruta fresca dispararia alerta o tempo todo sem significar nada.
         $materiasPrimas = [
             ['nome' => 'Manga Tommy in natura', 'unidade_medida' => 'kg', 'custo_unitario_referencia' => 2.8000],

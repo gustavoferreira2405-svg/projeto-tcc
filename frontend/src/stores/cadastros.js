@@ -9,7 +9,7 @@ import { recebimentosApi } from '@/api/estoque'
  *
  * Traz só os cadastros ativos: um produto inativado não pode receber lote novo
  * (o back-end recusa), então nem deve aparecer como opção. Registros inativos
- * continuam visíveis nos lotes antigos — inativar não reescreve o histórico.
+ * continuam visíveis nos lotes antigos. Inativar não reescreve o histórico.
  */
 export const useCadastrosStore = defineStore('cadastros', () => {
   const produtos = ref([])

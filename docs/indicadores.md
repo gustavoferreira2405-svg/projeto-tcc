@@ -48,7 +48,7 @@ marcada pelo campo booleano `lote_materias_primas.principal`.
 *Justificativa:* um lote de polpa pode consumir 100 kg de manga + 2 kg de
 açúcar + 50 L de água. Somar quantidades de unidades diferentes produziria um
 número sem significado físico. A agroindústria mede rendimento como
-"quantos kg de polpa saem de 100 kg de manga" — ou seja, contra a MP principal.
+"quantos kg de polpa saem de 100 kg de manga". Ou seja, contra a MP principal.
 
 Regras:
 - Cada lote deve ter **exatamente uma** MP marcada como principal (validado no
@@ -90,8 +90,8 @@ Não é o custo de produção. Não inclui mão de obra, energia, água nem
 depreciação, e o nome do indicador declara esse recorte.
 
 Essas despesas são apuradas em **base mensal**. Imputá-las a um lote específico
-exige um **critério de rateio** — por volume, por horas de máquina, por quilo
-de insumo — e cada critério produz um número diferente. Nenhum deles é medição.
+exige um **critério de rateio**. Por volume, por horas de máquina, por quilo
+de insumo. E cada critério produz um número diferente. Nenhum deles é medição.
 
 Registrá-las exigiria um **lançamento paralelo**: o gestor digitando, lote a
 lote, valores que ele mesmo estimou. Isso é precisamente o que a regra de
@@ -103,7 +103,7 @@ entrada única dispensa.
 > por três razões:
 >
 > 1. **O percentual era auto-referente.** Comparava a parcela medida com o total
->    *lançado no sistema*, e não com o custo real da empresa — que o sistema não
+>    *lançado no sistema*, e não com o custo real da empresa. Que o sistema não
 >    conhece e, neste escopo, não conheceria.
 > 2. **O incentivo era invertido.** Um lote sem mão de obra lançada exibia 100%
 >    apurado: quanto pior o preenchimento, melhor o indicador parecia.
@@ -113,7 +113,7 @@ entrada única dispensa.
 > Ver a migration `2026_09_01_020000_remover_custos_atribuidos_do_lote`.
 
 O gestor que precisar do custo cheio aplica, fora do sistema, o critério de
-rateio que ele próprio conhece — partindo de um número de matéria-prima que
+rateio que ele próprio conhece. Partindo de um número de matéria-prima que
 agora é confiável e auditável.
 
 No agregado do período: `custo_mp_periodo = Σ custo_mp`.
@@ -134,7 +134,7 @@ No agregado do período usa-se a **média ponderada**:
 custo_unitario_medio = Σ custo_mp / Σ quantidade_produzida
 ```
 
-Média ponderada pela produção, e não média simples dos custos unitários — um
+Média ponderada pela produção, e não média simples dos custos unitários. Um
 lote de 1000 kg não pode pesar o mesmo que um de 10 kg. Se `Σ P = 0`, retorna
 `null`.
 

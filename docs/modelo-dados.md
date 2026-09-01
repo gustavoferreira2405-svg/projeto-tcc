@@ -101,7 +101,7 @@ e consulta; não altera cadastros nem acessa usuários.
 | ativo | boolean | default `true` |
 
 Produto inativo não aparece no formulário de lote, mas continua nos lotes
-históricos (nunca é apagado — a rastreabilidade depende dele).
+históricos (nunca é apagado. A rastreabilidade depende dele).
 
 ### `materias_primas`
 | Coluna | Tipo | Regras |
@@ -123,7 +123,7 @@ históricos (nunca é apagado — a rastreabilidade depende dele).
 | documento | varchar(20) | CNPJ/CPF, opcional |
 | contato | varchar(150) | telefone/e-mail, opcional |
 
-### `lotes` — entidade central
+### `lotes`. Entidade central
 | Coluna | Tipo | Regras |
 |---|---|---|
 | id | bigserial PK | |
@@ -139,16 +139,16 @@ históricos (nunca é apagado — a rastreabilidade depende dele).
 
 **Índices:** `codigo_lote` (unique), `data_fabricacao`, `produto_id`.
 
-**Formato do código:** `{SIGLA_PRODUTO}-{AAAAMMDD}-{NNN}` — ex.: `POL-20260828-001`.
+**Formato do código:** `{SIGLA_PRODUTO}-{AAAAMMDD}-{NNN}`. Ex.: `POL-20260828-001`.
 Sequencial diário por produto, gerado no `CodigoLoteService` dentro da mesma
 transação do lote.
 
-### `lote_materias_primas` — consumo + rastreabilidade + custo de MP
+### `lote_materias_primas`. Consumo + rastreabilidade + custo de MP
 | Coluna | Tipo | Regras |
 |---|---|---|
 | id | bigserial PK | |
 | lote_id | bigint FK → lotes | **cascade** |
-| recebimento_id | bigint FK → recebimentos | restrict — origem e preço vêm daqui |
+| recebimento_id | bigint FK → recebimentos | restrict. Origem e preço vêm daqui |
 | materia_prima_id | bigint FK → materias_primas | restrict, denormalizado do recebimento |
 | principal | boolean | default `false`, base do rendimento |
 | quantidade_utilizada | numeric(14,4) | > 0, limitado pelo saldo do recebimento |
@@ -158,26 +158,26 @@ transação do lote.
 **Índices:** `lote_id`, `recebimento_id`, `materia_prima_id`.
 
 Esta é a tabela que faz a ponte entre os módulos derivados: ela carrega ao
-mesmo tempo o *consumo* (indicadores), a *origem* — via recebimento —
+mesmo tempo o *consumo* (indicadores), a *origem*. Via recebimento —
 (rastreabilidade e estoque) e o *custo de MP* (gestão de custos), tudo a partir
 de um único registro.
 
 `custo_unitario` é copiado do recebimento **de propósito**: é a fotografia do
 preço no momento do lote. Corrigir o preço de uma entrega depois não pode
 reescrever o custo de lotes já fechados, que é fato financeiro consolidado. Já
-a procedência, se corrigida, propaga — ali a correção é do dado, não do fato.
+a procedência, se corrigida, propaga. Ali a correção é do dado, não do fato.
 
 > **Não existe tabela de custos atribuídos.** Mão de obra, energia e água foram
 > removidas na migration `2026_09_01_020000`: só chegariam ao lote por critério
 > de rateio, o que exigiria um lançamento paralelo. Ver `docs/indicadores.md`,
 > indicador 5.
 
-### `audit_logs` — RNF de segurança
+### `audit_logs`. RNF de segurança
 | Coluna | Tipo |
 |---|---|
 | id | bigserial PK |
 | user_id | bigint FK → users, nullable |
-| acao | varchar(20) — criou/atualizou/excluiu/login/logout |
+| acao | varchar(20). Criou/atualizou/excluiu/login/logout |
 | entidade | varchar(60) |
 | entidade_id | bigint nullable |
 | dados_anteriores | jsonb nullable |

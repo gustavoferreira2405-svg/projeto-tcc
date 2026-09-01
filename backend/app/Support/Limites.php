@@ -47,7 +47,7 @@ final class Limites
 
     public const DOCUMENTO_MAXIMO = 20;
 
-    /** Termo de busca. Acima disso e ataque ou engano — o ILIKE nao ganha nada. */
+    /** Termo de busca. Acima disso e ataque ou engano. O ILIKE nao ganha nada. */
     public const BUSCA_MAXIMA = 100;
 
     // -------------------------------------------------------------- Datas

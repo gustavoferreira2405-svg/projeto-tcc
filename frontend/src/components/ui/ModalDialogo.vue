@@ -15,7 +15,7 @@ let focoAnterior = null
 
 /**
  * Devolve o foco a quem abriu o modal e o prende dentro dele enquanto
- * estiver aberto — sem isso, o Tab passeia pela página atrás da máscara.
+ * estiver aberto. Sem isso, o Tab passeia pela página atrás da máscara.
  */
 watch(
   () => props.aberto,

@@ -165,7 +165,7 @@ async function alternarSituacao(materiaPrima) {
           passo="0.0001"
           inputmode="decimal"
           :erro="crud.erros.custo_unitario_referencia"
-          ajuda="Opcional. Só sugere um valor ao registrar o lote — o custo que vale nos cálculos é o preço real daquela compra."
+          ajuda="Opcional. Só sugere um valor ao registrar o lote. O custo que vale nos cálculos é o preço real daquela compra."
         />
 
         <label class="interruptor">
@@ -205,7 +205,7 @@ async function alternarSituacao(materiaPrima) {
         <p v-if="crud.itemParaExcluir?.total_consumos > 0" class="alerta alerta--info">
           Esta matéria-prima já foi usada em {{ crud.itemParaExcluir.total_consumos }} lote(s).
           Nesse caso a exclusão não é permitida, porque é ela que liga o lote de origem aos lotes
-          produzidos — use <strong>Inativar</strong>.
+          produzidos. Use <strong>Inativar</strong>.
         </p>
       </div>
 

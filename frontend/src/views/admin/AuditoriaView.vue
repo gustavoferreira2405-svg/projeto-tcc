@@ -128,7 +128,7 @@ onMounted(carregar)
       <h1>Registro de auditoria</h1>
       <p class="texto-secundario">
         Quem fez o quê, quando e de onde. O registro é somente leitura: o sistema apenas
-        acrescenta linhas, nunca altera nem apaga — de outro modo deixaria de servir como prova
+        acrescenta linhas, nunca altera nem apaga. De outro modo deixaria de servir como prova
         do que aconteceu.
       </p>
     </header>

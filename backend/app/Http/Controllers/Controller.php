@@ -24,7 +24,7 @@ abstract class Controller
      * Termo de busca, truncado.
      *
      * Um ILIKE '%...%' com dezenas de milhares de caracteres varre a tabela
-     * inteira comparando um padrao que nunca vai casar — custo alto, resultado
+     * inteira comparando um padrao que nunca vai casar. Custo alto, resultado
      * garantidamente vazio. Cortar no limite devolve a mesma resposta sem o
      * custo. Vazio vira null para que os scopes ignorem o filtro.
      */

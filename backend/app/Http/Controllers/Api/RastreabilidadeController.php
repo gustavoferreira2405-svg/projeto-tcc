@@ -25,7 +25,7 @@ class RastreabilidadeController extends Controller
     public function __construct(private readonly RastreabilidadeService $rastreabilidade) {}
 
     /**
-     * MONTANTE — do produto acabado ate a origem.
+     * MONTANTE. Do produto acabado ate a origem.
      *
      * Resolvido pelo codigo do lote, e nao pelo id: e o numero que esta na
      * embalagem e que o cliente informa ao reclamar.
@@ -59,7 +59,7 @@ class RastreabilidadeController extends Controller
     }
 
     /**
-     * JUSANTE — de um lote de materia-prima ate todos os lotes que o usaram.
+     * JUSANTE. De um lote de materia-prima ate todos os lotes que o usaram.
      *
      * Recebe o lote de origem por query string, e nao no caminho da URL:
      * numeros de lote reais frequentemente contem barra ("123/2026"), que

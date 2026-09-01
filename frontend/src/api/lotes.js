@@ -9,7 +9,7 @@ export const lotesApi = {
 
   /**
    * Prévia do código do lote, para mostrar no formulário antes de salvar.
-   * O código definitivo é gerado pelo servidor dentro da transação — dois
+   * O código definitivo é gerado pelo servidor dentro da transação. Dois
    * operadores registrando ao mesmo tempo podem receber sequenciais
    * diferentes do previsto aqui.
    */

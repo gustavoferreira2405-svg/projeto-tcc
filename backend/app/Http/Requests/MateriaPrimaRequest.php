@@ -14,7 +14,7 @@ class MateriaPrimaRequest extends FormRequest
      * A autorizacao vive aqui, e nao no controller, porque o authorize() do
      * FormRequest roda ANTES da validacao. No controller, um usuario sem
      * permissao receberia 422 com a lista de erros do formulario antes de
-     * sequer ser barrado — vazando o formato esperado e confundindo a tela.
+     * sequer ser barrado. Vazando o formato esperado e confundindo a tela.
      */
     public function authorize(): bool
     {

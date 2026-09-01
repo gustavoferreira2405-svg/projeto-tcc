@@ -48,7 +48,7 @@ const colunasProduto = [
   { chave: 'custo_unitario_medio', rotulo: 'Custo MP/un. médio', alinhamento: 'direita' },
 ]
 
-/** Produto mais caro por unidade — a leitura que o gestor procura primeiro. */
+/** Produto mais caro por unidade. A leitura que o gestor procura primeiro. */
 const produtoMaisCaro = computed(() => {
   if (porProduto.value.length < 2) return null
   return [...porProduto.value]
@@ -115,7 +115,7 @@ onMounted(() => {
       <h1>Custo de matéria-prima</h1>
       <p class="texto-secundario">
         Derivado do registro de produção: para cada lote, a quantidade consumida multiplicada
-        pelo preço pago na entrega. É apuração por <strong>medição</strong> — nada aqui é
+        pelo preço pago na entrega. É apuração por <strong>medição</strong>: nada aqui é
         estimado, e não há lançamento de custo nesta tela.
       </p>
     </header>
@@ -185,13 +185,13 @@ onMounted(() => {
           <p class="texto-secundario">
             Apenas o <strong>custo direto de matéria-prima</strong>: para cada lote, a quantidade
             consumida multiplicada pelo preço pago na entrega de onde ela saiu. É apuração por
-            medição — cada real é verificável na linha de consumo que o originou.
+            medição: cada real é verificável na linha de consumo que o originou.
           </p>
           <p class="texto-secundario">
             <strong>Não inclui</strong> mão de obra, energia, água nem depreciação. Essas despesas
             são medidas por mês e só chegariam a um lote por um critério de rateio, que é escolha
-            contábil e não fato observado na produção. Registrá-las exigiria um lançamento paralelo
-            — exatamente o que este sistema dispensa. Com o custo de matéria-prima em mãos, você
+            contábil e não fato observado na produção. Registrá-las exigiria um lançamento
+            paralelo, exatamente o que este sistema dispensa. Com o custo de matéria-prima em mãos, você
             aplica o critério de rateio que conhece.
           </p>
         </div>

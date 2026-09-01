@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
  * Listas controladas do dominio, para os selects da interface.
  *
  * Manter isso na API garante que front e back nunca discordem sobre quais
- * valores sao aceitos — as opcoes vem dos mesmos enums usados na validacao.
+ * valores sao aceitos. As opcoes vem dos mesmos enums usados na validacao.
  */
 class OpcoesController extends Controller
 {

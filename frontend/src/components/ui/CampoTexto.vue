@@ -14,7 +14,7 @@ const props = defineProps({
   inputmode: { type: String, default: undefined },
   passo: { type: String, default: undefined },
   // Espelham os limites do servidor. O navegador barra antes do envio, mas
-  // quem decide continua sendo o FormRequest — isto é conveniência, não
+  // quem decide continua sendo o FormRequest. Isto é conveniência, não
   // segurança: qualquer um pode chamar a API direto.
   limiteCaracteres: { type: Number, default: undefined },
   minimo: { type: [String, Number], default: undefined },
@@ -47,7 +47,7 @@ const descrito = computed(() => {
 
 /**
  * Em campo numérico não-negativo, o navegador aceita digitar "-" e "e" e só
- * reclama no envio — pior, um input[type=number] com texto inválido reporta
+ * reclama no envio. Pior, um input[type=number] com texto inválido reporta
  * valor vazio, então o formulário some com o que a pessoa digitou. Bloquear a
  * tecla evita os dois problemas.
  */

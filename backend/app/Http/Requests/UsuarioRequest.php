@@ -77,7 +77,7 @@ class UsuarioRequest extends FormRequest
         if ($this->input('role') !== PerfilUsuario::Admin->value) {
             $validator->errors()->add(
                 'role',
-                'Você não pode mudar o próprio perfil de administrador — perderia o acesso a esta tela.',
+                'Você não pode mudar o próprio perfil de administrador. Perderia o acesso a esta tela.',
             );
         }
 
@@ -88,7 +88,7 @@ class UsuarioRequest extends FormRequest
 
     /**
      * Sempre precisa sobrar um administrador ativo. Sem isso, ninguem mais
-     * conseguiria criar usuarios nem reativar ninguem — o sistema ficaria
+     * conseguiria criar usuarios nem reativar ninguem. O sistema ficaria
      * trancado sem acesso ao banco.
      */
     private function manterAoMenosUmAdministrador(Validator $validator): void

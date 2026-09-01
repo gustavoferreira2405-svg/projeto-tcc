@@ -17,7 +17,7 @@ class RecebimentoResource extends JsonResource
 
         // withSum devolve NULL quando nao ha nenhum consumo, e nao zero. Testar
         // o valor confundiria "ainda nao foi usado" com "a soma nao foi
-        // carregada" — por isso a verificacao e pela presenca do atributo.
+        // carregada". Por isso a verificacao e pela presenca do atributo.
         $somaCarregada = array_key_exists('total_consumido', $this->resource->getAttributes());
         $consumido = $somaCarregada ? round((float) ($this->total_consumido ?? 0), 4) : null;
 

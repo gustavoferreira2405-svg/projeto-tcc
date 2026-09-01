@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Persiste o registro do lote — um dos dois registros operacionais do sistema,
+ * Persiste o registro do lote. Um dos dois registros operacionais do sistema,
  * ao lado do recebimento. Rastreabilidade, custo de materia-prima e indicadores
  * derivam do que e gravado aqui.
  *
@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  * quebrando a derivacao.
  *
  * Nao existe lancamento de custo aqui. Mao de obra, energia e agua sao apuradas
- * em base mensal e so chegariam ao lote por criterio de rateio — estimativa
+ * em base mensal e so chegariam ao lote por criterio de rateio. Estimativa
  * digitada, nao fato observado. Ver a migration que removeu lote_custos.
  */
 class LoteService
@@ -101,7 +101,7 @@ class LoteService
      *
      * O cliente informa apenas QUAL recebimento foi consumido e QUANTO. A
      * origem (numero do lote, procedencia, fornecedor) vem do recebimento, e o
-     * preco tambem — o operador nao redigita nada disso, o que elimina a
+     * preco tambem. O operador nao redigita nada disso, o que elimina a
      * divergencia que existia quando cada linha repetia esses dados.
      *
      * O custo_unitario e copiado para ca de proposito: e a fotografia do preco

@@ -67,7 +67,7 @@ onMounted(() => {
       <div class="pilha">
         <h1>Usuários</h1>
         <p class="texto-secundario">
-          Perfis de acesso do sistema. Usuários não são excluídos — apenas inativados, porque cada
+          Perfis de acesso do sistema. Usuários não são excluídos, apenas inativados, porque cada
           lote guarda quem o registrou.
         </p>
       </div>

@@ -47,7 +47,7 @@ export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMu
   /**
    * Há algum filtro em uso. A lista vazia significa coisas diferentes nos dois
    * casos: sem filtro é "ainda não cadastrou nada", com filtro é "nada bate
-   * com esta busca" — e dizer a primeira quando vale a segunda confunde.
+   * com esta busca". E dizer a primeira quando vale a segunda confunde.
    */
   const temFiltro = computed(() =>
     Object.entries(filtros).some(
@@ -90,7 +90,7 @@ export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMu
   // As chaves são fixadas uma vez, fora do watcher. Ler `filtros` inteiro
   // dentro do getter (com Object.entries) tornaria `pagina` uma dependência:
   // mudar de página dispararia este watcher, que reseta a página para 1, que
-  // dispara o watcher de página — um laço de requisições sem fim.
+  // dispara o watcher de página. Um laço de requisições sem fim.
   const chavesDeFiltro = Object.keys(filtros).filter((chave) => chave !== 'pagina')
 
   let debounce

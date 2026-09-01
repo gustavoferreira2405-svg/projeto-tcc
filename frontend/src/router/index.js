@@ -151,7 +151,7 @@ router.beforeEach(async (to) => {
   }
 
   // O guard só esconde a rota; quem barra de verdade é a Policy no servidor.
-  // Digitar a URL na mão não dá acesso a nada — a API responde 403.
+  // Digitar a URL na mão não dá acesso a nada. A API responde 403.
   if (to.meta.exigePerfil && auth.perfil !== to.meta.exigePerfil) {
     return { name: 'painel' }
   }
@@ -161,7 +161,7 @@ router.beforeEach(async (to) => {
 
 router.afterEach((to) => {
   document.title = to.meta.titulo
-    ? `${to.meta.titulo} — Gestão da Produção`
+    ? `${to.meta.titulo}. Gestão da Produção`
     : 'Gestão da Produção'
 })
 

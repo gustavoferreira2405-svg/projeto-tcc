@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
  * Antes ele existia apenas como texto repetido em cada linha de consumo
  * (lote_materias_primas.lote_mp), o que trazia dois problemas: a mesma origem
  * podia ser gravada de formas diferentes em lotes diferentes, e o sistema
- * nunca sabia QUANTO havia sido recebido — so quanto havia sido consumido.
+ * nunca sabia QUANTO havia sido recebido. So quanto havia sido consumido.
  *
  * Com esta tabela, o saldo passa a ser derivavel:
  *

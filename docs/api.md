@@ -27,7 +27,7 @@ perder precisão em JavaScript.
 
 **Ordem entre 403 e 422.** A autorização é verificada **antes** da validação:
 quem não tem permissão recebe 403 mesmo enviando um payload inválido. Isso é
-feito no `authorize()` do FormRequest, e não no controller — no controller a
+feito no `authorize()` do FormRequest, e não no controller. No controller a
 validação rodaria primeiro, e um operador receberia 422 com a lista de campos
 esperados antes de sequer ser barrado.
 
@@ -39,7 +39,7 @@ mesmo gestor pode estar no computador do escritório e no celular do galpão.
 
 ## Autenticação
 
-### `POST /auth/login` — público, limitado a 6 tentativas/minuto
+### `POST /auth/login`. Público, limitado a 6 tentativas/minuto
 
 ```json
 { "email": "gestor@polpadovale.com.br", "password": "senha123" }
@@ -78,7 +78,7 @@ Revalida o token guardado pela SPA. **200** `{ "data": { …usuário… } }`
 
 Listas controladas usadas pelos selects da interface: `unidades_medida` e
 `perfis`. Vêm da API, e não de constantes no front, para que
-as duas camadas nunca discordem sobre quais valores são aceitos — a origem é
+as duas camadas nunca discordem sobre quais valores são aceitos. A origem é
 o mesmo enum PHP usado na validação.
 
 ```json
@@ -87,7 +87,7 @@ o mesmo enum PHP usado na validação.
 
 ---
 
-## Administração — perfil `admin`
+## Administração. Perfil `admin`
 
 ### Usuários — `/usuarios`
 
@@ -102,7 +102,7 @@ o mesmo enum PHP usado na validação.
 Campos: `name`, `email` (único, normalizado para minúsculas), `password`
 (mín. 8, com `password_confirmation`), `role`, `ativo`.
 
-Na edição, `password` em branco significa **manter a senha atual** — quem só
+Na edição, `password` em branco significa **manter a senha atual**. Quem só
 troca o perfil de um colega não precisa redefinir a senha dele.
 
 **`DELETE` inativa em vez de excluir.** Todo lote guarda quem o registrou;
@@ -118,7 +118,7 @@ Três travas contra o administrador se trancar para fora:
 | Inativar a si mesmo (via `PUT` ou `DELETE`) | 422 / 403 |
 | Rebaixar ou inativar o **último** administrador ativo | 422 |
 
-Sem elas o sistema poderia ficar sem nenhum administrador — e ninguém mais
+Sem elas o sistema poderia ficar sem nenhum administrador. E ninguém mais
 conseguiria criar usuários ou reativar alguém sem acesso direto ao banco.
 
 ### Auditoria — `GET /auditoria`
@@ -126,7 +126,7 @@ conseguiria criar usuários ou reativar alguém sem acesso direto ao banco.
 `?user_id=&acao=&entidade=&data_inicio=&data_fim=&page=`
 
 Somente leitura. A tabela é **append-only**: a aplicação apenas insere, nunca
-altera nem apaga — de outro modo o registro deixaria de servir como prova do
+altera nem apaga. De outro modo o registro deixaria de servir como prova do
 que aconteceu. Só `GET` existe; qualquer outro verbo devolve **405**.
 
 Cada item traz `alteracoes`, com **apenas os campos que mudaram**:
@@ -212,13 +212,13 @@ recurso permite que a interface avise o usuário **antes** de ele tentar excluir
 
 ---
 
-## Módulo 1 — Produção e Controle de Lotes ★ a entrada única
+## Módulo 1. Produção e Controle de Lotes ★ a entrada única
 
 ### `GET /lotes`
 
 Filtros: `?data_inicio=&data_fim=&produto_id=&codigo_lote=&page=`
 
-### `POST /lotes` — perfis `admin`, `gestor`, `operador`
+### `POST /lotes`. Perfis `admin`, `gestor`, `operador`
 
 Payload aninhado, persistido em **uma única transação**:
 
@@ -247,7 +247,7 @@ Payload aninhado, persistido em **uma única transação**:
 ```
 
 Regras aplicadas pelo servidor. Tudo o que pode ser calculado **é** calculado
-aqui — enviar esses campos no payload não tem efeito:
+aqui. Enviar esses campos no payload não tem efeito:
 
 - `codigo_lote` é **gerado** (`{SIGLA}-{AAAAMMDD}-{NNN}`), nunca aceito do cliente.
 - `unidade_medida` é herdada do produto.
@@ -260,7 +260,7 @@ aqui — enviar esses campos no payload não tem efeito:
 - A quantidade consumida não pode passar o **saldo** do recebimento.
 - Não há lançamento de custo no lote: `custos` no payload é ignorado.
 - Produto ou matéria-prima **inativos** são recusados na criação, mas continuam
-  válidos ao editar um lote antigo — inativar não reescreve o histórico.
+  válidos ao editar um lote antigo. Inativar não reescreve o histórico.
 
 Tudo é gravado em **uma transação**: uma falha no meio não deixa lote sem
 matéria-prima no banco.
@@ -311,7 +311,7 @@ Sugere o próximo código livre, para exibição no formulário.
 
 ---
 
-## Módulo 2 — Rastreabilidade *(derivado, somente leitura)*
+## Módulo 2. Rastreabilidade *(derivado, somente leitura)*
 
 Não existe verbo de escrita neste módulo. A rastreabilidade já foi registrada
 em `lote_materias_primas` no momento do lote; estas rotas apenas leem aquilo
@@ -319,9 +319,9 @@ de dois ângulos. Consulta liberada a **qualquer perfil**: recall não espera
 aprovação.
 
 O sistema não acompanha venda nem expedição (fora de escopo), então "jusante"
-termina no lote de produção — é até onde a informação registrada alcança.
+termina no lote de produção. É até onde a informação registrada alcança.
 
-### `GET /rastreabilidade/lote/{codigo_lote}` — montante
+### `GET /rastreabilidade/lote/{codigo_lote}`. Montante
 
 Do produto acabado até a origem. Resolvido pelo **código do lote**, e não pelo
 id: é o número impresso na embalagem, que o cliente informa ao reclamar.
@@ -355,7 +355,7 @@ Devolve **404** se o código não existir.
 problema, mostra de imediato quantos outros lotes compartilham aquela origem.
 Calculado em **uma consulta agrupada** para todas as linhas, não uma por linha.
 
-### `GET /rastreabilidade/jusante?materia_prima_id=&lote_mp=` — jusante
+### `GET /rastreabilidade/jusante?materia_prima_id=&lote_mp=`. Jusante
 
 De um lote de matéria-prima até **todos** os lotes de produção que o
 consumiram. É a consulta de recall.
@@ -394,7 +394,7 @@ produto acabado está envolvido.
 `?lote_mp=&procedencia=&fornecedor_id=&materia_prima_id=&data_inicio=&data_fim=`
 
 Busca livre nas linhas de consumo, paginada. Serve para achar o ponto de
-partida quando o gestor só tem um pedaço da informação — o número que veio na
+partida quando o gestor só tem um pedaço da informação. O número que veio na
 nota, o nome da fazenda ou o fornecedor. Cada resultado traz o `lote` de
 produção a que pertence, para saltar dali para qualquer um dos dois sentidos.
 
@@ -403,17 +403,17 @@ nas contagens.
 
 ---
 
-## Módulo 3 — Custo de matéria-prima *(derivado, somente leitura)*
+## Módulo 3. Custo de matéria-prima *(derivado, somente leitura)*
 
 Não existe lançamento de custo. Os valores vêm de `lote_materias_primas`,
-gravado junto com o lote — uma tela de "lançar custo" separada quebraria a
+gravado junto com o lote. Uma tela de "lançar custo" separada quebraria a
 regra de entrada única. `POST /custos` devolve **405**.
 
 ### O recorte do módulo
 
 | Campo | Como se obtém |
 |---|---|
-| `custo_materia_prima` | `Σ (quantidade_utilizada × custo_unitario)` — medição, sem rateio |
+| `custo_materia_prima` | `Σ (quantidade_utilizada × custo_unitario)`. Medição, sem rateio |
 | `custo_unitario` | `custo_materia_prima ÷ quantidade_produzida` |
 
 O módulo apura **apenas o custo direto de matéria-prima**. Mão de obra,
@@ -426,7 +426,7 @@ Por isso o contrato nunca chama o resultado de "custo de produção" nem de
 
 > Até a etapa 8 existiam `custo_outros`, `custo_por_tipo` e
 > `participacao_materia_prima_pct`, alimentados por uma tabela `lote_custos`.
-> Foram removidos — o percentual era auto-referente (comparava a parcela medida
+> Foram removidos. O percentual era auto-referente (comparava a parcela medida
 > com o total *lançado no sistema*) e premiava o preenchimento incompleto. Ver
 > `docs/indicadores.md`, indicador 5.
 
@@ -491,20 +491,20 @@ custos unitários: um lote de 1000 kg não pode pesar o mesmo que um de 10 kg.
 Há teste cobrindo exatamente essa diferença.
 
 Com `data_fim` anterior a `data_inicio`, a resposta é **422**. Período sem
-lotes devolve zeros e `custo_unitario_medio: null` — nunca divisão por zero.
+lotes devolve zeros e `custo_unitario_medio: null`. Nunca divisão por zero.
 
 ---
 
-## Módulo 4 — Painel Gerencial *(derivado, somente leitura)*
+## Módulo 4. Painel Gerencial *(derivado, somente leitura)*
 
 Todos aceitam `?data_inicio=&data_fim=&produto_id=&lote_id=`. O recorte usa a
-mesma classe `FiltroDeLotes` do módulo de custos — há teste verificando que os
+mesma classe `FiltroDeLotes` do módulo de custos. Há teste verificando que os
 dois módulos devolvem o mesmo `custo_materia_prima` para o mesmo período.
 
 `POST` em qualquer rota deste módulo devolve **405**: se o painel recebesse
 lançamento, os indicadores deixariam de ser derivados do lote.
 
-### `GET /indicadores` — os 6 cartões
+### `GET /indicadores`. Os 6 cartões
 
 ```json
 {
@@ -524,21 +524,21 @@ lançamento, os indicadores deixariam de ser derivados do lote.
 ```
 
 `rendimento_pct` e `desperdicio_pct` vêm `null` quando não há matéria-prima
-principal no recorte — a interface mostra "—" em vez de dividir por zero.
+principal no recorte. A interface mostra "—" em vez de dividir por zero.
 
 **`unidades_distintas`** conta as unidades de medida presentes no recorte.
 Quando é maior que 1, o volume somado mistura grandezas (kg com litro) e perde
 significado físico; `unidade_medida` vem `null` e a interface avisa. Filtrar
 por um produto resolve.
 
-### `GET /indicadores/series` — gráfico de linha
+### `GET /indicadores/series`. Gráfico de linha
 
 `&agrupar_por=dia|semana|mes` (padrão `mes`)
 
 Cada ponto traz os mesmos indicadores do recorte, mais `periodo`
 (`AAAA-MM-DD`, início do balde). Agrupado no banco com `date_trunc`.
 
-### `GET /indicadores/comparativo` — gráfico de barras
+### `GET /indicadores/comparativo`. Gráfico de barras
 
 `&agrupar_por=produto|lote|materia_prima` (padrão `produto`)
 
@@ -562,7 +562,7 @@ uma afirmação diferente de "não se aplica".
 Em JSON, devolve `data` (lote a lote) e `resumo` do período. Em CSV, devolve um
 arquivo pronto para abrir no Excel em português do Brasil:
 
-- **BOM UTF-8** no início — sem ele o Excel lê os acentos como símbolos;
+- **BOM UTF-8** no início. Sem ele o Excel lê os acentos como símbolos;
 - separador **ponto e vírgula**, porque no locale pt-BR a vírgula já é o
   separador decimal;
 - números com **vírgula decimal**, pelo mesmo motivo.
@@ -571,7 +571,7 @@ O nome do arquivo carrega o período: `relatorio-custos-20260801-a-20260831.csv`
 
 > A SPA baixa o CSV via Axios com `responseType: 'blob'`, e não por um `<a href>`
 > direto: a API exige o token no cabeçalho `Authorization`, que um link comum
-> não envia — o download voltaria 401.
+> não envia. O download voltaria 401.
 
 ---
 

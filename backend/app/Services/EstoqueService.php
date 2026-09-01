@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  * em paralelo, e uma conta feita sobre os mesmos dados.
  *
  * ESCOPO: apenas materia-prima. Estoque de produto acabado exigiria registrar
- * a expedicao — a saida do produto da fabrica — que esta fora do escopo do
+ * a expedicao. A saida do produto da fabrica. Que esta fora do escopo do
  * trabalho. Sem ela o saldo de produto acabado so cresceria, o que seria pior
  * do que nao ter o numero.
  */
@@ -51,7 +51,7 @@ class EstoqueService
             ->withSum('recebimentos as total_recebido', 'quantidade_recebida')
             ->withSum('consumos as total_consumido', 'quantidade_utilizada')
             // Lotes cuja quantidade recebida e desconhecida (reconstituidos do
-            // historico) tornam o saldo da materia-prima incerto — a interface
+            // historico) tornam o saldo da materia-prima incerto. A interface
             // precisa saber disso para nao apresentar um numero como se fosse
             // completo.
             ->withCount(['recebimentos as recebimentos_sem_quantidade' => fn ($q) => $q->whereNull('quantidade_recebida')])

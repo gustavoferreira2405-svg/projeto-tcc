@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API REST — Gestao da producao, rastreabilidade e custos
+| API REST. Gestao da producao, rastreabilidade e custos
 |--------------------------------------------------------------------------
 | Toda a comunicacao com a SPA em Vue passa por aqui. A camada de
 | apresentacao nao acessa o banco nem regras de negocio diretamente.

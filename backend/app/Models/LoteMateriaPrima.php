@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * O que permanece aqui e o que pertence ao consumo: quanto foi usado, se e a
  * materia-prima principal do lote, e o custo. O custo_unitario e uma fotografia
- * do preco no momento do lote — corrigir o preco de um recebimento depois nao
+ * do preco no momento do lote. Corrigir o preco de um recebimento depois nao
  * pode reescrever o custo de lotes ja fechados.
  */
 class LoteMateriaPrima extends Model

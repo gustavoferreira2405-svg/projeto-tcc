@@ -7,7 +7,7 @@ import { opcoesApi } from '@/api/cadastros'
  * Listas controladas do domínio (unidades de medida, perfis de usuário).
  *
  * Vêm da API, e não de constantes no front, para que front e back nunca
- * discordem sobre quais valores são aceitos — a origem é o mesmo enum PHP
+ * discordem sobre quais valores são aceitos. A origem é o mesmo enum PHP
  * usado na validação. Carregado uma vez por sessão.
  */
 export const useOpcoesStore = defineStore('opcoes', () => {

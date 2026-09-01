@@ -17,7 +17,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  *
  * Nao existe lancamento de custo aqui: o valor vem de lote_materias_primas,
  * gravado junto com o lote. Uma tela de "lancar custo" separada quebraria a
- * regra de entrada unica — e foi por isso que os custos atribuidos (mao de
+ * regra de entrada unica, e foi por isso que os custos atribuidos (mao de
  * obra, energia, agua) sairam do sistema.
  */
 class CustoController extends Controller
@@ -63,7 +63,7 @@ class CustoController extends Controller
      * Comparativo de custos no periodo.
      *
      * A listagem e paginada, mas o resumo e o agrupamento por produto cobrem o
-     * periodo INTEIRO — somar apenas a pagina exibida daria um total que muda
+     * periodo INTEIRO. Somar apenas a pagina exibida daria um total que muda
      * conforme o gestor navega.
      */
     public function index(Request $request): AnonymousResourceCollection

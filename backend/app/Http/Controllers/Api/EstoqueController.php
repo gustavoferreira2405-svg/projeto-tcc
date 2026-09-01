@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
  *
  * Nao existe lancamento de movimentacao de estoque. A entrada e o recebimento
  * ja registrado; a saida e o consumo ja lancado no lote de producao. O saldo e
- * a diferenca entre os dois, calculada a cada consulta — nao um numero mantido
+ * a diferenca entre os dois, calculada a cada consulta. Nao um numero mantido
  * em paralelo, que poderia divergir da producao.
  */
 class EstoqueController extends Controller
@@ -43,7 +43,7 @@ class EstoqueController extends Controller
         ]);
     }
 
-    /** Saldo lote a lote — de qual entrega ainda ha sobra, e qual vence antes. */
+    /** Saldo lote a lote. De qual entrega ainda ha sobra, e qual vence antes. */
     public function porLote(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Recebimento::class);

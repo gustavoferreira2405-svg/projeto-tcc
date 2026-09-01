@@ -53,7 +53,7 @@ class MateriaPrima extends Model
         return $this->hasMany(LoteMateriaPrima::class)->whereHas('lote');
     }
 
-    /** Entregas recebidas desta materia-prima — a origem do saldo. */
+    /** Entregas recebidas desta materia-prima. A origem do saldo. */
     /** @return HasMany<Recebimento, $this> */
     public function recebimentos(): HasMany
     {

@@ -37,7 +37,7 @@ class LoteRequest extends FormRequest
             'quantidade_produzida' => [
                 'required',
                 'numeric',
-                // min, e nao gt:0 — 0,00001 passa em gt:0 mas a coluna
+                // min, e nao gt:0. O valor 0,00001 passa em gt:0 mas a coluna
                 // numeric(14,4) o arredonda para zero, criando um lote que
                 // produziu nada e deixa o custo unitario indefinido.
                 'min:'.Limites::QUANTIDADE_MINIMA,
@@ -61,7 +61,7 @@ class LoteRequest extends FormRequest
             // pelo menos uma linha e obrigatoria.
             'materias_primas' => ['required', 'array', 'min:1', 'max:50'],
             // O operador escolhe o RECEBIMENTO, nao a materia-prima solta. A
-            // origem, o fornecedor e o preco vem de la — nada disso e
+            // origem, o fornecedor e o preco vem de la. Nada disso e
             // redigitado, o que elimina a divergencia entre lotes que usam a
             // mesma entrega.
             'materias_primas.*.recebimento_id' => ['required', 'integer', Rule::exists('recebimentos', 'id')],
@@ -165,7 +165,7 @@ class LoteRequest extends FormRequest
      * Nao se pode consumir mais do que entrou.
      *
      * Esta e a regra que torna o estoque real: o saldo nao e um numero mantido
-     * em paralelo que pode divergir da producao — ele restringe a producao no
+     * em paralelo que pode divergir da producao. Ele restringe a producao no
      * momento do registro.
      *
      * Recebimentos sem quantidade conhecida (reconstituidos do historico) nao
@@ -188,7 +188,7 @@ class LoteRequest extends FormRequest
             ->get()
             ->keyBy('id');
 
-        // Numa edicao, o consumo do proprio lote sera substituido — considera-lo
+        // Numa edicao, o consumo do proprio lote sera substituido. Considera-lo
         // faria o lote competir com a sua propria versao anterior.
         $consumoDoProprioLote = $loteEmEdicao === null
             ? collect()
@@ -223,7 +223,7 @@ class LoteRequest extends FormRequest
 
     /**
      * Cadastro inativo nao pode entrar em lote novo, mas continua valendo em
-     * lote antigo — inativar nao pode reescrever o historico.
+     * lote antigo. Inativar nao pode reescrever o historico.
      */
     private function validarCadastrosAtivos(Validator $validator): void
     {

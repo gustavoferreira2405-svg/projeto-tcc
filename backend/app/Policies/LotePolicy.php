@@ -18,7 +18,7 @@ class LotePolicy
     }
 
     /**
-     * Qualquer perfil registra lote — inclusive o operador, que e justamente
+     * Qualquer perfil registra lote. Inclusive o operador, que e justamente
      * quem esta no chao de fabrica no momento da producao. Restringir isso
      * empurraria o registro para depois, de memoria ou do caderno, que e
      * exatamente o problema que o sistema resolve.

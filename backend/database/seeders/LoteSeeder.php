@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  * Trabalha em duas passagens porque a ordem importa: primeiro calcula quanto
  * cada lote vai consumir, depois cria os recebimentos com quantidade suficiente
  * para cobrir esse consumo, e so entao grava os lotes. Fazer o contrario
- * produziria saldo negativo — consumo maior do que a entrega registrada.
+ * produziria saldo negativo. Consumo maior do que a entrega registrada.
  *
  * Nenhum indicador e gravado: todos serao derivados destes dados.
  */
@@ -55,7 +55,7 @@ class LoteSeeder extends Seeder
      *
      * Deixar sobra de fruta atravessando os meses produziria o absurdo de 400 kg
      * de manga de fevereiro ainda em estoque em setembro, vencida ha 200 dias.
-     * Por isso a entrega do mes cobre exatamente o consumo do mes — exceto a do
+     * Por isso a entrega do mes cobre exatamente o consumo do mes. Exceto a do
      * mes corrente, que ainda esta na camara fria e por isso tem sobra.
      */
     private const FOLGA_DA_FRUTA_NO_MES_CORRENTE = 1.15;
@@ -228,7 +228,7 @@ class LoteSeeder extends Seeder
                     'principal' => $primeira,
                     'quantidade_utilizada' => $quantidade,
                     'custo_unitario' => $custoUnitario,
-                    // Derivado, nunca digitado — mesma regra do LoteService.
+                    // Derivado, nunca digitado. Mesma regra do LoteService.
                     'custo_total' => round($quantidade * $custoUnitario, 2),
                 ]);
 

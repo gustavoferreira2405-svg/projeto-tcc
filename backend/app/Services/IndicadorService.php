@@ -41,7 +41,7 @@ class IndicadorService
             'quantidade_produzida' => $quantidadeProduzida,
             'materia_prima_principal' => $quantidadePrincipal,
             // Soma bruta de todas as MPs: o indicador 2 (consumo) e um
-            // somatorio de consumo, nao uma razao — misturar unidades aqui
+            // somatorio de consumo, nao uma razao. Misturar unidades aqui
             // nao distorce nada, porque nada e dividido.
             'consumo_materia_prima' => round(
                 $lote->materiasPrimas->sum(fn ($mp) => (float) $mp->quantidade_utilizada),
@@ -74,16 +74,16 @@ class IndicadorService
 
         return [
             'quantidade_lotes' => (int) $agregado->quantidade_lotes,
-            // 1 e 2 — volume produzido e consumo de materia-prima
+            // 1 e 2. Volume produzido e consumo de materia-prima
             'volume_produzido' => round((float) $agregado->volume_produzido, 4),
             'consumo_materia_prima' => round((float) $agregado->consumo_materia_prima, 4),
             'materia_prima_principal' => round((float) $agregado->materia_prima_principal, 4),
-            // 3 e 4 — rendimento e desperdicio
+            // 3 e 4. Rendimento e desperdicio
             ...$this->rendimentoEDesperdicio(
                 (float) $agregado->volume_produzido,
                 (float) $agregado->materia_prima_principal,
             ),
-            // 5 e 6 — custo de materia-prima do periodo e custo unitario medio
+            // 5 e 6. Custo de materia-prima do periodo e custo unitario medio
             'custo_materia_prima' => $custos['custo_materia_prima'],
             'custo_unitario_medio' => $custos['custo_unitario_medio'],
             'unidade_medida' => $unidades->count() === 1 ? $unidades->first() : null,

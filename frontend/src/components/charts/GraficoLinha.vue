@@ -38,7 +38,7 @@ const opcoes = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
   // Sem animacao: o desenho passa a ser sincrono, entao o grafico ja aparece
-  // pronto mesmo se a aba estiver em segundo plano na primeira carga — e
+  // pronto mesmo se a aba estiver em segundo plano na primeira carga. E
   // poupa quadros no celular simples usado no chao de fabrica.
   animation: false,
   interaction: { mode: 'index', intersect: false },

@@ -75,7 +75,7 @@ class PlanilhaCsv
      * Excel e LibreOffice interpretam como FORMULA qualquer celula que comece
      * com = + - @ ou com tab/CR. Um produto cadastrado como
      * =HYPERLINK("http://site-malicioso","clique") viraria um link ativo na
-     * planilha de quem abrisse o relatorio — e o cadastro passa por todas as
+     * planilha de quem abrisse o relatorio. E o cadastro passa por todas as
      * validacoes, porque e so um texto.
      *
      * O apostrofo inicial e a convencao das planilhas para "trate como texto":

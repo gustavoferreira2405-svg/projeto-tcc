@@ -80,7 +80,7 @@ onMounted(() => {
         <h1>Recebimentos de matéria-prima</h1>
         <p class="texto-secundario">
           O primeiro dos dois registros operacionais do sistema. Comprar matéria-prima é um evento
-          anterior e externo à produção, então não pode ser derivado dela — sem este registro o
+          anterior e externo à produção, então não pode ser derivado dela. Sem este registro o
           saldo de estoque não teria de onde partir.
         </p>
       </div>
@@ -317,7 +317,7 @@ onMounted(() => {
         </p>
         <p class="alerta alerta--info">
           Só é possível excluir entregas que ainda não foram usadas na produção. Uma entrega já
-          consumida é a origem registrada daquela matéria-prima — apagá-la romperia a
+          consumida é a origem registrada daquela matéria-prima, e apagá-la romperia a
           rastreabilidade.
         </p>
       </div>

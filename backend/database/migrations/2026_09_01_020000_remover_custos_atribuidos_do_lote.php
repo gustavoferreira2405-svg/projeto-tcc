@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Remove lote_custos — mao de obra, energia, agua e outros valores que o gestor
+ * Remove lote_custos. Mao de obra, energia, agua e outros valores que o gestor
  * digitava ao registrar o lote.
  *
  * Motivo, em uma frase: era o unico dado do sistema que nao era nem fato
@@ -15,14 +15,14 @@ use Illuminate\Support\Facades\Schema;
  *
  * 1. O "% apurado" que a interface exibia era auto-referente. Ele comparava a
  *    parcela medida com o TOTAL LANCADO NO SISTEMA, e nao com o custo real da
- *    empresa — que o sistema nao conhece e, neste escopo, nunca conheceria.
+ *    empresa. Que o sistema nao conhece e, neste escopo, nunca conheceria.
  *
  * 2. O incentivo era invertido: um lote sem mao de obra lancada exibia 100%
  *    apurado. Quanto pior o preenchimento, melhor o indicador parecia.
  *
  * 3. Contradizia a regra de entrada unica. Consumo e producao sao fatos que o
  *    operador observa; rateio de energia por lote e criterio contabil que
- *    exigia um lancamento paralelo — exatamente o que o sistema se propoe a
+ *    exigia um lancamento paralelo. Exatamente o que o sistema se propoe a
  *    dispensar.
  *
  * O sistema passa a apurar apenas o custo DIRETO DE MATERIA-PRIMA, que sai por

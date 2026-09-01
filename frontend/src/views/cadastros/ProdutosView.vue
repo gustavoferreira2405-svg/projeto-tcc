@@ -181,7 +181,7 @@ async function alternarSituacao(produto) {
         </p>
         <p v-if="crud.itemParaExcluir?.total_lotes > 0" class="alerta alerta--info">
           Este produto já foi usado em {{ crud.itemParaExcluir.total_lotes }} lote(s). Nesse caso a
-          exclusão não é permitida — use <strong>Inativar</strong> para tirá-lo da lista sem perder
+          exclusão não é permitida. Use <strong>Inativar</strong> para tirá-lo da lista sem perder
           o histórico.
         </p>
       </div>

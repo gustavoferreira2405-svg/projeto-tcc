@@ -5,7 +5,7 @@ import { computed, unref } from 'vue'
  *
  * Serve só para dar resposta imediata enquanto o operador digita: ele vê o
  * rendimento e o custo de matéria-prima se formarem antes de salvar. O valor
- * que vale é sempre o que o servidor devolve — este cálculo nunca é enviado
+ * que vale é sempre o que o servidor devolve. Este cálculo nunca é enviado
  * à API.
  *
  * Se as fórmulas mudarem no back-end, precisam mudar aqui também. O teste

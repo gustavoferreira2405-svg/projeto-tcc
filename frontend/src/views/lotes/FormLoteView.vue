@@ -40,7 +40,7 @@ const codigoPrevisto = ref('')
 /**
  * O operador escolhe a ENTREGA recebida, não a matéria-prima solta.
  *
- * Origem, procedência, fornecedor e preço vêm do recebimento — nada disso é
+ * Origem, procedência, fornecedor e preço vêm do recebimento. Nada disso é
  * redigitado. Antes, cada lote repetia esses dados, e dois lotes da mesma
  * entrega podiam registrar procedências diferentes.
  */
@@ -56,7 +56,7 @@ function linhaMateriaPrimaVazia(principal = false) {
 /**
  * As linhas com o preço resolvido a partir da entrega escolhida.
  *
- * O custo unitário não está mais no formulário — ele é propriedade da compra,
+ * O custo unitário não está mais no formulário. Ele é propriedade da compra,
  * não do consumo. A prévia precisa dele para calcular, então busca no
  * recebimento, exatamente como o servidor fará ao salvar.
  */
@@ -115,7 +115,7 @@ function removerMateriaPrima(indice) {
   }
 }
 
-/** O preço vem da entrega — o operador não digita custo no lote. */
+/** O preço vem da entrega. O operador não digita custo no lote. */
 function custoUnitarioDaLinha(linha) {
   return Number(recebimentoDaLinha(linha)?.custo_unitario) || 0
 }
@@ -173,7 +173,7 @@ async function salvar() {
       ? await lotesApi.atualizar(editandoId.value, dados)
       : await lotesApi.criar(dados)
 
-    // O consumo mudou o saldo das entregas usadas — alguma pode ter esgotado.
+    // O consumo mudou o saldo das entregas usadas. Alguma pode ter esgotado.
     // Sem isto, o próximo lote ainda ofereceria a entrega com o saldo antigo,
     // e o operador só descobriria ao receber o erro de validação.
     cadastros.invalidar()
@@ -355,7 +355,7 @@ onMounted(async () => {
                 placeholder="Selecione a entrega consumida"
                 :opcoes="cadastros.recebimentosParaSelecao"
                 :erro="erros[`materias_primas.${indice}.recebimento_id`]"
-                ajuda="A origem, o fornecedor e o preço vêm da entrega — você não redigita nada disso."
+                ajuda="A origem, o fornecedor e o preço vêm da entrega. Você não redigita nada disso."
               />
 
               <!-- Origem resolvida a partir da entrega, só para conferência -->
@@ -473,7 +473,7 @@ onMounted(async () => {
             <p v-if="unidadesDivergentes" class="alerta alerta--atencao">
               O produto é medido em <strong>{{ unidadeProduto }}</strong> e a matéria-prima
               principal em <strong>{{ materiaPrimaPrincipal?.unidade_medida }}</strong>. O
-              rendimento só faz sentido entre grandezas comparáveis — confira se a principal está
+              rendimento só faz sentido entre grandezas comparáveis. Confira se a principal está
               correta.
             </p>
 
