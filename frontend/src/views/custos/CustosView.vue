@@ -39,7 +39,7 @@ const colunasLotes = [
   { chave: 'quantidade_produzida', rotulo: 'Produzido', alinhamento: 'direita' },
   { chave: 'custo_total', rotulo: 'Custo total', alinhamento: 'direita' },
   { chave: 'custo_unitario', rotulo: 'Custo unitário', alinhamento: 'direita' },
-  { chave: 'participacao_materia_prima_pct', rotulo: '% matéria-prima', alinhamento: 'direita' },
+  { chave: 'participacao_materia_prima_pct', rotulo: '% apurado', alinhamento: 'direita' },
 ]
 
 const colunasProduto = [
@@ -116,8 +116,10 @@ onMounted(() => {
     <header class="pilha">
       <h1>Gestão de custos</h1>
       <p class="texto-secundario">
-        Custo total e custo unitário derivados do registro do lote. Não há lançamento de custo
-        nesta tela — os valores vêm da matéria-prima e dos custos informados na produção.
+        Custo do lote derivado do registro de produção. O sistema separa o que é
+        <strong>apurado</strong> — a matéria-prima medida no lote — do que é
+        <strong>atribuído</strong> pelo gestor, como mão de obra e custos indiretos. Não há
+        lançamento de custo nesta tela.
       </p>
     </header>
 
@@ -170,7 +172,9 @@ onMounted(() => {
         <div class="cartao__corpo pilha pilha--sm">
           <div class="pilha">
             <h2>Composição do custo</h2>
-            <p class="texto-secundario">Onde o dinheiro do período foi.</p>
+            <p class="texto-secundario">
+              Onde o dinheiro do período foi, e quanto disso é medição contra estimativa do gestor.
+            </p>
           </div>
 
           <BarraComposicao
@@ -219,8 +223,8 @@ onMounted(() => {
         <div class="pilha">
           <h2>Custo lote a lote</h2>
           <p class="texto-secundario">
-            A coluna <strong>% matéria-prima</strong> mostra quanto do custo do lote é insumo — o
-            que indica onde vale mexer para reduzir.
+            A coluna <strong>% apurado</strong> mostra quanto do custo do lote foi medido a partir
+            da matéria-prima consumida. O restante foi atribuído ao lote pelo gestor.
           </p>
         </div>
 

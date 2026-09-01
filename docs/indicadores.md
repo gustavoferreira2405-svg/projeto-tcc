@@ -71,13 +71,54 @@ ser a leitura que o gestor procura.
 ## 5. Custo por lote
 
 ```
-custo_mp    = Σ lote_materias_primas.custo_total
-custo_outros = Σ lote_custos.valor
+custo_mp    = Σ lote_materias_primas.custo_total     ← APURADO   (medido)
+custo_outros = Σ lote_custos.valor                   ← ATRIBUÍDO (informado)
 custo_lote  = custo_mp + custo_outros
 ```
 
-Onde `lote_materias_primas.custo_total = quantidade_utilizada × custo_unitario`,
-calculado no backend — **nunca digitado**.
+### As duas naturezas de custo
+
+Esta distinção é metodologicamente necessária e está explícita na interface.
+
+**Custo apurado — matéria-prima.** Sai de `quantidade_utilizada × custo_unitario`,
+calculado no backend a partir do que foi efetivamente consumido no lote e do
+preço pago naquela compra. É **apropriação direta**, sem rateio, e nunca é
+digitado.
+
+**Custos atribuídos — mão de obra e indiretos.** São valores que o gestor
+informa ao registrar o lote. Energia e água são apuradas em **base mensal**;
+imputá-las a um lote específico exige um **critério de rateio**, e qualquer
+critério (por volume, por horas de máquina, por quilo de insumo) produz um
+número diferente. Nenhum deles é medição. O sistema **não arbitra esse
+critério** — registra o valor informado.
+
+> Por isso o resultado da soma é chamado de **custo do lote**, e nunca de
+> "custo real" ou "custo efetivo": esses termos afirmariam que o número inteiro
+> é medido, o que não é verdade para a parcela atribuída.
+
+### A proporção entre as duas
+
+`participacao_materia_prima_pct` responde à pergunta *"quanto deste custo eu
+realmente sei?"*:
+
+```
+participacao_materia_prima_pct = custo_mp ÷ custo_lote × 100
+```
+
+Nos dados de referência (polpa de frutas), a matéria-prima representa **88,78%**
+do custo total — a parcela sujeita a critério de rateio fica abaixo de 12%.
+
+Tornar essa proporção visível é, em si, uma contribuição: os controles manuais
+que a solução substitui apresentam um valor único e indiferenciado, sem permitir
+distinguir o que foi medido do que foi estimado.
+
+### O que o sistema deliberadamente não faz
+
+Não existe cadastro de contas de energia, água ou aluguel, nem rateio
+automático de custos do período. Isso exigiria uma segunda entrada de dados
+fora do lote e romperia a regra de ouro do projeto. O sistema deriva o custo do
+que a rastreabilidade registra; o que estiver fora disso é declarado pelo
+gestor, e identificado como tal.
 
 **Decisão de modelagem (validada):** o tipo `materia_prima` foi **removido** do
 enum de `lote_custos`. Tipos aceitos: `mao_de_obra`, `indireto`, `outro`.

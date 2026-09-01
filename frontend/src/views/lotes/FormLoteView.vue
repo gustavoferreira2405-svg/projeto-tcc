@@ -398,10 +398,16 @@ onMounted(async () => {
         <section class="cartao">
           <div class="cartao__corpo pilha pilha--sm">
             <div class="pilha">
-              <h2>3. Outros custos do lote</h2>
+              <h2>3. Custos atribuídos ao lote</h2>
               <p class="texto-secundario">
-                Mão de obra e custos indiretos. A matéria-prima não entra aqui — ela já foi
-                lançada acima, e repetir dobraria o custo do lote.
+                Mão de obra e custos indiretos. Diferente da matéria-prima, que é medida acima,
+                estes valores são <strong>atribuídos por você</strong>: a conta de energia ou de
+                água chega por mês, e quanto dela cabe a este lote depende do critério que você
+                adotar. O sistema registra o valor informado sem arbitrar esse critério.
+              </p>
+              <p class="texto-secundario">
+                A matéria-prima não entra aqui — ela já foi lançada acima, e repetir dobraria o
+                custo do lote.
               </p>
             </div>
 
@@ -439,7 +445,7 @@ onMounted(async () => {
             </div>
 
             <p v-if="!form.custos.length" class="texto-secundario">
-              Nenhum custo adicional lançado. O custo do lote será só o da matéria-prima.
+              Nenhum custo atribuído. O custo do lote será apenas o da matéria-prima apurada.
             </p>
 
             <div>
@@ -480,8 +486,8 @@ onMounted(async () => {
             </dl>
 
             <p class="composicao texto-secundario">
-              Matéria-prima {{ formatarMoeda(derivados.custoMateriaPrima.value) }} +
-              outros custos {{ formatarMoeda(derivados.custoOutros.value) }}
+              Apurado (matéria-prima) {{ formatarMoeda(derivados.custoMateriaPrima.value) }} +
+              atribuído {{ formatarMoeda(derivados.custoOutros.value) }}
             </p>
 
             <p v-if="derivados.materiaPrimaPrincipal.value" class="composicao texto-secundario">

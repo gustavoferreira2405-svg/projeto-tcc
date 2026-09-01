@@ -14,6 +14,23 @@ use Illuminate\Support\Facades\DB;
  * Deriva os custos de um lote. Nada aqui e armazenado: os valores sao
  * recalculados a cada consulta a partir de lote_materias_primas e lote_custos.
  *
+ * DUAS NATUREZAS DE CUSTO, e a distincao importa metodologicamente:
+ *
+ *   APURADO   custo_materia_prima. Sai de quantidade_utilizada x custo_unitario,
+ *             ou seja, do que foi efetivamente medido no lote e do preco pago
+ *             naquela compra. Nao ha rateio: e apropriacao direta.
+ *
+ *   ATRIBUIDO custo_outros (mao de obra, indiretos, outros). Sao valores que o
+ *             gestor informa no registro do lote. Energia e agua sao apuradas
+ *             em base mensal, e imputa-las a um lote depende de um criterio de
+ *             rateio. O sistema NAO arbitra esse criterio nem calcula esses
+ *             valores — apenas registra o que foi informado.
+ *
+ * Por isso o custo_total nao e chamado de "custo real": e a soma de uma parcela
+ * medida com uma parcela atribuida. A proporcao entre as duas e devolvida em
+ * participacao_materia_prima_pct, para que a interface possa mostrar quanto do
+ * numero e medicao e quanto e criterio do gestor.
+ *
  * O custo de materia-prima entra EXCLUSIVAMENTE por lote_materias_primas.
  * O enum TipoCusto nao tem o caso 'materia_prima' justamente para que nao
  * exista caminho de dupla contagem. Ver docs/indicadores.md, indicador 5.

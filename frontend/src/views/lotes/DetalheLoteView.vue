@@ -113,7 +113,7 @@ onMounted(carregar)
                 {{ formatarMoeda(lote.custos_calculados?.custo_total) }}
               </strong>
               <span class="metrica__nota">
-                MP {{ formatarMoeda(lote.custos_calculados?.custo_materia_prima) }} + outros
+                apurado {{ formatarMoeda(lote.custos_calculados?.custo_materia_prima) }} + atribuído
                 {{ formatarMoeda(lote.custos_calculados?.custo_outros) }}
               </span>
             </div>
@@ -206,10 +206,10 @@ onMounted(carregar)
       <!-- ========================================================= Custos -->
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
-          <h2>Outros custos do lote</h2>
+          <h2>Custos atribuídos ao lote</h2>
 
           <p v-if="!lote.custos?.length" class="texto-secundario">
-            Nenhum custo além da matéria-prima foi lançado neste lote.
+            Nenhum custo foi atribuído a este lote. O custo total é apenas o da matéria-prima apurada.
           </p>
 
           <div v-else class="tabela-area">

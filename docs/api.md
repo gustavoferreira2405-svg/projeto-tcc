@@ -412,6 +412,24 @@ Não existe lançamento de custo. Os valores vêm de `lote_materias_primas` e
 `lote_custos`, gravados junto com o lote — uma tela de "lançar custo" separada
 quebraria a regra de entrada única. `POST /custos` devolve **405**.
 
+### Duas naturezas de custo
+
+| Campo | Natureza | Como se obtém |
+|---|---|---|
+| `custo_materia_prima` | **apurado** | `quantidade_utilizada × custo_unitario` — medição, sem rateio |
+| `custo_outros` / `custo_por_tipo` | **atribuído** | informado pelo gestor ao registrar o lote |
+| `custo_total` | soma | uma parcela medida + uma parcela atribuída |
+
+Energia e água são apuradas em base mensal; imputá-las a um lote exige um
+critério de rateio que o gestor escolhe. **A API não arbitra esse critério nem
+calcula esses valores** — registra o que foi informado.
+
+Por isso o contrato nunca chama o resultado de "custo real" ou "custo efetivo":
+`custo_total` é o **custo do lote**, sem adjetivo que sugira medição integral.
+
+`participacao_materia_prima_pct` expõe a proporção entre as duas naturezas, para
+que a interface mostre quanto do número é medição e quanto é critério do gestor.
+
 ### `GET /custos/lote/{id}`
 
 Composição do custo de um lote, com a origem de cada real: as linhas de
