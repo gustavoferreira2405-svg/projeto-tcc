@@ -18,7 +18,7 @@ const modulos = [
   { rota: 'lotes', rotulo: 'Lotes de produção', icone: '▣' },
   { rota: 'estoque', rotulo: 'Estoque', icone: '▤' },
   { rota: 'rastreabilidade', rotulo: 'Rastreabilidade', icone: '⇄' },
-  { rota: 'custos', rotulo: 'Custos', icone: '₵' },
+  { rota: 'custos', rotulo: 'Custo de MP', icone: '₵' },
 ]
 
 const cadastros = [

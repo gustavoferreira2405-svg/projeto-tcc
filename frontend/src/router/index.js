@@ -83,7 +83,7 @@ const routes = [
     path: '/custos',
     name: 'custos',
     component: () => import('@/views/custos/CustosView.vue'),
-    meta: { titulo: 'Gestão de custos' },
+    meta: { titulo: 'Custo de matéria-prima' },
   },
 
   // ------------------------------------------------------- Cadastros

@@ -111,12 +111,11 @@ onMounted(() => {
 <template>
   <section class="pilha pilha--md">
     <header class="pilha">
-      <h1>Gestão de custos</h1>
+      <h1>Custo de matéria-prima</h1>
       <p class="texto-secundario">
-        Custo do lote derivado do registro de produção. O sistema separa o que é
-        <strong>apurado</strong> — a matéria-prima medida no lote — do que é
-        <strong>atribuído</strong> pelo gestor, como mão de obra e custos indiretos. Não há
-        lançamento de custo nesta tela.
+        Derivado do registro de produção: para cada lote, a quantidade consumida multiplicada
+        pelo preço pago na entrega. É apuração por <strong>medição</strong> — nada aqui é
+        estimado, e não há lançamento de custo nesta tela.
       </p>
     </header>
 
@@ -223,8 +222,8 @@ onMounted(() => {
         <div class="pilha">
           <h2>Custo lote a lote</h2>
           <p class="texto-secundario">
-            A coluna <strong>% apurado</strong> mostra quanto do custo do lote foi medido a partir
-            da matéria-prima consumida. O restante foi atribuído ao lote pelo gestor.
+            <strong>Custo MP/un.</strong> é o custo de matéria-prima dividido pela quantidade
+            produzida. É o número que permite comparar lotes de tamanhos diferentes.
           </p>
         </div>
 
