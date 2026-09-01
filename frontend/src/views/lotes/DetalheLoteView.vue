@@ -108,18 +108,17 @@ onMounted(carregar)
 
           <div class="cartoes">
             <div class="metrica">
-              <span class="metrica__rotulo">Custo total</span>
+              <span class="metrica__rotulo">Custo de matéria-prima</span>
               <strong class="metrica__valor numero">
-                {{ formatarMoeda(lote.custos_calculados?.custo_total) }}
+                {{ formatarMoeda(lote.custos_calculados?.custo_materia_prima) }}
               </strong>
               <span class="metrica__nota">
-                apurado {{ formatarMoeda(lote.custos_calculados?.custo_materia_prima) }} + atribuído
-                {{ formatarMoeda(lote.custos_calculados?.custo_outros) }}
+                apurado por medição: quantidade consumida × preço pago
               </span>
             </div>
 
             <div class="metrica">
-              <span class="metrica__rotulo">Custo por {{ lote.unidade_medida }}</span>
+              <span class="metrica__rotulo">Custo de MP por {{ lote.unidade_medida }}</span>
               <strong class="metrica__valor numero">
                 {{ formatarMoeda(lote.custos_calculados?.custo_unitario) }}
               </strong>
@@ -195,38 +194,6 @@ onMounted(carregar)
                   </td>
                   <td data-rotulo="Custo" class="direita numero">
                     {{ formatarMoeda(mp.custo_total) }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ========================================================= Custos -->
-      <div class="cartao">
-        <div class="cartao__corpo pilha pilha--sm">
-          <h2>Custos atribuídos ao lote</h2>
-
-          <p v-if="!lote.custos?.length" class="texto-secundario">
-            Nenhum custo foi atribuído a este lote. O custo total é apenas o da matéria-prima apurada.
-          </p>
-
-          <div v-else class="tabela-area">
-            <table class="tabela">
-              <thead>
-                <tr>
-                  <th scope="col">Tipo</th>
-                  <th scope="col">Descrição</th>
-                  <th scope="col" class="direita">Valor</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="custo in lote.custos" :key="custo.id">
-                  <td data-rotulo="Tipo">{{ custo.tipo_rotulo }}</td>
-                  <td data-rotulo="Descrição">{{ custo.descricao }}</td>
-                  <td data-rotulo="Valor" class="direita numero">
-                    {{ formatarMoeda(custo.valor) }}
                   </td>
                 </tr>
               </tbody>

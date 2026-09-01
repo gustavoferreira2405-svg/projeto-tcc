@@ -84,10 +84,6 @@ class LoteApiTest extends TestCase
                     'quantidade_utilizada' => 373,
                 ],
             ],
-            'custos' => [
-                ['tipo' => 'mao_de_obra', 'descricao' => 'Equipe de processamento', 'valor' => 130.00],
-                ['tipo' => 'indireto', 'descricao' => 'Energia e camara fria', 'valor' => 45.50],
-            ],
         ], $sobrescrever);
     }
 
@@ -270,10 +266,8 @@ class LoteApiTest extends TestCase
         $resposta->assertCreated()
             // MP: 600 x 2,85 = 1710,00 · 373 x 0,45 = 167,85
             ->assertJsonPath('data.custos_calculados.custo_materia_prima', '1877.85')
-            ->assertJsonPath('data.custos_calculados.custo_outros', '175.50')
-            ->assertJsonPath('data.custos_calculados.custo_total', '2053.35')
-            // 2053,35 / 372,5
-            ->assertJsonPath('data.custos_calculados.custo_unitario', '5.5123')
+            // 1877,85 / 372,5
+            ->assertJsonPath('data.custos_calculados.custo_unitario', '5.0412')
             // 372,5 / 600 — base e a MP PRINCIPAL, nao os 973 de consumo total
             ->assertJsonPath('data.indicadores.rendimento_pct', '62.08')
             ->assertJsonPath('data.indicadores.desperdicio_pct', '37.92')
@@ -287,16 +281,13 @@ class LoteApiTest extends TestCase
     public function test_decimais_derivados_sao_serializados_como_string(): void
     {
         $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
-            ->postJson('/api/lotes', $this->payload([
-                'custos' => [['tipo' => 'mao_de_obra', 'descricao' => 'Equipe', 'valor' => 100]],
-            ]));
+            ->postJson('/api/lotes', $this->payload());
 
         $custos = $resposta->json('data.custos_calculados');
 
-        $this->assertIsString($custos['custo_total']);
-        $this->assertIsString($custos['custo_por_tipo']['outro']);
-        $this->assertSame('100.00', $custos['custo_por_tipo']['mao_de_obra']);
-        $this->assertSame('0.00', $custos['custo_por_tipo']['indireto']);
+        $this->assertIsString($custos['custo_materia_prima']);
+        $this->assertIsString($custos['custo_unitario']);
+        $this->assertSame('1877.85', $custos['custo_materia_prima']);
     }
 
     public function test_rendimento_e_desperdicio_sempre_somam_cem(): void
@@ -319,7 +310,7 @@ class LoteApiTest extends TestCase
 
         $colunas = \Schema::getColumnListing('lotes');
 
-        foreach (['rendimento', 'desperdicio', 'custo_total', 'custo_unitario'] as $derivado) {
+        foreach (['rendimento', 'desperdicio', 'custo_materia_prima', 'custo_unitario'] as $derivado) {
             $this->assertNotContains($derivado, $colunas);
         }
     }
@@ -438,16 +429,24 @@ class LoteApiTest extends TestCase
             ->assertJsonValidationErrors('materias_primas.0.recebimento_id');
     }
 
-    public function test_tipo_de_custo_materia_prima_nao_existe(): void
+    /**
+     * Nao ha lancamento de custo no registro do lote. Mao de obra, energia e
+     * agua sairam do sistema: so chegariam ao lote por criterio de rateio, que
+     * e estimativa do gestor e nao fato observado na producao.
+     *
+     * Um cliente antigo que ainda envie 'custos' e simplesmente ignorado — o
+     * lote grava normalmente, e o custo continua sendo so o da materia-prima.
+     */
+    public function test_custos_enviados_pelo_cliente_sao_ignorados(): void
     {
-        // Aceitar este tipo permitiria contar a materia-prima duas vezes:
-        // ela ja entra por lote_materias_primas.custo_total.
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload([
-                'custos' => [['tipo' => 'materia_prima', 'descricao' => 'Manga', 'valor' => 1710]],
-            ]))
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('custos.0.tipo');
+                'custos' => [['tipo' => 'mao_de_obra', 'descricao' => 'Equipe', 'valor' => 9999]],
+            ]));
+
+        $resposta->assertCreated()
+            ->assertJsonPath('data.custos_calculados.custo_materia_prima', '1877.85')
+            ->assertJsonMissingPath('data.custos');
     }
 
     /** Um payload invalido nao pode deixar lote parcial no banco. */
@@ -459,7 +458,6 @@ class LoteApiTest extends TestCase
 
         $this->assertDatabaseCount('lotes', 0);
         $this->assertDatabaseCount('lote_materias_primas', 0);
-        $this->assertDatabaseCount('lote_custos', 0);
     }
 
     // ================================================== Consulta
@@ -519,7 +517,7 @@ class LoteApiTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_edicao_substitui_materias_primas_e_custos(): void
+    public function test_edicao_substitui_as_materias_primas(): void
     {
         $gestor = User::factory()->gestor()->create();
 
@@ -528,18 +526,15 @@ class LoteApiTest extends TestCase
 
         $novo = $this->payload();
         $novo['materias_primas'] = [$novo['materias_primas'][0]];
-        $novo['custos'] = [];
 
         $resposta = $this->actingAs($gestor, 'sanctum')->putJson("/api/lotes/{$id}", $novo);
 
         $resposta->assertOk()
             ->assertJsonCount(1, 'data.materias_primas')
-            ->assertJsonCount(0, 'data.custos')
-            ->assertJsonPath('data.custos_calculados.custo_total', '1710.00');
+            ->assertJsonPath('data.custos_calculados.custo_materia_prima', '1710.00');
 
         // Nao pode sobrar consumo fantasma da versao anterior
         $this->assertDatabaseCount('lote_materias_primas', 1);
-        $this->assertDatabaseCount('lote_custos', 0);
     }
 
     public function test_codigo_do_lote_e_imutavel(): void

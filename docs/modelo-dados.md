@@ -11,7 +11,6 @@ erDiagram
     USERS ||--o{ LOTES : "registra"
     PRODUTOS ||--o{ LOTES : "e produzido em"
     LOTES ||--|{ LOTE_MATERIAS_PRIMAS : "consome"
-    LOTES ||--o{ LOTE_CUSTOS : "acumula"
     MATERIAS_PRIMAS ||--o{ LOTE_MATERIAS_PRIMAS : "e consumida em"
     FORNECEDORES ||--o{ LOTE_MATERIAS_PRIMAS : "fornece"
     USERS ||--o{ AUDIT_LOGS : "gera"
@@ -57,21 +56,12 @@ erDiagram
     LOTE_MATERIAS_PRIMAS {
         bigint id PK
         bigint lote_id FK
+        bigint recebimento_id FK
         bigint materia_prima_id FK
-        bigint fornecedor_id FK
-        string lote_mp
-        string procedencia
         boolean principal
         numeric quantidade_utilizada
         numeric custo_unitario
         numeric custo_total
-    }
-    LOTE_CUSTOS {
-        bigint id PK
-        bigint lote_id FK
-        enum tipo "mao_de_obra|indireto|outro"
-        string descricao
-        numeric valor
     }
     AUDIT_LOGS {
         bigint id PK
@@ -158,33 +148,29 @@ transação do lote.
 |---|---|---|
 | id | bigserial PK | |
 | lote_id | bigint FK → lotes | **cascade** |
-| materia_prima_id | bigint FK → materias_primas | restrict |
-| fornecedor_id | bigint FK → fornecedores | nullable, restrict |
-| lote_mp | varchar(60) | nº do lote da matéria-prima |
-| procedencia | varchar(200) | origem (fazenda, região, nota fiscal) |
+| recebimento_id | bigint FK → recebimentos | restrict — origem e preço vêm daqui |
+| materia_prima_id | bigint FK → materias_primas | restrict, denormalizado do recebimento |
 | principal | boolean | default `false`, base do rendimento |
-| quantidade_utilizada | numeric(14,4) | > 0 |
-| custo_unitario | numeric(14,4) | ≥ 0 |
+| quantidade_utilizada | numeric(14,4) | > 0, limitado pelo saldo do recebimento |
+| custo_unitario | numeric(14,4) | ≥ 0, **copiado** do recebimento |
 | custo_total | numeric(14,2) | **calculado**: qtd × custo_unitario |
 
-**Índices:** `lote_id`, `materia_prima_id`, `lote_mp`,
-`(materia_prima_id, lote_mp)` — este último sustenta a rastreabilidade a jusante.
+**Índices:** `lote_id`, `recebimento_id`, `materia_prima_id`.
 
-Esta é a tabela que faz a ponte entre os três módulos derivados: ela carrega ao
-mesmo tempo o *consumo* (indicadores), a *origem* (rastreabilidade) e o
-*custo de MP* (gestão de custos), tudo a partir de um único registro.
+Esta é a tabela que faz a ponte entre os módulos derivados: ela carrega ao
+mesmo tempo o *consumo* (indicadores), a *origem* — via recebimento —
+(rastreabilidade e estoque) e o *custo de MP* (gestão de custos), tudo a partir
+de um único registro.
 
-### `lote_custos` — demais custos do lote
-| Coluna | Tipo | Regras |
-|---|---|---|
-| id | bigserial PK | |
-| lote_id | bigint FK → lotes | **cascade** |
-| tipo | varchar(20) | `mao_de_obra` \| `indireto` \| `outro` |
-| descricao | varchar(200) | obrigatória |
-| valor | numeric(14,2) | ≥ 0 |
+`custo_unitario` é copiado do recebimento **de propósito**: é a fotografia do
+preço no momento do lote. Corrigir o preço de uma entrega depois não pode
+reescrever o custo de lotes já fechados, que é fato financeiro consolidado. Já
+a procedência, se corrigida, propaga — ali a correção é do dado, não do fato.
 
-> ⚠️ O tipo `materia_prima` foi **removido** do enum original para eliminar
-> dupla contagem — ver `docs/indicadores.md`, indicador 5.
+> **Não existe tabela de custos atribuídos.** Mão de obra, energia e água foram
+> removidas na migration `2026_09_01_020000`: só chegariam ao lote por critério
+> de rateio, o que exigiria um lançamento paralelo. Ver `docs/indicadores.md`,
+> indicador 5.
 
 ### `audit_logs` — RNF de segurança
 | Coluna | Tipo |

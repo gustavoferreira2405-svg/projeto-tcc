@@ -76,7 +76,7 @@ class RelatorioController extends Controller
         ]);
     }
 
-    /** Relatorio de custos: composicao e custo unitario lote a lote. */
+    /** Relatorio de custo de materia-prima e custo unitario, lote a lote. */
     public function custos(Request $request): JsonResponse|StreamedResponse
     {
         $this->authorize('viewAny', Lote::class);
@@ -87,14 +87,11 @@ class RelatorioController extends Controller
         $linhas = $filtro->consulta()
             ->with('produto')
             ->withSum('materiasPrimas as custo_mp', 'custo_total')
-            ->withSum('custos as custo_outros', 'valor')
             ->orderBy('data_fabricacao')
             ->orderBy('id')
             ->get()
             ->map(function (Lote $lote) {
                 $custoMateriaPrima = round((float) ($lote->custo_mp ?? 0), 2);
-                $custoOutros = round((float) ($lote->custo_outros ?? 0), 2);
-                $custoTotal = round($custoMateriaPrima + $custoOutros, 2);
                 $produzido = (float) $lote->quantidade_produzida;
 
                 return [
@@ -104,10 +101,8 @@ class RelatorioController extends Controller
                     'quantidade_produzida' => Decimal::quantidade($produzido),
                     'unidade_medida' => $lote->unidade_medida,
                     'custo_materia_prima' => Decimal::dinheiro($custoMateriaPrima),
-                    'custo_outros' => Decimal::dinheiro($custoOutros),
-                    'custo_total' => Decimal::dinheiro($custoTotal),
                     'custo_unitario' => $produzido > 0
-                        ? Decimal::custoUnitario($custoTotal / $produzido)
+                        ? Decimal::custoUnitario($custoMateriaPrima / $produzido)
                         : null,
                 ];
             });
@@ -116,7 +111,7 @@ class RelatorioController extends Controller
             return PlanilhaCsv::baixar(
                 $this->nomeArquivo('custos', $filtro),
                 ['Lote', 'Produto', 'Fabricacao', 'Produzido', 'Unidade',
-                    'Custo materia-prima', 'Outros custos', 'Custo total', 'Custo unitario'],
+                    'Custo materia-prima', 'Custo MP por unidade'],
                 $linhas->map(fn (array $l) => array_values($l)),
             );
         }
@@ -129,8 +124,6 @@ class RelatorioController extends Controller
                 'quantidade_lotes' => $resumo['quantidade_lotes'],
                 'volume_produzido' => Decimal::quantidade($resumo['volume_produzido']),
                 'custo_materia_prima' => Decimal::dinheiro($resumo['custo_materia_prima']),
-                'custo_outros' => Decimal::dinheiro($resumo['custo_outros']),
-                'custo_total' => Decimal::dinheiro($resumo['custo_total']),
                 'custo_unitario_medio' => Decimal::custoUnitario($resumo['custo_unitario_medio']),
             ],
             'filtros' => $filtro->comoArray(),

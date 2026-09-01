@@ -24,13 +24,12 @@ use Illuminate\Support\Carbon;
  */
 class LoteController extends Controller
 {
-    /** Relacoes necessarias para derivar custos e indicadores. */
+    /** Relacoes necessarias para derivar custo e indicadores. */
     private const RELACOES = [
         'produto',
         'usuario',
         'materiasPrimas.materiaPrima',
         'materiasPrimas.recebimento.fornecedor',
-        'custos',
     ];
 
     public function __construct(

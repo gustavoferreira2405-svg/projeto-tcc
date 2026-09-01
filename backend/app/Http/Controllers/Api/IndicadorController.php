@@ -123,7 +123,7 @@ class IndicadorController extends Controller
             'rendimento_pct' => Decimal::percentual($valores['rendimento_pct']),
             'desperdicio_pct' => Decimal::percentual($valores['desperdicio_pct']),
             // 5 · Custo  ·  6 · Custo unitario
-            'custo_total' => Decimal::dinheiro($valores['custo_total']),
+            'custo_materia_prima' => Decimal::dinheiro($valores['custo_materia_prima']),
             'custo_unitario_medio' => Decimal::custoUnitario($valores['custo_unitario_medio']),
         ];
     }

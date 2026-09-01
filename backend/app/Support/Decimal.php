@@ -51,13 +51,4 @@ class Decimal
 
         return number_format((float) $valor, $casas, '.', '');
     }
-
-    /**
-     * @param  array<string, int|float|null>  $valores
-     * @return array<string, string|null>
-     */
-    public static function mapaDeDinheiro(array $valores): array
-    {
-        return array_map(fn ($valor) => self::dinheiro($valor), $valores);
-    }
 }

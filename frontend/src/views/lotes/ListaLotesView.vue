@@ -36,7 +36,7 @@ const colunas = [
   { chave: 'data_fabricacao', rotulo: 'Fabricação' },
   { chave: 'quantidade_produzida', rotulo: 'Produzido', alinhamento: 'direita' },
   { chave: 'rendimento', rotulo: 'Rendimento', alinhamento: 'direita' },
-  { chave: 'custo_unitario', rotulo: 'Custo unitário', alinhamento: 'direita' },
+  { chave: 'custo_unitario', rotulo: 'Custo MP/un.', alinhamento: 'direita' },
 ]
 
 async function carregar() {
@@ -101,7 +101,7 @@ onMounted(() => {
       <div class="pilha">
         <h1>Lotes de produção</h1>
         <p class="texto-secundario">
-          Histórico dos lotes registrados. Rendimento e custo unitário são derivados de cada
+          Histórico dos lotes registrados. Rendimento e custo de matéria-prima são derivados de cada
           registro, sem lançamento adicional.
         </p>
       </div>

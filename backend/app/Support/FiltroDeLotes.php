@@ -61,7 +61,7 @@ class FiltroDeLotes
 
     /**
      * Mesmo recorte, mas para consultar a partir das tabelas filhas
-     * (lote_materias_primas, lote_custos) via whereHas('lote', ...).
+     * (lote_materias_primas) via whereHas('lote', ...).
      *
      * @return \Closure(Builder<Lote>): void
      */

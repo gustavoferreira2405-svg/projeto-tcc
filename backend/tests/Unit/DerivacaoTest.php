@@ -2,12 +2,10 @@
 
 namespace Tests\Unit;
 
-use App\Models\Fornecedor;
 use App\Models\Lote;
-use App\Models\LoteCusto;
 use App\Models\LoteMateriaPrima;
-use App\Models\MateriaPrima;
 use App\Models\Produto;
+use App\Models\Recebimento;
 use App\Models\User;
 use App\Services\CustoService;
 use App\Services\IndicadorService;
@@ -16,15 +14,15 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Testes das rotinas criticas de derivacao: custo do lote, custo unitario,
- * rendimento e desperdicio. Sao as formulas que sustentam todo o painel
- * gerencial — se elas estiverem erradas, o sistema inteiro mente.
+ * Testes das rotinas criticas de derivacao: custo de materia-prima, custo
+ * unitario, rendimento e desperdicio. Sao as formulas que sustentam todo o
+ * painel gerencial — se elas estiverem erradas, o sistema inteiro mente.
  */
 class DerivacaoTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function loteComMateriasPrimas(float $produzido, array $linhas, array $custos = []): Lote
+    private function loteComMateriasPrimas(float $produzido, array $linhas): Lote
     {
         $lote = Lote::factory()->create(['quantidade_produzida' => $produzido]);
 
@@ -38,49 +36,39 @@ class DerivacaoTest extends TestCase
             ]);
         }
 
-        foreach ($custos as $custo) {
-            LoteCusto::factory()->create([
-                'lote_id' => $lote->id,
-                'tipo' => $custo['tipo'],
-                'valor' => $custo['valor'],
-            ]);
-        }
-
         return $lote->fresh();
     }
 
     // ============================================================ Custos
 
-    public function test_custo_total_soma_materia_prima_e_demais_custos(): void
+    /**
+     * O custo apurado e a soma das linhas de consumo, cada uma medida como
+     * quantidade x preco pago. Nada alem disso entra na conta: mao de obra e
+     * energia sairam do sistema porque so chegariam ao lote por rateio.
+     */
+    public function test_custo_soma_apenas_as_linhas_de_materia_prima(): void
     {
         $lote = $this->loteComMateriasPrimas(372.5, [
             ['quantidade' => 600, 'custo_unitario' => 2.85, 'principal' => true],
             ['quantidade' => 373, 'custo_unitario' => 0.45],
-        ], [
-            ['tipo' => 'mao_de_obra', 'valor' => 130.00],
-            ['tipo' => 'indireto', 'valor' => 45.50],
         ]);
 
         $custos = app(CustoService::class)->paraLote($lote);
 
+        // 600 x 2,85 = 1710,00   e   373 x 0,45 = 167,85
         $this->assertSame(1877.85, $custos['custo_materia_prima']);
-        $this->assertSame(175.50, $custos['custo_outros']);
-        $this->assertSame(2053.35, $custos['custo_total']);
+        $this->assertSame(5.0412, $custos['custo_unitario']);
     }
 
-    public function test_composicao_traz_todos_os_tipos_mesmo_zerados(): void
+    /** Sem consumo registrado nao ha custo — zero, e nao erro. */
+    public function test_lote_sem_materia_prima_tem_custo_zero(): void
     {
-        $lote = $this->loteComMateriasPrimas(100, [
-            ['quantidade' => 200, 'custo_unitario' => 1, 'principal' => true],
-        ], [
-            ['tipo' => 'mao_de_obra', 'valor' => 50],
-        ]);
+        $lote = $this->loteComMateriasPrimas(100, []);
 
-        $porTipo = app(CustoService::class)->paraLote($lote)['custo_por_tipo'];
+        $custos = app(CustoService::class)->paraLote($lote);
 
-        $this->assertSame(['mao_de_obra', 'indireto', 'outro'], array_keys($porTipo));
-        $this->assertSame(50.0, $porTipo['mao_de_obra']);
-        $this->assertSame(0.0, $porTipo['indireto']);
+        $this->assertSame(0.0, $custos['custo_materia_prima']);
+        $this->assertSame(0.0, $custos['custo_unitario']);
     }
 
     /**
@@ -169,43 +157,45 @@ class DerivacaoTest extends TestCase
 
     /**
      * O lote e suas linhas sao gravados em uma unica transacao. Uma falha no
-     * meio nao pode deixar um lote sem materia-prima no banco — isso seria um
-     * registro sem rastreabilidade e com custo subestimado.
+     * meio nao pode deixar um lote com materia-prima faltando no banco — isso
+     * seria um registro sem rastreabilidade e com custo subestimado.
      */
     public function test_falha_no_meio_da_gravacao_nao_deixa_lote_parcial(): void
     {
         $produto = Produto::factory()->create();
-        $materiaPrima = MateriaPrima::factory()->create();
         $usuario = User::factory()->create();
+        $recebimento = Recebimento::factory()->create();
 
         $dados = [
             'produto_id' => $produto->id,
             'quantidade_produzida' => 100,
             'data_fabricacao' => now()->toDateString(),
-            'materias_primas' => [[
-                'materia_prima_id' => $materiaPrima->id,
-                'fornecedor_id' => Fornecedor::factory()->create()->id,
-                'lote_mp' => 'MA-001',
-                'procedencia' => 'Origem',
-                'principal' => true,
-                'quantidade_utilizada' => 200,
-                'custo_unitario' => 2.0,
-            ]],
-            // Tipo invalido: passaria pela validacao apenas se alguem chamasse
-            // o servico direto, sem o FormRequest. O cast do enum entao falha
-            // depois que o lote e as materias-primas ja foram inseridos.
-            'custos' => [['tipo' => 'tipo_inexistente', 'descricao' => 'X', 'valor' => 10]],
+            'materias_primas' => [
+                [
+                    'recebimento_id' => $recebimento->id,
+                    'principal' => true,
+                    'quantidade_utilizada' => 200,
+                ],
+                // Recebimento inexistente. Passaria pela validacao apenas se
+                // alguem chamasse o servico direto, sem o FormRequest. A falha
+                // acontece DEPOIS que o lote e a primeira linha ja foram
+                // inseridos — que e exatamente o cenario que a transacao
+                // precisa cobrir.
+                [
+                    'recebimento_id' => $recebimento->id + 9999,
+                    'quantidade_utilizada' => 50,
+                ],
+            ],
         ];
 
         try {
             app(LoteService::class)->criar($dados, $usuario);
-            $this->fail('Esperava excecao ao gravar custo com tipo invalido.');
+            $this->fail('Esperava excecao ao gravar linha com recebimento inexistente.');
         } catch (\Throwable) {
             // esperado
         }
 
         $this->assertDatabaseCount('lotes', 0);
         $this->assertDatabaseCount('lote_materias_primas', 0);
-        $this->assertDatabaseCount('lote_custos', 0);
     }
 }

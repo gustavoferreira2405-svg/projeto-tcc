@@ -3,7 +3,6 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { custosApi } from '@/api/custos'
 import { mensagemDeErro } from '@/api/http'
-import BarraComposicao from '@/components/custos/BarraComposicao.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
@@ -11,7 +10,6 @@ import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import {
   formatarData,
   formatarMoeda,
-  formatarPercentual,
   formatarQuantidade,
 } from '@/composables/useFormatacao'
 import { useCadastrosStore } from '@/stores/cadastros'
@@ -37,17 +35,16 @@ const colunasLotes = [
   { chave: 'produto', rotulo: 'Produto' },
   { chave: 'data_fabricacao', rotulo: 'Fabricação' },
   { chave: 'quantidade_produzida', rotulo: 'Produzido', alinhamento: 'direita' },
-  { chave: 'custo_total', rotulo: 'Custo total', alinhamento: 'direita' },
-  { chave: 'custo_unitario', rotulo: 'Custo unitário', alinhamento: 'direita' },
-  { chave: 'participacao_materia_prima_pct', rotulo: '% apurado', alinhamento: 'direita' },
+  { chave: 'custo_materia_prima', rotulo: 'Custo de MP', alinhamento: 'direita' },
+  { chave: 'custo_unitario', rotulo: 'Custo MP/un.', alinhamento: 'direita' },
 ]
 
 const colunasProduto = [
   { chave: 'produto', rotulo: 'Produto' },
   { chave: 'quantidade_lotes', rotulo: 'Lotes', alinhamento: 'direita' },
   { chave: 'volume_produzido', rotulo: 'Volume', alinhamento: 'direita' },
-  { chave: 'custo_total', rotulo: 'Custo total', alinhamento: 'direita' },
-  { chave: 'custo_unitario_medio', rotulo: 'Custo unitário médio', alinhamento: 'direita' },
+  { chave: 'custo_materia_prima', rotulo: 'Custo de MP', alinhamento: 'direita' },
+  { chave: 'custo_unitario_medio', rotulo: 'Custo MP/un. médio', alinhamento: 'direita' },
 ]
 
 /** Produto mais caro por unidade — a leitura que o gestor procura primeiro. */
@@ -147,8 +144,10 @@ onMounted(() => {
       <!-- ============================================ Síntese do período -->
       <div class="cartoes">
         <div class="metrica">
-          <span class="metrica__rotulo">Custo total do período</span>
-          <strong class="metrica__valor numero">{{ formatarMoeda(resumo.custo_total) }}</strong>
+          <span class="metrica__rotulo">Custo de matéria-prima</span>
+          <strong class="metrica__valor numero">
+            {{ formatarMoeda(resumo.custo_materia_prima) }}
+          </strong>
           <span class="metrica__nota">{{ resumo.quantidade_lotes }} lote(s)</span>
         </div>
         <div class="metrica">
@@ -159,7 +158,7 @@ onMounted(() => {
           <span class="metrica__nota">soma da produção dos lotes</span>
         </div>
         <div class="metrica metrica--destaque">
-          <span class="metrica__rotulo">Custo unitário médio</span>
+          <span class="metrica__rotulo">Custo de MP por unidade</span>
           <strong class="metrica__valor numero">
             {{ formatarMoeda(resumo.custo_unitario_medio) }}
           </strong>
@@ -167,21 +166,22 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- ============================================ Composição do custo -->
+      <!-- ========================================= Recorte do indicador -->
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
-          <div class="pilha">
-            <h2>Composição do custo</h2>
-            <p class="texto-secundario">
-              Onde o dinheiro do período foi, e quanto disso é medição contra estimativa do gestor.
-            </p>
-          </div>
-
-          <BarraComposicao
-            :custo-materia-prima="resumo.custo_materia_prima"
-            :custo-por-tipo="resumo.custo_por_tipo"
-            :custo-total="resumo.custo_total"
-          />
+          <h2>O que este número inclui</h2>
+          <p class="texto-secundario">
+            Apenas o <strong>custo direto de matéria-prima</strong>: para cada lote, a quantidade
+            consumida multiplicada pelo preço pago na entrega de onde ela saiu. É apuração por
+            medição — cada real é verificável na linha de consumo que o originou.
+          </p>
+          <p class="texto-secundario">
+            <strong>Não inclui</strong> mão de obra, energia, água nem depreciação. Essas despesas
+            são medidas por mês e só chegariam a um lote por um critério de rateio, que é escolha
+            contábil e não fato observado na produção. Registrá-las exigiria um lançamento paralelo
+            — exatamente o que este sistema dispensa. Com o custo de matéria-prima em mãos, você
+            aplica o critério de rateio que conhece.
+          </p>
         </div>
       </div>
 
@@ -206,8 +206,8 @@ onMounted(() => {
                 {{ formatarQuantidade(linha.volume_produzido, linha.unidade_medida) }}
               </span>
             </template>
-            <template #celula-custo_total="{ linha }">
-              <span class="numero">{{ formatarMoeda(linha.custo_total) }}</span>
+            <template #celula-custo_materia_prima="{ linha }">
+              <span class="numero">{{ formatarMoeda(linha.custo_materia_prima) }}</span>
             </template>
             <template #celula-custo_unitario_medio="{ linha }">
               <strong class="numero">{{ formatarMoeda(linha.custo_unitario_medio) }}</strong>
@@ -251,14 +251,11 @@ onMounted(() => {
               {{ formatarQuantidade(linha.quantidade_produzida, linha.unidade_medida) }}
             </span>
           </template>
-          <template #celula-custo_total="{ linha }">
-            <span class="numero">{{ formatarMoeda(linha.custo_total) }}</span>
+          <template #celula-custo_materia_prima="{ linha }">
+            <span class="numero">{{ formatarMoeda(linha.custo_materia_prima) }}</span>
           </template>
           <template #celula-custo_unitario="{ linha }">
             <strong class="numero">{{ formatarMoeda(linha.custo_unitario) }}</strong>
-          </template>
-          <template #celula-participacao_materia_prima_pct="{ linha }">
-            <span class="numero">{{ formatarPercentual(linha.participacao_materia_prima_pct) }}</span>
           </template>
           <template #acoes="{ linha }">
             <RouterLink class="botao-link" :to="{ name: 'lotes.detalhe', params: { id: linha.id } }">

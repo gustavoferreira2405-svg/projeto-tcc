@@ -14,12 +14,10 @@ import {
   formatarQuantidade,
 } from '@/composables/useFormatacao'
 import { useCadastrosStore } from '@/stores/cadastros'
-import { useOpcoesStore } from '@/stores/opcoes'
 
 const route = useRoute()
 const router = useRouter()
 const cadastros = useCadastrosStore()
-const opcoes = useOpcoesStore()
 
 const editandoId = computed(() => route.params.id ?? null)
 
@@ -30,7 +28,6 @@ const form = ref({
   data_validade: '',
   observacoes: '',
   materias_primas: [linhaMateriaPrimaVazia(true)],
-  custos: [],
 })
 
 const erros = ref({})
@@ -54,10 +51,6 @@ function linhaMateriaPrimaVazia(principal = false) {
   }
 }
 
-function linhaCustoVazia() {
-  return { tipo: 'mao_de_obra', descricao: '', valor: '' }
-}
-
 // ------------------------------------------------------------- Derivação
 /**
  * As linhas com o preço resolvido a partir da entrega escolhida.
@@ -75,7 +68,6 @@ const linhasComPreco = computed(() =>
 
 const derivados = useDerivacao(
   linhasComPreco,
-  computed(() => form.value.custos),
   computed(() => form.value.quantidade_produzida),
 )
 
@@ -120,14 +112,6 @@ function removerMateriaPrima(indice) {
   if (eraPrincipal && form.value.materias_primas.length) {
     form.value.materias_primas[0].principal = true
   }
-}
-
-function adicionarCusto() {
-  form.value.custos.push(linhaCustoVazia())
-}
-
-function removerCusto(indice) {
-  form.value.custos.splice(indice, 1)
 }
 
 /** O preço vem da entrega — o operador não digita custo no lote. */
@@ -215,11 +199,6 @@ async function carregarParaEdicao() {
         principal: mp.principal,
         quantidade_utilizada: mp.quantidade_utilizada,
       })),
-      custos: lote.custos.map((c) => ({
-        tipo: c.tipo,
-        descricao: c.descricao,
-        valor: c.valor,
-      })),
     }
     codigoPrevisto.value = lote.codigo_lote
   } catch (erro) {
@@ -230,7 +209,7 @@ async function carregarParaEdicao() {
 }
 
 onMounted(async () => {
-  await Promise.all([cadastros.carregar(), opcoes.carregar()])
+  await cadastros.carregar()
   if (editandoId.value) await carregarParaEdicao()
 })
 </script>
@@ -240,7 +219,7 @@ onMounted(async () => {
     <header class="pilha">
       <h1>{{ editandoId ? 'Editar lote' : 'Registrar lote de produção' }}</h1>
       <p class="texto-secundario">
-        Este é o único lançamento do sistema. A rastreabilidade, os custos e os indicadores são
+        Este é o lançamento da produção. A rastreabilidade, o custo e os indicadores são
         gerados automaticamente a partir do que você registrar aqui.
       </p>
     </header>
@@ -435,67 +414,6 @@ onMounted(async () => {
           </div>
         </section>
 
-        <!-- ============================================ 3. Custos do lote -->
-        <section class="cartao">
-          <div class="cartao__corpo pilha pilha--sm">
-            <div class="pilha">
-              <h2>3. Custos atribuídos ao lote</h2>
-              <p class="texto-secundario">
-                Mão de obra e custos indiretos. Diferente da matéria-prima, que é medida acima,
-                estes valores são <strong>atribuídos por você</strong>: a conta de energia ou de
-                água chega por mês, e quanto dela cabe a este lote depende do critério que você
-                adotar. O sistema registra o valor informado sem arbitrar esse critério.
-              </p>
-              <p class="texto-secundario">
-                A matéria-prima não entra aqui — ela já foi lançada acima, e repetir dobraria o
-                custo do lote.
-              </p>
-            </div>
-
-            <div v-for="(custo, indice) in form.custos" :key="indice" class="linha">
-              <div class="grade grade--custos">
-                <CampoSelecao
-                  v-model="custo.tipo"
-                  rotulo="Tipo"
-                  :opcoes="opcoes.tiposCusto"
-                  :erro="erros[`custos.${indice}.tipo`]"
-                />
-                <CampoTexto
-                  v-model="custo.descricao"
-                  rotulo="Descrição"
-                  obrigatorio
-                  :erro="erros[`custos.${indice}.descricao`]"
-                />
-                <CampoTexto
-                  v-model="custo.valor"
-                  rotulo="Valor (R$)"
-                  tipo="number"
-                  passo="0.01"
-                  inputmode="decimal"
-                  obrigatorio
-                  :erro="erros[`custos.${indice}.valor`]"
-                />
-                <button
-                  class="botao-link botao-link--perigo linha__remover"
-                  type="button"
-                  @click="removerCusto(indice)"
-                >
-                  Remover
-                </button>
-              </div>
-            </div>
-
-            <p v-if="!form.custos.length" class="texto-secundario">
-              Nenhum custo atribuído. O custo do lote será apenas o da matéria-prima apurada.
-            </p>
-
-            <div>
-              <button class="botao botao--secundario" type="button" @click="adicionarCusto">
-                + Adicionar custo
-              </button>
-            </div>
-          </div>
-        </section>
       </div>
 
       <!-- ================================================ Painel derivado -->
@@ -509,11 +427,11 @@ onMounted(async () => {
 
             <dl class="indicadores">
               <div class="indicador">
-                <dt>Custo total</dt>
-                <dd class="numero">{{ formatarMoeda(derivados.custoTotal.value) }}</dd>
+                <dt>Custo de matéria-prima</dt>
+                <dd class="numero">{{ formatarMoeda(derivados.custoMateriaPrima.value) }}</dd>
               </div>
               <div class="indicador">
-                <dt>Custo por {{ unidadeProduto || 'unidade' }}</dt>
+                <dt>Custo de MP por {{ unidadeProduto || 'unidade' }}</dt>
                 <dd class="numero">{{ formatarMoeda(derivados.custoUnitario.value) }}</dd>
               </div>
               <div class="indicador">
@@ -527,8 +445,8 @@ onMounted(async () => {
             </dl>
 
             <p class="composicao texto-secundario">
-              Apurado (matéria-prima) {{ formatarMoeda(derivados.custoMateriaPrima.value) }} +
-              atribuído {{ formatarMoeda(derivados.custoOutros.value) }}
+              Apurado por medição: quantidade consumida × preço pago na entrega. Não inclui mão de
+              obra nem energia.
             </p>
 
             <p v-if="derivados.materiaPrimaPrincipal.value" class="composicao texto-secundario">
@@ -582,11 +500,6 @@ onMounted(async () => {
 .grade--3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.grade--custos {
-  grid-template-columns: 160px minmax(0, 1fr) 140px auto;
-  align-items: end;
-}
-
 .secao__topo {
   display: flex;
   justify-content: space-between;
@@ -757,10 +670,6 @@ onMounted(async () => {
 @media (max-width: 700px) {
   .grade--2,
   .grade--3,
-  .grade--custos {
-    grid-template-columns: 1fr;
-  }
-
   .linha__remover {
     align-self: start;
   }

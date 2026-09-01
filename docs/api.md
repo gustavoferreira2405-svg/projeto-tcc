@@ -76,8 +76,8 @@ Revalida o token guardado pela SPA. **200** `{ "data": { …usuário… } }`
 
 ### `GET /opcoes`
 
-Listas controladas usadas pelos selects da interface: `unidades_medida`,
-`tipos_custo` e `perfis`. Vêm da API, e não de constantes no front, para que
+Listas controladas usadas pelos selects da interface: `unidades_medida` e
+`perfis`. Vêm da API, e não de constantes no front, para que
 as duas camadas nunca discordem sobre quais valores são aceitos — a origem é
 o mesmo enum PHP usado na validação.
 
@@ -255,10 +255,10 @@ aqui — enviar esses campos no payload não tem efeito:
 - `custo_total` de cada matéria-prima é **calculado** (`quantidade × custo_unitario`).
 - Exatamente **uma** matéria-prima deve ter `principal: true`. Com uma única
   matéria-prima, o servidor a marca automaticamente.
-- A mesma matéria-prima com o mesmo `lote_mp` não pode aparecer duas vezes no
-  mesmo lote: dobraria o consumo registrado.
-- `tipo` dos custos aceita apenas `mao_de_obra`, `indireto` e `outro`.
-  O tipo `materia_prima` **não existe**: evita dupla contagem.
+- O mesmo `recebimento_id` não pode aparecer duas vezes no mesmo lote:
+  dobraria o consumo registrado daquela entrega.
+- A quantidade consumida não pode passar o **saldo** do recebimento.
+- Não há lançamento de custo no lote: `custos` no payload é ignorado.
 - Produto ou matéria-prima **inativos** são recusados na criação, mas continuam
   válidos ao editar um lote antigo — inativar não reescreve o histórico.
 
@@ -269,17 +269,14 @@ matéria-prima no banco.
 
 ### `GET /lotes/{id}`
 
-Lote + matérias-primas + custos + dois blocos **derivados**, que não existem
-como colunas no banco e são recalculados a cada consulta:
+Lote + matérias-primas + dois blocos **derivados**, que não existem como
+colunas no banco e são recalculados a cada consulta:
 
 ```json
 {
   "custos_calculados": {
     "custo_materia_prima": "1877.85",
-    "custo_por_tipo": { "mao_de_obra": "130.00", "indireto": "45.50", "outro": "0.00" },
-    "custo_outros": "175.50",
-    "custo_total": "2053.35",
-    "custo_unitario": "5.5123"
+    "custo_unitario": "5.0412"
   },
   "indicadores": {
     "quantidade_produzida": "372.5000",
@@ -406,34 +403,37 @@ nas contagens.
 
 ---
 
-## Módulo 3 — Gestão de Custos *(derivado, somente leitura)*
+## Módulo 3 — Custo de matéria-prima *(derivado, somente leitura)*
 
-Não existe lançamento de custo. Os valores vêm de `lote_materias_primas` e
-`lote_custos`, gravados junto com o lote — uma tela de "lançar custo" separada
-quebraria a regra de entrada única. `POST /custos` devolve **405**.
+Não existe lançamento de custo. Os valores vêm de `lote_materias_primas`,
+gravado junto com o lote — uma tela de "lançar custo" separada quebraria a
+regra de entrada única. `POST /custos` devolve **405**.
 
-### Duas naturezas de custo
+### O recorte do módulo
 
-| Campo | Natureza | Como se obtém |
-|---|---|---|
-| `custo_materia_prima` | **apurado** | `quantidade_utilizada × custo_unitario` — medição, sem rateio |
-| `custo_outros` / `custo_por_tipo` | **atribuído** | informado pelo gestor ao registrar o lote |
-| `custo_total` | soma | uma parcela medida + uma parcela atribuída |
+| Campo | Como se obtém |
+|---|---|
+| `custo_materia_prima` | `Σ (quantidade_utilizada × custo_unitario)` — medição, sem rateio |
+| `custo_unitario` | `custo_materia_prima ÷ quantidade_produzida` |
 
-Energia e água são apuradas em base mensal; imputá-las a um lote exige um
-critério de rateio que o gestor escolhe. **A API não arbitra esse critério nem
-calcula esses valores** — registra o que foi informado.
+O módulo apura **apenas o custo direto de matéria-prima**. Mão de obra,
+energia, água e depreciação estão **fora**: são apuradas em base mensal e só
+chegariam a um lote por critério de rateio, que é escolha contábil do gestor e
+não fato observado na produção.
 
-Por isso o contrato nunca chama o resultado de "custo real" ou "custo efetivo":
-`custo_total` é o **custo do lote**, sem adjetivo que sugira medição integral.
+Por isso o contrato nunca chama o resultado de "custo de produção" nem de
+"custo real": o nome do campo declara o recorte.
 
-`participacao_materia_prima_pct` expõe a proporção entre as duas naturezas, para
-que a interface mostre quanto do número é medição e quanto é critério do gestor.
+> Até a etapa 8 existiam `custo_outros`, `custo_por_tipo` e
+> `participacao_materia_prima_pct`, alimentados por uma tabela `lote_custos`.
+> Foram removidos — o percentual era auto-referente (comparava a parcela medida
+> com o total *lançado no sistema*) e premiava o preenchimento incompleto. Ver
+> `docs/indicadores.md`, indicador 5.
 
 ### `GET /custos/lote/{id}`
 
 Composição do custo de um lote, com a origem de cada real: as linhas de
-matéria-prima que somam o custo de insumo e os demais custos por tipo.
+matéria-prima que somam o custo.
 
 ```json
 {
@@ -443,15 +443,9 @@ matéria-prima que somam o custo de insumo e os demais custos por tipo.
       { "nome": "Manga Tommy in natura", "lote_mp": "MA-2026-0345",
         "quantidade_utilizada": "600.0000", "custo_unitario": "2.8500", "custo_total": "1710.00" }
     ],
-    "outros_custos": [
-      { "tipo": "mao_de_obra", "tipo_rotulo": "Mão de obra", "descricao": "…", "valor": "130.00" }
-    ],
     "custos_calculados": {
       "custo_materia_prima": "1877.85",
-      "custo_por_tipo": { "mao_de_obra": "130.00", "indireto": "45.50", "outro": "0.00" },
-      "custo_outros": "175.50",
-      "custo_total": "2053.35",
-      "custo_unitario": "5.5123"
+      "custo_unitario": "5.0412"
     }
   }
 }
@@ -465,7 +459,7 @@ Comparativo do período. A resposta traz três blocos:
 
 | Bloco | Abrangência |
 |---|---|
-| `data` | lotes da **página**, com custo total, unitário e `participacao_materia_prima_pct` |
+| `data` | lotes da **página**, com custo de MP e custo de MP por unidade |
 | `resumo` | o **período inteiro** |
 | `por_produto` | o **período inteiro**, agrupado por produto |
 
@@ -476,21 +470,18 @@ página exibida daria um total que muda conforme o gestor navega.
 {
   "data": [
     { "id": 12, "codigo_lote": "PMA-20260826-001", "produto": { "nome": "Polpa de Manga" },
-      "quantidade_produzida": "160.7124", "custo_total": "940.61",
-      "custo_unitario": "5.8528", "participacao_materia_prima_pct": "89.75" }
+      "quantidade_produzida": "160.7124", "custo_materia_prima": "844.05",
+      "custo_unitario": "5.2519" }
   ],
   "resumo": {
-    "quantidade_lotes": 96,
-    "volume_produzido": "32431.3288",
-    "custo_materia_prima": "162927.63",
-    "custo_por_tipo": { "mao_de_obra": "11747.75", "indireto": "5279.11", "outro": "3566.13" },
-    "custo_outros": "20592.99",
-    "custo_total": "183520.62",
-    "custo_unitario_medio": "5.6587"
+    "quantidade_lotes": 85,
+    "volume_produzido": "29369.9500",
+    "custo_materia_prima": "149077.56",
+    "custo_unitario_medio": "5.0759"
   },
   "por_produto": [
     { "produto": "Polpa de Acerola", "quantidade_lotes": 24, "volume_produzido": "6976.4561",
-      "custo_total": "53239.66", "custo_unitario_medio": "7.6313" }
+      "custo_materia_prima": "47612.83", "custo_unitario_medio": "6.8248" }
   ]
 }
 ```
@@ -498,9 +489,6 @@ página exibida daria um total que muda conforme o gestor navega.
 `custo_unitario_medio` é **ponderado pela produção**, não a média simples dos
 custos unitários: um lote de 1000 kg não pode pesar o mesmo que um de 10 kg.
 Há teste cobrindo exatamente essa diferença.
-
-`participacao_materia_prima_pct` responde onde vale mexer para reduzir custo —
-em polpa de fruta a matéria-prima costuma passar de 85% do total.
 
 Com `data_fim` anterior a `data_inicio`, a resposta é **422**. Período sem
 lotes devolve zeros e `custo_unitario_medio: null` — nunca divisão por zero.
@@ -511,7 +499,7 @@ lotes devolve zeros e `custo_unitario_medio: null` — nunca divisão por zero.
 
 Todos aceitam `?data_inicio=&data_fim=&produto_id=&lote_id=`. O recorte usa a
 mesma classe `FiltroDeLotes` do módulo de custos — há teste verificando que os
-dois módulos devolvem o mesmo `custo_total` para o mesmo período.
+dois módulos devolvem o mesmo `custo_materia_prima` para o mesmo período.
 
 `POST` em qualquer rota deste módulo devolve **405**: se o painel recebesse
 lançamento, os indicadores deixariam de ser derivados do lote.
@@ -521,14 +509,14 @@ lançamento, os indicadores deixariam de ser derivados do lote.
 ```json
 {
   "data": {
-    "quantidade_lotes": 96,
-    "volume_produzido": "32431.3288",
-    "consumo_materia_prima": "85553.2309",
-    "materia_prima_principal": "53044.8000",
-    "rendimento_pct": "61.14",
-    "desperdicio_pct": "38.86",
-    "custo_total": "183520.62",
-    "custo_unitario_medio": "5.6587",
+    "quantidade_lotes": 85,
+    "volume_produzido": "29369.9500",
+    "consumo_materia_prima": "77482.4300",
+    "materia_prima_principal": "48029.5000",
+    "rendimento_pct": "61.15",
+    "desperdicio_pct": "38.85",
+    "custo_materia_prima": "149077.56",
+    "custo_unitario_medio": "5.0759",
     "unidade_medida": "kg",
     "unidades_distintas": 1
   }

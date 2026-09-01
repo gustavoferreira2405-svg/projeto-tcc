@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\TipoCusto;
 use App\Models\Lote;
 use App\Models\Produto;
 use App\Models\Recebimento;
@@ -49,11 +48,6 @@ class LoteRequest extends FormRequest
             'materias_primas.*.recebimento_id' => ['required', 'integer', Rule::exists('recebimentos', 'id')],
             'materias_primas.*.principal' => ['boolean'],
             'materias_primas.*.quantidade_utilizada' => ['required', 'numeric', 'gt:0', 'max:9999999999'],
-
-            'custos' => ['nullable', 'array', 'max:50'],
-            'custos.*.tipo' => ['required', Rule::in(TipoCusto::valores())],
-            'custos.*.descricao' => ['required', 'string', 'max:200'],
-            'custos.*.valor' => ['required', 'numeric', 'min:0', 'max:9999999999'],
         ];
     }
 
@@ -262,8 +256,6 @@ class LoteRequest extends FormRequest
             'data_validade.after_or_equal' => 'A data de validade não pode ser anterior à data de fabricação.',
             'materias_primas.*.recebimento_id.required' => 'Escolha o lote de matéria-prima consumido.',
             'materias_primas.*.quantidade_utilizada.gt' => 'A quantidade utilizada deve ser maior que zero.',
-            'custos.*.valor.min' => 'O valor do custo não pode ser negativo.',
-            'custos.*.tipo.in' => 'Escolha um tipo de custo da lista.',
         ];
     }
 
@@ -273,9 +265,6 @@ class LoteRequest extends FormRequest
         return [
             'materias_primas.*.recebimento_id' => 'lote de matéria-prima',
             'materias_primas.*.quantidade_utilizada' => 'quantidade utilizada',
-            'custos.*.tipo' => 'tipo de custo',
-            'custos.*.descricao' => 'descrição do custo',
-            'custos.*.valor' => 'valor do custo',
         ];
     }
 }

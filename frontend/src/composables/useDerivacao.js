@@ -4,13 +4,14 @@ import { computed, unref } from 'vue'
  * Espelho, no navegador, das fórmulas do CustoService e do IndicadorService.
  *
  * Serve só para dar resposta imediata enquanto o operador digita: ele vê o
- * rendimento e o custo do lote se formarem antes de salvar. O valor que vale
- * é sempre o que o servidor devolve — este cálculo nunca é enviado à API.
+ * rendimento e o custo de matéria-prima se formarem antes de salvar. O valor
+ * que vale é sempre o que o servidor devolve — este cálculo nunca é enviado
+ * à API.
  *
  * Se as fórmulas mudarem no back-end, precisam mudar aqui também. O teste
  * dessa equivalência está em backend/tests/Unit/DerivacaoTest.php.
  */
-export function useDerivacao(materiasPrimas, custos, quantidadeProduzida) {
+export function useDerivacao(materiasPrimas, quantidadeProduzida) {
   const numero = (valor) => {
     const n = Number(valor)
     return Number.isFinite(n) ? n : 0
@@ -26,18 +27,9 @@ export function useDerivacao(materiasPrimas, custos, quantidadeProduzida) {
     ),
   )
 
-  const custoOutros = computed(() =>
-    arredondar(
-      unref(custos).reduce((soma, linha) => soma + numero(linha.valor), 0),
-      2,
-    ),
-  )
-
-  const custoTotal = computed(() => arredondar(custoMateriaPrima.value + custoOutros.value, 2))
-
   const custoUnitario = computed(() => {
     const produzido = numero(unref(quantidadeProduzida))
-    return produzido > 0 ? arredondar(custoTotal.value / produzido, 4) : null
+    return produzido > 0 ? arredondar(custoMateriaPrima.value / produzido, 4) : null
   })
 
   /** Base do rendimento: só a matéria-prima marcada como principal. */
@@ -66,8 +58,6 @@ export function useDerivacao(materiasPrimas, custos, quantidadeProduzida) {
 
   return {
     custoMateriaPrima,
-    custoOutros,
-    custoTotal,
     custoUnitario,
     materiaPrimaPrincipal,
     consumoMateriaPrima,

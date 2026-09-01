@@ -14,7 +14,12 @@ evento anterior e externo a ela. Sem ele, o saldo de estoque não teria primeiro
 termo — estoque é, por definição, entradas menos saídas.
 
 Não existe tela de lançamento manual de indicadores, rendimento, desperdício ou
-custos. Tudo é derivado do lote.
+custos. Tudo é derivado dos dois registros.
+
+O módulo de custos apura **apenas o custo direto de matéria-prima** — quantidade
+consumida × preço pago na entrega. Mão de obra, energia e água estão fora de
+propósito: só chegariam a um lote por critério de rateio, o que exigiria um
+lançamento paralelo. Ver `docs/indicadores.md`, indicador 5.
 
 Isso é visível na própria API: os únicos verbos de escrita de dados
 operacionais são `POST /api/recebimentos` e `POST /api/lotes`.
@@ -22,15 +27,18 @@ Rastreabilidade, estoque, custos e indicadores são exclusivamente de leitura �
 cada um tem um teste que confirma que `POST` devolve 405.
 
 ```
-                    ┌─────────────────────────┐
-                    │   REGISTRO DO LOTE      │  ← única entrada de dados
-                    │  (produção + MP + custo)│
-                    └────────────┬────────────┘
-                                 │  deriva
-          ┌──────────────────────┼──────────────────────┐
-          ▼                      ▼                      ▼
-   Rastreabilidade         Gestão de custos       Painel gerencial
-   montante/jusante     custo total e unitário     6 indicadores
+     ┌──────────────────────┐        ┌──────────────────────┐
+     │    RECEBIMENTO       │        │  REGISTRO DO LOTE    │
+     │  (entrada de MP)     │───────▶│ (produção + consumo) │
+     └──────────┬───────────┘        └──────────┬───────────┘
+                │                               │
+                └───────────────┬───────────────┘
+                                │  deriva
+       ┌───────────────┬────────┴────────┬────────────────┐
+       ▼               ▼                 ▼                ▼
+   Estoque      Rastreabilidade   Custo de MP      Painel gerencial
+  saldo e        montante e        total e por      6 indicadores
+  alertas         jusante            unidade
 ```
 
 ## O que este sistema não é
@@ -207,6 +215,6 @@ php artisan test
 | 2 | Cadastros: produtos, matérias-primas, fornecedores | ✅ concluída |
 | 3 | Produção e Controle de Lotes (a entrada única) | ✅ concluída |
 | 4 | Rastreabilidade montante e jusante | ✅ concluída |
-| 5 | Gestão de custos | ✅ concluída |
+| 5 | Custo de matéria-prima | ✅ concluída |
 | 6 | Painel gerencial: 6 indicadores, gráficos e relatórios | ✅ concluída |
 | 7 | Usuários, auditoria, usabilidade e acessibilidade | ✅ concluída |

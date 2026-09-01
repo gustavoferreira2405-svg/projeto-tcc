@@ -1,8 +1,8 @@
 # Indicadores gerenciais
 
 > **Regra de ouro:** nenhum indicador é digitado ou armazenado. Todos são
-> calculados sob demanda a partir de `lotes`, `lote_materias_primas` e
-> `lote_custos` pelo `IndicadorService` / `CustoService`.
+> calculados sob demanda a partir de `lotes` e `lote_materias_primas` pelo
+> `IndicadorService` / `CustoService`.
 
 São exatamente **6**. Indicadores fora desta lista (produtividade, margem de
 lucro, giro de estoque, desempenho operacional) estão **fora de escopo**.
@@ -68,77 +68,70 @@ Equivale a `100 − rendimento_pct`. Mesma base e mesmas regras de nulo do
 indicador 3. Mantido como indicador próprio por estar na especificação e por
 ser a leitura que o gestor procura.
 
-## 5. Custo por lote
+## 5. Custo de matéria-prima
 
 ```
-custo_mp    = Σ lote_materias_primas.custo_total     ← APURADO   (medido)
-custo_outros = Σ lote_custos.valor                   ← ATRIBUÍDO (informado)
-custo_lote  = custo_mp + custo_outros
+custo_mp = Σ lote_materias_primas.custo_total
 ```
 
-### As duas naturezas de custo
+onde cada linha é `quantidade_utilizada × custo_unitario`, com o preço vindo
+do recebimento de onde a matéria-prima saiu.
 
-Esta distinção é metodologicamente necessária e está explícita na interface.
+### O que este indicador é
 
-**Custo apurado — matéria-prima.** Sai de `quantidade_utilizada × custo_unitario`,
-calculado no backend a partir do que foi efetivamente consumido no lote e do
-preço pago naquela compra. É **apropriação direta**, sem rateio, e nunca é
-digitado.
+É o **custo direto de matéria-prima**, apurado por **medição**: a quantidade
+foi observada no lote e o preço é o efetivamente pago naquela compra. Não há
+rateio nem estimativa. Cada real é verificável na linha de consumo que o
+originou.
 
-**Custos atribuídos — mão de obra e indiretos.** São valores que o gestor
-informa ao registrar o lote. Energia e água são apuradas em **base mensal**;
-imputá-las a um lote específico exige um **critério de rateio**, e qualquer
-critério (por volume, por horas de máquina, por quilo de insumo) produz um
-número diferente. Nenhum deles é medição. O sistema **não arbitra esse
-critério** — registra o valor informado.
+### O que ele deliberadamente não é
 
-> Por isso o resultado da soma é chamado de **custo do lote**, e nunca de
-> "custo real" ou "custo efetivo": esses termos afirmariam que o número inteiro
-> é medido, o que não é verdade para a parcela atribuída.
+Não é o custo de produção. Não inclui mão de obra, energia, água nem
+depreciação, e o nome do indicador declara esse recorte.
 
-### A proporção entre as duas
+Essas despesas são apuradas em **base mensal**. Imputá-las a um lote específico
+exige um **critério de rateio** — por volume, por horas de máquina, por quilo
+de insumo — e cada critério produz um número diferente. Nenhum deles é medição.
 
-`participacao_materia_prima_pct` responde à pergunta *"quanto deste custo eu
-realmente sei?"*:
+Registrá-las exigiria um **lançamento paralelo**: o gestor digitando, lote a
+lote, valores que ele mesmo estimou. Isso é precisamente o que a regra de
+entrada única dispensa.
 
-```
-participacao_materia_prima_pct = custo_mp ÷ custo_lote × 100
-```
+> **Histórico da decisão.** Até a etapa 8 existia uma tabela `lote_custos` com
+> mão de obra e indiretos digitados no formulário do lote, e a interface exibia
+> um indicador de "% apurado" (`custo_mp ÷ custo_total`). Ambos foram removidos,
+> por três razões:
+>
+> 1. **O percentual era auto-referente.** Comparava a parcela medida com o total
+>    *lançado no sistema*, e não com o custo real da empresa — que o sistema não
+>    conhece e, neste escopo, não conheceria.
+> 2. **O incentivo era invertido.** Um lote sem mão de obra lançada exibia 100%
+>    apurado: quanto pior o preenchimento, melhor o indicador parecia.
+> 3. **Contradizia a regra de entrada única.** Consumo e produção são fatos que
+>    o operador observa; rateio de energia é critério contábil.
+>
+> Ver a migration `2026_09_01_020000_remover_custos_atribuidos_do_lote`.
 
-Nos dados de referência (polpa de frutas), a matéria-prima representa **88,78%**
-do custo total — a parcela sujeita a critério de rateio fica abaixo de 12%.
+O gestor que precisar do custo cheio aplica, fora do sistema, o critério de
+rateio que ele próprio conhece — partindo de um número de matéria-prima que
+agora é confiável e auditável.
 
-Tornar essa proporção visível é, em si, uma contribuição: os controles manuais
-que a solução substitui apresentam um valor único e indiferenciado, sem permitir
-distinguir o que foi medido do que foi estimado.
+No agregado do período: `custo_mp_periodo = Σ custo_mp`.
 
-### O que o sistema deliberadamente não faz
-
-Não existe cadastro de contas de energia, água ou aluguel, nem rateio
-automático de custos do período. Isso exigiria uma segunda entrada de dados
-fora do lote e romperia a regra de ouro do projeto. O sistema deriva o custo do
-que a rastreabilidade registra; o que estiver fora disso é declarado pelo
-gestor, e identificado como tal.
-
-**Decisão de modelagem (validada):** o tipo `materia_prima` foi **removido** do
-enum de `lote_custos`. Tipos aceitos: `mao_de_obra`, `indireto`, `outro`.
-
-*Justificativa:* o custo de matéria-prima já entra integralmente por
-`lote_materias_primas`. Manter o tipo abriria caminho para dupla contagem no
-somatório acima.
-
-No agregado do período: `custo_total_periodo = Σ custo_lote`.
-
-## 6. Custo unitário
+## 6. Custo de matéria-prima por unidade
 
 ```
-custo_unitario = custo_lote / quantidade_produzida
+custo_unitario = custo_mp / quantidade_produzida
 ```
 
-No agregado do período usa-se o **custo unitário médio ponderado**:
+Quanto de matéria-prima, em reais, há em cada quilo (ou litro) de produto
+acabado. É o número que permite comparar lotes de tamanhos diferentes e
+produtos entre si.
+
+No agregado do período usa-se a **média ponderada**:
 
 ```
-custo_unitario_medio = Σ custo_lote / Σ quantidade_produzida
+custo_unitario_medio = Σ custo_mp / Σ quantidade_produzida
 ```
 
 Média ponderada pela produção, e não média simples dos custos unitários — um

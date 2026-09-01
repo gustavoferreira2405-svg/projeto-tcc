@@ -11,13 +11,18 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Persiste o registro do lote — a UNICA entrada de dados operacionais do
- * sistema. Rastreabilidade, custos e indicadores derivam do que e gravado aqui.
+ * Persiste o registro do lote — um dos dois registros operacionais do sistema,
+ * ao lado do recebimento. Rastreabilidade, custo de materia-prima e indicadores
+ * derivam do que e gravado aqui.
  *
  * Tudo o que pode ser calculado e calculado no servidor: o cliente nunca envia
  * codigo_lote, unidade_medida, user_id nem custo_total. Enviar seria abrir a
  * porta para um custo digitado que nao corresponde a quantidade vezes preco,
  * quebrando a derivacao.
+ *
+ * Nao existe lancamento de custo aqui. Mao de obra, energia e agua sao apuradas
+ * em base mensal e so chegariam ao lote por criterio de rateio — estimativa
+ * digitada, nao fato observado. Ver a migration que removeu lote_custos.
  */
 class LoteService
 {
@@ -53,7 +58,6 @@ class LoteService
                 ]);
 
                 $this->gravarMateriasPrimas($lote, $dados['materias_primas']);
-                $this->gravarCustos($lote, $dados['custos'] ?? []);
 
                 return $lote;
             });
@@ -61,10 +65,10 @@ class LoteService
     }
 
     /**
-     * Atualiza o lote substituindo por completo as listas de materias-primas e
-     * custos. Substituir e mais seguro que casar linha a linha: um lote tem
-     * poucas linhas, e uma edicao parcial mal resolvida deixaria consumo
-     * fantasma no historico.
+     * Atualiza o lote substituindo por completo a lista de materias-primas.
+     * Substituir e mais seguro que casar linha a linha: um lote tem poucas
+     * linhas, e uma edicao parcial mal resolvida deixaria consumo fantasma no
+     * historico.
      *
      * codigo_lote e imutavel: e a ancora da rastreabilidade.
      *
@@ -85,10 +89,8 @@ class LoteService
             ]);
 
             $lote->materiasPrimas()->delete();
-            $lote->custos()->delete();
 
             $this->gravarMateriasPrimas($lote, $dados['materias_primas']);
-            $this->gravarCustos($lote, $dados['custos'] ?? []);
 
             return $lote->fresh();
         });
@@ -129,20 +131,6 @@ class LoteService
                 'custo_unitario' => $custoUnitario,
                 // Derivado, nunca recebido do cliente.
                 'custo_total' => round($quantidade * $custoUnitario, 2),
-            ]);
-        }
-    }
-
-    /**
-     * @param  array<int, array<string, mixed>>  $linhas
-     */
-    private function gravarCustos(Lote $lote, array $linhas): void
-    {
-        foreach ($linhas as $linha) {
-            $lote->custos()->create([
-                'tipo' => $linha['tipo'],
-                'descricao' => $linha['descricao'],
-                'valor' => $linha['valor'],
             ]);
         }
     }

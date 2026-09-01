@@ -45,8 +45,8 @@ const metricas = {
   consumo_materia_prima: { rotulo: 'Consumo de matéria-prima', formatador: (v) => formatarQuantidade(v), cor: cores.azul },
   rendimento_pct: { rotulo: 'Rendimento', formatador: (v) => formatarPercentual(v), cor: cores.verde },
   desperdicio_pct: { rotulo: 'Desperdício', formatador: (v) => formatarPercentual(v), cor: cores.laranja },
-  custo_total: { rotulo: 'Custo total', formatador: (v) => formatarMoeda(v), cor: cores.azul },
-  custo_unitario_medio: { rotulo: 'Custo unitário', formatador: (v) => formatarMoeda(v), cor: cores.laranja },
+  custo_materia_prima: { rotulo: 'Custo de matéria-prima', formatador: (v) => formatarMoeda(v), cor: cores.azul },
+  custo_unitario_medio: { rotulo: 'Custo de MP por unidade', formatador: (v) => formatarMoeda(v), cor: cores.laranja },
 }
 
 const opcoesMetrica = Object.entries(metricas).map(([valor, m]) => ({ valor, rotulo: m.rotulo }))
@@ -93,7 +93,7 @@ const dadosSerie = computed(() =>
 const opcoesMetricaComparativo = computed(() => {
   if (agrupamentoComparativo.value !== 'materia_prima') return opcoesMetrica
   return opcoesMetrica.filter((o) =>
-    ['consumo_materia_prima', 'custo_total'].includes(o.valor),
+    ['consumo_materia_prima', 'custo_materia_prima'].includes(o.valor),
   )
 })
 
@@ -272,17 +272,17 @@ onMounted(() => {
 
         <article class="cartao-indicador">
           <span class="cartao-indicador__ordem">5</span>
-          <span class="cartao-indicador__rotulo">Custo do período</span>
+          <span class="cartao-indicador__rotulo">Custo de matéria-prima</span>
           <strong class="cartao-indicador__valor numero">
-            {{ formatarMoeda(indicadores.custo_total) }}
+            {{ formatarMoeda(indicadores.custo_materia_prima) }}
           </strong>
-          <span class="cartao-indicador__nota">matéria-prima + demais custos</span>
+          <span class="cartao-indicador__nota">quantidade consumida × preço pago</span>
         </article>
 
         <article class="cartao-indicador cartao-indicador--destaque">
           <span class="cartao-indicador__ordem">6</span>
           <span class="cartao-indicador__rotulo">
-            Custo unitário{{ unidade ? ` por ${unidade}` : '' }}
+            Custo de MP{{ unidade ? ` por ${unidade}` : ' por unidade' }}
           </span>
           <strong class="cartao-indicador__valor numero">
             {{ formatarMoeda(indicadores.custo_unitario_medio) }}

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Lote;
-use App\Models\LoteCusto;
 use App\Models\LoteMateriaPrima;
 use App\Models\MateriaPrima;
 use App\Models\Produto;
@@ -61,8 +60,7 @@ class PainelApiTest extends TestCase
     {
         $produto = Produto::factory()->create();
         // 300 kg produzidos a partir de 500 kg de fruta + 100 un de embalagem
-        $lote = $this->lote('PMA-20260601-001', 300, 500, 2.0, $produto, '2026-06-01', 100);
-        LoteCusto::factory()->create(['lote_id' => $lote->id, 'tipo' => 'mao_de_obra', 'valor' => 150.00]);
+        $this->lote('PMA-20260601-001', 300, 500, 2.0, $produto, '2026-06-01', 100);
 
         $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->getJson('/api/indicadores');
@@ -76,10 +74,10 @@ class PainelApiTest extends TestCase
             ->assertJsonPath('data.rendimento_pct', '60.00')
             // 4 · desperdicio
             ->assertJsonPath('data.desperdicio_pct', '40.00')
-            // 5 · custo total: 1000 (fruta) + 100 (embalagem) + 150 (mao de obra)
-            ->assertJsonPath('data.custo_total', '1250.00')
-            // 6 · custo unitario medio: 1250 / 300
-            ->assertJsonPath('data.custo_unitario_medio', '4.1667');
+            // 5 · custo de materia-prima: 1000 (fruta) + 100 (embalagem)
+            ->assertJsonPath('data.custo_materia_prima', '1100.00')
+            // 6 · custo de MP por unidade: 1100 / 300
+            ->assertJsonPath('data.custo_unitario_medio', '3.6667');
     }
 
     /**
@@ -154,8 +152,8 @@ class PainelApiTest extends TestCase
         $custos = $this->actingAs($gestor, 'sanctum')->getJson("/api/custos{$consulta}");
 
         $this->assertSame(
-            $painel->json('data.custo_total'),
-            $custos->json('resumo.custo_total'),
+            $painel->json('data.custo_materia_prima'),
+            $custos->json('resumo.custo_materia_prima'),
         );
         $this->assertSame(
             $painel->json('data.custo_unitario_medio'),
@@ -263,7 +261,7 @@ class PainelApiTest extends TestCase
         $resposta->assertOk()
             ->assertJsonPath('data.0.rotulo', 'Manga Tommy in natura')
             ->assertJsonPath('data.0.consumo_materia_prima', '500.0000')
-            ->assertJsonPath('data.0.custo_total', '1000.00')
+            ->assertJsonPath('data.0.custo_materia_prima', '1000.00')
             ->assertJsonPath('data.0.rendimento_pct', null)
             ->assertJsonPath('data.0.volume_produzido', null);
     }

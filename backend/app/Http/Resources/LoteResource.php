@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * @mixin Lote
  *
- * Repare que custos e indicadores aparecem no JSON mas nao existem no banco:
+ * Repare que custo e indicadores aparecem no JSON mas nao existem no banco:
  * sao derivados aqui, a cada consulta, a partir das linhas do lote. E o ponto
  * onde a regra de ouro fica visivel no contrato da API.
  */
@@ -44,14 +44,12 @@ class LoteResource extends JsonResource
             'materias_primas' => LoteMateriaPrimaResource::collection(
                 $this->whenLoaded('materiasPrimas')
             ),
-            'custos' => LoteCustoResource::collection($this->whenLoaded('custos')),
-
             // --------------------------------------------------- Derivados
             // Nao sao colunas: sao calculados a partir das linhas acima.
-            // So aparecem quando as relacoes estao carregadas, para nao
-            // disparar consulta extra por item numa listagem.
+            // So aparecem quando a relacao esta carregada, para nao disparar
+            // consulta extra por item numa listagem.
             $this->mergeWhen(
-                $this->relationLoaded('materiasPrimas') && $this->relationLoaded('custos'),
+                $this->relationLoaded('materiasPrimas'),
                 fn () => ['custos_calculados' => $this->custosCalculados()],
             ),
             $this->mergeWhen(
@@ -68,9 +66,6 @@ class LoteResource extends JsonResource
 
         return [
             'custo_materia_prima' => Decimal::dinheiro($custos['custo_materia_prima']),
-            'custo_por_tipo' => Decimal::mapaDeDinheiro($custos['custo_por_tipo']),
-            'custo_outros' => Decimal::dinheiro($custos['custo_outros']),
-            'custo_total' => Decimal::dinheiro($custos['custo_total']),
             'custo_unitario' => Decimal::custoUnitario($custos['custo_unitario']),
         ];
     }

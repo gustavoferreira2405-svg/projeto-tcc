@@ -15,9 +15,10 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 /**
  * Modulo derivado, 100% de leitura.
  *
- * Nao existe lancamento de custo aqui: os valores vem de lote_materias_primas
- * e lote_custos, gravados junto com o lote. Uma tela de "lancar custo" separada
- * quebraria a regra de entrada unica.
+ * Nao existe lancamento de custo aqui: o valor vem de lote_materias_primas,
+ * gravado junto com o lote. Uma tela de "lancar custo" separada quebraria a
+ * regra de entrada unica — e foi por isso que os custos atribuidos (mao de
+ * obra, energia, agua) sairam do sistema.
  */
 class CustoController extends Controller
 {
@@ -28,7 +29,7 @@ class CustoController extends Controller
     {
         $this->authorize('view', $lote);
 
-        $lote->load(['produto', 'materiasPrimas.materiaPrima', 'materiasPrimas.recebimento', 'custos']);
+        $lote->load(['produto', 'materiasPrimas.materiaPrima', 'materiasPrimas.recebimento']);
         $custos = $this->custos->paraLote($lote);
 
         return response()->json([
@@ -50,17 +51,8 @@ class CustoController extends Controller
                     'custo_unitario' => $mp->custo_unitario,
                     'custo_total' => $mp->custo_total,
                 ]),
-                'outros_custos' => $lote->custos->map(fn ($c) => [
-                    'tipo' => $c->tipo->value,
-                    'tipo_rotulo' => $c->tipo->rotulo(),
-                    'descricao' => $c->descricao,
-                    'valor' => $c->valor,
-                ]),
                 'custos_calculados' => [
                     'custo_materia_prima' => Decimal::dinheiro($custos['custo_materia_prima']),
-                    'custo_por_tipo' => Decimal::mapaDeDinheiro($custos['custo_por_tipo']),
-                    'custo_outros' => Decimal::dinheiro($custos['custo_outros']),
-                    'custo_total' => Decimal::dinheiro($custos['custo_total']),
                     'custo_unitario' => Decimal::custoUnitario($custos['custo_unitario']),
                 ],
             ],
@@ -94,9 +86,6 @@ class CustoController extends Controller
                 'quantidade_lotes' => $resumo['quantidade_lotes'],
                 'volume_produzido' => Decimal::quantidade($resumo['volume_produzido']),
                 'custo_materia_prima' => Decimal::dinheiro($resumo['custo_materia_prima']),
-                'custo_por_tipo' => Decimal::mapaDeDinheiro($resumo['custo_por_tipo']),
-                'custo_outros' => Decimal::dinheiro($resumo['custo_outros']),
-                'custo_total' => Decimal::dinheiro($resumo['custo_total']),
                 'custo_unitario_medio' => Decimal::custoUnitario($resumo['custo_unitario_medio']),
             ],
             'por_produto' => array_map(
@@ -104,8 +93,6 @@ class CustoController extends Controller
                     ...$linha,
                     'volume_produzido' => Decimal::quantidade($linha['volume_produzido']),
                     'custo_materia_prima' => Decimal::dinheiro($linha['custo_materia_prima']),
-                    'custo_outros' => Decimal::dinheiro($linha['custo_outros']),
-                    'custo_total' => Decimal::dinheiro($linha['custo_total']),
                     'custo_unitario_medio' => Decimal::custoUnitario($linha['custo_unitario_medio']),
                 ],
                 $this->custos->porProduto($filtro),

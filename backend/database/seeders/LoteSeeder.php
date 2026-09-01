@@ -235,33 +235,6 @@ class LoteSeeder extends Seeder
                 $primeira = false;
             }
 
-            $produzido = $plano['quantidade_produzida'];
-
-            $lote->custos()->createMany([
-                [
-                    'tipo' => 'mao_de_obra',
-                    'descricao' => 'Equipe de processamento e envase',
-                    'valor' => round($produzido * (mt_rand(30, 42) / 100), 2),
-                ],
-                [
-                    'tipo' => 'indireto',
-                    'descricao' => 'Energia eletrica e camara fria',
-                    'valor' => round($produzido * (mt_rand(8, 16) / 100), 2),
-                ],
-                [
-                    'tipo' => 'indireto',
-                    'descricao' => 'Agua tratada e higienizacao',
-                    'valor' => round($produzido * (mt_rand(3, 7) / 100), 2),
-                ],
-            ]);
-
-            if (mt_rand(1, 4) === 1) {
-                $lote->custos()->create([
-                    'tipo' => 'outro',
-                    'descricao' => 'Frete da materia-prima ate a unidade',
-                    'valor' => round(mt_rand(8000, 25000) / 100, 2),
-                ]);
-            }
         });
     }
 

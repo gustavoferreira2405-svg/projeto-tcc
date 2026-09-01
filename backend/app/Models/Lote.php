@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Entidade central. Um unico registro de lote gera, por derivacao,
- * a rastreabilidade, os custos e os seis indicadores gerenciais.
+ * a rastreabilidade, o custo de materia-prima e os seis indicadores.
  */
 class Lote extends Model
 {
@@ -70,12 +70,6 @@ class Lote extends Model
     public function materiasPrimasPrincipais(): HasMany
     {
         return $this->hasMany(LoteMateriaPrima::class)->where('principal', true);
-    }
-
-    /** @return HasMany<LoteCusto, $this> */
-    public function custos(): HasMany
-    {
-        return $this->hasMany(LoteCusto::class);
     }
 
     /** Linha de materia-prima que serve de base ao rendimento/desperdicio. */

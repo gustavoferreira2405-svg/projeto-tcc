@@ -54,9 +54,9 @@ class IndicadorService
     /**
      * Os SEIS indicadores para um recorte de lotes.
      *
-     * Custo total e custo unitario vem do CustoService, e nao sao recalculados
-     * aqui: um segundo caminho de calculo para a mesma grandeza acabaria
-     * divergindo do modulo de custos sobre o mesmo periodo.
+     * Custo de materia-prima e custo unitario vem do CustoService, e nao sao
+     * recalculados aqui: um segundo caminho de calculo para a mesma grandeza
+     * acabaria divergindo do modulo de custos sobre o mesmo periodo.
      *
      * @return array<string, mixed>
      */
@@ -83,8 +83,8 @@ class IndicadorService
                 (float) $agregado->volume_produzido,
                 (float) $agregado->materia_prima_principal,
             ),
-            // 5 e 6 — custo do periodo e custo unitario medio ponderado
-            'custo_total' => $custos['custo_total'],
+            // 5 e 6 — custo de materia-prima do periodo e custo unitario medio
+            'custo_materia_prima' => $custos['custo_materia_prima'],
             'custo_unitario_medio' => $custos['custo_unitario_medio'],
             'unidade_medida' => $unidades->count() === 1 ? $unidades->first() : null,
             'unidades_distintas' => $unidades->count(),
@@ -188,7 +188,7 @@ class IndicadorService
             'materia_prima_principal' => null,
             'rendimento_pct' => null,
             'desperdicio_pct' => null,
-            'custo_total' => round((float) $linha->custo_materia_prima, 2),
+            'custo_materia_prima' => round((float) $linha->custo_materia_prima, 2),
             'custo_unitario_medio' => null,
         ])->all();
     }
@@ -205,8 +205,7 @@ class IndicadorService
             ->select('lotes.id', 'lotes.codigo_lote', 'lotes.produto_id', 'lotes.data_fabricacao', 'lotes.quantidade_produzida')
             ->withSum('materiasPrimas as consumo_mp', 'quantidade_utilizada')
             ->withSum('materiasPrimasPrincipais as mp_principal', 'quantidade_utilizada')
-            ->withSum('materiasPrimas as custo_mp', 'custo_total')
-            ->withSum('custos as custo_outros', 'valor');
+            ->withSum('materiasPrimas as custo_mp', 'custo_total');
     }
 
     /** Expressoes de soma compartilhadas pelos agrupamentos. */
@@ -217,7 +216,7 @@ class IndicadorService
             sum(l.quantidade_produzida) as volume_produzido,
             sum(coalesce(l.consumo_mp, 0)) as consumo_materia_prima,
             sum(coalesce(l.mp_principal, 0)) as materia_prima_principal,
-            sum(coalesce(l.custo_mp, 0) + coalesce(l.custo_outros, 0)) as custo_total
+            sum(coalesce(l.custo_mp, 0)) as custo_materia_prima
         ';
     }
 
@@ -227,7 +226,7 @@ class IndicadorService
     private function montarIndicadores(object $linha): array
     {
         $volume = round((float) $linha->volume_produzido, 4);
-        $custoTotal = round((float) $linha->custo_total, 2);
+        $custoMateriaPrima = round((float) $linha->custo_materia_prima, 2);
 
         return [
             'quantidade_lotes' => (int) $linha->quantidade_lotes,
@@ -235,8 +234,8 @@ class IndicadorService
             'consumo_materia_prima' => round((float) $linha->consumo_materia_prima, 4),
             'materia_prima_principal' => round((float) $linha->materia_prima_principal, 4),
             ...$this->rendimentoEDesperdicio($volume, (float) $linha->materia_prima_principal),
-            'custo_total' => $custoTotal,
-            'custo_unitario_medio' => $volume > 0 ? round($custoTotal / $volume, 4) : null,
+            'custo_materia_prima' => $custoMateriaPrima,
+            'custo_unitario_medio' => $volume > 0 ? round($custoMateriaPrima / $volume, 4) : null,
         ];
     }
 
