@@ -27,13 +27,6 @@ const cadastros = [
   { rota: 'cadastros.fornecedores', rotulo: 'Fornecedores' },
 ]
 
-// Só aparece para o administrador. Esconder é conveniência: quem digitar a
-// URL continua sendo barrado pela Policy no servidor.
-const administracao = [
-  { rota: 'admin.usuarios', rotulo: 'Usuários' },
-  { rota: 'admin.auditoria', rotulo: 'Auditoria' },
-]
-
 // Fecha o menu ao navegar no celular
 watch(() => route.fullPath, () => (menuAberto.value = false))
 
@@ -102,17 +95,6 @@ async function sair() {
             </RouterLink>
           </li>
         </ul>
-
-        <template v-if="auth.gerenciaUsuarios">
-          <p class="navegacao__titulo">Administração</p>
-          <ul class="navegacao__lista">
-            <li v-for="item in administracao" :key="item.rota">
-              <RouterLink class="navegacao__item navegacao__item--secundario" :to="{ name: item.rota }">
-                {{ item.rotulo }}
-              </RouterLink>
-            </li>
-          </ul>
-        </template>
       </nav>
 
       <main id="conteudo" class="conteudo" tabindex="-1">

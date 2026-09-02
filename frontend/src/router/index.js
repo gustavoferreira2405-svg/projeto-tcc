@@ -106,19 +106,17 @@ const routes = [
     meta: { titulo: 'Fornecedores' },
   },
 
-  // ------------------------------------------ Administração (só admin)
-  {
-    path: '/admin/usuarios',
-    name: 'admin.usuarios',
-    component: () => import('@/views/admin/UsuariosView.vue'),
-    meta: { titulo: 'Usuários', exigePerfil: 'admin' },
-  },
-  {
-    path: '/admin/auditoria',
-    name: 'admin.auditoria',
-    component: () => import('@/views/admin/AuditoriaView.vue'),
-    meta: { titulo: 'Registro de auditoria', exigePerfil: 'admin' },
-  },
+  /*
+   * As telas de Usuários e Auditoria saíram da navegação.
+   *
+   * O sistema opera hoje com um login único, e a gestão de contas fica para
+   * quando existir cadastro próprio, troca de senha e recuperação. O que já
+   * está pronto continua no lugar: as views em views/admin/, as rotas da API
+   * e as Policies. Voltar a expor é reintroduzir estas duas entradas.
+   *
+   * O controle de acesso por perfil NÃO foi removido: continua valendo no
+   * servidor para todas as operações.
+   */
 
   {
     path: '/:pathMatch(.*)*',
@@ -161,7 +159,7 @@ router.beforeEach(async (to) => {
 
 router.afterEach((to) => {
   document.title = to.meta.titulo
-    ? `${to.meta.titulo}. Gestão da Produção`
+    ? `${to.meta.titulo} · Gestão da Produção`
     : 'Gestão da Produção'
 })
 

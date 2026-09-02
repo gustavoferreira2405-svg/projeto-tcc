@@ -176,11 +176,13 @@ npm run dev
 
 Abra <http://localhost:5173> no navegador.
 
-| Perfil | E-mail | Senha |
-|---|---|---|
-| Administrador | `admin@polpadovale.com.br` | `senha123` |
-| Gestor | `gestor@polpadovale.com.br` | `senha123` |
-| Operador | `operador@polpadovale.com.br` | `senha123` |
+| E-mail | Senha |
+|---|---|
+| `admin@polpadovale.com.br` | `senha123` |
+
+O sistema opera com login único por enquanto. O controle de acesso por perfil
+existe e funciona no servidor, mas a gestão de contas fica para quando houver
+cadastro próprio, troca de senha e recuperação.
 
 ---
 
