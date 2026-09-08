@@ -1,0 +1,19 @@
+{
+    "(and :count more error)": "(e mais :count erro)",
+    "(and :count more errors)": "(e mais :count erros)",
+    "Unauthenticated.": "Não autenticado.",
+    "This action is unauthorized.": "Você não tem permissão para esta ação.",
+    "Too Many Attempts.": "Tentativas demais. Aguarde um momento e tente de novo.",
+    "Server Error": "Erro no servidor",
+    "Not Found": "Não encontrado",
+    "Forbidden": "Sem permissão",
+    "Unauthorized": "Não autorizado",
+    "Page Expired": "A página expirou",
+    "Whoops!": "Ops!",
+    "Go to Homepage": "Ir para o início",
+    "Sorry, the page you are looking for could not be found.": "A página procurada não existe.",
+    "Sorry, you are forbidden from accessing this page.": "Você não tem permissão para acessar esta página.",
+    "Sorry, something went wrong on our servers.": "Algo deu errado no servidor.",
+    "Sorry, you are not authorized to access this page.": "Você não está autorizado a acessar esta página.",
+    "Sorry, the page you are looking for is temporarily unavailable.": "A página está temporariamente indisponível."
+}

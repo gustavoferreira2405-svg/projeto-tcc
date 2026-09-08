@@ -1,12 +1,17 @@
 <?php
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -56,6 +61,86 @@ return Application::configure(basePath: dirname(__DIR__))
             return response()->json([
                 'message' => 'Não autenticado. Faça login para acessar este recurso.',
             ], 401);
+        });
+
+        /*
+         * Registro inexistente responde em portugues, sem revelar a classe.
+         *
+         * O Laravel devolvia "No query results for model [App\Models\Lote]":
+         * ingles, e pior, expondo a estrutura interna do codigo para quem so
+         * digitou um codigo de lote errado. Aparecia ao consultar um lote que
+         * nao existe na rastreabilidade.
+         *
+         * A mensagem generica e proposital: dizer qual entidade faltou nao
+         * ajuda quem esta na tela e ajuda quem esta sondando a API.
+         */
+        $exceptions->render(function (NotFoundHttpException $erro, Request $request) {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            $ehRegistro = $erro->getPrevious() instanceof ModelNotFoundException;
+
+            return response()->json([
+                'message' => $ehRegistro
+                    ? 'Registro não encontrado. Confira o código informado.'
+                    : 'Endereço não encontrado.',
+            ], 404);
+        });
+
+        /*
+         * Metodo nao permitido: as rotas de leitura recusam escrita.
+         *
+         * E o que acontece ao tentar POST em estoque, rastreabilidade, custos
+         * ou indicadores, que sao modulos derivados e nao aceitam gravacao.
+         */
+        $exceptions->render(function (MethodNotAllowedHttpException $erro, Request $request) {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => 'Esta operação não é permitida neste endereço.',
+            ], 405);
+        });
+
+        /*
+         * Sem permissao. A mensagem do Laravel vem em ingles quando a Policy
+         * recusa sem texto proprio.
+         */
+        $exceptions->render(function (AuthorizationException $erro, Request $request) {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            $mensagem = $erro->getMessage();
+
+            return response()->json([
+                'message' => ($mensagem === '' || $mensagem === 'This action is unauthorized.')
+                    ? 'Você não tem permissão para esta ação.'
+                    : $mensagem,
+            ], 403);
+        });
+
+        /*
+         * Tentativas demais. A mensagem do Laravel e fixa em ingles e nao
+         * passa pelo tradutor, entao precisa ser trocada aqui.
+         *
+         * Acontece no login, que aceita seis tentativas por minuto. Informar
+         * quantos segundos faltam evita que a pessoa fique tentando as cegas.
+         */
+        $exceptions->render(function (ThrottleRequestsException $erro, Request $request) {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            $segundos = (int) ($erro->getHeaders()['Retry-After'] ?? 0);
+
+            return response()->json([
+                'message' => $segundos > 0
+                    ? "Tentativas demais. Aguarde {$segundos} segundos e tente de novo."
+                    : 'Tentativas demais. Aguarde um momento e tente de novo.',
+            ], 429, $erro->getHeaders());
         });
 
         /*
