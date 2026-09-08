@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,12 +16,47 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        /*
+         * Nao ha para onde redirecionar um visitante nao autenticado.
+         *
+         * O Laravel, por padrao, tenta enviar quem nao esta logado para a rota
+         * chamada "login". Numa aplicacao web ela existe; aqui nao, porque a
+         * tela de login vive no front-end em Vue. A tentativa de gerar essa URL
+         * estourava antes mesmo de virar AuthenticationException, e o cliente
+         * recebia 500 com a pilha de chamadas.
+         *
+         * Devolvendo null, o Laravel desiste do redirecionamento e lanca a
+         * excecao de autenticacao, que o handler em withExceptions converte no
+         * 401 que a API deve responder.
+         */
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        /*
+         * Sem token, a resposta e 401, e nao um erro de servidor.
+         *
+         * O comportamento padrao do Laravel para visitante nao autenticado e
+         * redirecionar para a rota chamada "login". Ela existe numa aplicacao
+         * web tradicional, mas nao aqui: esta e uma API pura, e a tela de
+         * login vive no front-end.
+         *
+         * Sem este tratamento, quem abrisse /api/indicadores direto no
+         * navegador (sem o cabecalho Accept que o Vue envia) recebia 500 com a
+         * pilha de chamadas exposta, em vez de um 401 limpo.
+         */
+        $exceptions->render(function (AuthenticationException $erro, Request $request) {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => 'Não autenticado. Faça login para acessar este recurso.',
+            ], 401);
+        });
 
         /*
          * Erro de banco nunca chega ao cliente com o SQL dentro.

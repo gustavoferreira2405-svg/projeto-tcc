@@ -257,6 +257,25 @@ class ValidacaoDeEntradaTest extends TestCase
      * Se ainda assim uma QueryException escapar, a resposta nao pode trazer a
      * query, o host nem o nome do banco — era exatamente o que acontecia.
      */
+    /**
+     * Rota protegida sem token responde 401, com ou sem o cabecalho Accept.
+     *
+     * O Laravel, por padrao, redireciona visitante nao autenticado para a rota
+     * "login". Ela nao existe aqui, porque a tela de login vive no front-end:
+     * a tentativa de gerar a URL estourava e o cliente recebia 500 com a pilha
+     * de chamadas. Aparecia ao digitar /api/indicadores direto no navegador.
+     */
+    public function test_sem_token_responde_401_mesmo_sem_cabecalho_accept(): void
+    {
+        $this->getJson('/api/indicadores')->assertStatus(401);
+
+        // Sem Accept: e o que o navegador envia quando alguem digita a URL.
+        $resposta = $this->call('GET', '/api/indicadores');
+
+        $this->assertSame(401, $resposta->getStatusCode());
+        $this->assertStringNotContainsString('Route [login] not defined', $resposta->getContent());
+    }
+
     public function test_erro_de_banco_nao_vaza_sql_na_resposta(): void
     {
         $resposta = $this->actingAs($this->gestor(), 'sanctum')
