@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 948 798" width="948" height="798"><rect width="948" height="798" fill="#ffffff"/><text x="474" y="36" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="600" fill="#1a1a1a">Diagrama de Componentes</text><text x="474" y="58" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#666666">Arquitetura cliente-servidor em três camadas</text><line x1="24" y1="68" x2="924" y2="68" stroke="#cccccc" stroke-width="1"/><svg id="d5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" font-family="Segoe UI, Arial, sans-serif" x="24" y="74" width="900" height="700">
+  <rect width="900" height="700" fill="#fff"/>
+
+  <defs>
+    <marker id="seta" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8" fill="none" stroke="#222" stroke-width="1.4"/>
+    </marker>
+    <marker id="setaAberta" markerWidth="11" markerHeight="9" refX="10" refY="4.5" orient="auto">
+      <path d="M0,0 L11,4.5 L0,9" fill="none" stroke="#222" stroke-width="1.2"/>
+    </marker>
+  </defs>
+
+  <!-- CAMADA 1: apresentacao -->
+  <rect x="40" y="30" width="820" height="150" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="56" y="52" font-size="12.5" font-weight="600" fill="#555">CAMADA DE APRESENTAÇÃO · navegador</text>
+
+  <g stroke="#222" stroke-width="1.4" fill="#fff">
+    <rect x="70" y="70" width="170" height="80"/>
+    <rect x="60" y="82" width="20" height="12"/><rect x="60" y="106" width="20" height="12"/>
+    <rect x="270" y="70" width="170" height="80"/>
+    <rect x="260" y="82" width="20" height="12"/><rect x="260" y="106" width="20" height="12"/>
+    <rect x="470" y="70" width="170" height="80"/>
+    <rect x="460" y="82" width="20" height="12"/><rect x="460" y="106" width="20" height="12"/>
+    <rect x="670" y="70" width="160" height="80"/>
+    <rect x="660" y="82" width="20" height="12"/><rect x="660" y="106" width="20" height="12"/>
+  </g>
+  <g font-size="13" fill="#222" text-anchor="middle">
+    <text x="160" y="100">Telas (views)</text><text x="160" y="120" font-size="11.5" fill="#666">15 componentes</text>
+    <text x="360" y="100">Componentes UI</text><text x="360" y="120" font-size="11.5" fill="#666">campo, tabela, gráfico</text>
+    <text x="560" y="100">Estado (Pinia)</text><text x="560" y="120" font-size="11.5" fill="#666">sessão e listas</text>
+    <text x="755" y="100">Cliente HTTP</text><text x="755" y="120" font-size="11.5" fill="#666">Axios</text>
+  </g>
+
+  <!-- interface HTTP -->
+  <line x1="755" y1="150" x2="755" y2="215" stroke="#222" stroke-width="1.4" marker-end="url(#seta)"/>
+  <rect x="600" y="186" width="98" height="20" fill="#fff"/>
+  <text x="740" y="201" font-size="12.5" fill="#222" text-anchor="end">HTTP / JSON</text>
+
+  <!-- CAMADA 2: aplicacao -->
+  <rect x="40" y="220" width="820" height="330" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="56" y="242" font-size="12.5" font-weight="600" fill="#555">CAMADA DE APLICAÇÃO · servidor Laravel</text>
+
+  <g stroke="#222" stroke-width="1.4" fill="#fff">
+    <rect x="640" y="258" width="190" height="56"/>
+    <rect x="630" y="268" width="20" height="12"/><rect x="630" y="290" width="20" height="12"/>
+  </g>
+  <text x="735" y="282" font-size="13" fill="#222" text-anchor="middle">Roteador da API</text>
+  <text x="735" y="300" font-size="11.5" fill="#666" text-anchor="middle">49 endpoints</text>
+
+  <!-- escrita -->
+  <rect x="80" y="340" width="330" height="180" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="245" y="362" font-size="12.5" font-weight="600" fill="#222" text-anchor="middle">REGISTROS OPERACIONAIS (escrita)</text>
+  <g stroke="#222" stroke-width="1.4" fill="#fff">
+    <rect x="110" y="380" width="270" height="52"/>
+    <rect x="100" y="390" width="20" height="12"/><rect x="100" y="410" width="20" height="12"/>
+    <rect x="110" y="450" width="270" height="52"/>
+    <rect x="100" y="460" width="20" height="12"/><rect x="100" y="480" width="20" height="12"/>
+  </g>
+  <g font-size="13" fill="#222" text-anchor="middle">
+    <text x="245" y="411">Recebimento de matéria-prima</text>
+    <text x="245" y="481">Lote de produção</text>
+  </g>
+
+  <!-- leitura -->
+  <rect x="450" y="340" width="380" height="180" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="640" y="362" font-size="12.5" font-weight="600" fill="#222" text-anchor="middle">MÓDULOS DERIVADOS (somente leitura)</text>
+  <g stroke="#222" stroke-width="1.4" fill="#fff">
+    <rect x="480" y="378" width="155" height="46"/>
+    <rect x="470" y="386" width="18" height="11"/><rect x="470" y="404" width="18" height="11"/>
+    <rect x="660" y="378" width="150" height="46"/>
+    <rect x="650" y="386" width="18" height="11"/><rect x="650" y="404" width="18" height="11"/>
+    <rect x="480" y="450" width="155" height="46"/>
+    <rect x="470" y="458" width="18" height="11"/><rect x="470" y="476" width="18" height="11"/>
+    <rect x="660" y="450" width="150" height="46"/>
+    <rect x="650" y="458" width="18" height="11"/><rect x="650" y="476" width="18" height="11"/>
+  </g>
+  <g font-size="12.5" fill="#222" text-anchor="middle">
+    <text x="557" y="405">Estoque</text>
+    <text x="735" y="405">Rastreabilidade</text>
+    <text x="557" y="477">Custo de MP</text>
+    <text x="735" y="477">Indicadores</text>
+  </g>
+
+  <!-- ligacoes do roteador -->
+  <g stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#setaAberta)">
+    <path d="M660,300 C480,300 300,300 245,332"/>
+    <path d="M735,314 L700,332"/>
+  </g>
+
+  <!-- CAMADA 3: dados -->
+  <rect x="40" y="590" width="820" height="86" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="56" y="612" font-size="12.5" font-weight="600" fill="#555">CAMADA DE DADOS</text>
+  <g stroke="#222" stroke-width="1.4" fill="#fff">
+    <ellipse cx="450" cy="634" rx="120" ry="12"/>
+    <path d="M330,634 L330,656 A120,12 0 0 0 570,656 L570,634"/>
+  </g>
+  <text x="450" y="652" font-size="13" fill="#222" text-anchor="middle">PostgreSQL · 8 tabelas</text>
+
+  <g stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#seta)">
+    <line x1="245" y1="520" x2="380" y2="600"/>
+    <line x1="640" y1="520" x2="520" y2="600"/>
+  </g>
+</svg></svg>

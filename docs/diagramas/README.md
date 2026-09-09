@@ -1,26 +1,28 @@
 # Diagramas de modelagem
 
-Cinco diagramas UML e o modelo de dados, gerados a partir do sistema real e
-conferidos contra o banco e o código.
+Os cinco diagramas que a aula de Arquitetura e Modelagem lista, gerados a
+partir do sistema real e conferidos contra o banco e o código.
 
-| Arquivo | Diagrama | Responde |
+| Arquivo | Diagrama | Notação |
 |---|---|---|
-| `1-casos-de-uso` | Casos de uso | Quem usa e o que cada perfil pode fazer |
-| `2-modelo-entidade-relacionamento` | DER | Tabelas, colunas e relacionamentos |
-| `3-diagrama-de-classes` | Classes | Objetos do código e como se conectam |
-| `4-sequencia-registrar-lote` | Sequência | Passo a passo do registro de um lote |
-| `5-componentes` | Componentes | Blocos do sistema e a assimetria escrita/leitura |
+| `1-casos-de-uso` | Casos de uso | UML: atores, elipses e fronteira do sistema |
+| `2-modelo-entidade-relacionamento` | DER / MER | Pé de galinha, com colunas e chaves |
+| `3-diagrama-de-classes` | Classes | UML: atributos, métodos e relações |
+| `4-diagrama-de-sequencia` | Sequência | UML: linhas de vida e fragmentos alternativos |
+| `5-diagrama-de-componentes` | Componentes | UML: componentes e as três camadas |
 
-Cada um vem em dois formatos:
+Cada um traz o título e o subtítulo desenhados na própria imagem, e vem em
+dois formatos:
 
-- **`.png`** para colar no Word ou em slides. Renderizado em 2,5x, então
-  aguenta ampliação sem pixelizar.
-- **`.svg`** vetorial, para quem for diagramar em ferramenta que aceite. Não
-  perde qualidade em nenhuma escala e é o formato preferível se o editor
-  suportar.
+- **`.png`** em 2,5x, para colar no Word ou em slides sem pixelizar
+- **`.svg`** vetorial, que não perde qualidade em escala nenhuma e é o
+  formato preferível quando o editor aceita
 
-## Como foram gerados
+## O que foi verificado
 
-O código-fonte de cada diagrama está em `docs/arquitetura` (dentro do
-documento de arquitetura), em sintaxe Mermaid. Para regerar depois de alterar
-o sistema, edite o Mermaid e renderize de novo.
+Os diagramas descrevem o sistema como ele é, não uma versão idealizada:
+
+- As permissões dos casos de uso saem das seis Policies
+- As colunas do DER são as que existem no PostgreSQL
+- Os métodos do diagrama de classes existem nos arquivos
+- A sequência segue a ordem real: token, autorização, validação, transação
