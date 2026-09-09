@@ -23,8 +23,7 @@ class LoteMateriaPrimaFactory extends Factory
             'quantidade_utilizada' => $quantidade,
             'custo_unitario' => $custoUnitario,
             'custo_total' => round($quantidade * $custoUnitario, 2),
-            // A materia-prima acompanha o recebimento: manter os dois em
-            // desacordo criaria um consumo que aponta para a origem errada.
+
             'materia_prima_id' => fn (array $attributes) => Recebimento::find($attributes['recebimento_id'])?->materia_prima_id,
         ];
     }
@@ -34,7 +33,6 @@ class LoteMateriaPrimaFactory extends Factory
         return $this->state(fn (array $attributes) => ['principal' => false]);
     }
 
-    /** Liga o consumo a um recebimento ja existente. */
     public function doRecebimento(Recebimento $recebimento): static
     {
         return $this->state(fn (array $attributes) => [

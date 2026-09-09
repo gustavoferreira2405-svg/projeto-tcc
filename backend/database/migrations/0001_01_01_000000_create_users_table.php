@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            // Perfil de acesso: admin | gestor | operador (App\Enums\PerfilUsuario)
+
             $table->string('role', 20)->default('operador')->index();
             $table->boolean('ativo')->default(true);
             $table->rememberToken();

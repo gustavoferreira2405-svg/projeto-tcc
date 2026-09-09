@@ -37,13 +37,6 @@ const salvando = ref(false)
 const carregando = ref(false)
 const codigoPrevisto = ref('')
 
-/**
- * O operador escolhe a ENTREGA recebida, não a matéria-prima solta.
- *
- * Origem, procedência, fornecedor e preço vêm do recebimento. Nada disso é
- * redigitado. Antes, cada lote repetia esses dados, e dois lotes da mesma
- * entrega podiam registrar procedências diferentes.
- */
 function linhaMateriaPrimaVazia(principal = false) {
   return {
     recebimento_id: '',
@@ -52,14 +45,6 @@ function linhaMateriaPrimaVazia(principal = false) {
   }
 }
 
-// ------------------------------------------------------------- Derivação
-/**
- * As linhas com o preço resolvido a partir da entrega escolhida.
- *
- * O custo unitário não está mais no formulário. Ele é propriedade da compra,
- * não do consumo. A prévia precisa dele para calcular, então busca no
- * recebimento, exatamente como o servidor fará ao salvar.
- */
 const linhasComPreco = computed(() =>
   form.value.materias_primas.map((linha) => ({
     ...linha,
@@ -75,7 +60,6 @@ const derivados = useDerivacao(
 const produtoSelecionado = computed(() => cadastros.produtoPorId(form.value.produto_id))
 const unidadeProduto = computed(() => produtoSelecionado.value?.unidade_medida ?? '')
 
-/** Índice da matéria-prima principal, ligado aos rádios da lista. */
 const indicePrincipal = computed({
   get: () => form.value.materias_primas.findIndex((linha) => linha.principal),
   set: (indice) => {
@@ -85,7 +69,6 @@ const indicePrincipal = computed({
   },
 })
 
-/** A entrega escolhida em cada linha, com origem, preço e saldo. */
 function recebimentoDaLinha(linha) {
   return cadastros.recebimentoPorId(linha.recebimento_id)
 }
@@ -94,13 +77,11 @@ const materiaPrimaPrincipal = computed(
   () => recebimentoDaLinha(form.value.materias_primas[indicePrincipal.value] ?? {})?.materia_prima ?? null,
 )
 
-/** Rendimento só é comparável se produto e MP principal usam a mesma unidade. */
 const unidadesDivergentes = computed(() => {
   const unidadeMp = materiaPrimaPrincipal.value?.unidade_medida
   return Boolean(unidadeProduto.value && unidadeMp && unidadeProduto.value !== unidadeMp)
 })
 
-// ------------------------------------------------------------ Linhas
 function adicionarMateriaPrima() {
   form.value.materias_primas.push(linhaMateriaPrimaVazia(form.value.materias_primas.length === 0))
 }
@@ -109,13 +90,11 @@ function removerMateriaPrima(indice) {
   const eraPrincipal = form.value.materias_primas[indice].principal
   form.value.materias_primas.splice(indice, 1)
 
-  // Remover a principal deixaria o lote sem base para o rendimento.
   if (eraPrincipal && form.value.materias_primas.length) {
     form.value.materias_primas[0].principal = true
   }
 }
 
-/** O preço vem da entrega. O operador não digita custo no lote. */
 function custoUnitarioDaLinha(linha) {
   return Number(recebimentoDaLinha(linha)?.custo_unitario) || 0
 }
@@ -124,22 +103,16 @@ function custoTotalDaLinha(linha) {
   return (Number(linha.quantidade_utilizada) || 0) * custoUnitarioDaLinha(linha)
 }
 
-/** Saldo da entrega escolhida. Null quando a quantidade recebida é desconhecida. */
 function saldoDaLinha(linha) {
   const saldo = recebimentoDaLinha(linha)?.saldo
   return saldo === null || saldo === undefined ? null : Number(saldo)
 }
 
-/**
- * Avisa antes de enviar quando a quantidade lançada passa do saldo. O
- * back-end barra de qualquer forma; o aviso aqui evita a viagem perdida.
- */
 function excedeSaldo(linha) {
   const saldo = saldoDaLinha(linha)
   return saldo !== null && (Number(linha.quantidade_utilizada) || 0) > saldo
 }
 
-// -------------------------------------------------------- Código previsto
 watch(
   () => [form.value.produto_id, form.value.data_fabricacao],
   async ([produtoId, data]) => {
@@ -156,7 +129,6 @@ watch(
   },
 )
 
-// --------------------------------------------------------------- Ações
 async function salvar() {
   salvando.value = true
   erros.value = {}
@@ -173,9 +145,6 @@ async function salvar() {
       ? await lotesApi.atualizar(editandoId.value, dados)
       : await lotesApi.criar(dados)
 
-    // O consumo mudou o saldo das entregas usadas. Alguma pode ter esgotado.
-    // Sem isto, o próximo lote ainda ofereceria a entrega com o saldo antigo,
-    // e o operador só descobriria ao receber o erro de validação.
     cadastros.invalidar()
 
     router.push({ name: 'lotes.detalhe', params: { id: lote.id } })
@@ -219,7 +188,6 @@ onMounted(async () => {
   if (editandoId.value) await carregarParaEdicao()
 })
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <header class="pilha">
@@ -229,17 +197,13 @@ onMounted(async () => {
         gerados automaticamente a partir do que você registrar aqui.
       </p>
     </header>
-
     <p v-if="erroGeral" class="alerta alerta--erro" role="alert">{{ erroGeral }}</p>
     <p v-if="carregando" class="texto-secundario">Carregando…</p>
-
     <form class="disposicao" novalidate @submit.prevent="salvar">
       <div class="pilha pilha--md">
-        <!-- ============================================ 1. Dados do lote -->
         <section class="cartao">
           <div class="cartao__corpo pilha pilha--sm">
             <h2>1. Dados do lote</h2>
-
             <div class="grade grade--2">
               <CampoSelecao
                 v-model="form.produto_id"
@@ -262,7 +226,6 @@ onMounted(async () => {
                 ajuda="Quanto de produto acabado saiu deste lote"
               />
             </div>
-
             <div class="grade grade--2">
               <CampoTexto
                 v-model="form.data_fabricacao"
@@ -283,7 +246,6 @@ onMounted(async () => {
                 ajuda="Opcional"
               />
             </div>
-
             <CampoTexto
               v-model="form.observacoes"
               rotulo="Observações"
@@ -291,7 +253,6 @@ onMounted(async () => {
               :limite-caracteres="LIMITES.TEXTO_LONGO"
               :erro="erros.observacoes"
             />
-
             <p v-if="codigoPrevisto" class="codigo">
               <span class="codigo__rotulo">
                 {{ editandoId ? 'Código do lote' : 'Código previsto' }}
@@ -304,8 +265,6 @@ onMounted(async () => {
             </p>
           </div>
         </section>
-
-        <!-- ====================================== 2. Matérias-primas -->
         <section class="cartao">
           <div class="cartao__corpo pilha pilha--sm">
             <div class="secao__topo">
@@ -317,11 +276,9 @@ onMounted(async () => {
                 </p>
               </div>
             </div>
-
             <p v-if="erros.materias_primas" class="alerta alerta--erro" role="alert">
               {{ erros.materias_primas }}
             </p>
-
             <div
               v-for="(linha, indice) in form.materias_primas"
               :key="indice"
@@ -347,7 +304,6 @@ onMounted(async () => {
                   Remover
                 </button>
               </div>
-
               <CampoSelecao
                 v-model="linha.recebimento_id"
                 rotulo="Lote de matéria-prima recebido"
@@ -357,8 +313,6 @@ onMounted(async () => {
                 :erro="erros[`materias_primas.${indice}.recebimento_id`]"
                 ajuda="A origem, o fornecedor e o preço vêm da entrega. Você não redigita nada disso."
               />
-
-              <!-- Origem resolvida a partir da entrega, só para conferência -->
               <dl v-if="recebimentoDaLinha(linha)" class="origem">
                 <div>
                   <dt>Procedência</dt>
@@ -377,7 +331,6 @@ onMounted(async () => {
                   <dd>{{ formatarData(recebimentoDaLinha(linha).data_validade) }}</dd>
                 </div>
               </dl>
-
               <div class="grade grade--3">
                 <CampoTexto
                   v-model="linha.quantidade_utilizada"
@@ -413,14 +366,12 @@ onMounted(async () => {
                   <span class="campo__ajuda">saldo − quantidade utilizada</span>
                 </div>
               </div>
-
               <p v-if="excedeSaldo(linha)" class="alerta alerta--atencao">
                 Esta entrega tem apenas
                 {{ formatarQuantidade(saldoDaLinha(linha), recebimentoDaLinha(linha)?.materia_prima?.unidade_medida) }}
                 em saldo. Não é possível consumir mais do que entrou.
               </p>
             </div>
-
             <div>
               <button class="botao botao--secundario" type="button" @click="adicionarMateriaPrima">
                 + Adicionar matéria-prima
@@ -428,10 +379,7 @@ onMounted(async () => {
             </div>
           </div>
         </section>
-
       </div>
-
-      <!-- ================================================ Painel derivado -->
       <aside class="resumo">
         <div class="cartao">
           <div class="cartao__corpo pilha pilha--sm">
@@ -439,7 +387,6 @@ onMounted(async () => {
             <p class="texto-secundario">
               Calculado enquanto você digita. Nenhum destes valores é digitado.
             </p>
-
             <dl class="indicadores">
               <div class="indicador">
                 <dt>Custo de matéria-prima</dt>
@@ -458,25 +405,21 @@ onMounted(async () => {
                 <dd class="numero">{{ formatarPercentual(derivados.desperdicioPct.value) }}</dd>
               </div>
             </dl>
-
             <p class="composicao texto-secundario">
               Apurado por medição: quantidade consumida × preço pago na entrega. Não inclui mão de
               obra nem energia.
             </p>
-
             <p v-if="derivados.materiaPrimaPrincipal.value" class="composicao texto-secundario">
               Rendimento sobre
               {{ formatarQuantidade(derivados.materiaPrimaPrincipal.value, materiaPrimaPrincipal?.unidade_medida) }}
               de {{ materiaPrimaPrincipal?.nome ?? 'matéria-prima principal' }}
             </p>
-
             <p v-if="unidadesDivergentes" class="alerta alerta--atencao">
               O produto é medido em <strong>{{ unidadeProduto }}</strong> e a matéria-prima
               principal em <strong>{{ materiaPrimaPrincipal?.unidade_medida }}</strong>. O
               rendimento só faz sentido entre grandezas comparáveis. Confira se a principal está
               correta.
             </p>
-
             <div class="resumo__acoes">
               <button class="botao botao--primario botao--bloco" type="submit" :disabled="salvando">
                 {{ salvando ? 'Salvando…' : editandoId ? 'Salvar alterações' : 'Registrar lote' }}
@@ -491,7 +434,6 @@ onMounted(async () => {
     </form>
   </section>
 </template>
-
 <style scoped>
 .disposicao {
   display: grid;
@@ -564,7 +506,6 @@ onMounted(async () => {
   accent-color: var(--verde-700);
 }
 
-/* Origem resolvida a partir da entrega: leitura, nao entrada */
 .origem {
   margin: 0;
   display: grid;

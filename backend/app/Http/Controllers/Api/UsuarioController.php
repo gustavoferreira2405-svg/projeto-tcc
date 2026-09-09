@@ -39,7 +39,6 @@ class UsuarioController extends Controller
 
     public function store(UsuarioRequest $request): JsonResponse
     {
-        // Autorizacao (create) aplicada pelo FormRequest, antes da validacao.
         $usuario = User::create($request->validated());
         $this->auditoria->registrarCriacao($usuario);
 
@@ -57,11 +56,9 @@ class UsuarioController extends Controller
 
     public function update(UsuarioRequest $request, User $usuario): UserResource
     {
-        // Autorizacao (update) aplicada pelo FormRequest, antes da validacao.
         $anteriores = $usuario->getOriginal();
         $dados = $request->validated();
 
-        // Senha em branco na edicao significa "manter a atual".
         if (blank($dados['password'] ?? null)) {
             unset($dados['password']);
         }
@@ -72,12 +69,6 @@ class UsuarioController extends Controller
         return UserResource::make($usuario->loadCount('lotes'));
     }
 
-    /**
-     * Inativa em vez de excluir.
-     *
-     * Todo lote guarda quem o registrou; apagar o usuario deixaria o historico
-     * produtivo sem responsavel, e a FK e restritiva justamente por isso.
-     */
     public function destroy(User $usuario): JsonResponse
     {
         $this->authorize('delete', $usuario);
@@ -90,7 +81,7 @@ class UsuarioController extends Controller
 
         $anteriores = $usuario->getOriginal();
         $usuario->update(['ativo' => false]);
-        // Sessoes abertas do usuario inativado deixam de valer na hora.
+
         $usuario->tokens()->delete();
         $this->auditoria->registrarAtualizacao($usuario, $anteriores);
 

@@ -5,10 +5,8 @@ defineProps({
   percurso: { type: Object, required: true },
 })
 </script>
-
 <template>
   <div class="pilha pilha--md">
-    <!-- Ponto de partida: o lote de matéria-prima suspeito -->
     <div class="origem">
       <span class="origem__etiqueta">Lote de matéria-prima</span>
       <div class="origem__conteudo">
@@ -25,8 +23,6 @@ defineProps({
         </p>
       </div>
     </div>
-
-    <!-- O alcance do recall -->
     <div class="alcance">
       <div class="alcance__metrica">
         <span class="alcance__rotulo">Lotes atingidos</span>
@@ -45,14 +41,11 @@ defineProps({
         </strong>
       </div>
     </div>
-
     <p v-if="!percurso.lotes.length" class="estado">
       Nenhum lote de produção usou esta matéria-prima com este lote de origem.
     </p>
-
     <template v-else>
       <p class="seta" aria-hidden="true">↓ foi para</p>
-
       <div class="tabela-area">
         <table class="tabela">
           <thead>
@@ -92,7 +85,6 @@ defineProps({
     </template>
   </div>
 </template>
-
 <style scoped>
 .origem {
   border: 2px solid var(--laranja-600);

@@ -12,19 +12,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Modulo derivado, 100% de leitura.
- *
- * Nao existe lancamento de custo aqui: o valor vem de lote_materias_primas,
- * gravado junto com o lote. Uma tela de "lancar custo" separada quebraria a
- * regra de entrada unica, e foi por isso que os custos atribuidos (mao de
- * obra, energia, agua) sairam do sistema.
- */
 class CustoController extends Controller
 {
     public function __construct(private readonly CustoService $custos) {}
 
-    /** Composicao do custo de um lote especifico. */
     public function doLote(Lote $lote): JsonResponse
     {
         $this->authorize('view', $lote);
@@ -42,7 +33,7 @@ class CustoController extends Controller
                     'quantidade_produzida' => $lote->quantidade_produzida,
                     'unidade_medida' => $lote->unidade_medida,
                 ],
-                // De onde vem cada real do custo de materia-prima
+
                 'materias_primas' => $lote->materiasPrimas->map(fn ($mp) => [
                     'nome' => $mp->materiaPrima->nome,
                     'lote_mp' => $mp->recebimento->numero_lote,
@@ -59,13 +50,6 @@ class CustoController extends Controller
         ]);
     }
 
-    /**
-     * Comparativo de custos no periodo.
-     *
-     * A listagem e paginada, mas o resumo e o agrupamento por produto cobrem o
-     * periodo INTEIRO. Somar apenas a pagina exibida daria um total que muda
-     * conforme o gestor navega.
-     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', Lote::class);

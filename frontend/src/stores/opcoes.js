@@ -3,13 +3,6 @@ import { ref } from 'vue'
 
 import { opcoesApi } from '@/api/cadastros'
 
-/**
- * Listas controladas do domínio (unidades de medida, perfis de usuário).
- *
- * Vêm da API, e não de constantes no front, para que front e back nunca
- * discordem sobre quais valores são aceitos. A origem é o mesmo enum PHP
- * usado na validação. Carregado uma vez por sessão.
- */
 export const useOpcoesStore = defineStore('opcoes', () => {
   const unidadesMedida = ref([])
   const perfis = ref([])
@@ -19,7 +12,6 @@ export const useOpcoesStore = defineStore('opcoes', () => {
 
   async function carregar() {
     if (carregado.value) return
-    // Várias telas podem pedir ao mesmo tempo; uma requisição basta.
     if (promessaEmAndamento) return promessaEmAndamento
 
     promessaEmAndamento = opcoesApi

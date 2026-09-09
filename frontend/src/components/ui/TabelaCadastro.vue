@@ -1,6 +1,5 @@
 <script setup>
 defineProps({
-  // Cada coluna: { chave, rotulo, alinhamento? }
   colunas: { type: Array, required: true },
   linhas: { type: Array, default: () => [] },
   carregando: { type: Boolean, default: false },
@@ -9,15 +8,11 @@ defineProps({
   temAcoes: { type: Boolean, default: false },
 })
 </script>
-
 <template>
   <div class="tabela-area">
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
-
     <p v-else-if="carregando" class="estado" role="status">Carregando…</p>
-
     <p v-else-if="!linhas.length" class="estado">{{ mensagemVazia }}</p>
-
     <table v-else class="tabela">
       <thead>
         <tr>
@@ -54,7 +49,6 @@ defineProps({
     </table>
   </div>
 </template>
-
 <style scoped>
 .tabela-area {
   overflow-x: auto;
@@ -107,11 +101,6 @@ defineProps({
   white-space: nowrap;
 }
 
-/*
-  No celular a tabela vira uma pilha de cartões: cada célula ganha o próprio
-  rótulo à esquerda. Rolagem horizontal em tabela é o erro clássico de
-  responsividade, e aqui o uso em campo é justamente pelo telefone.
-*/
 @media (max-width: 720px) {
   .tabela-area {
     overflow-x: visible;

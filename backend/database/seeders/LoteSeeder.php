@@ -15,19 +15,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Gera um historico produtivo realista de 8 meses.
- *
- * Trabalha em duas passagens porque a ordem importa: primeiro calcula quanto
- * cada lote vai consumir, depois cria os recebimentos com quantidade suficiente
- * para cobrir esse consumo, e so entao grava os lotes. Fazer o contrario
- * produziria saldo negativo. Consumo maior do que a entrega registrada.
- *
- * Nenhum indicador e gravado: todos serao derivados destes dados.
- */
 class LoteSeeder extends Seeder
 {
-    /** Perfil produtivo por produto: MP principal, rendimento tipico e ritmo mensal. */
     private const PERFIS = [
         'Polpa de Manga' => ['mp' => 'Manga Tommy in natura', 'rendimento' => 0.62, 'lotes_mes' => 4],
         'Polpa de Acerola' => ['mp' => 'Acerola in natura', 'rendimento' => 0.55, 'lotes_mes' => 3],
@@ -39,30 +28,16 @@ class LoteSeeder extends Seeder
 
     private const CIDADES = ['Barras/PI', 'Uniao/PI', 'Teresina/PI', 'Altos/PI'];
 
-    /**
-     * Insumos duraveis: a sobra atravessa os meses e vira estoque.
-     *
-     * O acido citrico fica proposital logo abaixo do minimo cadastrado, para
-     * que a tela de alertas tenha um caso real na demonstracao.
-     */
     private const FOLGA_DE_INSUMOS = [
         'Acido citrico' => 1.02,
         'Embalagem plastica 1kg' => 1.20,
     ];
 
-    /**
-     * Fruta in natura nao estoca: o que chega e processado no mes.
-     *
-     * Deixar sobra de fruta atravessando os meses produziria o absurdo de 400 kg
-     * de manga de fevereiro ainda em estoque em setembro, vencida ha 200 dias.
-     * Por isso a entrega do mes cobre exatamente o consumo do mes. Exceto a do
-     * mes corrente, que ainda esta na camara fria e por isso tem sobra.
-     */
     private const FOLGA_DA_FRUTA_NO_MES_CORRENTE = 1.15;
 
     public function run(): void
     {
-        mt_srand(20260828); // historico reproduzivel entre execucoes
+        mt_srand(20260828);
 
         $registrantes = User::whereIn('role', [PerfilUsuario::Operador, PerfilUsuario::Gestor])->get();
         $produtos = Produto::all()->keyBy('nome');
@@ -74,10 +49,8 @@ class LoteSeeder extends Seeder
         ])->get();
         $fornecedorInsumos = Fornecedor::where('nome', 'Distribuidora Insumos Norte')->firstOrFail();
 
-        // 1a passagem: planeja os lotes sem gravar nada.
         $planejados = $this->planejarLotes($produtos, CarbonImmutable::today());
 
-        // 2a passagem: cria os recebimentos que cobrem o consumo planejado.
         $recebimentos = $this->criarRecebimentos(
             $planejados,
             $materiasPrimas,
@@ -86,15 +59,12 @@ class LoteSeeder extends Seeder
             $registrantes->first(),
         );
 
-        // 3a passagem: grava os lotes consumindo dos recebimentos.
         foreach ($planejados as $plano) {
             $this->criarLote($plano, $recebimentos, $produtos, $registrantes->random());
         }
     }
 
     /**
-     * Calcula quantidade produzida e consumo de cada lote, sem tocar no banco.
-     *
      * @param  Collection<string, Produto>  $produtos
      * @return array<int, array<string, mixed>>
      */
@@ -137,9 +107,6 @@ class LoteSeeder extends Seeder
     }
 
     /**
-     * Cria um recebimento por (materia-prima, mes), com quantidade suficiente
-     * para o consumo planejado mais uma folga que vira saldo em estoque.
-     *
      * @param  array<int, array<string, mixed>>  $planejados
      * @return array<string, Recebimento> chaveado por "materia-prima|competencia"
      */
@@ -180,7 +147,7 @@ class LoteSeeder extends Seeder
                 'quantidade_recebida' => round($consumo['total'] * $folga, 4),
                 'custo_unitario' => $ehInsumo
                     ? (float) $materiaPrima->custo_unitario_referencia
-                    // Fruta: o preco pago varia +/- 15% com a sazonalidade.
+
                     : round((float) $materiaPrima->custo_unitario_referencia * (mt_rand(85, 115) / 100), 4),
                 'data_recebimento' => $mes->setDay(1),
                 'data_validade' => $this->validadeDoInsumo($consumo['nome'], $mes),
@@ -224,26 +191,19 @@ class LoteSeeder extends Seeder
                 $lote->materiasPrimas()->create([
                     'recebimento_id' => $recebimento->id,
                     'materia_prima_id' => $recebimento->materia_prima_id,
-                    // A fruta vem primeiro no plano e e a base do rendimento.
+
                     'principal' => $primeira,
                     'quantidade_utilizada' => $quantidade,
                     'custo_unitario' => $custoUnitario,
-                    // Derivado, nunca digitado. Mesma regra do LoteService.
+
                     'custo_total' => round($quantidade * $custoUnitario, 2),
                 ]);
 
                 $primeira = false;
             }
-
         });
     }
 
-    /**
-     * Quanto a entrega excede o consumo do mes.
-     *
-     * Insumos duraveis acumulam sobra; fruta so sobra no mes corrente, porque
-     * a dos meses anteriores ja foi processada ou descartada.
-     */
     private function folgaDeEstoque(string $nomeMateriaPrima, CarbonImmutable $mes): float
     {
         if (isset(self::FOLGA_DE_INSUMOS[$nomeMateriaPrima])) {
@@ -262,11 +222,6 @@ class LoteSeeder extends Seeder
         return $sigla.'-'.$mes->format('Ym').'-'.str_pad((string) mt_rand(1, 999), 3, '0', STR_PAD_LEFT);
     }
 
-    /**
-     * Fruta in natura nao recebe validade longa; os insumos recebem. O lote de
-     * embalagem do mes corrente vence em 20 dias, para que o alerta de validade
-     * tenha um caso real na demonstracao.
-     */
     private function validadeDoInsumo(string $nomeMateriaPrima, CarbonImmutable $mes): ?string
     {
         if ($nomeMateriaPrima === 'Acido citrico') {

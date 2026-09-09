@@ -15,9 +15,6 @@ class RecebimentoResource extends JsonResource
     {
         $recebido = $this->quantidade_recebida === null ? null : (float) $this->quantidade_recebida;
 
-        // withSum devolve NULL quando nao ha nenhum consumo, e nao zero. Testar
-        // o valor confundiria "ainda nao foi usado" com "a soma nao foi
-        // carregada". Por isso a verificacao e pela presenca do atributo.
         $somaCarregada = array_key_exists('total_consumido', $this->resource->getAttributes());
         $consumido = $somaCarregada ? round((float) ($this->total_consumido ?? 0), 4) : null;
 
@@ -44,10 +41,6 @@ class RecebimentoResource extends JsonResource
             'registrado_por' => $this->whenLoaded('usuario', fn () => $this->usuario?->name),
             'criado_em' => $this->created_at?->toIso8601String(),
 
-            // ------------------------------------------------- Derivados
-            // Saldo não é coluna: sai de recebido menos consumido, a cada
-            // consulta. Nulo quando a quantidade recebida é desconhecida —
-            // "não dá para saber" é diferente de zero.
             'quantidade_consumida' => Decimal::quantidade($consumido),
             'saldo' => $this->when(
                 $consumido !== null,

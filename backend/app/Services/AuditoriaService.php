@@ -7,11 +7,6 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
-/**
- * Registro de auditoria das operacoes sensiveis (RNF de seguranca).
- *
- * Escreve apenas: nada aqui atualiza nem remove linhas de audit_logs.
- */
 class AuditoriaService
 {
     public function __construct(private readonly Request $request) {}

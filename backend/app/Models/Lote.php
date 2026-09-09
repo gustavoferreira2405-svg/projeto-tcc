@@ -10,10 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/**
- * Entidade central. Um unico registro de lote gera, por derivacao,
- * a rastreabilidade, o custo de materia-prima e os seis indicadores.
- */
 class Lote extends Model
 {
     /** @use HasFactory<LoteFactory> */
@@ -59,20 +55,12 @@ class Lote extends Model
         return $this->hasMany(LoteMateriaPrima::class);
     }
 
-    /**
-     * Apenas a materia-prima principal. Base do rendimento e do desperdicio.
-     *
-     * Existe como relacao propria para que as agregacoes possam somar so essa
-     * parcela por subconsulta (withSum), sem carregar as linhas em memoria.
-     *
-     * @return HasMany<LoteMateriaPrima, $this>
-     */
+    /** @return HasMany<LoteMateriaPrima, $this> */
     public function materiasPrimasPrincipais(): HasMany
     {
         return $this->hasMany(LoteMateriaPrima::class)->where('principal', true);
     }
 
-    /** Linha de materia-prima que serve de base ao rendimento/desperdicio. */
     public function materiaPrimaPrincipal(): ?LoteMateriaPrima
     {
         return $this->materiasPrimas->firstWhere('principal', true);

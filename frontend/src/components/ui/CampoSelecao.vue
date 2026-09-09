@@ -5,7 +5,6 @@ const modelo = defineModel({ type: [String, Number, Boolean], default: '' })
 
 const props = defineProps({
   rotulo: { type: String, required: true },
-  // Cada opção: { valor, rotulo }
   opcoes: { type: Array, default: () => [] },
   erro: { type: String, default: '' },
   ajuda: { type: String, default: '' },
@@ -24,7 +23,6 @@ const descrito = computed(() => {
   return partes.length ? partes.join(' ') : undefined
 })
 </script>
-
 <template>
   <div class="campo">
     <label class="campo__rotulo" :for="id">
@@ -32,7 +30,6 @@ const descrito = computed(() => {
       <span v-if="obrigatorio" class="campo__obrigatorio" aria-hidden="true">*</span>
       <span v-if="obrigatorio" class="apenas-leitor">(obrigatório)</span>
     </label>
-
     <select
       :id="id"
       v-model="modelo"
@@ -45,12 +42,10 @@ const descrito = computed(() => {
         {{ opcao.rotulo }}
       </option>
     </select>
-
     <span v-if="ajuda" :id="idAjuda" class="campo__ajuda">{{ ajuda }}</span>
     <span v-if="erro" :id="idErro" class="campo__erro" role="alert">{{ erro }}</span>
   </div>
 </template>
-
 <style scoped>
 .campo__obrigatorio {
   color: var(--vermelho-600);

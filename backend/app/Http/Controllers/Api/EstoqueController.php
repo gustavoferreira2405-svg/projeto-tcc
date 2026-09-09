@@ -9,19 +9,10 @@ use App\Support\Decimal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/**
- * Modulo derivado, 100% de leitura.
- *
- * Nao existe lancamento de movimentacao de estoque. A entrada e o recebimento
- * ja registrado; a saida e o consumo ja lancado no lote de producao. O saldo e
- * a diferenca entre os dois, calculada a cada consulta. Nao um numero mantido
- * em paralelo, que poderia divergir da producao.
- */
 class EstoqueController extends Controller
 {
     public function __construct(private readonly EstoqueService $estoque) {}
 
-    /** Saldo por materia-prima. */
     public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Recebimento::class);
@@ -43,7 +34,6 @@ class EstoqueController extends Controller
         ]);
     }
 
-    /** Saldo lote a lote. De qual entrega ainda ha sobra, e qual vence antes. */
     public function porLote(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Recebimento::class);
@@ -63,7 +53,6 @@ class EstoqueController extends Controller
         ]);
     }
 
-    /** O que exige atencao agora: abaixo do minimo ou perto de vencer. */
     public function alertas(): JsonResponse
     {
         $this->authorize('viewAny', Recebimento::class);

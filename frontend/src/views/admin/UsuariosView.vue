@@ -46,7 +46,6 @@ const situacoes = [
 
 const perfis = computed(() => [{ valor: '', rotulo: 'Todos' }, ...opcoes.perfis])
 
-/** Quem está logado não pode se inativar nem mudar o próprio perfil. */
 function ehEuMesmo(usuario) {
   return usuario.id === auth.usuario?.id
 }
@@ -60,7 +59,6 @@ onMounted(() => {
   crud.carregar()
 })
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <header class="cabecalho">
@@ -75,7 +73,6 @@ onMounted(() => {
         Novo usuário
       </button>
     </header>
-
     <div class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <div class="filtros">
@@ -89,7 +86,6 @@ onMounted(() => {
           <CampoSelecao v-model="crud.filtros.perfil" rotulo="Perfil" :opcoes="perfis" />
           <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
         </div>
-
         <TabelaCadastro
           :colunas="colunas"
           :linhas="crud.itens"
@@ -102,15 +98,12 @@ onMounted(() => {
             {{ linha.nome }}
             <span v-if="ehEuMesmo(linha)" class="etiqueta">você</span>
           </template>
-
           <template #celula-total_lotes="{ linha }">
             <span class="numero">{{ linha.total_lotes }}</span>
           </template>
-
           <template #celula-ativo="{ linha }">
             <DistintivoSituacao :ativo="linha.ativo" />
           </template>
-
           <template #acoes="{ linha }">
             <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
               Editar
@@ -125,7 +118,6 @@ onMounted(() => {
             </button>
           </template>
         </TabelaCadastro>
-
         <PaginacaoSimples
           v-model="crud.filtros.pagina"
           :ultima-pagina="crud.paginacao.ultimaPagina"
@@ -133,12 +125,9 @@ onMounted(() => {
         />
       </div>
     </div>
-
-    <!-- Formulário -->
     <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
       <form id="form-usuario" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
         <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
-
         <CampoTexto
           v-model="crud.form.name"
           rotulo="Nome"
@@ -146,7 +135,6 @@ onMounted(() => {
           obrigatorio
           :erro="crud.erros.name"
         />
-
         <CampoTexto
           v-model="crud.form.email"
           rotulo="E-mail"
@@ -156,7 +144,6 @@ onMounted(() => {
           obrigatorio
           :erro="crud.erros.email"
         />
-
         <CampoSelecao
           v-model="crud.form.role"
           rotulo="Perfil de acesso"
@@ -169,7 +156,6 @@ onMounted(() => {
               : 'Operador registra lotes · Gestor administra cadastros · Administrador faz tudo'
           "
         />
-
         <CampoTexto
           v-model="crud.form.password"
           :rotulo="crud.editando ? 'Nova senha' : 'Senha'"
@@ -183,7 +169,6 @@ onMounted(() => {
               : 'Pelo menos 8 caracteres.'
           "
         />
-
         <CampoTexto
           v-model="crud.form.password_confirmation"
           rotulo="Confirmar senha"
@@ -191,14 +176,12 @@ onMounted(() => {
           autocomplete="new-password"
           :obrigatorio="!crud.editando"
         />
-
         <label v-if="!editandoASiMesmo" class="interruptor">
           <input v-model="crud.form.ativo" type="checkbox" />
           <span>Usuário ativo (pode entrar no sistema)</span>
         </label>
         <p v-if="crud.erros.ativo" class="campo__erro" role="alert">{{ crud.erros.ativo }}</p>
       </form>
-
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
           Cancelar
@@ -213,8 +196,6 @@ onMounted(() => {
         </button>
       </template>
     </ModalDialogo>
-
-    <!-- Confirmação de inativação -->
     <ModalDialogo
       :aberto="Boolean(crud.itemParaExcluir)"
       titulo="Inativar usuário"
@@ -234,7 +215,6 @@ onMounted(() => {
           intactos, com o nome dela preservado no histórico.
         </p>
       </div>
-
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.cancelarExclusao()">
           Cancelar
@@ -251,7 +231,6 @@ onMounted(() => {
     </ModalDialogo>
   </section>
 </template>
-
 <style scoped>
 .cabecalho {
   display: flex;

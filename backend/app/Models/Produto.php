@@ -16,10 +16,6 @@ class Produto extends Model
 
     protected $table = 'produtos';
 
-    /**
-     * Default explicito na instancia. O default do banco so vale no INSERT,
-     * entao sem isto o model recem-criado devolveria ativo = null na resposta.
-     */
     protected $attributes = [
         'ativo' => true,
     ];
@@ -56,16 +52,6 @@ class Produto extends Model
         $query->when($termo, fn (Builder $q) => $q->where('nome', 'ilike', '%'.$termo.'%'));
     }
 
-    /**
-     * Sigla de 3 letras usada na composicao do codigo do lote.
-     *
-     * Precisa distinguir produtos da mesma familia ("Polpa de Manga" e
-     * "Polpa de Acerola" nao podem colidir), entao combina a inicial da
-     * primeira palavra com as duas primeiras da ultima, ignorando conectivos:
-     *   "Polpa de Manga"   -> PMA
-     *   "Polpa de Acerola" -> PAC
-     *   "Iogurte"          -> IOG
-     */
     public function sigla(): string
     {
         $conectivos = ['de', 'da', 'do', 'das', 'dos', 'e', 'com', 'em'];

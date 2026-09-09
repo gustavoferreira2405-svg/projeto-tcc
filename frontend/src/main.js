@@ -13,7 +13,6 @@ const app = createApp(App)
 app.use(createPinia())
 app.use(router)
 
-// Se a API responder 401 em qualquer ponto, encerra a sessão e volta ao login.
 const auth = useAuthStore()
 registrarPerdaDeSessao(() => {
   auth.encerrarSessaoLocal()

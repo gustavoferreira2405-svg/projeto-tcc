@@ -9,13 +9,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Consulta do registro de auditoria (RNF de seguranca).
- *
- * Somente leitura, e so para o administrador. A tabela e append-only: a
- * aplicacao nunca atualiza nem apaga linhas, senao o registro deixaria de
- * servir como prova do que aconteceu.
- */
 class AuditoriaController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
@@ -43,8 +36,7 @@ class AuditoriaController extends Controller
 
         return AuditLogResource::collection($registros)->additional([
             'opcoes' => [
-                // Vem do proprio banco: a lista acompanha o que o sistema
-                // realmente registrou, sem uma constante para manter em dia.
+
                 'acoes' => AuditLog::query()->distinct()->orderBy('acao')->pluck('acao'),
                 'entidades' => AuditLog::query()->distinct()->orderBy('entidade')->pluck('entidade'),
             ],

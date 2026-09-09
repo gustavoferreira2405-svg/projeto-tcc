@@ -40,8 +40,7 @@ class UsuarioRequest extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($alvo),
             ],
-            // Na edicao a senha e opcional: quem so troca o perfil nao precisa
-            // redefinir a senha do colega.
+
             'password' => [
                 $alvo ? 'nullable' : 'required',
                 'string',
@@ -62,10 +61,6 @@ class UsuarioRequest extends FormRequest
         });
     }
 
-    /**
-     * O administrador nao pode se rebaixar nem se inativar: perderia o acesso
-     * na requisicao seguinte, e nao teria como desfazer.
-     */
     private function protegerOProprioAcesso(Validator $validator): void
     {
         $alvo = $this->alvo();
@@ -86,11 +81,6 @@ class UsuarioRequest extends FormRequest
         }
     }
 
-    /**
-     * Sempre precisa sobrar um administrador ativo. Sem isso, ninguem mais
-     * conseguiria criar usuarios nem reativar ninguem. O sistema ficaria
-     * trancado sem acesso ao banco.
-     */
     private function manterAoMenosUmAdministrador(Validator $validator): void
     {
         $alvo = $this->alvo();

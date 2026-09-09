@@ -21,19 +21,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        /*
-         * Nao ha para onde redirecionar um visitante nao autenticado.
-         *
-         * O Laravel, por padrao, tenta enviar quem nao esta logado para a rota
-         * chamada "login". Numa aplicacao web ela existe; aqui nao, porque a
-         * tela de login vive no front-end em Vue. A tentativa de gerar essa URL
-         * estourava antes mesmo de virar AuthenticationException, e o cliente
-         * recebia 500 com a pilha de chamadas.
-         *
-         * Devolvendo null, o Laravel desiste do redirecionamento e lanca a
-         * excecao de autenticacao, que o handler em withExceptions converte no
-         * 401 que a API deve responder.
-         */
         $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -41,18 +28,6 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        /*
-         * Sem token, a resposta e 401, e nao um erro de servidor.
-         *
-         * O comportamento padrao do Laravel para visitante nao autenticado e
-         * redirecionar para a rota chamada "login". Ela existe numa aplicacao
-         * web tradicional, mas nao aqui: esta e uma API pura, e a tela de
-         * login vive no front-end.
-         *
-         * Sem este tratamento, quem abrisse /api/indicadores direto no
-         * navegador (sem o cabecalho Accept que o Vue envia) recebia 500 com a
-         * pilha de chamadas exposta, em vez de um 401 limpo.
-         */
         $exceptions->render(function (AuthenticationException $erro, Request $request) {
             if (! $request->is('api/*') && ! $request->expectsJson()) {
                 return null;
@@ -63,17 +38,6 @@ return Application::configure(basePath: dirname(__DIR__))
             ], 401);
         });
 
-        /*
-         * Registro inexistente responde em portugues, sem revelar a classe.
-         *
-         * O Laravel devolvia "No query results for model [App\Models\Lote]":
-         * ingles, e pior, expondo a estrutura interna do codigo para quem so
-         * digitou um codigo de lote errado. Aparecia ao consultar um lote que
-         * nao existe na rastreabilidade.
-         *
-         * A mensagem generica e proposital: dizer qual entidade faltou nao
-         * ajuda quem esta na tela e ajuda quem esta sondando a API.
-         */
         $exceptions->render(function (NotFoundHttpException $erro, Request $request) {
             if (! $request->is('api/*') && ! $request->expectsJson()) {
                 return null;
@@ -88,12 +52,6 @@ return Application::configure(basePath: dirname(__DIR__))
             ], 404);
         });
 
-        /*
-         * Metodo nao permitido: as rotas de leitura recusam escrita.
-         *
-         * E o que acontece ao tentar POST em estoque, rastreabilidade, custos
-         * ou indicadores, que sao modulos derivados e nao aceitam gravacao.
-         */
         $exceptions->render(function (MethodNotAllowedHttpException $erro, Request $request) {
             if (! $request->is('api/*') && ! $request->expectsJson()) {
                 return null;
@@ -104,10 +62,6 @@ return Application::configure(basePath: dirname(__DIR__))
             ], 405);
         });
 
-        /*
-         * Sem permissao. A mensagem do Laravel vem em ingles quando a Policy
-         * recusa sem texto proprio.
-         */
         $exceptions->render(function (AuthorizationException $erro, Request $request) {
             if (! $request->is('api/*') && ! $request->expectsJson()) {
                 return null;
@@ -122,13 +76,6 @@ return Application::configure(basePath: dirname(__DIR__))
             ], 403);
         });
 
-        /*
-         * Tentativas demais. A mensagem do Laravel e fixa em ingles e nao
-         * passa pelo tradutor, entao precisa ser trocada aqui.
-         *
-         * Acontece no login, que aceita seis tentativas por minuto. Informar
-         * quantos segundos faltam evita que a pessoa fique tentando as cegas.
-         */
         $exceptions->render(function (ThrottleRequestsException $erro, Request $request) {
             if (! $request->is('api/*') && ! $request->expectsJson()) {
                 return null;
@@ -143,17 +90,6 @@ return Application::configure(basePath: dirname(__DIR__))
             ], 429, $erro->getHeaders());
         });
 
-        /*
-         * Erro de banco nunca chega ao cliente com o SQL dentro.
-         *
-         * Por padrao, com APP_DEBUG ligado, uma QueryException devolve a query
-         * completa, o host, a porta e o nome do banco. Isso e util no terminal
-         * e inaceitavel numa resposta HTTP: entrega a estrutura das tabelas a
-         * quem so mandou um formulario.
-         *
-         * O detalhe vai para o log, onde o desenvolvedor o encontra; o cliente
-         * recebe o que consegue usar.
-         */
         $exceptions->render(function (QueryException $erro, Request $request) {
             if (! $request->is('api/*') && ! $request->expectsJson()) {
                 return null;
@@ -164,8 +100,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 'mensagem' => $erro->getMessage(),
             ]);
 
-            // 22003 = numeric_value_out_of_range. E erro do dado enviado, nao
-            // do servidor: 422 com o campo provavel ajuda mais que um 500 mudo.
             if ($erro->getCode() === '22003') {
                 return response()->json([
                     'message' => 'Algum valor informado é grande demais para ser calculado. Confira as quantidades e os preços.',

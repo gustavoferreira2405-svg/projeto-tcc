@@ -4,13 +4,10 @@ namespace App\Enums;
 
 enum PerfilUsuario: string
 {
-    /** Acesso total, incluindo gestao de usuarios e exclusao de lotes. */
     case Admin = 'admin';
 
-    /** Cadastros, lotes e todas as consultas gerenciais. */
     case Gestor = 'gestor';
 
-    /** Registra e consulta lotes. Nao altera cadastros nem usuarios. */
     case Operador = 'operador';
 
     public function rotulo(): string
@@ -22,13 +19,11 @@ enum PerfilUsuario: string
         };
     }
 
-    /** Pode criar, editar e inativar produtos, materias-primas e fornecedores. */
     public function gerenciaCadastros(): bool
     {
         return $this !== self::Operador;
     }
 
-    /** Pode criar, editar e listar usuarios. */
     public function gerenciaUsuarios(): bool
     {
         return $this === self::Admin;

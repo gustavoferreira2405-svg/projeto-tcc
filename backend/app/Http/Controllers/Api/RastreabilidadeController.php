@@ -13,23 +13,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Modulo derivado, 100% de leitura.
- *
- * Nao existe verbo de escrita aqui: a rastreabilidade ja foi registrada no
- * momento do lote, em lote_materias_primas. Estas rotas apenas leem aquilo
- * de dois angulos diferentes.
- */
 class RastreabilidadeController extends Controller
 {
     public function __construct(private readonly RastreabilidadeService $rastreabilidade) {}
 
-    /**
-     * MONTANTE. Do produto acabado ate a origem.
-     *
-     * Resolvido pelo codigo do lote, e nao pelo id: e o numero que esta na
-     * embalagem e que o cliente informa ao reclamar.
-     */
     public function montante(string $codigoLote): JsonResponse
     {
         $this->authorize('viewAny', Lote::class);
@@ -58,21 +45,14 @@ class RastreabilidadeController extends Controller
         ]);
     }
 
-    /**
-     * JUSANTE. De um lote de materia-prima ate todos os lotes que o usaram.
-     *
-     * Recebe o lote de origem por query string, e nao no caminho da URL:
-     * numeros de lote reais frequentemente contem barra ("123/2026"), que
-     * quebraria o casamento da rota.
-     */
     public function jusante(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Lote::class);
 
         $dados = $request->validate([
-            // Atalho direto quando a origem ja e conhecida pelo id.
+
             'recebimento_id' => ['nullable', 'integer', 'exists:recebimentos,id'],
-            // Caminho do gestor: o numero impresso na embalagem do fornecedor.
+
             'materia_prima_id' => ['nullable', 'integer', 'exists:materias_primas,id'],
             'lote_mp' => ['nullable', 'string', 'max:60'],
         ]);
@@ -91,9 +71,7 @@ class RastreabilidadeController extends Controller
         return response()->json(['data' => $percurso]);
     }
 
-    /**
-     * @param  array<string, mixed>  $dados
-     */
+    /** @param  array<string, mixed>  $dados */
     private function resolverRecebimento(array $dados): Recebimento
     {
         if (filled($dados['recebimento_id'] ?? null)) {
@@ -111,10 +89,6 @@ class RastreabilidadeController extends Controller
             ->firstOrFail();
     }
 
-    /**
-     * Busca livre nas linhas de consumo, para achar o ponto de partida quando
-     * o gestor so tem um pedaco da informacao.
-     */
     public function busca(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', Lote::class);

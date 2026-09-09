@@ -24,7 +24,6 @@ async function entrar() {
     router.push(route.query.destino || { name: 'painel' })
   } catch (erro) {
     erros.value = errosDeValidacao(erro)
-    // O 422 do login já traz a mensagem no campo e-mail; evita repetir.
     if (!Object.keys(erros.value).length) {
       erroGeral.value = mensagemDeErro(erro, 'Não foi possível entrar. Tente novamente.')
     }
@@ -33,7 +32,6 @@ async function entrar() {
   }
 }
 </script>
-
 <template>
   <div class="login">
     <div class="login__cartao cartao">
@@ -44,9 +42,7 @@ async function entrar() {
             Controle de lotes, rastreabilidade e custos da agroindústria.
           </p>
         </header>
-
         <p v-if="erroGeral" class="alerta alerta--erro" role="alert">{{ erroGeral }}</p>
-
         <form class="pilha pilha--sm" novalidate @submit.prevent="entrar">
           <div class="campo">
             <label class="campo__rotulo" for="email">E-mail</label>
@@ -65,7 +61,6 @@ async function entrar() {
               {{ erros.email }}
             </span>
           </div>
-
           <div class="campo">
             <label class="campo__rotulo" for="senha">Senha</label>
             <input
@@ -82,7 +77,6 @@ async function entrar() {
               {{ erros.password }}
             </span>
           </div>
-
           <button class="botao botao--primario botao--bloco" type="submit" :disabled="enviando">
             {{ enviando ? 'Entrando…' : 'Entrar' }}
           </button>
@@ -91,7 +85,6 @@ async function entrar() {
     </div>
   </div>
 </template>
-
 <style scoped>
 .login {
   min-height: 100vh;

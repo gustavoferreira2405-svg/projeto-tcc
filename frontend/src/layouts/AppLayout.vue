@@ -10,8 +10,6 @@ const router = useRouter()
 
 const menuAberto = ref(false)
 
-// Os 4 módulos do sistema. Cadastros aparece como apoio, porque não é um
-// módulo em si: alimenta o registro do lote.
 const modulos = [
   { rota: 'painel', rotulo: 'Painel', icone: '▦' },
   { rota: 'recebimentos', rotulo: 'Recebimentos', icone: '⇥' },
@@ -27,7 +25,6 @@ const cadastros = [
   { rota: 'cadastros.fornecedores', rotulo: 'Fornecedores' },
 ]
 
-// Fecha o menu ao navegar no celular
 watch(() => route.fullPath, () => (menuAberto.value = false))
 
 async function sair() {
@@ -35,16 +32,9 @@ async function sair() {
   router.push({ name: 'login' })
 }
 </script>
-
 <template>
   <div class="app">
-    <!--
-      Primeiro elemento focável da página. Sem ele, quem navega por teclado
-      atravessa os sete itens do menu a cada troca de tela antes de chegar ao
-      conteúdo. Fica invisível até receber foco.
-    -->
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-
     <header class="topo">
       <button
         class="topo__menu"
@@ -56,12 +46,10 @@ async function sair() {
         <span aria-hidden="true">☰</span>
         <span class="apenas-leitor">Abrir menu de navegação</span>
       </button>
-
       <div class="topo__marca">
         <strong>Gestão da Produção</strong>
         <span class="topo__subtitulo">Agroindústria</span>
       </div>
-
       <div class="topo__usuario">
         <div class="topo__identificacao">
           <span class="topo__nome">{{ auth.usuario?.nome }}</span>
@@ -70,7 +58,6 @@ async function sair() {
         <button class="botao botao--secundario topo__sair" type="button" @click="sair">Sair</button>
       </div>
     </header>
-
     <div class="corpo">
       <nav
         id="navegacao-principal"
@@ -86,7 +73,6 @@ async function sair() {
             </RouterLink>
           </li>
         </ul>
-
         <p class="navegacao__titulo">Cadastros</p>
         <ul class="navegacao__lista">
           <li v-for="cadastro in cadastros" :key="cadastro.rota">
@@ -96,14 +82,12 @@ async function sair() {
           </li>
         </ul>
       </nav>
-
       <main id="conteudo" class="conteudo" tabindex="-1">
         <RouterView />
       </main>
     </div>
   </div>
 </template>
-
 <style scoped>
 .app {
   min-height: 100vh;
@@ -111,7 +95,6 @@ async function sair() {
   flex-direction: column;
 }
 
-/* Visível apenas com foco de teclado */
 .pular {
   position: absolute;
   top: -100px;
@@ -134,7 +117,6 @@ async function sair() {
   outline: none;
 }
 
-/* ------------------------------------------------------------------ Topo */
 .topo {
   display: flex;
   align-items: center;
@@ -199,7 +181,6 @@ async function sair() {
   padding: 0 0.85rem;
 }
 
-/* ------------------------------------------------------------- Navegação */
 .corpo {
   flex: 1;
   display: flex;
@@ -269,7 +250,6 @@ async function sair() {
   text-align: center;
 }
 
-/* --------------------------------------------------------------- Conteúdo */
 .conteudo {
   flex: 1;
   min-width: 0;
@@ -277,7 +257,6 @@ async function sair() {
   max-width: 1280px;
 }
 
-/* ----------------------------------------------------------------- Mobile */
 @media (max-width: 860px) {
   .topo__menu {
     display: inline-flex;

@@ -5,11 +5,6 @@ namespace App\Policies;
 use App\Models\Fornecedor;
 use App\Models\User;
 
-/**
- * Cadastros sao de leitura livre para qualquer usuario autenticado. O
- * operador precisa consulta-los para registrar um lote. Mas so admin e
- * gestor podem alterar.
- */
 class FornecedorPolicy
 {
     public function viewAny(User $usuario): bool

@@ -10,12 +10,6 @@ use Illuminate\Validation\Rule;
 
 class ProdutoRequest extends FormRequest
 {
-    /**
-     * A autorizacao vive aqui, e nao no controller, porque o authorize() do
-     * FormRequest roda ANTES da validacao. No controller, um usuario sem
-     * permissao receberia 422 com a lista de erros do formulario antes de
-     * sequer ser barrado. Vazando o formato esperado e confundindo a tela.
-     */
     public function authorize(): bool
     {
         $registro = $this->route('produto');
@@ -33,8 +27,7 @@ class ProdutoRequest extends FormRequest
                 'required',
                 'string',
                 'max:'.Limites::NOME_MAXIMO,
-                // Nomes repetidos tornariam o painel ambiguo ("Polpa de Manga"
-                // aparecendo duas vezes com numeros diferentes).
+
                 Rule::unique('produtos', 'nome')->ignore($this->route('produto')),
             ],
             'unidade_medida' => ['required', Rule::in(UnidadeMedida::valores())],

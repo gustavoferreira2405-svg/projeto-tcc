@@ -29,7 +29,6 @@ const crud = useCrud({
     estoque_minimo: '',
     ativo: true,
   }),
-  // O formulário de recebimento lista as matérias-primas ativas.
   aoMudar: () => cadastros.invalidar(),
 })
 
@@ -61,7 +60,6 @@ async function alternarSituacao(materiaPrima) {
   await crud.carregar()
 }
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <header class="cabecalho">
@@ -78,7 +76,6 @@ async function alternarSituacao(materiaPrima) {
         Nova matéria-prima
       </button>
     </header>
-
     <div class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <div class="filtros">
@@ -91,7 +88,6 @@ async function alternarSituacao(materiaPrima) {
           />
           <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
         </div>
-
         <TabelaCadastro
           :colunas="colunas"
           :linhas="crud.itens"
@@ -103,22 +99,18 @@ async function alternarSituacao(materiaPrima) {
           <template #celula-custo_unitario_referencia="{ linha }">
             <span class="numero">{{ formatarMoeda(linha.custo_unitario_referencia) }}</span>
           </template>
-
           <template #celula-estoque_minimo="{ linha }">
             <span v-if="linha.estoque_minimo === null" class="texto-secundario">sem alerta</span>
             <span v-else class="numero">
               {{ formatarQuantidade(linha.estoque_minimo, linha.unidade_medida) }}
             </span>
           </template>
-
           <template #celula-total_consumos="{ linha }">
             <span class="numero">{{ linha.total_consumos }}</span>
           </template>
-
           <template #celula-ativo="{ linha }">
             <DistintivoSituacao :ativo="linha.ativo" />
           </template>
-
           <template #acoes="{ linha }">
             <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
               Editar
@@ -135,7 +127,6 @@ async function alternarSituacao(materiaPrima) {
             </button>
           </template>
         </TabelaCadastro>
-
         <PaginacaoSimples
           v-model="crud.filtros.pagina"
           :ultima-pagina="crud.paginacao.ultimaPagina"
@@ -143,11 +134,9 @@ async function alternarSituacao(materiaPrima) {
         />
       </div>
     </div>
-
     <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
       <form id="form-materia-prima" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
         <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
-
         <CampoTexto
           v-model="crud.form.nome"
           rotulo="Nome"
@@ -155,7 +144,6 @@ async function alternarSituacao(materiaPrima) {
           obrigatorio
           :erro="crud.erros.nome"
         />
-
         <CampoSelecao
           v-model="crud.form.unidade_medida"
           rotulo="Unidade de medida"
@@ -164,7 +152,6 @@ async function alternarSituacao(materiaPrima) {
           :erro="crud.erros.unidade_medida"
           ajuda="Como esta matéria-prima é recebida e medida"
         />
-
         <CampoTexto
           v-model="crud.form.custo_unitario_referencia"
           rotulo="Custo de referência (R$)"
@@ -176,7 +163,6 @@ async function alternarSituacao(materiaPrima) {
           :erro="crud.erros.custo_unitario_referencia"
           ajuda="Opcional. Só sugere um valor ao registrar o lote. O custo que vale nos cálculos é o preço real daquela compra."
         />
-
         <CampoTexto
           v-model="crud.form.estoque_minimo"
           :rotulo="`Estoque mínimo (${crud.form.unidade_medida})`"
@@ -188,13 +174,11 @@ async function alternarSituacao(materiaPrima) {
           :erro="crud.erros.estoque_minimo"
           ajuda="Opcional. Abaixo deste saldo, a matéria-prima entra no alerta de reposição do estoque. Deixe vazio para insumos comprados por demanda, como fruta fresca, em que um mínimo dispararia aviso o tempo todo."
         />
-
         <label class="interruptor">
           <input v-model="crud.form.ativo" type="checkbox" />
           <span>Matéria-prima ativa (aparece nas opções ao registrar um lote)</span>
         </label>
       </form>
-
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
           Cancelar
@@ -209,7 +193,6 @@ async function alternarSituacao(materiaPrima) {
         </button>
       </template>
     </ModalDialogo>
-
     <ModalDialogo
       :aberto="Boolean(crud.itemParaExcluir)"
       titulo="Excluir matéria-prima"
@@ -229,7 +212,6 @@ async function alternarSituacao(materiaPrima) {
           produzidos. Use <strong>Inativar</strong>.
         </p>
       </div>
-
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.cancelarExclusao()">
           Cancelar
@@ -246,7 +228,6 @@ async function alternarSituacao(materiaPrima) {
     </ModalDialogo>
   </section>
 </template>
-
 <style scoped>
 .cabecalho {
   display: flex;

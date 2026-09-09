@@ -34,13 +34,6 @@ class RastreabilidadeApiTest extends TestCase
         $this->distribuidora = Fornecedor::factory()->create(['nome' => 'Distribuidora Insumos Norte']);
     }
 
-    /**
-     * O recebimento de um lote de origem, criado uma vez so.
-     *
-     * Antes cada linha de consumo repetia numero, procedencia e fornecedor;
-     * agora a origem e uma entidade, e varios lotes de producao apontam para
-     * o mesmo registro.
-     */
     private function recebimento(
         MateriaPrima $materiaPrima,
         string $numeroLote,
@@ -60,7 +53,6 @@ class RastreabilidadeApiTest extends TestCase
         );
     }
 
-    /** Cria um lote com uma fruta principal e, opcionalmente, uma embalagem. */
     private function loteCom(string $codigo, string $loteFruta, ?string $loteEmbalagem = null): Lote
     {
         $lote = Lote::factory()->create([
@@ -99,15 +91,12 @@ class RastreabilidadeApiTest extends TestCase
         return $lote;
     }
 
-    // ================================================== Acesso
-
     public function test_rastreabilidade_exige_autenticacao(): void
     {
         $this->getJson('/api/rastreabilidade/lote/QUALQUER')->assertUnauthorized();
         $this->getJson('/api/rastreabilidade/busca')->assertUnauthorized();
     }
 
-    /** Consulta e liberada a qualquer perfil: recall nao espera aprovacao. */
     public function test_operador_pode_consultar_rastreabilidade(): void
     {
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001');
@@ -116,8 +105,6 @@ class RastreabilidadeApiTest extends TestCase
             ->getJson('/api/rastreabilidade/lote/PMA-20260301-001')
             ->assertOk();
     }
-
-    // ================================================== Montante
 
     public function test_montante_reconstitui_a_origem_do_lote(): void
     {
@@ -139,14 +126,10 @@ class RastreabilidadeApiTest extends TestCase
             ->assertJsonPath('data.resumo.fornecedores_envolvidos', 2);
     }
 
-    /**
-     * O gancho do recall: partindo de um produto com problema, o gestor ve na
-     * hora quantos outros lotes compartilham a mesma origem.
-     */
     public function test_montante_conta_outros_lotes_com_a_mesma_origem(): void
     {
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001', 'EMB-202603');
-        // Outros dois lotes usam a mesma embalagem, mas frutas diferentes
+
         $this->loteCom('PMA-20260302-001', 'MA-2026-0002', 'EMB-202603');
         $this->loteCom('PMA-20260303-001', 'MA-2026-0003', 'EMB-202603');
 
@@ -154,9 +137,9 @@ class RastreabilidadeApiTest extends TestCase
             ->getJson('/api/rastreabilidade/lote/PMA-20260301-001');
 
         $resposta->assertOk()
-            // A fruta deste lote e exclusiva dele
+
             ->assertJsonPath('data.origens.0.outros_lotes_afetados', 0)
-            // A embalagem e compartilhada com outros dois
+
             ->assertJsonPath('data.origens.1.outros_lotes_afetados', 2)
             ->assertJsonPath('data.resumo.outros_lotes_alcancados', 2);
     }
@@ -181,8 +164,6 @@ class RastreabilidadeApiTest extends TestCase
             ->assertNotFound();
     }
 
-    // ================================================== Jusante
-
     public function test_jusante_lista_todos_os_lotes_que_usaram_a_origem(): void
     {
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001', 'EMB-202603');
@@ -196,10 +177,10 @@ class RastreabilidadeApiTest extends TestCase
             ->assertJsonPath('data.materia_prima.nome', 'Embalagem plastica 1kg')
             ->assertJsonPath('data.lote_mp', 'EMB-202603')
             ->assertJsonPath('data.resumo.lotes_afetados', 2)
-            // 300 + 300 produzidos nos dois lotes atingidos
+
             ->assertJsonPath('data.resumo.volume_total_produzido', '600.0000')
             ->assertJsonPath('data.resumo.quantidade_total_consumida', '600.0000')
-            // O que daquela entrega ainda esta na fabrica — num recall, e o que da para reter
+
             ->assertJsonPath('data.resumo.saldo_em_estoque', '99400.0000')
             ->assertJsonCount(2, 'data.lotes')
             ->assertJsonPath('data.fornecedores.0.nome', 'Distribuidora Insumos Norte');
@@ -216,10 +197,6 @@ class RastreabilidadeApiTest extends TestCase
             ->assertJsonPath('data.resumo.lotes_afetados', 1);
     }
 
-    /**
-     * Numeros de lote reais frequentemente tem barra ("123/2026"). Por isso o
-     * lote de origem vai por query string, e nao no caminho da URL.
-     */
     public function test_jusante_aceita_lote_de_origem_com_barra(): void
     {
         $this->loteCom('PMA-20260301-001', '0345/2026');
@@ -231,7 +208,6 @@ class RastreabilidadeApiTest extends TestCase
             ->assertJsonPath('data.resumo.lotes_afetados', 1);
     }
 
-    /** Entrega recebida mas ainda nao usada: a consulta responde, com zero lotes. */
     public function test_jusante_de_entrega_ainda_nao_consumida_devolve_lista_vazia(): void
     {
         $this->recebimento($this->fruta, 'MA-2026-9999', $this->fazenda, 'Fazenda Santa Rita');
@@ -240,12 +216,11 @@ class RastreabilidadeApiTest extends TestCase
             ->getJson("/api/rastreabilidade/jusante?materia_prima_id={$this->fruta->id}&lote_mp=MA-2026-9999")
             ->assertOk()
             ->assertJsonPath('data.resumo.lotes_afetados', 0)
-            // Nada foi consumido, entao a entrega inteira ainda esta em estoque
+
             ->assertJsonPath('data.resumo.saldo_em_estoque', '100000.0000')
             ->assertJsonCount(0, 'data.lotes');
     }
 
-    /** Lote de origem que nunca foi recebido nao existe para o sistema. */
     public function test_jusante_de_origem_inexistente_devolve_404(): void
     {
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
@@ -261,7 +236,6 @@ class RastreabilidadeApiTest extends TestCase
             ->assertJsonValidationErrors('lote_mp');
     }
 
-    /** Atalho: quando a origem ja e conhecida pelo id do recebimento. */
     public function test_jusante_aceita_o_id_do_recebimento(): void
     {
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001');
@@ -273,8 +247,6 @@ class RastreabilidadeApiTest extends TestCase
             ->assertJsonPath('data.lote_mp', 'MA-2026-0001')
             ->assertJsonPath('data.resumo.lotes_afetados', 1);
     }
-
-    // ================================================== Busca livre
 
     public function test_busca_encontra_por_lote_de_origem_e_por_procedencia(): void
     {
@@ -325,12 +297,6 @@ class RastreabilidadeApiTest extends TestCase
             ->assertJsonCount(0, 'data');
     }
 
-    // ================================================== Somente leitura
-
-    /**
-     * O modulo nao tem verbo de escrita: a rastreabilidade e consequencia do
-     * registro do lote, nunca um lancamento proprio.
-     */
     public function test_rastreabilidade_nao_aceita_escrita(): void
     {
         $gestor = User::factory()->gestor()->create();

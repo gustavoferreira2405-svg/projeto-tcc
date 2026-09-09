@@ -1,10 +1,3 @@
-/**
- * Formatação de números, moeda e datas no padrão brasileiro.
- *
- * A API devolve decimais como string para não perder precisão no JavaScript
- * (um custo de 1234.56 vira 1234.5600000000001 se passar por float). Aqui a
- * conversão acontece só na hora de exibir.
- */
 
 const moeda = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
@@ -28,7 +21,6 @@ export function formatarMoeda(valor, vazio = '—') {
   return numero === null ? vazio : moeda.format(numero)
 }
 
-/** Quantidades: até 3 casas, sem zeros à direita desnecessários. */
 export function formatarQuantidade(valor, unidade = '', vazio = '—') {
   const numero = paraNumero(valor)
   if (numero === null) return vazio
@@ -53,8 +45,6 @@ export function formatarPercentual(valor, vazio = '—') {
 
 export function formatarData(valor, vazio = '—') {
   if (!valor) return vazio
-  // Datas puras (AAAA-MM-DD) seriam lidas como UTC e voltariam um dia
-  // quando exibidas no fuso do Brasil. Montar a data local evita isso.
   const somenteData = /^\d{4}-\d{2}-\d{2}$/.test(valor)
   const objeto = somenteData
     ? new Date(...valor.split('-').map((p, i) => (i === 1 ? Number(p) - 1 : Number(p))))

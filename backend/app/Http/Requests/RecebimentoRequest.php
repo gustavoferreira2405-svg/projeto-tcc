@@ -28,8 +28,7 @@ class RecebimentoRequest extends FormRequest
                 'required',
                 'string',
                 'max:'.Limites::NUMERO_LOTE_MAXIMO,
-                // O par identifica a origem. Repetir criaria duas versoes da
-                // mesma entrega e quebraria o saldo.
+
                 Rule::unique('recebimentos', 'numero_lote')
                     ->where('materia_prima_id', $this->input('materia_prima_id'))
                     ->ignore($this->route('recebimento')),
@@ -42,9 +41,7 @@ class RecebimentoRequest extends FormRequest
                 'min:'.Limites::QUANTIDADE_MINIMA,
                 'max:'.Limites::QUANTIDADE_MAXIMA,
             ],
-            // O teto do preco existe junto com o da quantidade: o custo_total
-            // da linha de consumo e o produto dos dois, e precisa caber em
-            // numeric(14,2). Ver App\Support\Limites.
+
             'custo_unitario' => ['required', 'numeric', 'min:0', 'max:'.Limites::VALOR_MAXIMO],
             'data_recebimento' => [
                 'nullable',
@@ -69,11 +66,6 @@ class RecebimentoRequest extends FormRequest
         });
     }
 
-    /**
-     * A quantidade recebida nao pode ficar menor do que o que ja saiu para a
-     * producao. Isso produziria saldo negativo, que nao existe fisicamente e
-     * indicaria erro de digitacao em algum dos dois lados.
-     */
     private function naoReduzirAbaixoDoConsumido(Validator $validator): void
     {
         $recebimento = $this->route('recebimento');

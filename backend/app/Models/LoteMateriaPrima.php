@@ -7,18 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * Consumo de materia-prima em um lote de producao.
- *
- * A origem (numero do lote, procedencia, fornecedor) nao vive mais aqui: fica
- * no Recebimento, gravada uma vez so. Antes era repetida em cada linha, e duas
- * linhas da MESMA entrega podiam divergir.
- *
- * O que permanece aqui e o que pertence ao consumo: quanto foi usado, se e a
- * materia-prima principal do lote, e o custo. O custo_unitario e uma fotografia
- * do preco no momento do lote. Corrigir o preco de um recebimento depois nao
- * pode reescrever o custo de lotes ja fechados.
- */
 class LoteMateriaPrima extends Model
 {
     /** @use HasFactory<LoteMateriaPrimaFactory> */

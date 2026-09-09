@@ -10,32 +10,15 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Persiste o registro do lote. Um dos dois registros operacionais do sistema,
- * ao lado do recebimento. Rastreabilidade, custo de materia-prima e indicadores
- * derivam do que e gravado aqui.
- *
- * Tudo o que pode ser calculado e calculado no servidor: o cliente nunca envia
- * codigo_lote, unidade_medida, user_id nem custo_total. Enviar seria abrir a
- * porta para um custo digitado que nao corresponde a quantidade vezes preco,
- * quebrando a derivacao.
- *
- * Nao existe lancamento de custo aqui. Mao de obra, energia e agua sao apuradas
- * em base mensal e so chegariam ao lote por criterio de rateio. Estimativa
- * digitada, nao fato observado. Ver a migration que removeu lote_custos.
- */
 class LoteService
 {
-    /** Colisao de chave unica no PostgreSQL. */
     private const VIOLACAO_DE_UNICIDADE = '23505';
 
     private const TENTATIVAS_DE_CODIGO = 5;
 
     public function __construct(private readonly CodigoLoteService $codigos) {}
 
-    /**
-     * @param  array<string, mixed>  $dados
-     */
+    /** @param  array<string, mixed>  $dados */
     public function criar(array $dados, User $registrante): Lote
     {
         return $this->comNovaTentativaEmColisao(function () use ($dados, $registrante) {
@@ -47,13 +30,12 @@ class LoteService
                     'codigo_lote' => $this->codigos->gerar($produto, $dataFabricacao),
                     'produto_id' => $produto->id,
                     'quantidade_produzida' => $dados['quantidade_produzida'],
-                    // Herdada do produto: o operador nao escolhe a unidade do
-                    // lote, senao o mesmo produto teria lotes em kg e em t.
+
                     'unidade_medida' => $produto->unidade_medida,
                     'data_fabricacao' => $dataFabricacao,
                     'data_validade' => $dados['data_validade'] ?? null,
                     'observacoes' => $dados['observacoes'] ?? null,
-                    // Vem do token, nunca do payload.
+
                     'user_id' => $registrante->id,
                 ]);
 
@@ -64,16 +46,7 @@ class LoteService
         });
     }
 
-    /**
-     * Atualiza o lote substituindo por completo a lista de materias-primas.
-     * Substituir e mais seguro que casar linha a linha: um lote tem poucas
-     * linhas, e uma edicao parcial mal resolvida deixaria consumo fantasma no
-     * historico.
-     *
-     * codigo_lote e imutavel: e a ancora da rastreabilidade.
-     *
-     * @param  array<string, mixed>  $dados
-     */
+    /** @param  array<string, mixed>  $dados */
     public function atualizar(Lote $lote, array $dados): Lote
     {
         return DB::transaction(function () use ($lote, $dados) {
@@ -96,20 +69,7 @@ class LoteService
         });
     }
 
-    /**
-     * Grava o consumo de materia-prima do lote.
-     *
-     * O cliente informa apenas QUAL recebimento foi consumido e QUANTO. A
-     * origem (numero do lote, procedencia, fornecedor) vem do recebimento, e o
-     * preco tambem. O operador nao redigita nada disso, o que elimina a
-     * divergencia que existia quando cada linha repetia esses dados.
-     *
-     * O custo_unitario e copiado para ca de proposito: e a fotografia do preco
-     * no momento do lote. Corrigir o preco de um recebimento depois nao pode
-     * reescrever o custo de lotes ja fechados.
-     *
-     * @param  array<int, array<string, mixed>>  $linhas
-     */
+    /** @param  array<int, array<string, mixed>>  $linhas */
     private function gravarMateriasPrimas(Lote $lote, array $linhas): void
     {
         $recebimentos = Recebimento::whereIn('id', array_column($linhas, 'recebimento_id'))
@@ -123,24 +83,18 @@ class LoteService
 
             $lote->materiasPrimas()->create([
                 'recebimento_id' => $recebimento->id,
-                // Denormalizado a partir do recebimento para que as agregacoes
-                // por materia-prima nao precisem de mais um join.
+
                 'materia_prima_id' => $recebimento->materia_prima_id,
                 'principal' => (bool) ($linha['principal'] ?? false),
                 'quantidade_utilizada' => $quantidade,
                 'custo_unitario' => $custoUnitario,
-                // Derivado, nunca recebido do cliente.
+
                 'custo_total' => round($quantidade * $custoUnitario, 2),
             ]);
         }
     }
 
     /**
-     * O codigo do lote e sugerido lendo o ultimo sequencial do dia, o que abre
-     * uma janela entre a leitura e a gravacao. Quem garante a unicidade e o
-     * indice unique; aqui apenas tentamos de novo quando dois operadores
-     * registram lotes do mesmo produto no mesmo instante.
-     *
      * @template T
      *
      * @param  callable(): T  $operacao

@@ -9,10 +9,7 @@ export const recebimentosApi = {
 }
 
 export const estoqueApi = {
-  /** Saldo por matéria-prima: recebido − consumido. */
   saldo: (params) => http.get('/estoque', { params }).then((r) => r.data),
-  /** Saldo lote a lote: de qual entrega ainda há sobra e qual vence antes. */
   porLote: (params) => http.get('/estoque/lotes', { params }).then((r) => r.data.data),
-  /** O que exige atenção agora. */
   alertas: () => http.get('/estoque/alertas').then((r) => r.data.data),
 }

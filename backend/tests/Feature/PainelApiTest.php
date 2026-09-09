@@ -14,9 +14,6 @@ class PainelApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    /**
-     * Lote com producao, MP principal, MP secundaria e custos conhecidos.
-     */
     private function lote(
         string $codigo,
         float $produzido,
@@ -54,37 +51,30 @@ class PainelApiTest extends TestCase
         return $lote;
     }
 
-    // ============================================ Os seis indicadores
-
     public function test_os_seis_indicadores_do_periodo(): void
     {
         $produto = Produto::factory()->create();
-        // 300 kg produzidos a partir de 500 kg de fruta + 100 un de embalagem
+
         $this->lote('PMA-20260601-001', 300, 500, 2.0, $produto, '2026-06-01', 100);
 
         $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->getJson('/api/indicadores');
 
         $resposta->assertOk()
-            // 1 · volume produzido
+
             ->assertJsonPath('data.volume_produzido', '300.0000')
-            // 2 · consumo de materia-prima (soma bruta: 500 + 100)
+
             ->assertJsonPath('data.consumo_materia_prima', '600.0000')
-            // 3 · rendimento — sobre a MP PRINCIPAL: 300 / 500
+
             ->assertJsonPath('data.rendimento_pct', '60.00')
-            // 4 · desperdicio
+
             ->assertJsonPath('data.desperdicio_pct', '40.00')
-            // 5 · custo de materia-prima: 1000 (fruta) + 100 (embalagem)
+
             ->assertJsonPath('data.custo_materia_prima', '1100.00')
-            // 6 · custo de MP por unidade: 1100 / 300
+
             ->assertJsonPath('data.custo_unitario_medio', '3.6667');
     }
 
-    /**
-     * Se o rendimento usasse o consumo total (600) em vez da MP principal
-     * (500), daria 50% em vez de 60% — e 50% nao significa nada fisicamente,
-     * porque soma quilos de fruta com unidades de embalagem.
-     */
     public function test_rendimento_agregado_usa_apenas_a_materia_prima_principal(): void
     {
         $this->lote('PMA-20260601-001', 300, 500, 2.0, null, '2026-06-01', 100);
@@ -97,10 +87,6 @@ class PainelApiTest extends TestCase
             ->assertJsonPath('data.rendimento_pct', '60.00');
     }
 
-    /**
-     * Somar quilos com litros nao produz um volume com significado. O painel
-     * precisa saber para avisar em vez de exibir um numero sem sentido.
-     */
     public function test_avisa_quando_o_recorte_mistura_unidades(): void
     {
         $emQuilos = Produto::factory()->create(['unidade_medida' => 'kg']);
@@ -135,10 +121,6 @@ class PainelApiTest extends TestCase
             ->assertJsonPath('data.custo_unitario_medio', null);
     }
 
-    /**
-     * Painel e modulo de custos compartilham o FiltroDeLotes. Se cada um
-     * montasse o proprio recorte, poderiam discordar sobre o mesmo periodo.
-     */
     public function test_painel_e_custos_concordam_sobre_o_mesmo_periodo(): void
     {
         $produto = Produto::factory()->create();
@@ -161,8 +143,6 @@ class PainelApiTest extends TestCase
         );
     }
 
-    // ============================================ Serie temporal
-
     public function test_serie_agrupa_por_mes(): void
     {
         $produto = Produto::factory()->create();
@@ -179,11 +159,11 @@ class PainelApiTest extends TestCase
             ->assertJsonPath('data.0.periodo', '2026-06-01')
             ->assertJsonPath('data.0.quantidade_lotes', 2)
             ->assertJsonPath('data.0.volume_produzido', '200.0000')
-            // 200 / 400
+
             ->assertJsonPath('data.0.rendimento_pct', '50.00')
             ->assertJsonPath('data.1.periodo', '2026-07-01')
             ->assertJsonPath('data.1.quantidade_lotes', 1)
-            // 300 / 500
+
             ->assertJsonPath('data.1.rendimento_pct', '60.00');
     }
 
@@ -207,8 +187,6 @@ class PainelApiTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors('agrupar_por');
     }
-
-    // ============================================ Comparativo
 
     public function test_comparativo_por_produto(): void
     {
@@ -239,16 +217,11 @@ class PainelApiTest extends TestCase
 
         $resposta->assertOk()
             ->assertJsonCount(2, 'data')
-            // Ordenado por volume: o maior primeiro
+
             ->assertJsonPath('data.0.rotulo', 'PMA-20260601-001')
             ->assertJsonPath('data.0.volume_produzido', '300.0000');
     }
 
-    /**
-     * Uma materia-prima atravessa varios lotes e nao "produz" nada sozinha,
-     * entao volume e rendimento vem nulos — e nao zerados, que sugeriria
-     * rendimento nulo.
-     */
     public function test_comparativo_por_materia_prima_nao_inventa_rendimento(): void
     {
         $materiaPrima = MateriaPrima::factory()->create(['nome' => 'Manga Tommy in natura']);
@@ -266,8 +239,6 @@ class PainelApiTest extends TestCase
             ->assertJsonPath('data.0.volume_produzido', null);
     }
 
-    // ============================================ Relatorios
-
     public function test_relatorio_de_producao_em_json(): void
     {
         $this->lote('PMA-20260601-001', 300, 500, 2.0, null, '2026-06-01', 100);
@@ -282,11 +253,6 @@ class PainelApiTest extends TestCase
             ->assertJsonPath('resumo.quantidade_lotes', 1);
     }
 
-    /**
-     * O CSV precisa abrir direto no Excel em pt-BR: BOM UTF-8, separador
-     * ponto e virgula e virgula decimal. Sem isso vira uma coluna so com os
-     * acentos quebrados.
-     */
     public function test_relatorio_em_csv_abre_no_excel_brasileiro(): void
     {
         $this->lote('PMA-20260601-001', 300, 500, 2.0, null, '2026-06-01');
@@ -302,7 +268,7 @@ class PainelApiTest extends TestCase
 
         $this->assertStringStartsWith("\xEF\xBB\xBF", $conteudo, 'CSV deve comecar com BOM UTF-8');
         $this->assertStringContainsString(';', $conteudo);
-        // 1000,00 e nao 1000.00
+
         $this->assertStringContainsString('1000,00', $conteudo);
         $this->assertStringContainsString('PMA-20260601-001', $conteudo);
     }
@@ -314,8 +280,6 @@ class PainelApiTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors('formato');
     }
-
-    // ============================================ Acesso e escrita
 
     public function test_painel_exige_autenticacao(): void
     {
@@ -332,10 +296,6 @@ class PainelApiTest extends TestCase
             ->assertOk();
     }
 
-    /**
-     * O painel nao recebe lancamento nenhum. Se recebesse, os indicadores
-     * deixariam de ser derivados do lote.
-     */
     public function test_painel_nao_aceita_lancamento(): void
     {
         $admin = User::factory()->admin()->create();

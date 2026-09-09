@@ -12,12 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\ValidationException;
 
-/**
- * O segundo registro operacional do sistema.
- *
- * Junto com POST /lotes, formam os dois unicos pontos de entrada de dados
- * operacionais. Estoque, rastreabilidade, custos e indicadores derivam deles.
- */
 class RecebimentoController extends Controller
 {
     private const RELACOES = ['materiaPrima', 'fornecedor', 'usuario'];
@@ -52,10 +46,9 @@ class RecebimentoController extends Controller
 
     public function store(RecebimentoRequest $request): JsonResponse
     {
-        // Autorizacao (create) aplicada pelo FormRequest, antes da validacao.
         $recebimento = Recebimento::create([
             ...$request->validated(),
-            // Vem do token, nunca do payload.
+
             'user_id' => $request->user()->id,
         ]);
 
@@ -75,7 +68,6 @@ class RecebimentoController extends Controller
 
     public function update(RecebimentoRequest $request, Recebimento $recebimento): RecebimentoResource
     {
-        // Autorizacao (update) aplicada pelo FormRequest, antes da validacao.
         $anteriores = $recebimento->getOriginal();
         $recebimento->update($request->validated());
         $this->auditoria->registrarAtualizacao($recebimento, $anteriores);
@@ -83,10 +75,6 @@ class RecebimentoController extends Controller
         return RecebimentoResource::make($this->carregar($recebimento));
     }
 
-    /**
-     * Recebimento ja consumido nao pode ser excluido: os lotes de producao
-     * apontam para ele, e apaga-lo romperia a rastreabilidade da origem.
-     */
     public function destroy(Recebimento $recebimento): JsonResponse
     {
         $this->authorize('delete', $recebimento);

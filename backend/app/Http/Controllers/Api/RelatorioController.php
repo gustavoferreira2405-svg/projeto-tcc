@@ -15,10 +15,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/**
- * Relatorios gerenciais. Somente leitura, derivados dos mesmos services do
- * painel. Nao ha um segundo caminho de calculo que pudesse divergir dele.
- */
 class RelatorioController extends Controller
 {
     public function __construct(
@@ -26,7 +22,6 @@ class RelatorioController extends Controller
         private readonly CustoService $custos,
     ) {}
 
-    /** Relatorio de producao: volume, consumo e rendimento lote a lote. */
     public function producao(Request $request): JsonResponse|StreamedResponse
     {
         $this->authorize('viewAny', Lote::class);
@@ -76,7 +71,6 @@ class RelatorioController extends Controller
         ]);
     }
 
-    /** Relatorio de custo de materia-prima e custo unitario, lote a lote. */
     public function custos(Request $request): JsonResponse|StreamedResponse
     {
         $this->authorize('viewAny', Lote::class);

@@ -9,17 +9,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * O lote de materia-prima recebido do fornecedor.
- *
- * E o SEGUNDO e ultimo registro operacional do sistema, ao lado do lote de
- * producao. Nao pode ser derivado da producao porque comprar materia-prima e
- * um evento anterior e externo a ela. Sem ele, o saldo de estoque nao tem
- * primeiro termo.
- *
- * Do recebimento derivam: o saldo do lote, o saldo da materia-prima, o alerta
- * de estoque minimo, o giro e o aviso de validade proxima.
- */
 class Recebimento extends Model
 {
     /** @use HasFactory<RecebimentoFactory> */
@@ -68,28 +57,12 @@ class Recebimento extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /**
-     * Linhas de consumo que sairam deste recebimento.
-     *
-     * Filtra por lote existente: um lote excluido (soft delete) nao consumiu
-     * nada de fato. A materia-prima volta ao saldo. Sem o whereHas, um lote
-     * lancado por engano e depois removido continuaria descontando do estoque,
-     * e o saldo divergiria do que o painel e os custos enxergam.
-     *
-     * @return HasMany<LoteMateriaPrima, $this>
-     */
+    /** @return HasMany<LoteMateriaPrima, $this> */
     public function consumos(): HasMany
     {
         return $this->hasMany(LoteMateriaPrima::class)->whereHas('lote');
     }
 
-    /**
-     * Saldo do lote: o que entrou menos o que ja foi consumido.
-     *
-     * Devolve null quando a quantidade recebida e desconhecida. Caso dos
-     * recebimentos reconstituidos do historico. Null significa "nao da para
-     * saber", que e diferente de zero.
-     */
     public function saldo(): ?float
     {
         if ($this->quantidade_recebida === null) {
@@ -113,13 +86,11 @@ class Recebimento extends Model
         ));
     }
 
-    /** Lotes que ainda tem saldo conhecido e maior que zero. */
     /** @param Builder<Recebimento> $query */
     public function scopeComSaldo(Builder $query): void
     {
         $query->whereNotNull('quantidade_recebida')
-            // O join com lotes e o "deleted_at is null" fazem aqui o mesmo
-            // papel do whereHas em consumos(): lote excluido nao consome.
+
             ->whereRaw('quantidade_recebida > (
                 select coalesce(sum(c.quantidade_utilizada), 0)
                   from lote_materias_primas c

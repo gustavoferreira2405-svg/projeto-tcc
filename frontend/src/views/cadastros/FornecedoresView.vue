@@ -18,7 +18,6 @@ const crud = useCrud({
   api: fornecedoresApi,
   rotuloItem: 'fornecedor',
   formVazio: () => ({ nome: '', documento: '', contato: '' }),
-  // O formulário de recebimento lista os fornecedores.
   aoMudar: () => cadastros.invalidar(),
 })
 
@@ -31,7 +30,6 @@ const colunas = [
 
 onMounted(() => crud.carregar())
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <header class="cabecalho">
@@ -51,7 +49,6 @@ onMounted(() => crud.carregar())
         Novo fornecedor
       </button>
     </header>
-
     <div class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <div class="filtros">
@@ -63,7 +60,6 @@ onMounted(() => crud.carregar())
             ajuda="Busca por nome ou por documento"
           />
         </div>
-
         <TabelaCadastro
           :colunas="colunas"
           :linhas="crud.itens"
@@ -75,15 +71,12 @@ onMounted(() => crud.carregar())
           <template #celula-documento="{ linha }">
             <span class="numero">{{ linha.documento || '—' }}</span>
           </template>
-
           <template #celula-contato="{ linha }">
             {{ linha.contato || '—' }}
           </template>
-
           <template #celula-total_fornecimentos="{ linha }">
             <span class="numero">{{ linha.total_fornecimentos }}</span>
           </template>
-
           <template #acoes="{ linha }">
             <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
               Editar
@@ -97,7 +90,6 @@ onMounted(() => crud.carregar())
             </button>
           </template>
         </TabelaCadastro>
-
         <PaginacaoSimples
           v-model="crud.filtros.pagina"
           :ultima-pagina="crud.paginacao.ultimaPagina"
@@ -105,11 +97,9 @@ onMounted(() => crud.carregar())
         />
       </div>
     </div>
-
     <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
       <form id="form-fornecedor" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
         <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
-
         <CampoTexto
           v-model="crud.form.nome"
           rotulo="Nome"
@@ -117,7 +107,6 @@ onMounted(() => crud.carregar())
           obrigatorio
           :erro="crud.erros.nome"
         />
-
         <CampoTexto
           v-model="crud.form.documento"
           rotulo="CNPJ ou CPF"
@@ -125,7 +114,6 @@ onMounted(() => crud.carregar())
           :erro="crud.erros.documento"
           ajuda="Opcional. Pode ser digitado com ou sem pontuação."
         />
-
         <CampoTexto
           v-model="crud.form.contato"
           rotulo="Contato"
@@ -134,7 +122,6 @@ onMounted(() => crud.carregar())
           ajuda="Telefone ou e-mail para acionar em caso de recall."
         />
       </form>
-
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
           Cancelar
@@ -149,7 +136,6 @@ onMounted(() => crud.carregar())
         </button>
       </template>
     </ModalDialogo>
-
     <ModalDialogo
       :aberto="Boolean(crud.itemParaExcluir)"
       titulo="Excluir fornecedor"
@@ -168,7 +154,6 @@ onMounted(() => crud.carregar())
           matéria-prima. A exclusão não é permitida: ele é a origem registrada dessas entregas.
         </p>
       </div>
-
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.cancelarExclusao()">
           Cancelar
@@ -185,7 +170,6 @@ onMounted(() => crud.carregar())
     </ModalDialogo>
   </section>
 </template>
-
 <style scoped>
 .cabecalho {
   display: flex;

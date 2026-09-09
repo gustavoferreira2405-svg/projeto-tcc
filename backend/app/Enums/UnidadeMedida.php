@@ -2,14 +2,6 @@
 
 namespace App\Enums;
 
-/**
- * Unidades de medida aceitas em produtos e materias-primas.
- *
- * A lista e controlada de proposito. Texto livre permitiria "kg", "Kg" e "KG"
- * convivendo no mesmo banco, o que fragmentaria os relatorios e tornaria o
- * rendimento (que compara a unidade do produto com a da materia-prima
- * principal) impossivel de calcular com seguranca.
- */
 enum UnidadeMedida: string
 {
     case Quilograma = 'kg';

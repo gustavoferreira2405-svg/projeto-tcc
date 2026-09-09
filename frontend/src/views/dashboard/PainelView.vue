@@ -36,11 +36,6 @@ const comparativo = ref([])
 const carregando = ref(false)
 const erro = ref('')
 
-/**
- * Métricas disponíveis nos gráficos. Deixar o gestor escolher vale mais que
- * fixar uma: a mesma tela responde "quanto produzimos", "como está o
- * rendimento" e "o custo subiu?".
- */
 const metricas = {
   volume_produzido: { rotulo: 'Volume produzido', formatador: (v) => formatarQuantidade(v), cor: cores.verde },
   consumo_materia_prima: { rotulo: 'Consumo de matéria-prima', formatador: (v) => formatarQuantidade(v), cor: cores.azul },
@@ -85,12 +80,6 @@ const dadosSerie = computed(() =>
   }),
 )
 
-/**
- * Rendimento e custo unitário não se aplicam ao agrupamento por
- * matéria-prima: uma matéria-prima atravessa vários lotes e não produz nada
- * sozinha. A API devolve null e aqui as opções somem, em vez de exibir um
- * gráfico vazio sem explicação.
- */
 const opcoesMetricaComparativo = computed(() => {
   if (agrupamentoComparativo.value !== 'materia_prima') return opcoesMetrica
   return opcoesMetrica.filter((o) =>
@@ -188,7 +177,6 @@ onMounted(() => {
   carregar()
 })
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <header class="pilha">
@@ -198,8 +186,6 @@ onMounted(() => {
         valor desta tela foi digitado.
       </p>
     </header>
-
-    <!-- ================================================== Filtros -->
     <div class="cartao">
       <div class="cartao__corpo">
         <div class="filtros">
@@ -229,18 +215,14 @@ onMounted(() => {
         </div>
       </div>
     </div>
-
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
     <p v-if="carregando && !indicadores" class="texto-secundario">Carregando indicadores…</p>
-
     <template v-if="indicadores">
       <p v-if="misturaUnidades" class="alerta alerta--atencao">
         O recorte selecionado reúne produtos medidos em unidades diferentes
         ({{ indicadores.unidades_distintas }} unidades). O volume somado e o rendimento perdem
         significado físico assim. Filtre por um produto para uma leitura confiável.
       </p>
-
-      <!-- ============================== Os 6 indicadores -->
       <div class="indicadores">
         <article class="cartao-indicador">
           <span class="cartao-indicador__ordem">1</span>
@@ -252,7 +234,6 @@ onMounted(() => {
             em {{ indicadores.quantidade_lotes }} lote(s)
           </span>
         </article>
-
         <article class="cartao-indicador">
           <span class="cartao-indicador__ordem">2</span>
           <span class="cartao-indicador__rotulo">Consumo de matéria-prima</span>
@@ -261,7 +242,6 @@ onMounted(() => {
           </strong>
           <span class="cartao-indicador__nota">soma de todas as matérias-primas</span>
         </article>
-
         <article class="cartao-indicador cartao-indicador--destaque">
           <span class="cartao-indicador__ordem">3</span>
           <span class="cartao-indicador__rotulo">Rendimento</span>
@@ -273,7 +253,6 @@ onMounted(() => {
             principal
           </span>
         </article>
-
         <article class="cartao-indicador">
           <span class="cartao-indicador__ordem">4</span>
           <span class="cartao-indicador__rotulo">Desperdício</span>
@@ -282,7 +261,6 @@ onMounted(() => {
           </strong>
           <span class="cartao-indicador__nota">complementar do rendimento</span>
         </article>
-
         <article class="cartao-indicador">
           <span class="cartao-indicador__ordem">5</span>
           <span class="cartao-indicador__rotulo">Custo de matéria-prima</span>
@@ -291,7 +269,6 @@ onMounted(() => {
           </strong>
           <span class="cartao-indicador__nota">quantidade consumida × preço pago</span>
         </article>
-
         <article class="cartao-indicador cartao-indicador--destaque">
           <span class="cartao-indicador__ordem">6</span>
           <span class="cartao-indicador__rotulo">
@@ -303,8 +280,6 @@ onMounted(() => {
           <span class="cartao-indicador__nota">ponderado pela produção de cada lote</span>
         </article>
       </div>
-
-      <!-- ============================== Evolução no tempo -->
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="secao__topo">
@@ -321,7 +296,6 @@ onMounted(() => {
               />
             </div>
           </div>
-
           <p v-if="!serie.length" class="estado">Nenhum lote no período selecionado.</p>
           <GraficoLinha
             v-else
@@ -333,8 +307,6 @@ onMounted(() => {
           />
         </div>
       </div>
-
-      <!-- ============================== Comparativo -->
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="secao__topo">
@@ -358,12 +330,10 @@ onMounted(() => {
               />
             </div>
           </div>
-
           <p v-if="agrupamentoComparativo === 'materia_prima'" class="texto-secundario">
             Rendimento e custo unitário não se aplicam a este agrupamento: uma matéria-prima
             atravessa vários lotes e não produz nada sozinha.
           </p>
-
           <p v-if="!comparativo.length" class="estado">Nenhum dado para este agrupamento.</p>
           <GraficoBarras
             v-else
@@ -376,8 +346,6 @@ onMounted(() => {
           />
         </div>
       </div>
-
-      <!-- ============================== Relatórios -->
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="pilha">
@@ -409,7 +377,6 @@ onMounted(() => {
     </template>
   </section>
 </template>
-
 <style scoped>
 .filtros {
   display: grid;
@@ -446,7 +413,6 @@ onMounted(() => {
   background: var(--verde-100);
 }
 
-/* Numeração 1–6: deixa explícito que são exatamente os seis da especificação */
 .cartao-indicador__ordem {
   position: absolute;
   top: 0.75rem;

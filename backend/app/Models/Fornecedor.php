@@ -21,14 +21,7 @@ class Fornecedor extends Model
         'contato',
     ];
 
-    /**
-     * Entregas registradas deste fornecedor.
-     *
-     * O vinculo passou de lote_materias_primas para recebimentos: e a entrega
-     * que tem fornecedor, nao cada uso da materia-prima na producao.
-     *
-     * @return HasMany<Recebimento, $this>
-     */
+    /** @return HasMany<Recebimento, $this> */
     public function fornecimentos(): HasMany
     {
         return $this->hasMany(Recebimento::class);
@@ -37,8 +30,6 @@ class Fornecedor extends Model
     /** @param Builder<Fornecedor> $query */
     public function scopeBusca(Builder $query, ?string $termo): void
     {
-        // O grupo aninhado e obrigatorio: sem ele o orWhere escaparia de
-        // qualquer outro filtro combinado na mesma consulta.
         $query->when($termo, fn (Builder $q) => $q->where(
             fn (Builder $grupo) => $grupo
                 ->where('nome', 'ilike', '%'.$termo.'%')

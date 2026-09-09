@@ -5,21 +5,9 @@ namespace App\Support;
 use App\Models\Lote;
 use Illuminate\Database\Eloquent\Builder;
 
-/**
- * Recorte de lotes compartilhado pelos modulos derivados.
- *
- * Custos e indicadores respondem sobre exatamente o mesmo conjunto de lotes.
- * Se cada um montasse o proprio filtro, um ajuste em um lugar faria o painel
- * discordar da tela de custos sobre o mesmo periodo.
- *
- * Lotes excluidos ficam de fora automaticamente: o SoftDeletes do model ja
- * aplica o escopo.
- */
 class FiltroDeLotes
 {
-    /**
-     * @param  array<string, mixed>  $filtros  data_inicio, data_fim, produto_id, lote_id
-     */
+    /** @param  array<string, mixed>  $filtros  data_inicio, data_fim, produto_id, lote_id */
     public function __construct(private readonly array $filtros = []) {}
 
     /** @param  array<string, mixed>  $filtros */
@@ -59,12 +47,7 @@ class FiltroDeLotes
         return $this->aplicar(Lote::query());
     }
 
-    /**
-     * Mesmo recorte, mas para consultar a partir das tabelas filhas
-     * (lote_materias_primas) via whereHas('lote', ...).
-     *
-     * @return \Closure(Builder<Lote>): void
-     */
+    /** @return \Closure(Builder<Lote>): void */
     public function paraRelacaoLote(): \Closure
     {
         return function (Builder $query): void {

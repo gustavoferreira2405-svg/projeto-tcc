@@ -4,10 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Registro de auditoria das operacoes sensiveis (RNF de seguranca).
- * Append-only: a aplicacao nunca atualiza nem apaga linhas desta tabela.
- */
 return new class extends Migration
 {
     public function up(): void

@@ -7,10 +7,8 @@ defineProps({
 
 const emit = defineEmits(['ver-jusante'])
 </script>
-
 <template>
   <div class="pilha pilha--md">
-    <!-- Ponto de partida: o produto acabado -->
     <div class="destino">
       <span class="destino__etiqueta">Produto acabado</span>
       <div class="destino__conteudo">
@@ -31,10 +29,7 @@ const emit = defineEmits(['ver-jusante'])
         </p>
       </div>
     </div>
-
     <p class="seta" aria-hidden="true">↑ veio de</p>
-
-    <!-- Origens: uma por matéria-prima consumida -->
     <ul class="origens">
       <li
         v-for="origem in percurso.origens"
@@ -46,7 +41,6 @@ const emit = defineEmits(['ver-jusante'])
           <h3>{{ origem.materia_prima.nome }}</h3>
           <span v-if="origem.principal" class="etiqueta">principal</span>
         </div>
-
         <dl class="origem__dados">
           <div>
             <dt>Lote de origem</dt>
@@ -78,8 +72,6 @@ const emit = defineEmits(['ver-jusante'])
             </dd>
           </div>
         </dl>
-
-        <!-- Ponte para o sentido oposto: o alcance de um eventual recall -->
         <p v-if="origem.outros_lotes_afetados > 0" class="alcance">
           Esta mesma origem foi usada em
           <strong>{{ origem.outros_lotes_afetados }}</strong>
@@ -99,7 +91,6 @@ const emit = defineEmits(['ver-jusante'])
     </ul>
   </div>
 </template>
-
 <style scoped>
 .destino {
   border: 2px solid var(--verde-700);

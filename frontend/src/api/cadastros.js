@@ -1,9 +1,5 @@
 import http from './http'
 
-/**
- * Fábrica de clientes REST. Os três cadastros expõem exatamente o mesmo
- * contrato, então descrevê-lo uma vez evita triplicar o mesmo código.
- */
 function recursoRest(caminho) {
   return {
     listar: (params) => http.get(caminho, { params }).then((r) => r.data),

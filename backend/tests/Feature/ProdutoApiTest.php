@@ -23,8 +23,6 @@ class ProdutoApiTest extends TestCase
         return User::factory()->operador()->create();
     }
 
-    // ------------------------------------------------------------- Leitura
-
     public function test_listagem_exige_autenticacao(): void
     {
         $this->getJson('/api/produtos')->assertUnauthorized();
@@ -66,8 +64,6 @@ class ProdutoApiTest extends TestCase
             ->assertJsonCount(1, 'data');
     }
 
-    // --------------------------------------------------------- Autorizacao
-
     public function test_operador_nao_pode_criar_produto(): void
     {
         $this->actingAs($this->operador(), 'sanctum')
@@ -77,15 +73,11 @@ class ProdutoApiTest extends TestCase
         $this->assertDatabaseCount('produtos', 0);
     }
 
-    /**
-     * O authorize() do FormRequest roda antes da validacao. Sem isso, quem nao
-     * tem permissao receberia 422 com a lista de campos esperados — vazando o
-     * formato do formulario e confundindo a interface.
-     */
     public function test_falta_de_permissao_vence_erro_de_validacao(): void
     {
         $this->actingAs($this->operador(), 'sanctum')
-            ->postJson('/api/produtos', []) // payload invalido de proposito
+            ->postJson('/api/produtos', [])
+
             ->assertForbidden();
     }
 
@@ -102,8 +94,6 @@ class ProdutoApiTest extends TestCase
             ->assertForbidden();
     }
 
-    // -------------------------------------------------------------- Escrita
-
     public function test_gestor_cria_produto_ativo_por_padrao(): void
     {
         $resposta = $this->actingAs($this->gestor(), 'sanctum')->postJson('/api/produtos', [
@@ -114,8 +104,7 @@ class ProdutoApiTest extends TestCase
 
         $resposta->assertCreated()
             ->assertJsonPath('data.nome', 'Polpa de Caja')
-            // Sem default explicito no model, a instancia recem-criada
-            // devolveria null aqui, mesmo com o banco gravando true.
+
             ->assertJsonPath('data.ativo', true)
             ->assertJsonPath('data.total_lotes', 0);
 
@@ -162,8 +151,6 @@ class ProdutoApiTest extends TestCase
             ->assertJsonPath('data.ativo', false);
     }
 
-    // -------------------------------------------------------------- Exclusao
-
     public function test_produto_sem_lotes_pode_ser_excluido(): void
     {
         $produto = Produto::factory()->create();
@@ -175,10 +162,6 @@ class ProdutoApiTest extends TestCase
         $this->assertDatabaseMissing('produtos', ['id' => $produto->id]);
     }
 
-    /**
-     * A rastreabilidade historica depende do produto: apaga-lo deixaria lotes
-     * orfaos. A saida correta e inativar.
-     */
     public function test_produto_com_lotes_nao_pode_ser_excluido(): void
     {
         $produto = Produto::factory()->create();
@@ -207,8 +190,6 @@ class ProdutoApiTest extends TestCase
             ->assertJsonPath('data.ativo', false)
             ->assertJsonPath('data.total_lotes', 1);
     }
-
-    // -------------------------------------------------------------- Auditoria
 
     public function test_criacao_e_edicao_sao_auditadas(): void
     {

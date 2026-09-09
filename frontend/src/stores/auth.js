@@ -25,7 +25,6 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await http.post('/auth/logout')
     } catch {
-      // Token já expirado ou API fora do ar: encerrar localmente é suficiente.
     } finally {
       encerrarSessaoLocal()
     }
@@ -37,10 +36,6 @@ export const useAuthStore = defineStore('auth', () => {
     limparToken()
   }
 
-  /**
-   * Revalida o token guardado no navegador. Chamado uma vez na inicialização
-   * da SPA para que um F5 não derrube o usuário para a tela de login.
-   */
   async function restaurarSessao() {
     if (!token.value) return null
 

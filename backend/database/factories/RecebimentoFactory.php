@@ -29,7 +29,6 @@ class RecebimentoFactory extends Factory
         ];
     }
 
-    /** Recebimento reconstituido do historico: total entregue desconhecido. */
     public function semQuantidade(): static
     {
         return $this->state(fn (array $attributes) => ['quantidade_recebida' => null]);

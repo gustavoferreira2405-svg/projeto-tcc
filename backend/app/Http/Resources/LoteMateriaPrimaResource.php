@@ -9,7 +9,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin LoteMateriaPrima
- *
  * A origem (numero do lote, procedencia, fornecedor) vem do recebimento, nao
  * mais de colunas repetidas nesta linha. Os campos continuam no mesmo lugar do
  * JSON para nao quebrar quem consome a API. O que mudou foi de onde saem.
@@ -25,8 +24,7 @@ class LoteMateriaPrimaResource extends JsonResource
             'id' => $this->id,
             'lote_id' => $this->lote_id,
             'recebimento_id' => $this->recebimento_id,
-            // Presente na busca de rastreabilidade, onde a linha de consumo e
-            // o resultado e o lote de producao e o destino a alcancar.
+
             'lote' => $this->whenLoaded('lote', fn () => [
                 'id' => $this->lote->id,
                 'codigo_lote' => $this->lote->codigo_lote,

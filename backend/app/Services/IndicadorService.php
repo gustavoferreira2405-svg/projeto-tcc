@@ -8,14 +8,6 @@ use App\Support\FiltroDeLotes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Deriva os indicadores de produtividade. Nenhum valor e armazenado.
- *
- * Rendimento e desperdicio usam a materia-prima marcada como PRINCIPAL, e nao
- * a soma de todas as matérias-primas do lote: somar 600 kg de manga com 2 kg de
- * acido citrico e 380 embalagens produziria um numero sem significado fisico.
- * Ver docs/indicadores.md, indicadores 3 e 4.
- */
 class IndicadorService
 {
     public function __construct(private readonly CustoService $custos) {}
@@ -40,9 +32,7 @@ class IndicadorService
         return [
             'quantidade_produzida' => $quantidadeProduzida,
             'materia_prima_principal' => $quantidadePrincipal,
-            // Soma bruta de todas as MPs: o indicador 2 (consumo) e um
-            // somatorio de consumo, nao uma razao. Misturar unidades aqui
-            // nao distorce nada, porque nada e dividido.
+
             'consumo_materia_prima' => round(
                 $lote->materiasPrimas->sum(fn ($mp) => (float) $mp->quantidade_utilizada),
                 4
@@ -51,22 +41,12 @@ class IndicadorService
         ];
     }
 
-    /**
-     * Os SEIS indicadores para um recorte de lotes.
-     *
-     * Custo de materia-prima e custo unitario vem do CustoService, e nao sao
-     * recalculados aqui: um segundo caminho de calculo para a mesma grandeza
-     * acabaria divergindo do modulo de custos sobre o mesmo periodo.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function resumo(FiltroDeLotes $filtro): array
     {
         $agregado = $this->agregar($filtro->consulta());
         $custos = $this->custos->resumoDoPeriodo($filtro);
 
-        // Unidades presentes no recorte. Somar kg com litro nao produz um
-        // "volume" com significado, entao a interface precisa saber disso.
         $unidades = $filtro->consulta()
             ->distinct()
             ->orderBy('unidade_medida')
@@ -74,16 +54,16 @@ class IndicadorService
 
         return [
             'quantidade_lotes' => (int) $agregado->quantidade_lotes,
-            // 1 e 2. Volume produzido e consumo de materia-prima
+
             'volume_produzido' => round((float) $agregado->volume_produzido, 4),
             'consumo_materia_prima' => round((float) $agregado->consumo_materia_prima, 4),
             'materia_prima_principal' => round((float) $agregado->materia_prima_principal, 4),
-            // 3 e 4. Rendimento e desperdicio
+
             ...$this->rendimentoEDesperdicio(
                 (float) $agregado->volume_produzido,
                 (float) $agregado->materia_prima_principal,
             ),
-            // 5 e 6. Custo de materia-prima do periodo e custo unitario medio
+
             'custo_materia_prima' => $custos['custo_materia_prima'],
             'custo_unitario_medio' => $custos['custo_unitario_medio'],
             'unidade_medida' => $unidades->count() === 1 ? $unidades->first() : null,
@@ -92,8 +72,6 @@ class IndicadorService
     }
 
     /**
-     * Serie temporal para o grafico de linha.
-     *
      * @param  'dia'|'semana'|'mes'  $agruparPor
      * @return array<int, array<string, mixed>>
      */
@@ -120,8 +98,6 @@ class IndicadorService
     }
 
     /**
-     * Comparativo para o grafico de barras.
-     *
      * @param  'produto'|'lote'|'materia_prima'  $agruparPor
      * @return array<int, array<string, mixed>>
      */
@@ -142,8 +118,6 @@ class IndicadorService
             ->selectRaw($this->somasAgregadas())
             ->groupBy(DB::raw("{$agrupamento['id']}, {$agrupamento['coluna']}"));
 
-        // Por lote a lista pode ser enorme; mostra os de maior producao, que
-        // e o recorte util num grafico de barras.
         $linhas = $agruparPor === 'lote'
             ? $consulta->orderByDesc('volume_produzido')->limit($limite)->get()
             : $consulta->orderBy('rotulo')->get();
@@ -155,15 +129,7 @@ class IndicadorService
         ])->all();
     }
 
-    /**
-     * Consumo e custo por materia-prima.
-     *
-     * Volume produzido e rendimento nao se aplicam a este agrupamento: uma
-     * materia-prima atravessa varios lotes, e nao "produz" nada sozinha. Os
-     * campos vem nulos em vez de zerados, para nao sugerir rendimento nulo.
-     *
-     * @return array<int, array<string, mixed>>
-     */
+    /** @return array<int, array<string, mixed>> */
     private function comparativoPorMateriaPrima(FiltroDeLotes $filtro, int $limite): array
     {
         $linhas = LoteMateriaPrima::query()
@@ -193,12 +159,7 @@ class IndicadorService
         ])->all();
     }
 
-    /**
-     * Subconsulta com as somas ja calculadas por lote, para que os
-     * agrupamentos acima somem colunas em vez de carregar linhas.
-     *
-     * @return Builder<Lote>
-     */
+    /** @return Builder<Lote> */
     private function lotesComSomas(FiltroDeLotes $filtro): Builder
     {
         return $filtro->consulta()
@@ -208,7 +169,6 @@ class IndicadorService
             ->withSum('materiasPrimas as custo_mp', 'custo_total');
     }
 
-    /** Expressoes de soma compartilhadas pelos agrupamentos. */
     private function somasAgregadas(): string
     {
         return '
@@ -220,9 +180,7 @@ class IndicadorService
         ';
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     private function montarIndicadores(object $linha): array
     {
         $volume = round((float) $linha->volume_produzido, 4);
@@ -239,9 +197,7 @@ class IndicadorService
         ];
     }
 
-    /**
-     * @param  Builder<Lote>  $consulta
-     */
+    /** @param  Builder<Lote>  $consulta */
     private function agregar(Builder $consulta): object
     {
         return DB::query()
@@ -261,14 +217,9 @@ class IndicadorService
             ->first();
     }
 
-    /**
-     * @return array{rendimento_pct: float|null, desperdicio_pct: float|null}
-     */
+    /** @return array{rendimento_pct: float|null, desperdicio_pct: float|null} */
     public function rendimentoEDesperdicio(float $produzido, ?float $materiaPrimaPrincipal): array
     {
-        // Sem MP principal (ou com quantidade zero) o indicador nao existe.
-        // Devolver null e mais honesto do que devolver 0: a interface mostra
-        // "—" em vez de sugerir que o rendimento foi nulo.
         if ($materiaPrimaPrincipal === null || $materiaPrimaPrincipal <= 0) {
             return ['rendimento_pct' => null, 'desperdicio_pct' => null];
         }
@@ -277,9 +228,7 @@ class IndicadorService
 
         return [
             'rendimento_pct' => $rendimento,
-            // Derivado do rendimento ja arredondado, e nao da formula crua.
-            // Arredondar os dois em separado produziria somas como
-            // 61,44% + 38,57% = 100,01%, que o gestor leria como erro.
+
             'desperdicio_pct' => round(100 - $rendimento, 2),
         ];
     }

@@ -48,7 +48,6 @@ const colunasProduto = [
   { chave: 'custo_unitario_medio', rotulo: 'Custo MP/un. médio', alinhamento: 'direita' },
 ]
 
-/** Produto mais caro por unidade. A leitura que o gestor procura primeiro. */
 const produtoMaisCaro = computed(() => {
   if (porProduto.value.length < 2) return null
   return [...porProduto.value]
@@ -108,7 +107,6 @@ onMounted(() => {
   carregar()
 })
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <header class="pilha">
@@ -119,7 +117,6 @@ onMounted(() => {
         estimado, e não há lançamento de custo nesta tela.
       </p>
     </header>
-
     <div class="cartao">
       <div class="cartao__corpo">
         <div class="filtros">
@@ -149,11 +146,8 @@ onMounted(() => {
         </div>
       </div>
     </div>
-
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
-
     <template v-if="resumo">
-      <!-- ============================================ Síntese do período -->
       <div class="cartoes">
         <div class="metrica">
           <span class="metrica__rotulo">Custo de matéria-prima</span>
@@ -177,8 +171,6 @@ onMounted(() => {
           <span class="metrica__nota">ponderado pela produção de cada lote</span>
         </div>
       </div>
-
-      <!-- ========================================= Recorte do indicador -->
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <h2>O que este número inclui</h2>
@@ -196,8 +188,6 @@ onMounted(() => {
           </p>
         </div>
       </div>
-
-      <!-- ============================================== Por produto -->
       <div v-if="porProduto.length" class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="pilha">
@@ -208,7 +198,6 @@ onMounted(() => {
               {{ produtoMaisCaro.unidade_medida }}.
             </p>
           </div>
-
           <TabelaCadastro :colunas="colunasProduto" :linhas="porProduto" :carregando="false">
             <template #celula-quantidade_lotes="{ linha }">
               <span class="numero">{{ linha.quantidade_lotes }}</span>
@@ -228,8 +217,6 @@ onMounted(() => {
         </div>
       </div>
     </template>
-
-    <!-- ============================================== Lote a lote -->
     <div class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <div class="pilha">
@@ -239,7 +226,6 @@ onMounted(() => {
             produzida. É o número que permite comparar lotes de tamanhos diferentes.
           </p>
         </div>
-
         <TabelaCadastro
           :colunas="colunasLotes"
           :linhas="lotes"
@@ -275,7 +261,6 @@ onMounted(() => {
             </RouterLink>
           </template>
         </TabelaCadastro>
-
         <PaginacaoSimples
           v-model="filtros.pagina"
           :ultima-pagina="paginacao.ultimaPagina"
@@ -285,7 +270,6 @@ onMounted(() => {
     </div>
   </section>
 </template>
-
 <style scoped>
 .filtros {
   display: grid;

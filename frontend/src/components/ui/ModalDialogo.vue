@@ -13,10 +13,6 @@ const id = useId()
 const painel = ref(null)
 let focoAnterior = null
 
-/**
- * Devolve o foco a quem abriu o modal e o prende dentro dele enquanto
- * estiver aberto. Sem isso, o Tab passeia pela página atrás da máscara.
- */
 watch(
   () => props.aberto,
   async (aberto) => {
@@ -65,7 +61,6 @@ function aoTeclar(evento) {
   }
 }
 </script>
-
 <template>
   <Teleport to="body">
     <div
@@ -90,11 +85,9 @@ function aoTeclar(evento) {
             <span aria-hidden="true">×</span>
           </button>
         </header>
-
         <div class="painel__corpo">
           <slot />
         </div>
-
         <footer v-if="$slots.acoes" class="painel__rodape">
           <slot name="acoes" />
         </footer>
@@ -102,7 +95,6 @@ function aoTeclar(evento) {
     </div>
   </Teleport>
 </template>
-
 <style scoped>
 .mascara {
   position: fixed;

@@ -70,8 +70,7 @@ class LoteApiTest extends TestCase
             'data_fabricacao' => now()->toDateString(),
             'data_validade' => now()->addYear()->toDateString(),
             'observacoes' => null,
-            // O operador escolhe o RECEBIMENTO e informa quanto usou. Origem,
-            // fornecedor e preco vem de la — nada disso e redigitado.
+
             'materias_primas' => [
                 [
                     'recebimento_id' => $this->recebimentoDaFruta->id,
@@ -87,13 +86,6 @@ class LoteApiTest extends TestCase
         ], $sobrescrever);
     }
 
-    // ================================================== A entrada unica
-
-    /**
-     * O operador e quem esta no chao de fabrica no momento da producao.
-     * Barra-lo empurraria o registro para depois, de memoria — o problema
-     * que o sistema existe para resolver.
-     */
     public function test_operador_pode_registrar_lote(): void
     {
         $this->actingAs(User::factory()->operador()->create(), 'sanctum')
@@ -132,7 +124,7 @@ class LoteApiTest extends TestCase
     public function test_unidade_de_medida_e_herdada_do_produto(): void
     {
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
-            // Cliente tenta impor outra unidade
+
             ->postJson('/api/lotes', $this->payload(['unidade_medida' => 't']))
             ->assertCreated()
             ->assertJsonPath('data.unidade_medida', 'kg');
@@ -149,10 +141,6 @@ class LoteApiTest extends TestCase
             ->assertJsonPath('data.registrado_por.id', $operador->id);
     }
 
-    /**
-     * O preco vem do recebimento, nao do payload. Se pudesse ser digitado no
-     * lote, dois lotes da mesma entrega poderiam registrar precos diferentes.
-     */
     public function test_custo_unitario_vem_do_recebimento_e_ignora_o_que_o_cliente_enviar(): void
     {
         $payload = $this->payload();
@@ -162,12 +150,11 @@ class LoteApiTest extends TestCase
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->postJson('/api/lotes', $payload)
             ->assertCreated()
-            // 600 x 2,85 — o preco do recebimento
+
             ->assertJsonPath('data.materias_primas.0.custo_unitario', '2.8500')
             ->assertJsonPath('data.materias_primas.0.custo_total', '1710.00');
     }
 
-    /** A origem exibida no lote vem do recebimento, gravada uma vez so. */
     public function test_origem_do_consumo_vem_do_recebimento(): void
     {
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
@@ -178,16 +165,10 @@ class LoteApiTest extends TestCase
             ->assertJsonPath('data.materias_primas.0.recebimento_id', $this->recebimentoDaFruta->id);
     }
 
-    // ================================================== Saldo de estoque
-
-    /**
-     * A regra que torna o estoque real: o saldo nao e um numero mantido em
-     * paralelo que pode divergir da producao — ele restringe a producao.
-     */
     public function test_nao_se_pode_consumir_mais_do_que_ha_em_saldo(): void
     {
         $payload = $this->payload();
-        // O recebimento tem 1000 kg; o lote tenta usar 1200
+
         $payload['materias_primas'][0]['quantidade_utilizada'] = 1200;
 
         $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
@@ -196,7 +177,6 @@ class LoteApiTest extends TestCase
         $resposta->assertStatus(422)
             ->assertJsonValidationErrors('materias_primas.0.quantidade_utilizada');
 
-        // A mensagem diz o saldo disponivel, para o operador saber quanto pode usar
         $mensagem = $resposta->json('errors')['materias_primas.0.quantidade_utilizada'][0];
         $this->assertStringContainsString('em saldo', $mensagem);
         $this->assertStringContainsString('MA-2026-9001', $mensagem);
@@ -208,10 +188,8 @@ class LoteApiTest extends TestCase
     {
         $gestor = User::factory()->gestor()->create();
 
-        // Primeiro lote consome 600 dos 1000 disponiveis
         $this->actingAs($gestor, 'sanctum')->postJson('/api/lotes', $this->payload())->assertCreated();
 
-        // Restam 400; um segundo lote pedindo 500 deve ser barrado
         $segundo = $this->payload();
         $segundo['materias_primas'][0]['quantidade_utilizada'] = 500;
 
@@ -221,10 +199,6 @@ class LoteApiTest extends TestCase
             ->assertJsonValidationErrors('materias_primas.0.quantidade_utilizada');
     }
 
-    /**
-     * Na edicao, o consumo do proprio lote sera substituido — considera-lo
-     * faria o lote competir com a sua propria versao anterior.
-     */
     public function test_edicao_nao_faz_o_lote_competir_com_a_propria_versao(): void
     {
         $gestor = User::factory()->gestor()->create();
@@ -232,18 +206,11 @@ class LoteApiTest extends TestCase
         $id = $this->actingAs($gestor, 'sanctum')
             ->postJson('/api/lotes', $this->payload())->json('data.id');
 
-        // Reenviar os mesmos 600 kg tem de passar: eles voltam ao saldo antes
-        // de serem consumidos de novo.
         $this->actingAs($gestor, 'sanctum')
             ->putJson("/api/lotes/{$id}", $this->payload())
             ->assertOk();
     }
 
-    /**
-     * Recebimento reconstituido do historico nao tem total conhecido. Sem
-     * saldo contra o que comparar, barrar o lancamento seria pior do que
-     * aceita-lo.
-     */
     public function test_recebimento_sem_quantidade_conhecida_nao_bloqueia_o_lote(): void
     {
         $this->recebimentoDaFruta->update(['quantidade_recebida' => null]);
@@ -256,28 +223,22 @@ class LoteApiTest extends TestCase
             ->assertCreated();
     }
 
-    // ================================================== Derivacao
-
     public function test_custos_e_indicadores_sao_derivados_do_lote(): void
     {
         $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload());
 
         $resposta->assertCreated()
-            // MP: 600 x 2,85 = 1710,00 · 373 x 0,45 = 167,85
+
             ->assertJsonPath('data.custos_calculados.custo_materia_prima', '1877.85')
-            // 1877,85 / 372,5
+
             ->assertJsonPath('data.custos_calculados.custo_unitario', '5.0412')
-            // 372,5 / 600 — base e a MP PRINCIPAL, nao os 973 de consumo total
+
             ->assertJsonPath('data.indicadores.rendimento_pct', '62.08')
             ->assertJsonPath('data.indicadores.desperdicio_pct', '37.92')
             ->assertJsonPath('data.indicadores.consumo_materia_prima', '973.0000');
     }
 
-    /**
-     * Decimais derivados saem como string, igual aos vindos do banco. Sem isso
-     * a mesma resposta traria "1710.00" e 1710 para grandezas do mesmo tipo.
-     */
     public function test_decimais_derivados_sao_serializados_como_string(): void
     {
         $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
@@ -301,7 +262,6 @@ class LoteApiTest extends TestCase
         $this->assertSame(100.0, round($rendimento + $desperdicio, 2));
     }
 
-    /** Nenhum indicador e gravado: as tabelas so guardam o que foi registrado. */
     public function test_nenhum_indicador_e_persistido(): void
     {
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
@@ -314,8 +274,6 @@ class LoteApiTest extends TestCase
             $this->assertNotContains($derivado, $colunas);
         }
     }
-
-    // ================================================== Materia-prima principal
 
     public function test_materia_prima_unica_vira_principal_automaticamente(): void
     {
@@ -355,7 +313,6 @@ class LoteApiTest extends TestCase
             ->assertJsonPath('errors.materias_primas.0', 'Apenas uma matéria-prima pode ser a principal.');
     }
 
-    /** O mesmo recebimento duas vezes dobraria o consumo daquela entrega. */
     public function test_o_mesmo_recebimento_nao_pode_repetir_no_lote(): void
     {
         $payload = $this->payload();
@@ -369,8 +326,6 @@ class LoteApiTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors('materias_primas.1.recebimento_id');
     }
-
-    // ================================================== Validacoes
 
     public function test_lote_sem_materia_prima_e_rejeitado(): void
     {
@@ -429,14 +384,6 @@ class LoteApiTest extends TestCase
             ->assertJsonValidationErrors('materias_primas.0.recebimento_id');
     }
 
-    /**
-     * Nao ha lancamento de custo no registro do lote. Mao de obra, energia e
-     * agua sairam do sistema: so chegariam ao lote por criterio de rateio, que
-     * e estimativa do gestor e nao fato observado na producao.
-     *
-     * Um cliente antigo que ainda envie 'custos' e simplesmente ignorado — o
-     * lote grava normalmente, e o custo continua sendo so o da materia-prima.
-     */
     public function test_custos_enviados_pelo_cliente_sao_ignorados(): void
     {
         $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
@@ -449,7 +396,6 @@ class LoteApiTest extends TestCase
             ->assertJsonMissingPath('data.custos');
     }
 
-    /** Um payload invalido nao pode deixar lote parcial no banco. */
     public function test_payload_invalido_nao_grava_nada(): void
     {
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
@@ -459,8 +405,6 @@ class LoteApiTest extends TestCase
         $this->assertDatabaseCount('lotes', 0);
         $this->assertDatabaseCount('lote_materias_primas', 0);
     }
-
-    // ================================================== Consulta
 
     public function test_listagem_filtra_por_periodo_produto_e_codigo(): void
     {
@@ -506,8 +450,6 @@ class LoteApiTest extends TestCase
         $this->assertDatabaseCount('lotes', 0);
     }
 
-    // ================================================== Edicao e exclusao
-
     public function test_operador_nao_pode_editar_lote(): void
     {
         $lote = Lote::factory()->create(['produto_id' => $this->produto->id]);
@@ -533,7 +475,6 @@ class LoteApiTest extends TestCase
             ->assertJsonCount(1, 'data.materias_primas')
             ->assertJsonPath('data.custos_calculados.custo_materia_prima', '1710.00');
 
-        // Nao pode sobrar consumo fantasma da versao anterior
         $this->assertDatabaseCount('lote_materias_primas', 1);
     }
 
@@ -562,7 +503,6 @@ class LoteApiTest extends TestCase
             ->assertNoContent();
     }
 
-    /** Soft delete: sai das consultas, permanece no banco. */
     public function test_lote_excluido_some_da_listagem_mas_continua_no_banco(): void
     {
         $lote = Lote::factory()->create(['produto_id' => $this->produto->id]);

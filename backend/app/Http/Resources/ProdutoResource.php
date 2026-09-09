@@ -18,8 +18,7 @@ class ProdutoResource extends JsonResource
             'unidade_medida' => $this->unidade_medida,
             'descricao' => $this->descricao,
             'ativo' => $this->ativo,
-            // A interface usa isto para explicar por que um produto so pode ser
-            // inativado, nunca excluido.
+
             'total_lotes' => $this->whenCounted('lotes'),
             'criado_em' => $this->created_at?->toIso8601String(),
         ];

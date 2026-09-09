@@ -29,7 +29,6 @@ const modo = ref(route.query.modo ?? 'montante')
 const carregando = ref(false)
 const erro = ref('')
 
-// ------------------------------------------------------------- Montante
 const codigoLote = ref(route.query.codigo ?? '')
 const percursoMontante = ref(null)
 
@@ -53,7 +52,6 @@ async function consultarMontante() {
   }
 }
 
-// -------------------------------------------------------------- Jusante
 const jusante = reactive({
   materia_prima_id: route.query.materia_prima_id ?? '',
   lote_mp: route.query.lote_mp ?? '',
@@ -80,7 +78,6 @@ async function consultarJusante() {
   }
 }
 
-/** Ponte do montante para o jusante: expandir o alcance de um recall. */
 function verJusante({ materiaPrimaId, loteMp }) {
   modo.value = 'jusante'
   jusante.materia_prima_id = materiaPrimaId
@@ -88,7 +85,6 @@ function verJusante({ materiaPrimaId, loteMp }) {
   consultarJusante()
 }
 
-// ---------------------------------------------------------------- Busca
 const filtrosBusca = reactive({
   lote_mp: '',
   procedencia: '',
@@ -162,16 +158,10 @@ watch(
   () => modo.value === 'busca' && consultarBusca(),
 )
 
-/** Da busca para o jusante: a linha encontrada vira o ponto de partida. */
 function rastrearLinha(linha) {
   verJusante({ materiaPrimaId: linha.materia_prima.id, loteMp: linha.lote_mp })
 }
 
-/**
- * Espelha na URL só os parâmetros do modo atual, para que a consulta possa ser
- * copiada e enviada a outra pessoa. Carregar os parâmetros dos outros modos
- * deixaria a URL com sobras confusas de uma consulta anterior.
- */
 function sincronizarUrl() {
   const query = { modo: modo.value }
 
@@ -199,7 +189,6 @@ onMounted(async () => {
   if (modo.value === 'busca') consultarBusca()
 })
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <header class="pilha">
@@ -209,8 +198,6 @@ onMounted(async () => {
         é lançado: tudo já foi registrado junto com o lote de produção.
       </p>
     </header>
-
-    <!-- Seletor de sentido -->
     <div class="modos" role="tablist" aria-label="Sentido da consulta">
       <button
         v-for="opcao in modos"
@@ -225,10 +212,8 @@ onMounted(async () => {
         {{ opcao.rotulo }}
       </button>
     </div>
-
     <div class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
-        <!-- ============================================== MONTANTE -->
         <template v-if="modo === 'montante'">
           <div class="pilha">
             <h2>De onde veio este lote?</h2>
@@ -237,7 +222,6 @@ onMounted(async () => {
               procedência e o fornecedor.
             </p>
           </div>
-
           <form class="consulta" @submit.prevent="consultarMontante">
             <CampoTexto
               v-model="codigoLote"
@@ -250,8 +234,6 @@ onMounted(async () => {
             </button>
           </form>
         </template>
-
-        <!-- =============================================== JUSANTE -->
         <template v-else-if="modo === 'jusante'">
           <div class="pilha">
             <h2>Para onde foi esta matéria-prima?</h2>
@@ -260,7 +242,6 @@ onMounted(async () => {
               produção atingidos. É a consulta de recall.
             </p>
           </div>
-
           <form class="consulta consulta--jusante" @submit.prevent="consultarJusante">
             <CampoSelecao
               v-model="jusante.materia_prima_id"
@@ -279,8 +260,6 @@ onMounted(async () => {
             </button>
           </form>
         </template>
-
-        <!-- ================================================= BUSCA -->
         <template v-else>
           <div class="pilha">
             <h2>Não sabe por onde começar?</h2>
@@ -289,7 +268,6 @@ onMounted(async () => {
               completo.
             </p>
           </div>
-
           <div class="filtros">
             <CampoTexto
               v-model="filtrosBusca.lote_mp"
@@ -331,24 +309,19 @@ onMounted(async () => {
             />
           </div>
         </template>
-
         <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
       </div>
     </div>
-
-    <!-- ========================================== Resultados -->
     <div v-if="modo === 'montante' && percursoMontante" class="cartao">
       <div class="cartao__corpo">
         <CadeiaMontante :percurso="percursoMontante" @ver-jusante="verJusante" />
       </div>
     </div>
-
     <div v-else-if="modo === 'jusante' && percursoJusante" class="cartao">
       <div class="cartao__corpo">
         <ListaJusante :percurso="percursoJusante" />
       </div>
     </div>
-
     <div v-else-if="modo === 'busca'" class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <TabelaCadastro
@@ -367,32 +340,26 @@ onMounted(async () => {
             </RouterLink>
             <span class="texto-secundario"> · {{ formatarData(linha.lote.data_fabricacao) }}</span>
           </template>
-
           <template #celula-materia_prima="{ linha }">
             {{ linha.materia_prima?.nome ?? '—' }}
           </template>
-
           <template #celula-lote_mp="{ linha }">
             <span class="numero">{{ linha.lote_mp }}</span>
           </template>
-
           <template #celula-fornecedor="{ linha }">
             {{ linha.fornecedor?.nome ?? '—' }}
           </template>
-
           <template #celula-quantidade_utilizada="{ linha }">
             <span class="numero">
               {{ formatarQuantidade(linha.quantidade_utilizada, linha.materia_prima?.unidade_medida) }}
             </span>
           </template>
-
           <template #acoes="{ linha }">
             <button class="botao-link" type="button" @click="rastrearLinha(linha)">
               Rastrear origem
             </button>
           </template>
         </TabelaCadastro>
-
         <PaginacaoSimples
           v-model="filtrosBusca.pagina"
           :ultima-pagina="paginacaoBusca.ultimaPagina"
@@ -402,7 +369,6 @@ onMounted(async () => {
     </div>
   </section>
 </template>
-
 <style scoped>
 .modos {
   display: flex;

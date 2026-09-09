@@ -8,32 +8,9 @@ use App\Models\Recebimento;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
-/**
- * Reconstitui o percurso do produto nos dois sentidos, sem nenhum dado extra:
- * tudo vem do recebimento e do consumo registrado no lote de producao.
- *
- * MONTANTE  lote de producao -> recebimento -> fornecedor e procedencia
- * JUSANTE   recebimento -> todos os lotes de producao que o consumiram
- *
- * Desde que o lote de materia-prima virou entidade (Recebimento), a origem e
- * gravada uma vez so. Antes ela era repetida em cada linha de consumo, e duas
- * linhas da mesma entrega podiam divergir. A consulta tinha de agrupar por
- * (materia_prima_id, lote_mp) para reconstituir o que agora e uma chave.
- *
- * O sistema nao acompanha venda nem expedicao (fora de escopo), entao "jusante"
- * termina no lote de producao. E ate onde a informacao registrada alcanca.
- */
 class RastreabilidadeService
 {
-    /**
-     * Percurso a montante de um lote de producao.
-     *
-     * Para cada materia-prima consumida, informa quantos OUTROS lotes usaram o
-     * mesmo recebimento. E o gancho do recall: partindo de um produto com
-     * problema, mostra de imediato o tamanho do estrago.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function montante(Lote $lote): array
     {
         $lote->loadMissing([
@@ -70,7 +47,7 @@ class RastreabilidadeService
                     'documento' => $recebimento->fornecedor->documento,
                     'contato' => $recebimento->fornecedor->contato,
                 ] : null,
-                // Menos o proprio lote consultado.
+
                 'outros_lotes_afetados' => max(($alcance[$recebimento->id] ?? 1) - 1, 0),
             ];
         })->values();
@@ -87,12 +64,7 @@ class RastreabilidadeService
         ];
     }
 
-    /**
-     * Percurso a jusante: de um recebimento ate todos os lotes de producao que
-     * o consumiram. E a consulta de recall.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function jusante(Recebimento $recebimento): array
     {
         $recebimento->loadMissing(['materiaPrima', 'fornecedor']);
@@ -146,8 +118,7 @@ class RastreabilidadeService
                 'lotes_afetados' => $lotesAfetados->count(),
                 'quantidade_recebida' => $recebido,
                 'quantidade_total_consumida' => $consumido,
-                // Quanto daquela entrega ainda esta na fabrica: num recall, e o
-                // que da para reter antes de virar produto.
+
                 'saldo_em_estoque' => $recebido === null ? null : round($recebido - $consumido, 4),
                 'volume_total_produzido' => round(
                     $consumos->sum(fn ($c) => (float) $c->lote->quantidade_produzida),
@@ -159,10 +130,6 @@ class RastreabilidadeService
     }
 
     /**
-     * Busca livre pelas linhas de consumo. Serve para achar o ponto de partida
-     * quando o gestor so tem um pedaco da informacao. O numero que veio na
-     * nota, o nome da fazenda ou o fornecedor.
-     *
      * @param  array<string, mixed>  $filtros
      * @return LengthAwarePaginator<int, LoteMateriaPrima>
      */
@@ -216,11 +183,6 @@ class RastreabilidadeService
     }
 
     /**
-     * Quantos lotes de producao distintos usaram cada recebimento.
-     *
-     * Uma consulta agrupada para todos de uma vez: uma contagem por linha
-     * geraria N+1 justamente na tela que precisa responder rapido.
-     *
      * @param  array<int, int>  $recebimentoIds
      * @return array<int, int>
      */
@@ -233,7 +195,7 @@ class RastreabilidadeService
         return LoteMateriaPrima::query()
             ->selectRaw('recebimento_id, count(distinct lote_id) as total')
             ->whereIn('recebimento_id', $recebimentoIds)
-            // whereHas garante que lotes excluidos (soft delete) nao contem
+
             ->whereHas('lote')
             ->groupBy('recebimento_id')
             ->pluck('total', 'recebimento_id')
@@ -241,7 +203,6 @@ class RastreabilidadeService
             ->all();
     }
 
-    /** Lotes distintos que compartilham alguma origem com este, sem contar ele. */
     private function outrosLotesAlcancados(Lote $lote): int
     {
         $recebimentos = $lote->materiasPrimas->pluck('recebimento_id')->filter();

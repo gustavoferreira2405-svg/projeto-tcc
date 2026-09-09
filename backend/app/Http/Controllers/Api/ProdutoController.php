@@ -36,8 +36,6 @@ class ProdutoController extends Controller
 
     public function store(ProdutoRequest $request): JsonResponse
     {
-        // Autorizacao (create) aplicada pelo FormRequest, antes da validacao.
-
         $produto = Produto::create($request->validated());
         $this->auditoria->registrarCriacao($produto);
 
@@ -55,8 +53,6 @@ class ProdutoController extends Controller
 
     public function update(ProdutoRequest $request, Produto $produto): ProdutoResource
     {
-        // Autorizacao (update) aplicada pelo FormRequest, antes da validacao.
-
         $anteriores = $produto->getOriginal();
         $produto->update($request->validated());
         $this->auditoria->registrarAtualizacao($produto, $anteriores);
@@ -64,13 +60,6 @@ class ProdutoController extends Controller
         return ProdutoResource::make($produto->loadCount('lotes'));
     }
 
-    /**
-     * Exclui o produto apenas se ele nunca tiver sido usado.
-     *
-     * Um produto ja referenciado por lotes nao pode sumir: a rastreabilidade
-     * historica depende dele. Nesse caso a saida correta e inativa-lo
-     * (PUT com ativo = false), o que o tira dos formularios sem apagar nada.
-     */
     public function destroy(Produto $produto): JsonResponse
     {
         $this->authorize('delete', $produto);

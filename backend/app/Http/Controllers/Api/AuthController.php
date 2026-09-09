@@ -16,12 +16,10 @@ class AuthController extends Controller
 {
     public function __construct(private readonly AuditoriaService $auditoria) {}
 
-    /** Autentica e devolve um token Sanctum para a SPA. */
     public function login(LoginRequest $request): JsonResponse
     {
         $usuario = User::where('email', $request->string('email'))->first();
 
-        // Mensagem generica de proposito: nao revela se o e-mail existe.
         if (! $usuario || ! Hash::check($request->string('password'), $usuario->password)) {
             throw ValidationException::withMessages([
                 'email' => 'E-mail ou senha incorretos.',
@@ -34,9 +32,6 @@ class AuthController extends Controller
             ]);
         }
 
-        // Um token por sessao, sem revogar os demais: o mesmo gestor pode estar
-        // no computador do escritorio e no celular do galpao ao mesmo tempo.
-        // A validade e controlada pela expiracao configurada no Sanctum.
         $token = $usuario->createToken('spa')->plainTextToken;
 
         $this->auditoria->registrarLogin($usuario);
@@ -57,7 +52,6 @@ class AuthController extends Controller
         return response()->json(['mensagem' => 'Sessao encerrada.']);
     }
 
-    /** Usado pela SPA na inicializacao para revalidar o token guardado. */
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user());

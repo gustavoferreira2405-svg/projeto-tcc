@@ -77,7 +77,6 @@ onMounted(async () => {
   await carregar()
 })
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <header class="pilha">
@@ -88,16 +87,12 @@ onMounted(async () => {
         consulta. Por isso não tem como divergir da produção.
       </p>
     </header>
-
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
     <p v-else-if="carregando && !resumo" class="texto-secundario">Carregando…</p>
-
     <template v-if="resumo">
-      <!-- ============================================== Alertas -->
       <div v-if="alertas?.total" class="cartao cartao--alerta">
         <div class="cartao__corpo pilha pilha--sm">
           <h2>Precisa de atenção ({{ alertas.total }})</h2>
-
           <ul v-if="alertas.abaixo_do_minimo.length" class="alertas">
             <li v-for="item in alertas.abaixo_do_minimo" :key="`min-${item.materia_prima_id}`">
               <span class="alertas__tipo alertas__tipo--minimo">repor</span>
@@ -106,7 +101,6 @@ onMounted(async () => {
               {{ formatarQuantidade(item.estoque_minimo, item.unidade_medida) }}.
             </li>
           </ul>
-
           <ul v-if="alertas.vencendo.length" class="alertas">
             <li v-for="item in alertas.vencendo" :key="`val-${item.recebimento_id}`">
               <span class="alertas__tipo alertas__tipo--validade">validade</span>
@@ -121,15 +115,12 @@ onMounted(async () => {
               </template>
             </li>
           </ul>
-
           <p class="texto-secundario">
             Só entram aqui lotes que ainda têm sobra. Avisar sobre um lote esgotado não
             ajudaria, porque não há o que reter nem descartar.
           </p>
         </div>
       </div>
-
-      <!-- ============================================== Saldo por MP -->
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="pilha">
@@ -139,7 +130,6 @@ onMounted(async () => {
               {{ resumo.abaixo_do_minimo }} abaixo do mínimo
             </p>
           </div>
-
           <TabelaCadastro :colunas="colunasSaldo" :linhas="saldos" :carregando="false">
             <template #celula-nome="{ linha }">
               {{ linha.nome }}
@@ -164,15 +154,12 @@ onMounted(async () => {
               </span>
             </template>
           </TabelaCadastro>
-
           <p class="texto-secundario">
             Matéria-prima sem mínimo cadastrado não gera alerta. Fruta fresca, por exemplo, é
             comprada por demanda, e um mínimo ali dispararia aviso o tempo todo sem significar nada.
           </p>
         </div>
       </div>
-
-      <!-- ============================================== Saldo por lote -->
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="secao__topo">
@@ -197,7 +184,6 @@ onMounted(async () => {
               />
             </div>
           </div>
-
           <TabelaCadastro
             :colunas="colunasLotes"
             :linhas="lotes"
@@ -243,7 +229,6 @@ onMounted(async () => {
     </template>
   </section>
 </template>
-
 <style scoped>
 .cartao--alerta {
   border-color: var(--laranja-600);

@@ -27,8 +27,6 @@ class UsuarioApiTest extends TestCase
         ], $sobrescrever);
     }
 
-    // ================================================== Autorizacao
-
     public function test_apenas_administrador_gerencia_usuarios(): void
     {
         $alvo = User::factory()->operador()->create();
@@ -47,8 +45,6 @@ class UsuarioApiTest extends TestCase
     {
         $this->getJson('/api/usuarios')->assertUnauthorized();
     }
-
-    // ================================================== Criacao
 
     public function test_administrador_cria_usuario(): void
     {
@@ -108,8 +104,6 @@ class UsuarioApiTest extends TestCase
             ->assertJsonPath('errors.password.0', 'A confirmação da senha não confere.');
     }
 
-    // ================================================== Edicao
-
     public function test_senha_em_branco_na_edicao_mantem_a_atual(): void
     {
         $admin = User::factory()->admin()->create();
@@ -130,14 +124,10 @@ class UsuarioApiTest extends TestCase
         $this->assertSame($hashOriginal, $alvo->fresh()->password);
     }
 
-    /**
-     * Rebaixar o proprio perfil tiraria o acesso a esta tela na requisicao
-     * seguinte, sem caminho de volta pela interface.
-     */
     public function test_administrador_nao_pode_rebaixar_a_si_mesmo(): void
     {
         $admin = User::factory()->admin()->create();
-        User::factory()->admin()->create(); // outro admin existe, entao nao e o caso do "ultimo"
+        User::factory()->admin()->create();
 
         $this->actingAs($admin, 'sanctum')
             ->putJson("/api/usuarios/{$admin->id}", [
@@ -169,25 +159,17 @@ class UsuarioApiTest extends TestCase
             ->assertForbidden();
     }
 
-    /**
-     * Sem esta trava o sistema poderia ficar sem nenhum administrador ativo —
-     * e ninguem mais conseguiria criar usuarios ou reativar alguem sem acesso
-     * direto ao banco.
-     */
     public function test_o_ultimo_administrador_ativo_nao_pode_ser_rebaixado(): void
     {
         $primeiro = User::factory()->admin()->create();
         $ultimo = User::factory()->admin()->create();
 
-        // Rebaixa o segundo: agora so sobra um admin ativo
         $this->actingAs($primeiro, 'sanctum')
             ->putJson("/api/usuarios/{$ultimo->id}", [
                 'name' => $ultimo->name, 'email' => $ultimo->email, 'role' => 'gestor',
             ])
             ->assertOk();
 
-        // Um segundo admin tenta rebaixar o unico restante (ele proprio nao conta
-        // porque ja foi rebaixado): a operacao e barrada
         $this->actingAs($primeiro, 'sanctum')
             ->deleteJson("/api/usuarios/{$primeiro->id}")
             ->assertForbidden();
@@ -200,7 +182,6 @@ class UsuarioApiTest extends TestCase
         $admin = User::factory()->admin()->create();
         $gestorQueViraAdmin = User::factory()->admin()->create();
 
-        // O primeiro inativa o segundo — ainda sobra um, entao pode
         $this->actingAs($admin, 'sanctum')
             ->deleteJson("/api/usuarios/{$gestorQueViraAdmin->id}")
             ->assertOk();
@@ -208,12 +189,6 @@ class UsuarioApiTest extends TestCase
         $this->assertFalse($gestorQueViraAdmin->fresh()->ativo);
     }
 
-    // ================================================== Inativacao
-
-    /**
-     * Todo lote guarda quem o registrou. Apagar o usuario deixaria o historico
-     * produtivo sem responsavel, e a FK e restritiva por isso.
-     */
     public function test_exclusao_inativa_e_preserva_o_historico(): void
     {
         $admin = User::factory()->admin()->create();
@@ -226,12 +201,10 @@ class UsuarioApiTest extends TestCase
             ->assertJsonPath('data.ativo', false)
             ->assertJsonPath('data.total_lotes', 1);
 
-        // Continua no banco, com o lote intacto
         $this->assertDatabaseHas('users', ['id' => $operador->id, 'ativo' => false]);
         $this->assertDatabaseCount('lotes', 1);
     }
 
-    /** Sessao aberta de quem foi inativado precisa cair na hora. */
     public function test_inativar_revoga_os_tokens_do_usuario(): void
     {
         $admin = User::factory()->admin()->create();
@@ -263,8 +236,6 @@ class UsuarioApiTest extends TestCase
         ])->assertStatus(422);
     }
 
-    // ================================================== Consulta e auditoria
-
     public function test_listagem_filtra_por_busca_perfil_e_situacao(): void
     {
         $admin = User::factory()->admin()->create(['name' => 'Ana Ribeiro']);
@@ -293,7 +264,6 @@ class UsuarioApiTest extends TestCase
         ]);
     }
 
-    /** A senha nao pode aparecer no registro de auditoria, nem com hash. */
     public function test_auditoria_nao_guarda_a_senha(): void
     {
         $admin = User::factory()->admin()->create();

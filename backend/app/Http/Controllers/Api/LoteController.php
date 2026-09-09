@@ -15,16 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 
-/**
- * O segundo dos dois registros operacionais do sistema. O primeiro e o
- * recebimento de materia-prima.
- *
- * Rastreabilidade, estoque, custos e indicadores nao tem controller de escrita
- * porque derivam do que e gravado aqui e no recebimento.
- */
 class LoteController extends Controller
 {
-    /** Relacoes necessarias para derivar custo e indicadores. */
     private const RELACOES = [
         'produto',
         'usuario',
@@ -49,8 +41,7 @@ class LoteController extends Controller
                 $request->filled('codigo_lote'),
                 fn ($q) => $q->where('codigo_lote', 'ilike', '%'.$request->query('codigo_lote').'%'),
             )
-            // Eager loading e o que evita N+1 ao derivar custo e rendimento
-            // de cada lote da pagina.
+
             ->with(self::RELACOES)
             ->orderByDesc('data_fabricacao')
             ->orderByDesc('id')
@@ -62,7 +53,6 @@ class LoteController extends Controller
 
     public function store(LoteRequest $request): JsonResponse
     {
-        // Autorizacao (create) aplicada pelo FormRequest, antes da validacao.
         $lote = $this->lotes->criar($request->validated(), $request->user());
         $this->auditoria->registrarCriacao($lote);
 
@@ -80,7 +70,6 @@ class LoteController extends Controller
 
     public function update(LoteRequest $request, Lote $lote): LoteResource
     {
-        // Autorizacao (update) aplicada pelo FormRequest, antes da validacao.
         $anteriores = $lote->getOriginal();
         $atualizado = $this->lotes->atualizar($lote, $request->validated());
         $this->auditoria->registrarAtualizacao($atualizado, $anteriores);
@@ -88,11 +77,6 @@ class LoteController extends Controller
         return LoteResource::make($atualizado->load(self::RELACOES));
     }
 
-    /**
-     * Soft delete: o lote sai das consultas mas permanece no banco. Apagar de
-     * verdade romperia a rastreabilidade de um produto que ja pode ter saido
-     * da fabrica.
-     */
     public function destroy(Lote $lote): JsonResponse
     {
         $this->authorize('delete', $lote);
@@ -103,10 +87,6 @@ class LoteController extends Controller
         return response()->json(null, 204);
     }
 
-    /**
-     * Sugere o proximo codigo livre para exibir no formulario, antes de salvar.
-     * E apenas uma previa: o codigo definitivo e gerado dentro da transacao.
-     */
     public function proximoCodigo(Request $request): JsonResponse
     {
         $this->authorize('create', Lote::class);

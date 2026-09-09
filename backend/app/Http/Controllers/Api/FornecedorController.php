@@ -32,8 +32,6 @@ class FornecedorController extends Controller
 
     public function store(FornecedorRequest $request): JsonResponse
     {
-        // Autorizacao (create) aplicada pelo FormRequest, antes da validacao.
-
         $fornecedor = Fornecedor::create($request->validated());
         $this->auditoria->registrarCriacao($fornecedor);
 
@@ -51,8 +49,6 @@ class FornecedorController extends Controller
 
     public function update(FornecedorRequest $request, Fornecedor $fornecedor): FornecedorResource
     {
-        // Autorizacao (update) aplicada pelo FormRequest, antes da validacao.
-
         $anteriores = $fornecedor->getOriginal();
         $fornecedor->update($request->validated());
         $this->auditoria->registrarAtualizacao($fornecedor, $anteriores);
@@ -60,10 +56,6 @@ class FornecedorController extends Controller
         return FornecedorResource::make($fornecedor->loadCount('fornecimentos'));
     }
 
-    /**
-     * Fornecedor ja vinculado a lotes de materia-prima e a prova documental da
-     * procedencia. Excluir apagaria a origem registrada, entao e bloqueado.
-     */
     public function destroy(Fornecedor $fornecedor): JsonResponse
     {
         $this->authorize('delete', $fornecedor);

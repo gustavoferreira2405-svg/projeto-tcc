@@ -58,12 +58,10 @@ async function excluir() {
 
 onMounted(carregar)
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <p v-if="carregando" class="texto-secundario">Carregando…</p>
     <p v-else-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
-
     <template v-else-if="lote">
       <header class="cabecalho">
         <div class="pilha">
@@ -75,7 +73,6 @@ onMounted(carregar)
             fabricado em {{ formatarData(lote.data_fabricacao) }}
           </p>
         </div>
-
         <div class="cabecalho__acoes">
           <RouterLink
             v-if="auth.gerenciaCadastros"
@@ -94,8 +91,6 @@ onMounted(carregar)
           </button>
         </div>
       </header>
-
-      <!-- ============================================ Indicadores derivados -->
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="pilha">
@@ -105,7 +100,6 @@ onMounted(carregar)
               lote, a cada consulta.
             </p>
           </div>
-
           <div class="cartoes">
             <div class="metrica">
               <span class="metrica__rotulo">Custo de matéria-prima</span>
@@ -116,7 +110,6 @@ onMounted(carregar)
                 apurado por medição: quantidade consumida × preço pago
               </span>
             </div>
-
             <div class="metrica">
               <span class="metrica__rotulo">Custo de MP por {{ lote.unidade_medida }}</span>
               <strong class="metrica__valor numero">
@@ -124,7 +117,6 @@ onMounted(carregar)
               </strong>
               <span class="metrica__nota">custo total ÷ quantidade produzida</span>
             </div>
-
             <div class="metrica">
               <span class="metrica__rotulo">Rendimento</span>
               <strong class="metrica__valor numero">
@@ -136,7 +128,6 @@ onMounted(carregar)
                 de {{ materiaPrimaPrincipal?.materia_prima?.nome ?? '—' }}
               </span>
             </div>
-
             <div class="metrica">
               <span class="metrica__rotulo">Desperdício</span>
               <strong class="metrica__valor numero">
@@ -145,7 +136,6 @@ onMounted(carregar)
               <span class="metrica__nota">complementar do rendimento</span>
             </div>
           </div>
-
           <p v-if="rendimentoAcimaDeCem" class="alerta alerta--atencao">
             Rendimento acima de 100%: saiu mais produto do que entrou de matéria-prima principal.
             Isso é normal quando há adição de água ou de outros insumos, mas vale conferir se a
@@ -153,8 +143,6 @@ onMounted(carregar)
           </p>
         </div>
       </div>
-
-      <!-- ================================================ Matérias-primas -->
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="pilha">
@@ -163,7 +151,6 @@ onMounted(carregar)
               É esta lista que permite reconstituir a origem do lote em caso de recall.
             </p>
           </div>
-
           <div class="tabela-area">
             <table class="tabela">
               <thead>
@@ -201,8 +188,6 @@ onMounted(carregar)
           </div>
         </div>
       </div>
-
-      <!-- ================================================= Ficha do lote -->
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <h2>Ficha do lote</h2>
@@ -224,7 +209,6 @@ onMounted(carregar)
           </dl>
         </div>
       </div>
-
       <ModalDialogo
         :aberto="confirmandoExclusao"
         titulo="Excluir lote"
@@ -241,7 +225,6 @@ onMounted(carregar)
             verdade romperia a rastreabilidade de um produto que já pode ter saído da fábrica.
           </p>
         </div>
-
         <template #acoes>
           <button class="botao botao--secundario" type="button" @click="confirmandoExclusao = false">
             Cancelar
@@ -254,7 +237,6 @@ onMounted(carregar)
     </template>
   </section>
 </template>
-
 <style scoped>
 .cabecalho {
   display: flex;

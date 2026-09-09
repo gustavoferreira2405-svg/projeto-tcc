@@ -13,9 +13,6 @@ const props = defineProps({
   autocomplete: { type: String, default: 'off' },
   inputmode: { type: String, default: undefined },
   passo: { type: String, default: undefined },
-  // Espelham os limites do servidor. O navegador barra antes do envio, mas
-  // quem decide continua sendo o FormRequest. Isto é conveniência, não
-  // segurança: qualquer um pode chamar a API direto.
   limiteCaracteres: { type: Number, default: undefined },
   minimo: { type: [String, Number], default: undefined },
   maximo: { type: [String, Number], default: undefined },
@@ -28,7 +25,6 @@ const idContador = computed(() => `${id}-contador`)
 
 const usados = computed(() => String(modelo.value ?? '').length)
 
-/** Só aparece perto do limite: um contador sempre visível vira ruído. */
 const mostrarContador = computed(
   () => props.limiteCaracteres !== undefined && usados.value >= props.limiteCaracteres * 0.8,
 )
@@ -45,12 +41,6 @@ const descrito = computed(() => {
   return partes.length ? partes.join(' ') : undefined
 })
 
-/**
- * Em campo numérico não-negativo, o navegador aceita digitar "-" e "e" e só
- * reclama no envio. Pior, um input[type=number] com texto inválido reporta
- * valor vazio, então o formulário some com o que a pessoa digitou. Bloquear a
- * tecla evita os dois problemas.
- */
 const bloqueiaNegativo = computed(
   () => props.tipo === 'number' && props.minimo !== undefined && Number(props.minimo) >= 0,
 )
@@ -60,14 +50,12 @@ function aoDigitar(evento) {
   if (['-', '+', 'e', 'E'].includes(evento.key)) evento.preventDefault()
 }
 
-/** Colar burla o keydown; aqui a limpeza é sobre o texto colado. */
 function aoColar(evento) {
   if (!bloqueiaNegativo.value) return
   const texto = evento.clipboardData?.getData('text') ?? ''
   if (/[-+eE]/.test(texto)) evento.preventDefault()
 }
 </script>
-
 <template>
   <div class="campo">
     <label class="campo__rotulo" :for="id">
@@ -75,7 +63,6 @@ function aoColar(evento) {
       <span v-if="obrigatorio" class="campo__obrigatorio" aria-hidden="true">*</span>
       <span v-if="obrigatorio" class="apenas-leitor">(obrigatório)</span>
     </label>
-
     <textarea
       v-if="multilinha"
       :id="id"
@@ -103,9 +90,7 @@ function aoColar(evento) {
       @keydown="aoDigitar"
       @paste="aoColar"
     />
-
     <span v-if="ajuda" :id="idAjuda" class="campo__ajuda">{{ ajuda }}</span>
-
     <span
       v-if="mostrarContador"
       :id="idContador"
@@ -116,11 +101,9 @@ function aoColar(evento) {
       {{ usados }} de {{ limiteCaracteres }} caracteres
       <template v-if="noLimite">— limite atingido</template>
     </span>
-
     <span v-if="erro" :id="idErro" class="campo__erro" role="alert">{{ erro }}</span>
   </div>
 </template>
-
 <style scoped>
 .campo__entrada--area {
   min-height: 84px;

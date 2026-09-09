@@ -53,7 +53,6 @@ class AutenticacaoTest extends TestCase
         $existente->assertStatus(422);
         $inexistente->assertStatus(422);
 
-        // Mensagem identica nos dois casos: nao serve para enumerar usuarios.
         $this->assertSame(
             $existente->json('errors.email'),
             $inexistente->json('errors.email'),

@@ -6,14 +6,6 @@ use App\Models\Lote;
 use App\Models\Produto;
 use Carbon\CarbonInterface;
 
-/**
- * Gera a identificacao unica do lote no formato {SIGLA}-{AAAAMMDD}-{NNN},
- * com sequencial diario por produto. Ex.: POL-20260828-001.
- *
- * A unicidade real e garantida pelo indice unique em lotes.codigo_lote;
- * este servico apenas propoe o proximo codigo livre. Quem persiste o lote
- * deve tratar a colisao de escrita concorrente com nova tentativa.
- */
 class CodigoLoteService
 {
     private const SEQUENCIAL_MAXIMO = 999;

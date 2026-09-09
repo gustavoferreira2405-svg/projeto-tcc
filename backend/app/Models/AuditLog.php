@@ -5,9 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * Append-only: a aplicacao apenas insere. Nunca atualiza nem apaga.
- */
 class AuditLog extends Model
 {
     protected $table = 'audit_logs';

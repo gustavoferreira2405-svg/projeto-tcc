@@ -13,17 +13,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use ReflectionMethod;
 use Tests\TestCase;
 
-/**
- * Entrada hostil.
- *
- * Nao testa o caminho feliz — isso os outros arquivos ja fazem. Testa o que
- * acontece quando alguem manda de proposito o que o formulario nao deveria
- * permitir: numeros que estouram a coluna, datas com o ano digitado errado,
- * texto sem fim, formula de planilha dentro de um nome de produto.
- *
- * Todo caso aqui foi encontrado atacando a API rodando, e cada um quebrava
- * alguma coisa antes da correcao.
- */
 class ValidacaoDeEntradaTest extends TestCase
 {
     use RefreshDatabase;
@@ -66,15 +55,6 @@ class ValidacaoDeEntradaTest extends TestCase
         return User::factory()->gestor()->create();
     }
 
-    // ==================================================== Estouro numerico
-
-    /**
-     * O caso que devolvia 500 com a query inteira na resposta.
-     *
-     * custo_total e numeric(14,2), e e DERIVADO de quantidade x preco. Validar
-     * cada fator contra o limite da coluna nao basta: 10^10 x 10^10 passa nas
-     * duas validacoes e so estoura no INSERT.
-     */
     public function test_quantidade_que_estouraria_a_coluna_de_custo_e_recusada(): void
     {
         $this->actingAs($this->gestor(), 'sanctum')
@@ -103,10 +83,6 @@ class ValidacaoDeEntradaTest extends TestCase
             ->assertJsonValidationErrors('custo_unitario');
     }
 
-    /**
-     * O produto dos dois tetos precisa caber em numeric(14,2), senao a
-     * validacao passa e o banco recusa.
-     */
     public function test_os_tetos_garantem_que_o_produto_cabe_na_coluna(): void
     {
         $this->assertLessThan(
@@ -116,10 +92,6 @@ class ValidacaoDeEntradaTest extends TestCase
         );
     }
 
-    /**
-     * 0,00001 passa em gt:0 mas numeric(14,4) o arredonda para zero: o lote
-     * fica registrando producao nenhuma, e o custo unitario vira indefinido.
-     */
     public function test_quantidade_abaixo_da_precisao_da_coluna_e_recusada(): void
     {
         $this->actingAs($this->gestor(), 'sanctum')
@@ -136,12 +108,6 @@ class ValidacaoDeEntradaTest extends TestCase
             ->assertJsonValidationErrors('quantidade_produzida');
     }
 
-    // ============================================================== Datas
-
-    /**
-     * Um ano digitado errado (2026 -> 1026) criava o lote sem reclamar, com
-     * codigo PMA-10260101-001, e depois aparecia na serie temporal do painel.
-     */
     public function test_data_de_fabricacao_muito_antiga_e_recusada(): void
     {
         $this->actingAs($this->gestor(), 'sanctum')
@@ -168,7 +134,6 @@ class ValidacaoDeEntradaTest extends TestCase
             ->assertJsonValidationErrors('data_validade');
     }
 
-    /** O limite e uma faixa, nao uma parede: o que esta dentro passa. */
     public function test_data_dentro_da_faixa_e_aceita(): void
     {
         $this->actingAs($this->gestor(), 'sanctum')
@@ -178,8 +143,6 @@ class ValidacaoDeEntradaTest extends TestCase
             ]))
             ->assertCreated();
     }
-
-    // ============================================================= Textos
 
     public function test_texto_longo_demais_e_recusado(): void
     {
@@ -202,10 +165,6 @@ class ValidacaoDeEntradaTest extends TestCase
             ->assertJsonValidationErrors('nome');
     }
 
-    /**
-     * Termo gigante nao pode virar um ILIKE de dezenas de milhares de
-     * caracteres. E truncado, e a consulta responde normalmente.
-     */
     public function test_busca_com_termo_gigante_nao_derruba_a_listagem(): void
     {
         $this->actingAs($this->gestor(), 'sanctum')
@@ -213,13 +172,6 @@ class ValidacaoDeEntradaTest extends TestCase
             ->assertOk();
     }
 
-    // ================================================== Injecao de formula
-
-    /**
-     * Excel e LibreOffice executam como formula toda celula que comeca com
-     * = + - @. Um produto com esse nome passa por todas as validacoes (e so
-     * texto) e vira formula ativa na planilha de quem abrir o relatorio.
-     */
     public function test_formula_de_planilha_e_neutralizada_no_csv(): void
     {
         $formatar = new ReflectionMethod(PlanilhaCsv::class, 'formatarCelula');
@@ -241,7 +193,6 @@ class ValidacaoDeEntradaTest extends TestCase
         }
     }
 
-    /** A protecao nao pode estragar dado legitimo: numero negativo passa. */
     public function test_numero_negativo_nao_e_confundido_com_formula(): void
     {
         $formatar = new ReflectionMethod(PlanilhaCsv::class, 'formatarCelula');
@@ -251,25 +202,10 @@ class ValidacaoDeEntradaTest extends TestCase
         $this->assertSame('-12,30', $formatar->invoke(null, '-12.30'));
     }
 
-    // ===================================================== Erro de servidor
-
-    /**
-     * Se ainda assim uma QueryException escapar, a resposta nao pode trazer a
-     * query, o host nem o nome do banco — era exatamente o que acontecia.
-     */
-    /**
-     * Rota protegida sem token responde 401, com ou sem o cabecalho Accept.
-     *
-     * O Laravel, por padrao, redireciona visitante nao autenticado para a rota
-     * "login". Ela nao existe aqui, porque a tela de login vive no front-end:
-     * a tentativa de gerar a URL estourava e o cliente recebia 500 com a pilha
-     * de chamadas. Aparecia ao digitar /api/indicadores direto no navegador.
-     */
     public function test_sem_token_responde_401_mesmo_sem_cabecalho_accept(): void
     {
         $this->getJson('/api/indicadores')->assertStatus(401);
 
-        // Sem Accept: e o que o navegador envia quando alguem digita a URL.
         $resposta = $this->call('GET', '/api/indicadores');
 
         $this->assertSame(401, $resposta->getStatusCode());

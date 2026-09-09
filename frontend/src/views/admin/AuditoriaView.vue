@@ -56,7 +56,6 @@ function rotuloDaEntidade(entidade) {
   return rotulosDeEntidade[entidade] ?? entidade
 }
 
-/** Data e hora completas: numa auditoria, o minuto importa. */
 const dataHora = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
   month: '2-digit',
@@ -121,7 +120,6 @@ watch(() => filtros.pagina, carregar)
 
 onMounted(carregar)
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <header class="pilha">
@@ -132,7 +130,6 @@ onMounted(carregar)
         do que aconteceu.
       </p>
     </header>
-
     <div class="cartao">
       <div class="cartao__corpo">
         <div class="filtros">
@@ -155,13 +152,11 @@ onMounted(carregar)
         </div>
       </div>
     </div>
-
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
     <p v-else-if="carregando && !registros.length" class="texto-secundario">Carregando…</p>
     <p v-else-if="!registros.length" class="cartao estado">
       Nenhuma operação registrada para estes filtros.
     </p>
-
     <ol v-else class="linha-do-tempo">
       <li v-for="registro in registros" :key="registro.id" class="evento">
         <div class="evento__cabecalho">
@@ -183,19 +178,12 @@ onMounted(carregar)
             <span class="numero texto-secundario">{{ registro.ip ?? '—' }}</span>
           </div>
         </div>
-
-        <!--
-          Em uma criação todo campo sairia de "(vazio)", e a coluna De viraria
-          uma fileira de tachados sem informação. Ali o que importa é o valor
-          registrado; a comparação só faz sentido numa alteração.
-        -->
         <dl v-if="registro.alteracoes.length && registro.acao === 'criou'" class="valores">
           <div v-for="alteracao in registro.alteracoes" :key="alteracao.campo">
             <dt>{{ alteracao.campo }}</dt>
             <dd>{{ formatarValor(alteracao.para) }}</dd>
           </div>
         </dl>
-
         <table v-else-if="registro.alteracoes.length" class="alteracoes">
           <caption class="apenas-leitor">Campos alterados</caption>
           <thead>
@@ -217,7 +205,6 @@ onMounted(carregar)
         </table>
       </li>
     </ol>
-
     <PaginacaoSimples
       v-model="filtros.pagina"
       :ultima-pagina="paginacao.ultimaPagina"
@@ -225,7 +212,6 @@ onMounted(carregar)
     />
   </section>
 </template>
-
 <style scoped>
 .filtros {
   display: grid;

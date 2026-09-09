@@ -10,13 +10,6 @@ import {
   Tooltip,
 } from 'chart.js'
 
-/**
- * Registro único dos componentes do Chart.js usados no painel.
- *
- * O Chart.js 4 é modular: sem registrar, o gráfico renderiza vazio e sem erro
- * no console, o que é difícil de diagnosticar. Registrar num só lugar evita
- * que um gráfico novo apareça em branco por esquecimento.
- */
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -28,7 +21,6 @@ ChartJS.register(
   Legend,
 )
 
-/** Paleta alinhada ao design system, para os gráficos falarem a mesma língua. */
 export const cores = {
   verde: '#1f6b3b',
   verdeClaro: 'rgba(46, 139, 79, 0.18)',

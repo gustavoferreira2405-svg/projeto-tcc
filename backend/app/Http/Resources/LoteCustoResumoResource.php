@@ -9,7 +9,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin Lote
- *
  * Uma linha do comparativo de custos. A soma vem de subconsulta
  * (soma_materia_prima), entao nao ha carregamento das linhas de cada lote para
  * montar a listagem.

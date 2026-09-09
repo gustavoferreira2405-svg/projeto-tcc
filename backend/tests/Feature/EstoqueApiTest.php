@@ -47,9 +47,6 @@ class EstoqueApiTest extends TestCase
         ]);
     }
 
-    // ============================================== Recebimento (CRUD)
-
-    /** Quem esta na doca recebendo a carga precisa poder registrar na hora. */
     public function test_operador_pode_registrar_recebimento(): void
     {
         $this->actingAs(User::factory()->operador()->create(), 'sanctum')
@@ -83,7 +80,6 @@ class EstoqueApiTest extends TestCase
         $this->assertSame($operador->id, Recebimento::first()->user_id);
     }
 
-    /** O par (materia-prima, numero do lote) identifica a origem. */
     public function test_mesmo_lote_da_mesma_materia_prima_nao_repete(): void
     {
         $this->recebimento(['numero_lote' => 'MA-2026-0001']);
@@ -99,7 +95,6 @@ class EstoqueApiTest extends TestCase
             ->assertJsonPath('errors.numero_lote.0', 'Já existe um recebimento desta matéria-prima com este número de lote.');
     }
 
-    /** O mesmo numero em materias-primas diferentes e legitimo. */
     public function test_o_mesmo_numero_pode_existir_em_outra_materia_prima(): void
     {
         $this->recebimento(['numero_lote' => 'L-001']);
@@ -115,10 +110,6 @@ class EstoqueApiTest extends TestCase
             ->assertCreated();
     }
 
-    /**
-     * Reduzir a quantidade abaixo do que ja saiu produziria saldo negativo,
-     * que nao existe fisicamente.
-     */
     public function test_nao_se_pode_reduzir_o_recebido_abaixo_do_ja_consumido(): void
     {
         $recebimento = $this->recebimento(['numero_lote' => 'MA-2026-0001']);
@@ -174,12 +165,6 @@ class EstoqueApiTest extends TestCase
             ->assertJsonValidationErrors('data_validade');
     }
 
-    // ============================================== Saldo derivado
-
-    /**
-     * O saldo nao e coluna nem tabela: e recebido menos consumido, calculado
-     * a cada consulta. Por isso nao tem como divergir da producao.
-     */
     public function test_saldo_e_recebido_menos_consumido(): void
     {
         $recebimento = $this->recebimento(['quantidade_recebida' => 1000]);
@@ -208,10 +193,6 @@ class EstoqueApiTest extends TestCase
             ->assertJsonPath('data.0.saldo', '300.0000');
     }
 
-    /**
-     * Entrega sem total conhecido (reconstituida do historico) torna o saldo
-     * um piso, nao o numero exato. A interface precisa saber disso.
-     */
     public function test_sinaliza_saldo_incompleto_quando_falta_a_quantidade_recebida(): void
     {
         $this->recebimento(['numero_lote' => 'L-001', 'quantidade_recebida' => null]);
@@ -238,11 +219,6 @@ class EstoqueApiTest extends TestCase
             ->assertJsonPath('data.0.saldo', '400.0000');
     }
 
-    /**
-     * Lote excluido devolve a materia-prima ao saldo: ele nao consumiu nada de
-     * fato. Sem isso o estoque divergiria do painel e dos custos, que ja
-     * ignoram lotes excluidos.
-     */
     public function test_lote_excluido_devolve_a_materia_prima_ao_saldo(): void
     {
         $recebimento = $this->recebimento(['quantidade_recebida' => 1000]);
@@ -264,12 +240,10 @@ class EstoqueApiTest extends TestCase
             ->assertJsonPath('data.0.total_consumido', '0.0000');
     }
 
-    // ============================================== Alertas
-
     public function test_alerta_de_estoque_minimo(): void
     {
         $recebimento = $this->recebimento(['quantidade_recebida' => 1000]);
-        // Minimo e 200; consumir 900 deixa 100
+
         $this->consumir($recebimento, 900);
 
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
@@ -280,7 +254,6 @@ class EstoqueApiTest extends TestCase
             ->assertJsonPath('data.abaixo_do_minimo.0.saldo', '100.0000');
     }
 
-    /** Sem minimo cadastrado nao ha alerta — e nao um alerta com limite inventado. */
     public function test_materia_prima_sem_minimo_nao_gera_alerta(): void
     {
         $this->fruta->update(['estoque_minimo' => null]);
@@ -308,7 +281,6 @@ class EstoqueApiTest extends TestCase
             ->assertJsonPath('data.vencendo.0.numero_lote', 'L-VENCE');
     }
 
-    /** Avisar sobre lote sem sobra nao ajuda: nao ha o que reter nem descartar. */
     public function test_lote_vencendo_sem_saldo_nao_gera_alerta(): void
     {
         $recebimento = $this->recebimento([
@@ -323,18 +295,12 @@ class EstoqueApiTest extends TestCase
             ->assertJsonCount(0, 'data.vencendo');
     }
 
-    // ============================================== Acesso e escrita
-
     public function test_estoque_exige_autenticacao(): void
     {
         $this->getJson('/api/estoque')->assertUnauthorized();
         $this->getJson('/api/estoque/alertas')->assertUnauthorized();
     }
 
-    /**
-     * O estoque e derivado: nao existe lancamento de movimentacao. A entrada e
-     * o recebimento, a saida e o consumo no lote.
-     */
     public function test_estoque_nao_aceita_lancamento_de_movimentacao(): void
     {
         $admin = User::factory()->admin()->create();

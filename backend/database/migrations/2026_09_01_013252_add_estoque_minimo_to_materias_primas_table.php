@@ -4,14 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Nivel minimo de estoque da materia-prima.
- *
- * E um dado de CADASTRO, nao de movimentacao: define a partir de que saldo o
- * sistema avisa. Fica nulo quando a agroindustria nao acompanha minimo para
- * aquele insumo. E nesse caso simplesmente nao ha alerta, em vez de um alerta
- * baseado em um limite inventado.
- */
 return new class extends Migration
 {
     public function up(): void

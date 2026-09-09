@@ -52,10 +52,6 @@ class FornecedorApiTest extends TestCase
             ->assertJsonPath('data.contato', null);
     }
 
-    /**
-     * Sem a normalizacao de string vazia para null, o segundo fornecedor sem
-     * documento colidiria com o primeiro na regra de unicidade.
-     */
     public function test_varios_fornecedores_podem_ficar_sem_documento(): void
     {
         $gestor = $this->gestor();
@@ -108,14 +104,6 @@ class FornecedorApiTest extends TestCase
         $this->assertDatabaseMissing('fornecedores', ['id' => $fornecedor->id]);
     }
 
-    /**
-     * O fornecedor vinculado a um recebimento e a prova documental da
-     * procedencia daquela materia-prima. Excluir apagaria a origem registrada.
-     *
-     * O vinculo mudou de lugar: antes ficava em cada linha de consumo, agora
-     * fica no recebimento — e a entrega que tem fornecedor, nao cada uso da
-     * materia-prima na producao.
-     */
     public function test_fornecedor_vinculado_a_recebimento_nao_pode_ser_excluido(): void
     {
         $fornecedor = Fornecedor::factory()->create();

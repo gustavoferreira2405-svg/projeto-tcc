@@ -13,11 +13,7 @@ class CustoApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    /**
-     * Monta um lote com custo conhecido.
-     *
-     * @param  array<int, array{quantidade: float, custo_unitario: float}>  $materiasPrimas
-     */
+    /** @param  array<int, array{quantidade: float, custo_unitario: float}>  $materiasPrimas */
     private function lote(
         string $codigo,
         float $produzido,
@@ -46,30 +42,25 @@ class CustoApiTest extends TestCase
         return $lote;
     }
 
-    // ============================================== Custo de um lote
-
     public function test_composicao_do_custo_de_um_lote(): void
     {
         $lote = $this->lote('PMA-20260615-001', 372.5, [
-            ['quantidade' => 600, 'custo_unitario' => 2.85],   // 1710,00
-            ['quantidade' => 373, 'custo_unitario' => 0.45],   //  167,85
+            ['quantidade' => 600, 'custo_unitario' => 2.85],
+
+            ['quantidade' => 373, 'custo_unitario' => 0.45],
+
         ]);
 
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->getJson("/api/custos/lote/{$lote->id}")
             ->assertOk()
             ->assertJsonPath('data.custos_calculados.custo_materia_prima', '1877.85')
-            // 1877,85 / 372,5
+
             ->assertJsonPath('data.custos_calculados.custo_unitario', '5.0412')
-            // A origem de cada real: as linhas que somam o custo
+
             ->assertJsonCount(2, 'data.materias_primas');
     }
 
-    /**
-     * O custo apurado nao inclui mao de obra, energia nem agua: essas despesas
-     * so chegariam ao lote por criterio de rateio, e sairam do sistema junto
-     * com a tabela lote_custos. O JSON nao deve trazer resquicio delas.
-     */
     public function test_resposta_nao_traz_custos_atribuidos(): void
     {
         $lote = $this->lote('PMA-20260615-001', 100, [
@@ -88,8 +79,6 @@ class CustoApiTest extends TestCase
         $this->assertArrayNotHasKey('outros_custos', $resposta->json('data'));
     }
 
-    // ============================================== Comparativo
-
     public function test_resumo_cobre_o_periodo_inteiro_e_nao_so_a_pagina(): void
     {
         $produto = Produto::factory()->create();
@@ -98,7 +87,8 @@ class CustoApiTest extends TestCase
             $this->lote(
                 sprintf('PMA-2026061%d-001', $i),
                 100,
-                [['quantidade' => 200, 'custo_unitario' => 2.0]], // 400,00 por lote
+                [['quantidade' => 200, 'custo_unitario' => 2.0]],
+
                 $produto,
             );
         }
@@ -107,30 +97,23 @@ class CustoApiTest extends TestCase
             ->getJson('/api/custos?por_pagina=2');
 
         $resposta->assertOk()
-            // A pagina traz 2 lotes...
+
             ->assertJsonCount(2, 'data')
-            // ...mas o resumo soma os 5
+
             ->assertJsonPath('resumo.quantidade_lotes', 5)
             ->assertJsonPath('resumo.custo_materia_prima', '2000.00')
             ->assertJsonPath('resumo.volume_produzido', '500.0000')
             ->assertJsonPath('resumo.custo_unitario_medio', '4.0000');
     }
 
-    /**
-     * O custo unitario medio e ponderado pela producao. Media simples dos
-     * custos unitarios daria (2,00 + 10,00) / 2 = 6,00, tratando um lote de
-     * 1000 kg como equivalente a um de 10 kg.
-     */
     public function test_custo_unitario_medio_e_ponderado_pela_producao(): void
     {
         $produto = Produto::factory()->create();
 
-        // Lote grande e barato: 1000 kg a R$ 2,00/kg
         $this->lote('PMA-20260601-001', 1000, [
             ['quantidade' => 1000, 'custo_unitario' => 2.0],
         ], $produto);
 
-        // Lote pequeno e caro: 10 kg a R$ 10,00/kg
         $this->lote('PMA-20260602-001', 10, [
             ['quantidade' => 10, 'custo_unitario' => 10.0],
         ], $produto);
@@ -138,7 +121,6 @@ class CustoApiTest extends TestCase
         $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->getJson('/api/custos');
 
-        // (2000 + 100) / 1010 = 2,0792 — e nao 6,00
         $resposta->assertOk()
             ->assertJsonPath('resumo.custo_materia_prima', '2100.00')
             ->assertJsonPath('resumo.custo_unitario_medio', '2.0792');
@@ -162,10 +144,9 @@ class CustoApiTest extends TestCase
 
         $porProduto = collect($resposta->json('por_produto'))->keyBy('produto');
 
-        // Goiaba: 600 / 200 = 3,00 por kg
         $this->assertSame('3.0000', $porProduto['Polpa de Goiaba']['custo_unitario_medio']);
         $this->assertSame(1, $porProduto['Polpa de Goiaba']['quantidade_lotes']);
-        // Manga: 1600 / 200 = 8,00 por kg
+
         $this->assertSame('8.0000', $porProduto['Polpa de Manga']['custo_unitario_medio']);
         $this->assertSame(2, $porProduto['Polpa de Manga']['quantidade_lotes']);
     }
@@ -228,25 +209,20 @@ class CustoApiTest extends TestCase
             ->assertJsonCount(0, 'data');
     }
 
-    /**
-     * Cada linha do comparativo traz o custo de MP por unidade produzida: e o
-     * numero que permite comparar lotes de tamanhos diferentes.
-     */
     public function test_linha_traz_o_custo_de_materia_prima_por_unidade(): void
     {
         $this->lote('PMA-20260601-001', 100, [
-            ['quantidade' => 100, 'custo_unitario' => 9.0],  // 900,00
+            ['quantidade' => 100, 'custo_unitario' => 9.0],
+
         ]);
 
         $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
             ->getJson('/api/custos')
             ->assertOk()
             ->assertJsonPath('data.0.custo_materia_prima', '900.00')
-            // 900,00 / 100 kg
+
             ->assertJsonPath('data.0.custo_unitario', '9.0000');
     }
-
-    // ============================================== Acesso e escrita
 
     public function test_custos_exigem_autenticacao(): void
     {
@@ -262,10 +238,6 @@ class CustoApiTest extends TestCase
             ->assertOk();
     }
 
-    /**
-     * O modulo nao lanca custo. Uma tela de lancamento separada quebraria a
-     * regra de entrada unica: o custo vem do registro do lote.
-     */
     public function test_nao_existe_lancamento_de_custo(): void
     {
         $this->actingAs(User::factory()->admin()->create(), 'sanctum')

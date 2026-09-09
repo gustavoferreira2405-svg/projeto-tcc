@@ -36,8 +36,6 @@ class MateriaPrimaController extends Controller
 
     public function store(MateriaPrimaRequest $request): JsonResponse
     {
-        // Autorizacao (create) aplicada pelo FormRequest, antes da validacao.
-
         $materiaPrima = MateriaPrima::create($request->validated());
         $this->auditoria->registrarCriacao($materiaPrima);
 
@@ -55,8 +53,6 @@ class MateriaPrimaController extends Controller
 
     public function update(MateriaPrimaRequest $request, MateriaPrima $materiaPrima): MateriaPrimaResource
     {
-        // Autorizacao (update) aplicada pelo FormRequest, antes da validacao.
-
         $anteriores = $materiaPrima->getOriginal();
         $materiaPrima->update($request->validated());
         $this->auditoria->registrarAtualizacao($materiaPrima, $anteriores);
@@ -64,10 +60,6 @@ class MateriaPrimaController extends Controller
         return MateriaPrimaResource::make($materiaPrima->loadCount('consumos'));
     }
 
-    /**
-     * Mesma regra dos produtos: matéria-prima já consumida em algum lote nao
-     * pode ser excluida, porque e ela que sustenta a rastreabilidade a jusante.
-     */
     public function destroy(MateriaPrima $materiaPrima): JsonResponse
     {
         $this->authorize('delete', $materiaPrima);

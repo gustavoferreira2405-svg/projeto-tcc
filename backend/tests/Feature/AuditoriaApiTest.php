@@ -43,10 +43,6 @@ class AuditoriaApiTest extends TestCase
             ->assertJsonStructure(['data' => [['id', 'acao', 'entidade', 'ip', 'registrado_em', 'alteracoes']]]);
     }
 
-    /**
-     * Mostrar todas as colunas de um lote editado esconderia o que de fato
-     * mudou no meio de dezenas de campos iguais.
-     */
     public function test_traz_apenas_os_campos_que_mudaram(): void
     {
         $admin = User::factory()->admin()->create();
@@ -95,7 +91,6 @@ class AuditoriaApiTest extends TestCase
             ->assertOk()->assertJsonCount(2, 'data');
     }
 
-    /** As opcoes de filtro saem do proprio banco, sem constante para manter. */
     public function test_devolve_as_acoes_e_entidades_realmente_registradas(): void
     {
         $admin = User::factory()->admin()->create();
@@ -110,10 +105,6 @@ class AuditoriaApiTest extends TestCase
         $this->assertContains('Produto', $resposta->json('opcoes.entidades'));
     }
 
-    /**
-     * A tabela e append-only: sem isso o registro deixaria de servir como
-     * prova do que aconteceu.
-     */
     public function test_auditoria_nao_aceita_escrita_nem_exclusao(): void
     {
         $admin = User::factory()->admin()->create();
@@ -122,8 +113,6 @@ class AuditoriaApiTest extends TestCase
             'entidade_id' => 1, 'ip' => '127.0.0.1', 'created_at' => now(),
         ]);
 
-        // Só GET existe: qualquer outro verbo no mesmo caminho é recusado,
-        // e não há rota alguma para um registro individual.
         $this->actingAs($admin, 'sanctum')->postJson('/api/auditoria', [])->assertStatus(405);
         $this->actingAs($admin, 'sanctum')->putJson('/api/auditoria', [])->assertStatus(405);
         $this->actingAs($admin, 'sanctum')->deleteJson('/api/auditoria')->assertStatus(405);

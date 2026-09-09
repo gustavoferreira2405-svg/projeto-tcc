@@ -29,8 +29,6 @@ const crud = useCrud({
     data_validade: '',
     observacoes: '',
   }),
-  // O formulário do lote oferece as entregas com saldo. Uma entrega criada
-  // aqui precisa aparecer lá; uma editada pode ter mudado de saldo.
   aoMudar: () => cadastros.invalidar(),
 })
 
@@ -54,7 +52,6 @@ const fornecedores = computed(() => [
   ...cadastros.fornecedoresParaSelecao,
 ])
 
-/** A matéria-prima escolhida no formulário, para exibir a unidade certa. */
 const unidadeDoFormulario = computed(
   () => cadastros.materiaPrimaPorId(crud.form.materia_prima_id)?.unidade_medida ?? '',
 )
@@ -72,7 +69,6 @@ onMounted(() => {
   crud.carregar()
 })
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <header class="cabecalho">
@@ -88,7 +84,6 @@ onMounted(() => {
         Registrar recebimento
       </button>
     </header>
-
     <div class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <div class="filtros">
@@ -110,7 +105,6 @@ onMounted(() => {
             :opcoes="fornecedores"
           />
         </div>
-
         <TabelaCadastro
           :colunas="colunas"
           :linhas="crud.itens"
@@ -126,32 +120,26 @@ onMounted(() => {
           <template #celula-numero_lote="{ linha }">
             <strong class="numero">{{ linha.numero_lote }}</strong>
           </template>
-
           <template #celula-materia_prima="{ linha }">
             {{ linha.materia_prima?.nome ?? '—' }}
           </template>
-
           <template #celula-fornecedor="{ linha }">
             {{ linha.fornecedor?.nome ?? '—' }}
           </template>
-
           <template #celula-data_recebimento="{ linha }">
             {{ formatarData(linha.data_recebimento) }}
           </template>
-
           <template #celula-quantidade_recebida="{ linha }">
             <span class="numero">
               {{ formatarQuantidade(linha.quantidade_recebida, linha.materia_prima?.unidade_medida) }}
             </span>
           </template>
-
           <template #celula-saldo="{ linha }">
             <strong class="numero" :class="{ 'numero--zerado': Number(linha.saldo) === 0 }">
               {{ formatarQuantidade(linha.saldo, linha.materia_prima?.unidade_medida) }}
             </strong>
             <span v-if="linha.quantidade_recebida === null" class="campo__ajuda"> desconhecido </span>
           </template>
-
           <template #celula-data_validade="{ linha }">
             {{ formatarData(linha.data_validade) }}
             <span
@@ -161,7 +149,6 @@ onMounted(() => {
               {{ diasParaVencer(linha) < 0 ? 'vencido' : `${diasParaVencer(linha)}d` }}
             </span>
           </template>
-
           <template #acoes="{ linha }">
             <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
             <button
@@ -174,7 +161,6 @@ onMounted(() => {
             </button>
           </template>
         </TabelaCadastro>
-
         <PaginacaoSimples
           v-model="crud.filtros.pagina"
           :ultima-pagina="crud.paginacao.ultimaPagina"
@@ -182,8 +168,6 @@ onMounted(() => {
         />
       </div>
     </div>
-
-    <!-- Formulário -->
     <ModalDialogo
       :aberto="crud.modalAberto"
       :titulo="crud.tituloForm"
@@ -192,7 +176,6 @@ onMounted(() => {
     >
       <form id="form-recebimento" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
         <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
-
         <div class="grade">
           <CampoSelecao
             v-model="crud.form.materia_prima_id"
@@ -211,7 +194,6 @@ onMounted(() => {
             ajuda="O que veio na nota ou na embalagem do fornecedor"
           />
         </div>
-
         <div class="grade">
           <CampoSelecao
             v-model="crud.form.fornecedor_id"
@@ -229,7 +211,6 @@ onMounted(() => {
             ajuda="Fazenda, região ou nota fiscal de origem"
           />
         </div>
-
         <div class="grade">
           <CampoTexto
             v-model="crud.form.quantidade_recebida"
@@ -255,7 +236,6 @@ onMounted(() => {
             ajuda="É este preço que entra no custo dos lotes que usarem esta entrega."
           />
         </div>
-
         <div class="grade">
           <CampoTexto
             v-model="crud.form.data_recebimento"
@@ -275,7 +255,6 @@ onMounted(() => {
             ajuda="Opcional. Habilita o alerta de vencimento."
           />
         </div>
-
         <CampoTexto
           v-model="crud.form.observacoes"
           rotulo="Observações"
@@ -284,7 +263,6 @@ onMounted(() => {
           :erro="crud.erros.observacoes"
         />
       </form>
-
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
           Cancelar
@@ -299,8 +277,6 @@ onMounted(() => {
         </button>
       </template>
     </ModalDialogo>
-
-    <!-- Exclusão -->
     <ModalDialogo
       :aberto="Boolean(crud.itemParaExcluir)"
       titulo="Excluir recebimento"
@@ -321,7 +297,6 @@ onMounted(() => {
           rastreabilidade.
         </p>
       </div>
-
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.cancelarExclusao()">
           Cancelar
@@ -338,7 +313,6 @@ onMounted(() => {
     </ModalDialogo>
   </section>
 </template>
-
 <style scoped>
 .cabecalho {
   display: flex;

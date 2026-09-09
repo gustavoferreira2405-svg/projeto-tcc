@@ -27,8 +27,6 @@ const dadosDoGrafico = computed(() => ({
       pointBackgroundColor: props.cor,
       fill: true,
       tension: 0.25,
-      // Não liga pontos através de períodos sem dado: uma linha reta ali
-      // sugeriria produção que não houve.
       spanGaps: false,
     },
   ],
@@ -37,9 +35,6 @@ const dadosDoGrafico = computed(() => ({
 const opcoes = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
-  // Sem animacao: o desenho passa a ser sincrono, entao o grafico ja aparece
-  // pronto mesmo se a aba estiver em segundo plano na primeira carga. E
-  // poupa quadros no celular simples usado no chao de fabrica.
   animation: false,
   interaction: { mode: 'index', intersect: false },
   plugins: {
@@ -63,13 +58,11 @@ const opcoes = computed(() => ({
   },
 }))
 </script>
-
 <template>
   <div class="grafico">
     <Line :data="dadosDoGrafico" :options="opcoes" />
   </div>
 </template>
-
 <style scoped>
 .grafico {
   position: relative;

@@ -46,12 +46,6 @@ class MateriaPrimaApiTest extends TestCase
         $this->assertDatabaseHas('materias_primas', ['nome' => 'Manga Tommy in natura']);
     }
 
-    /**
-     * O estoque minimo alimenta o alerta de reposicao. Ate a etapa 9 o campo
-     * existia no banco e era usado pelo EstoqueService, mas nao passava pelo
-     * FormRequest nem aparecia no Resource: so dava para definir direto no
-     * banco. Este teste fecha o caminho de ponta a ponta.
-     */
     public function test_estoque_minimo_e_gravado_e_devolvido(): void
     {
         $resposta = $this->actingAs($this->gestor(), 'sanctum')
@@ -69,10 +63,6 @@ class MateriaPrimaApiTest extends TestCase
         ]);
     }
 
-    /**
-     * Sem minimo a materia-prima nao entra no alerta. E o caso da fruta in
-     * natura, comprada por demanda: um minimo ali avisaria o tempo todo.
-     */
     public function test_estoque_minimo_e_opcional(): void
     {
         $this->actingAs($this->gestor(), 'sanctum')
@@ -137,10 +127,6 @@ class MateriaPrimaApiTest extends TestCase
         $this->assertDatabaseMissing('materias_primas', ['id' => $materiaPrima->id]);
     }
 
-    /**
-     * A materia-prima consumida e o que sustenta a rastreabilidade a jusante:
-     * apaga-la romperia o vinculo entre o lote de origem e os lotes produzidos.
-     */
     public function test_materia_prima_ja_consumida_nao_pode_ser_excluida(): void
     {
         $materiaPrima = MateriaPrima::factory()->create();

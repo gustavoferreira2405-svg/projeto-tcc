@@ -22,8 +22,6 @@ const crud = useCrud({
   api: produtosApi,
   rotuloItem: 'produto',
   formVazio: () => ({ nome: '', unidade_medida: 'kg', descricao: '', ativo: true }),
-  // O formulário do lote lista os produtos ativos. Sem avisar o store, um
-  // produto criado aqui só apareceria lá depois de recarregar a página.
   aoMudar: () => cadastros.invalidar(),
 })
 
@@ -45,13 +43,11 @@ onMounted(() => {
   crud.carregar()
 })
 
-/** Alterna ativo/inativo direto da lista, sem abrir o formulário. */
 async function alternarSituacao(produto) {
   await produtosApi.atualizar(produto.id, { ...produto, ativo: !produto.ativo })
   await crud.carregar()
 }
 </script>
-
 <template>
   <section class="pilha pilha--md">
     <header class="cabecalho">
@@ -68,7 +64,6 @@ async function alternarSituacao(produto) {
         Novo produto
       </button>
     </header>
-
     <div class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <div class="filtros">
@@ -81,7 +76,6 @@ async function alternarSituacao(produto) {
           />
           <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
         </div>
-
         <TabelaCadastro
           :colunas="colunas"
           :linhas="crud.itens"
@@ -93,11 +87,9 @@ async function alternarSituacao(produto) {
           <template #celula-total_lotes="{ linha }">
             <span class="numero">{{ linha.total_lotes }}</span>
           </template>
-
           <template #celula-ativo="{ linha }">
             <DistintivoSituacao :ativo="linha.ativo" />
           </template>
-
           <template #acoes="{ linha }">
             <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
               Editar
@@ -110,7 +102,6 @@ async function alternarSituacao(produto) {
             </button>
           </template>
         </TabelaCadastro>
-
         <PaginacaoSimples
           v-model="crud.filtros.pagina"
           :ultima-pagina="crud.paginacao.ultimaPagina"
@@ -118,12 +109,9 @@ async function alternarSituacao(produto) {
         />
       </div>
     </div>
-
-    <!-- Formulário de criação e edição -->
     <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
       <form id="form-produto" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
         <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
-
         <CampoTexto
           v-model="crud.form.nome"
           rotulo="Nome"
@@ -131,7 +119,6 @@ async function alternarSituacao(produto) {
           obrigatorio
           :erro="crud.erros.nome"
         />
-
         <CampoSelecao
           v-model="crud.form.unidade_medida"
           rotulo="Unidade de medida"
@@ -140,7 +127,6 @@ async function alternarSituacao(produto) {
           :erro="crud.erros.unidade_medida"
           ajuda="Como a quantidade produzida será medida"
         />
-
         <CampoTexto
           v-model="crud.form.descricao"
           rotulo="Descrição"
@@ -148,13 +134,11 @@ async function alternarSituacao(produto) {
           :limite-caracteres="LIMITES.TEXTO_LONGO"
           :erro="crud.erros.descricao"
         />
-
         <label class="interruptor">
           <input v-model="crud.form.ativo" type="checkbox" />
           <span>Produto ativo (aparece nas opções ao registrar um lote)</span>
         </label>
       </form>
-
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
           Cancelar
@@ -164,8 +148,6 @@ async function alternarSituacao(produto) {
         </button>
       </template>
     </ModalDialogo>
-
-    <!-- Confirmação de exclusão -->
     <ModalDialogo
       :aberto="Boolean(crud.itemParaExcluir)"
       titulo="Excluir produto"
@@ -185,7 +167,6 @@ async function alternarSituacao(produto) {
           o histórico.
         </p>
       </div>
-
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.cancelarExclusao()">
           Cancelar
@@ -202,7 +183,6 @@ async function alternarSituacao(produto) {
     </ModalDialogo>
   </section>
 </template>
-
 <style scoped>
 .cabecalho {
   display: flex;

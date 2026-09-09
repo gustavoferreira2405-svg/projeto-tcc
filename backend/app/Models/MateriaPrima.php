@@ -15,10 +15,6 @@ class MateriaPrima extends Model
 
     protected $table = 'materias_primas';
 
-    /**
-     * Default explicito na instancia. O default do banco so vale no INSERT,
-     * entao sem isto o model recem-criado devolveria ativo = null na resposta.
-     */
     protected $attributes = [
         'ativo' => true,
     ];
@@ -40,20 +36,12 @@ class MateriaPrima extends Model
         ];
     }
 
-    /**
-     * Consumo desta materia-prima nos lotes de producao.
-     *
-     * Ignora lotes excluidos: um lote removido nao consumiu nada de fato, e
-     * mante-lo na conta faria o saldo divergir do painel e dos custos.
-     *
-     * @return HasMany<LoteMateriaPrima, $this>
-     */
+    /** @return HasMany<LoteMateriaPrima, $this> */
     public function consumos(): HasMany
     {
         return $this->hasMany(LoteMateriaPrima::class)->whereHas('lote');
     }
 
-    /** Entregas recebidas desta materia-prima. A origem do saldo. */
     /** @return HasMany<Recebimento, $this> */
     public function recebimentos(): HasMany
     {
