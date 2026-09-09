@@ -184,6 +184,10 @@ Criados pelo seeder. Senha de todos: `senha123`.
 > Estas credenciais existem apenas para desenvolvimento. Antes de qualquer uso
 > real, troque as senhas e remova os usuários de exemplo.
 
+O banco versionado em `backup/` traz um usuário diferente destes, porque foi
+ajustado para demonstração. Ao restaurar o backup, o login é o que está em
+[docs/montar-em-outra-maquina.md](docs/montar-em-outra-maquina.md).
+
 ## Dados de exemplo
 
 O seeder monta uma agroindústria de polpa de frutas com 8 meses de histórico:

@@ -178,7 +178,7 @@ Abra <http://localhost:5173> no navegador.
 
 | E-mail | Senha |
 |---|---|
-| `admin@polpadovale.com.br` | `senha123` |
+| `administrador@polpadovale.com.br` | `senha123` |
 
 O sistema opera com login único por enquanto. O controle de acesso por perfil
 existe e funciona no servidor, mas a gestão de contas fica para quando houver
@@ -195,7 +195,7 @@ Rode esta lista antes de considerar o ambiente pronto:
 - [ ] O painel abre e mostra **6 lotes**
 - [ ] O indicador 5 mostra **R$ 10.867,30**
 - [ ] O formulário de lote lista entregas com saldo
-- [ ] `php artisan test` passa 192 testes
+- [ ] `php artisan test` passa 204 testes
 
 Se o último item falhar por causa do banco de testes, não é problema para a
 apresentação, mas vale criar o banco antes de mostrar os testes rodando.

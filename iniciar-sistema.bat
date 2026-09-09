@@ -61,7 +61,7 @@ echo.
 echo  ---------------------------------------------------------------
 echo   Sistema no ar em http://localhost:5173
 echo.
-echo   Login: admin@polpadovale.com.br
+echo   Login: administrador@polpadovale.com.br
 echo   Senha: senha123
 echo.
 echo   As duas janelas que abriram precisam ficar abertas. Fechar
