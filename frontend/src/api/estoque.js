@@ -11,5 +11,5 @@ export const recebimentosApi = {
 export const estoqueApi = {
   saldo: (params) => http.get('/estoque', { params }).then((r) => r.data),
   porLote: (params) => http.get('/estoque/lotes', { params }).then((r) => r.data.data),
-  alertas: () => http.get('/estoque/alertas').then((r) => r.data.data),
+  alertas: (params = {}) => http.get('/estoque/alertas', { params }).then((r) => r.data.data),
 }

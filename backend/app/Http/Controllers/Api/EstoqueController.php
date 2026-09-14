@@ -53,11 +53,17 @@ class EstoqueController extends Controller
         ]);
     }
 
-    public function alertas(): JsonResponse
+    public function alertas(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Recebimento::class);
 
-        $alertas = $this->estoque->alertas();
+        $parametros = $request->validate([
+            'dias' => ['nullable', 'integer', 'min:1', 'max:'.EstoqueService::DIAS_MAXIMO_DE_ALERTA],
+        ]);
+
+        $alertas = $this->estoque->alertas(
+            isset($parametros['dias']) ? (int) $parametros['dias'] : null,
+        );
 
         return response()->json([
             'data' => [

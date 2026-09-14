@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\DB;
 
 class EstoqueService
 {
-    private const DIAS_PARA_ALERTA_DE_VALIDADE = 30;
+    public const DIAS_PARA_ALERTA_DE_VALIDADE = 30;
+
+    public const DIAS_MAXIMO_DE_ALERTA = 365;
 
     /**
      * @param  array<string, mixed>  $filtros
@@ -99,8 +101,10 @@ class EstoqueService
     }
 
     /** @return array<string, mixed> */
-    public function alertas(): array
+    public function alertas(?int $diasParaAlerta = null): array
     {
+        $diasParaAlerta ??= self::DIAS_PARA_ALERTA_DE_VALIDADE;
+
         $abaixoDoMinimo = array_values(array_filter(
             $this->saldoPorMateriaPrima(['ativo' => true]),
             fn (array $linha) => $linha['abaixo_do_minimo'],
@@ -108,10 +112,10 @@ class EstoqueService
 
         $vencendo = array_values(array_filter(
             $this->saldoPorLote(somenteComSaldo: true),
-            function (array $lote) {
+            function (array $lote) use ($diasParaAlerta) {
                 $dias = $lote['dias_para_vencer'];
 
-                return $dias !== null && $dias <= self::DIAS_PARA_ALERTA_DE_VALIDADE;
+                return $dias !== null && $dias <= $diasParaAlerta;
             },
         ));
 
@@ -119,7 +123,7 @@ class EstoqueService
             'abaixo_do_minimo' => $abaixoDoMinimo,
             'vencendo' => $vencendo,
             'total' => count($abaixoDoMinimo) + count($vencendo),
-            'dias_para_alerta_de_validade' => self::DIAS_PARA_ALERTA_DE_VALIDADE,
+            'dias_para_alerta_de_validade' => $diasParaAlerta,
         ];
     }
 

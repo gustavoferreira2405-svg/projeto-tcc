@@ -3,6 +3,7 @@ import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { mensagemDeErro } from '@/api/http'
+import { lotesApi } from '@/api/lotes'
 import { rastreabilidadeApi } from '@/api/rastreabilidade'
 import CadeiaMontante from '@/components/rastreabilidade/CadeiaMontante.vue'
 import ListaJusante from '@/components/rastreabilidade/ListaJusante.vue'
@@ -28,6 +29,7 @@ const modo = ref(route.query.modo ?? 'montante')
 
 const carregando = ref(false)
 const erro = ref('')
+const codigosDeLote = ref([])
 
 const codigoLote = ref(route.query.codigo ?? '')
 const percursoMontante = ref(null)
@@ -182,8 +184,18 @@ watch(modo, (novo) => {
   if (novo === 'busca' && !resultadosBusca.value.length) consultarBusca()
 })
 
+async function carregarCodigosDeLote() {
+  try {
+    const resposta = await lotesApi.listar({ por_pagina: 100 })
+    codigosDeLote.value = resposta.data.map((lote) => lote.codigo_lote)
+  } catch {
+    codigosDeLote.value = []
+  }
+}
+
 onMounted(async () => {
   await cadastros.carregar()
+  carregarCodigosDeLote()
   if (modo.value === 'montante' && codigoLote.value) consultarMontante()
   if (modo.value === 'jusante' && jusante.materia_prima_id) consultarJusante()
   if (modo.value === 'busca') consultarBusca()
@@ -227,7 +239,8 @@ onMounted(async () => {
               v-model="codigoLote"
               rotulo="Código do lote de produção"
               :limite-caracteres="LIMITES.BUSCA"
-              ajuda="Exemplo: PMA-20260826-001"
+              :sugestoes="codigosDeLote"
+              ajuda="Escolha na lista ou digite o código impresso na embalagem."
             />
             <button class="botao botao--primario" type="submit" :disabled="carregando">
               {{ carregando ? 'Consultando…' : 'Rastrear' }}

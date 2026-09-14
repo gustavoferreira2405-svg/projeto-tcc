@@ -19,6 +19,14 @@ const erro = ref('')
 
 const materiaPrimaSelecionada = ref('')
 const somenteComSaldo = ref(true)
+const diasDeAlerta = ref(30)
+
+const prazosDeAlerta = [
+  { valor: 7, rotulo: '7 dias' },
+  { valor: 15, rotulo: '15 dias' },
+  { valor: 30, rotulo: '30 dias' },
+  { valor: 60, rotulo: '60 dias' },
+]
 
 const colunasSaldo = [
   { chave: 'nome', rotulo: 'Matéria-prima' },
@@ -53,7 +61,10 @@ async function carregar() {
   erro.value = ''
 
   try {
-    const [resSaldo, resAlertas] = await Promise.all([estoqueApi.saldo(), estoqueApi.alertas()])
+    const [resSaldo, resAlertas] = await Promise.all([
+      estoqueApi.saldo(),
+      estoqueApi.alertas({ dias: diasDeAlerta.value }),
+    ])
     saldos.value = resSaldo.data
     resumo.value = resSaldo.resumo
     alertas.value = resAlertas
@@ -62,6 +73,14 @@ async function carregar() {
     erro.value = mensagemDeErro(e, 'Não foi possível carregar o estoque.')
   } finally {
     carregando.value = false
+  }
+}
+
+async function recarregarAlertas() {
+  try {
+    alertas.value = await estoqueApi.alertas({ dias: diasDeAlerta.value })
+  } catch (e) {
+    erro.value = mensagemDeErro(e, 'Não foi possível atualizar os alertas.')
   }
 }
 
@@ -90,9 +109,17 @@ onMounted(async () => {
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
     <p v-else-if="carregando && !resumo" class="texto-secundario">Carregando…</p>
     <template v-if="resumo">
-      <div v-if="alertas?.total" class="cartao cartao--alerta">
+      <div v-if="alertas" class="cartao" :class="{ 'cartao--alerta': alertas.total > 0 }">
         <div class="cartao__corpo pilha pilha--sm">
-          <h2>Precisa de atenção ({{ alertas.total }})</h2>
+          <div class="alertas__cabecalho">
+            <h2>Precisa de atenção ({{ alertas.total }})</h2>
+            <CampoSelecao
+              v-model="diasDeAlerta"
+              rotulo="Avisar validade com"
+              :opcoes="prazosDeAlerta"
+              @update:model-value="recarregarAlertas"
+            />
+          </div>
           <ul v-if="alertas.abaixo_do_minimo.length" class="alertas">
             <li v-for="item in alertas.abaixo_do_minimo" :key="`min-${item.materia_prima_id}`">
               <span class="alertas__tipo alertas__tipo--minimo">repor</span>
@@ -115,6 +142,10 @@ onMounted(async () => {
               </template>
             </li>
           </ul>
+          <p v-if="!alertas.total" class="texto-secundario">
+            Nenhuma matéria-prima abaixo do mínimo, e nenhum lote vencendo nos próximos
+            {{ alertas.dias_para_alerta_de_validade }} dias.
+          </p>
           <p class="texto-secundario">
             Só entram aqui lotes que ainda têm sobra. Avisar sobre um lote esgotado não
             ajudaria, porque não há o que reter nem descartar.
@@ -217,7 +248,7 @@ onMounted(async () => {
             <template #celula-data_validade="{ linha }">
               {{ formatarData(linha.data_validade) }}
               <span
-                v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= 30"
+                v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= diasDeAlerta"
                 class="etiqueta etiqueta--alerta"
               >
                 {{ linha.dias_para_vencer < 0 ? 'vencido' : `${linha.dias_para_vencer}d` }}
@@ -234,6 +265,18 @@ onMounted(async () => {
   border-color: var(--laranja-600);
   border-width: 2px;
   background: var(--laranja-100);
+}
+
+.alertas__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-3, 1rem);
+}
+
+.alertas__cabecalho .campo {
+  min-width: 11rem;
 }
 
 .alertas {

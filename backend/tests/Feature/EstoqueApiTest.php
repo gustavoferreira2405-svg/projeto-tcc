@@ -281,6 +281,45 @@ class EstoqueApiTest extends TestCase
             ->assertJsonPath('data.vencendo.0.numero_lote', 'L-VENCE');
     }
 
+    public function test_prazo_do_alerta_de_validade_e_ajustavel(): void
+    {
+        $this->recebimento([
+            'numero_lote' => 'L-45-DIAS',
+            'quantidade_recebida' => 500,
+            'data_validade' => now()->addDays(45)->toDateString(),
+        ]);
+
+        $gestor = User::factory()->gestor()->create();
+
+        $this->actingAs($gestor, 'sanctum')
+            ->getJson('/api/estoque/alertas')
+            ->assertOk()
+            ->assertJsonCount(0, 'data.vencendo')
+            ->assertJsonPath('data.dias_para_alerta_de_validade', 30);
+
+        $this->actingAs($gestor, 'sanctum')
+            ->getJson('/api/estoque/alertas?dias=60')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.vencendo')
+            ->assertJsonPath('data.vencendo.0.numero_lote', 'L-45-DIAS')
+            ->assertJsonPath('data.dias_para_alerta_de_validade', 60);
+    }
+
+    public function test_prazo_de_alerta_invalido_e_recusado(): void
+    {
+        $gestor = User::factory()->gestor()->create();
+
+        $this->actingAs($gestor, 'sanctum')
+            ->getJson('/api/estoque/alertas?dias=0')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('dias');
+
+        $this->actingAs($gestor, 'sanctum')
+            ->getJson('/api/estoque/alertas?dias=9999')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('dias');
+    }
+
     public function test_lote_vencendo_sem_saldo_nao_gera_alerta(): void
     {
         $recebimento = $this->recebimento([
