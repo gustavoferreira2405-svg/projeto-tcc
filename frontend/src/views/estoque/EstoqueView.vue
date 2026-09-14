@@ -20,6 +20,35 @@ const erro = ref('')
 const materiaPrimaSelecionada = ref('')
 const somenteComSaldo = ref(true)
 const diasDeAlerta = ref(30)
+const verTodosOsAlertas = ref(false)
+
+const LIMITE_DE_ALERTAS = 3
+
+const alertasOrdenados = computed(() => {
+  if (!alertas.value) return []
+
+  const repor = alertas.value.abaixo_do_minimo.map((dado) => ({
+    chave: `min-${dado.materia_prima_id}`,
+    tipo: 'minimo',
+    dado,
+  }))
+
+  const vencendo = [...alertas.value.vencendo]
+    .sort((a, b) => a.dias_para_vencer - b.dias_para_vencer)
+    .map((dado) => ({
+      chave: `val-${dado.recebimento_id}`,
+      tipo: 'validade',
+      dado,
+    }))
+
+  return [...repor, ...vencendo]
+})
+
+const alertasVisiveis = computed(() =>
+  verTodosOsAlertas.value
+    ? alertasOrdenados.value
+    : alertasOrdenados.value.slice(0, LIMITE_DE_ALERTAS),
+)
 
 const prazosDeAlerta = [
   { valor: 7, rotulo: '7 dias' },
@@ -78,6 +107,7 @@ async function carregar() {
 
 async function recarregarAlertas() {
   try {
+    verTodosOsAlertas.value = false
     alertas.value = await estoqueApi.alertas({ dias: diasDeAlerta.value })
   } catch (e) {
     erro.value = mensagemDeErro(e, 'Não foi possível atualizar os alertas.')
@@ -120,35 +150,61 @@ onMounted(async () => {
               @update:model-value="recarregarAlertas"
             />
           </div>
-          <ul v-if="alertas.abaixo_do_minimo.length" class="alertas">
-            <li v-for="item in alertas.abaixo_do_minimo" :key="`min-${item.materia_prima_id}`">
-              <span class="alertas__tipo alertas__tipo--minimo">repor</span>
-              <strong>{{ item.nome }}</strong> está com
-              {{ formatarQuantidade(item.saldo, item.unidade_medida) }}, abaixo do mínimo de
-              {{ formatarQuantidade(item.estoque_minimo, item.unidade_medida) }}.
+          <div v-if="alertas.total" class="resumo">
+            <span v-if="alertas.abaixo_do_minimo.length" class="resumo__parte">
+              <strong>{{ alertas.abaixo_do_minimo.length }}</strong> para repor
+            </span>
+            <span v-if="alertas.vencendo.length" class="resumo__parte">
+              <strong>{{ alertas.vencendo.length }}</strong>
+              vencendo em até {{ alertas.dias_para_alerta_de_validade }} dias
+            </span>
+          </div>
+
+          <ul v-if="alertas.total" class="alertas">
+            <li v-for="item in alertasVisiveis" :key="item.chave">
+              <span class="alertas__tipo" :class="`alertas__tipo--${item.tipo}`">
+                {{ item.tipo === 'minimo' ? 'repor' : 'validade' }}
+              </span>
+              <span class="alertas__texto">
+                <template v-if="item.tipo === 'minimo'">
+                  <strong>{{ item.dado.nome }}</strong> está com
+                  {{ formatarQuantidade(item.dado.saldo, item.dado.unidade_medida) }}, abaixo do
+                  mínimo de
+                  {{ formatarQuantidade(item.dado.estoque_minimo, item.dado.unidade_medida) }}.
+                </template>
+                <template v-else>
+                  Lote <strong class="numero">{{ item.dado.numero_lote }}</strong> de
+                  {{ item.dado.materia_prima.nome }},
+                  {{ formatarQuantidade(item.dado.saldo, item.dado.materia_prima.unidade_medida) }}
+                  em estoque,
+                  <template v-if="item.dado.dias_para_vencer < 0">
+                    <strong>vencido há {{ Math.abs(item.dado.dias_para_vencer) }} dias</strong>.
+                  </template>
+                  <template v-else>
+                    vence em <strong>{{ item.dado.dias_para_vencer }} dias</strong>.
+                  </template>
+                </template>
+              </span>
             </li>
           </ul>
-          <ul v-if="alertas.vencendo.length" class="alertas">
-            <li v-for="item in alertas.vencendo" :key="`val-${item.recebimento_id}`">
-              <span class="alertas__tipo alertas__tipo--validade">validade</span>
-              Lote <strong class="numero">{{ item.numero_lote }}</strong> de
-              {{ item.materia_prima.nome }} —
-              {{ formatarQuantidade(item.saldo, item.materia_prima.unidade_medida) }} em estoque,
-              <template v-if="item.dias_para_vencer < 0">
-                <strong>vencido há {{ Math.abs(item.dias_para_vencer) }} dias</strong>.
-              </template>
-              <template v-else>
-                vence em <strong>{{ item.dias_para_vencer }} dias</strong>.
-              </template>
-            </li>
-          </ul>
+
+          <button
+            v-if="alertasOrdenados.length > LIMITE_DE_ALERTAS"
+            class="botao-link"
+            type="button"
+            :aria-expanded="verTodosOsAlertas"
+            @click="verTodosOsAlertas = !verTodosOsAlertas"
+          >
+            {{
+              verTodosOsAlertas
+                ? 'Mostrar menos'
+                : `Ver os outros ${alertasOrdenados.length - LIMITE_DE_ALERTAS}`
+            }}
+          </button>
+
           <p v-if="!alertas.total" class="texto-secundario">
             Nenhuma matéria-prima abaixo do mínimo, e nenhum lote vencendo nos próximos
             {{ alertas.dias_para_alerta_de_validade }} dias.
-          </p>
-          <p class="texto-secundario">
-            Só entram aqui lotes que ainda têm sobra. Avisar sobre um lote esgotado não
-            ajudaria, porque não há o que reter nem descartar.
           </p>
         </div>
       </div>
@@ -279,6 +335,25 @@ onMounted(async () => {
   min-width: 11rem;
 }
 
+.resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.resumo__parte {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--branco);
+  border: 1px solid var(--cinza-300);
+  font-size: 0.875rem;
+  color: var(--cinza-700);
+}
+
+.resumo__parte strong {
+  color: var(--cinza-900);
+}
+
 .alertas {
   list-style: none;
   margin: 0;
@@ -294,6 +369,10 @@ onMounted(async () => {
   align-items: baseline;
   gap: 0.5rem;
   flex-wrap: wrap;
+}
+
+.alertas__texto {
+  flex: 1 1 14rem;
 }
 
 .alertas__tipo {

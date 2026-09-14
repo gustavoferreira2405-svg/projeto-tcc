@@ -35,6 +35,13 @@ const serie = ref([])
 const comparativo = ref([])
 const carregando = ref(false)
 const erro = ref('')
+const mostrarComoCalcula = ref(false)
+const grafico = ref('serie')
+
+const abasDeGrafico = [
+  { valor: 'serie', rotulo: 'Evolução no tempo' },
+  { valor: 'comparativo', rotulo: 'Comparativo' },
+]
 
 const metricas = {
   volume_produzido: { rotulo: 'Volume produzido', formatador: (v) => formatarQuantidade(v), cor: cores.verde },
@@ -61,6 +68,12 @@ const opcoesAgrupamentoComparativo = [
 
 const unidade = computed(() => indicadores.value?.unidade_medida ?? '')
 const misturaUnidades = computed(() => (indicadores.value?.unidades_distintas ?? 0) > 1)
+
+const larguraDoRendimento = computed(() => {
+  const pct = indicadores.value?.rendimento_pct
+  if (pct === null || pct === undefined) return '0%'
+  return `${Math.min(100, Math.max(0, Number(pct)))}%`
+})
 
 const metricaSerieAtual = computed(() => metricas[metricaSerie.value])
 const metricaComparativoAtual = computed(() => metricas[metricaComparativo.value])
@@ -225,7 +238,6 @@ onMounted(() => {
       </p>
       <div class="indicadores">
         <article class="cartao-indicador">
-          <span class="cartao-indicador__ordem">1</span>
           <span class="cartao-indicador__rotulo">Volume produzido</span>
           <strong class="cartao-indicador__valor numero">
             {{ formatarQuantidade(indicadores.volume_produzido, unidade) }}
@@ -234,43 +246,21 @@ onMounted(() => {
             em {{ indicadores.quantidade_lotes }} lote(s)
           </span>
         </article>
+
         <article class="cartao-indicador">
-          <span class="cartao-indicador__ordem">2</span>
-          <span class="cartao-indicador__rotulo">Consumo de matéria-prima</span>
-          <strong class="cartao-indicador__valor numero">
-            {{ formatarQuantidade(indicadores.consumo_materia_prima) }}
-          </strong>
-          <span class="cartao-indicador__nota">soma de todas as matérias-primas</span>
-        </article>
-        <article class="cartao-indicador cartao-indicador--destaque">
-          <span class="cartao-indicador__ordem">3</span>
           <span class="cartao-indicador__rotulo">Rendimento</span>
           <strong class="cartao-indicador__valor numero">
             {{ formatarPercentual(indicadores.rendimento_pct) }}
           </strong>
+          <div v-if="indicadores.rendimento_pct !== null" class="barra" role="presentation">
+            <span class="barra__preenchida" :style="{ width: larguraDoRendimento }" />
+          </div>
           <span class="cartao-indicador__nota">
-            sobre {{ formatarQuantidade(indicadores.materia_prima_principal) }} de matéria-prima
-            principal
+            {{ formatarPercentual(indicadores.desperdicio_pct) }} de perda no processo
           </span>
         </article>
+
         <article class="cartao-indicador">
-          <span class="cartao-indicador__ordem">4</span>
-          <span class="cartao-indicador__rotulo">Desperdício</span>
-          <strong class="cartao-indicador__valor numero">
-            {{ formatarPercentual(indicadores.desperdicio_pct) }}
-          </strong>
-          <span class="cartao-indicador__nota">complementar do rendimento</span>
-        </article>
-        <article class="cartao-indicador">
-          <span class="cartao-indicador__ordem">5</span>
-          <span class="cartao-indicador__rotulo">Custo de matéria-prima</span>
-          <strong class="cartao-indicador__valor numero">
-            {{ formatarMoeda(indicadores.custo_materia_prima) }}
-          </strong>
-          <span class="cartao-indicador__nota">quantidade consumida × preço pago</span>
-        </article>
-        <article class="cartao-indicador cartao-indicador--destaque">
-          <span class="cartao-indicador__ordem">6</span>
           <span class="cartao-indicador__rotulo">
             Custo de MP{{ unidade ? ` por ${unidade}` : ' por unidade' }}
           </span>
@@ -280,14 +270,86 @@ onMounted(() => {
           <span class="cartao-indicador__nota">ponderado pela produção de cada lote</span>
         </article>
       </div>
+
+      <div class="cartao">
+        <div class="cartao__corpo">
+          <dl class="secundarios">
+            <div class="secundarios__item">
+              <dt>Consumo de matéria-prima</dt>
+              <dd class="numero">{{ formatarQuantidade(indicadores.consumo_materia_prima) }}</dd>
+            </div>
+            <div class="secundarios__item">
+              <dt>Desperdício</dt>
+              <dd class="numero">{{ formatarPercentual(indicadores.desperdicio_pct) }}</dd>
+            </div>
+            <div class="secundarios__item">
+              <dt>Custo de matéria-prima</dt>
+              <dd class="numero">{{ formatarMoeda(indicadores.custo_materia_prima) }}</dd>
+            </div>
+          </dl>
+          <button
+            class="botao-link secundarios__alternar"
+            type="button"
+            :aria-expanded="mostrarComoCalcula"
+            @click="mostrarComoCalcula = !mostrarComoCalcula"
+          >
+            {{ mostrarComoCalcula ? 'Ocultar' : 'Como cada número é calculado' }}
+          </button>
+          <ul v-if="mostrarComoCalcula" class="explicacoes">
+            <li>
+              <strong>Volume produzido.</strong> Soma da quantidade de todos os lotes do período.
+            </li>
+            <li>
+              <strong>Consumo de matéria-prima.</strong> Soma de tudo que os lotes consumiram,
+              incluindo insumos e embalagem.
+            </li>
+            <li>
+              <strong>Rendimento.</strong> Volume produzido dividido pela matéria-prima principal,
+              que no período foi
+              {{ formatarQuantidade(indicadores.materia_prima_principal) }}. Insumos e embalagem
+              ficam de fora: somá-los daria um denominador sem sentido físico.
+            </li>
+            <li><strong>Desperdício.</strong> O que falta para o rendimento chegar a 100%.</li>
+            <li>
+              <strong>Custo de matéria-prima.</strong> Quantidade consumida vezes o preço pago na
+              entrega de cada lote.
+            </li>
+            <li>
+              <strong>Custo por unidade.</strong> Custo total dividido pelo volume total, e não a
+              média dos custos de cada lote: um lote de 10 kg não pode pesar igual a um de 500 kg.
+            </li>
+          </ul>
+        </div>
+      </div>
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="secao__topo">
             <div class="pilha">
-              <h2>Evolução no tempo</h2>
-              <p class="texto-secundario">{{ metricaSerieAtual.rotulo }} ao longo do período.</p>
+              <div class="abas" role="tablist" aria-label="Tipo de gráfico">
+                <button
+                  v-for="aba in abasDeGrafico"
+                  :key="aba.valor"
+                  class="abas__item"
+                  :class="{ 'abas__item--ativa': grafico === aba.valor }"
+                  type="button"
+                  role="tab"
+                  :aria-selected="grafico === aba.valor"
+                  @click="grafico = aba.valor"
+                >
+                  {{ aba.rotulo }}
+                </button>
+              </div>
+              <p class="texto-secundario">
+                <template v-if="grafico === 'serie'">
+                  {{ metricaSerieAtual.rotulo }} ao longo do período.
+                </template>
+                <template v-else>
+                  {{ metricaComparativoAtual.rotulo }}
+                  {{ opcoesAgrupamentoComparativo.find((o) => o.valor === agrupamentoComparativo)?.rotulo.toLowerCase() }}.
+                </template>
+              </p>
             </div>
-            <div class="controles">
+            <div v-if="grafico === 'serie'" class="controles">
               <CampoSelecao v-model="metricaSerie" rotulo="Indicador" :opcoes="opcoesMetrica" />
               <CampoSelecao
                 v-model="agrupamentoSerie"
@@ -295,29 +357,7 @@ onMounted(() => {
                 :opcoes="opcoesAgrupamentoSerie"
               />
             </div>
-          </div>
-          <p v-if="!serie.length" class="estado">Nenhum lote no período selecionado.</p>
-          <GraficoLinha
-            v-else
-            :rotulos="rotulosSerie"
-            :dados="dadosSerie"
-            :titulo="metricaSerieAtual.rotulo"
-            :formatador="metricaSerieAtual.formatador"
-            :cor="metricaSerieAtual.cor"
-          />
-        </div>
-      </div>
-      <div class="cartao">
-        <div class="cartao__corpo pilha pilha--sm">
-          <div class="secao__topo">
-            <div class="pilha">
-              <h2>Comparativo</h2>
-              <p class="texto-secundario">
-                {{ metricaComparativoAtual.rotulo }}
-                {{ opcoesAgrupamentoComparativo.find((o) => o.valor === agrupamentoComparativo)?.rotulo.toLowerCase() }}.
-              </p>
-            </div>
-            <div class="controles">
+            <div v-else class="controles">
               <CampoSelecao
                 v-model="metricaComparativo"
                 rotulo="Indicador"
@@ -330,20 +370,35 @@ onMounted(() => {
               />
             </div>
           </div>
-          <p v-if="agrupamentoComparativo === 'materia_prima'" class="texto-secundario">
-            Rendimento e custo unitário não se aplicam a este agrupamento: uma matéria-prima
-            atravessa vários lotes e não produz nada sozinha.
-          </p>
-          <p v-if="!comparativo.length" class="estado">Nenhum dado para este agrupamento.</p>
-          <GraficoBarras
-            v-else
-            :rotulos="rotulosComparativo"
-            :dados="dadosComparativo"
-            :titulo="metricaComparativoAtual.rotulo"
-            :formatador="metricaComparativoAtual.formatador"
-            :cor="metricaComparativoAtual.cor"
-            horizontal
-          />
+
+          <template v-if="grafico === 'serie'">
+            <p v-if="!serie.length" class="estado">Nenhum lote no período selecionado.</p>
+            <GraficoLinha
+              v-else
+              :rotulos="rotulosSerie"
+              :dados="dadosSerie"
+              :titulo="metricaSerieAtual.rotulo"
+              :formatador="metricaSerieAtual.formatador"
+              :cor="metricaSerieAtual.cor"
+            />
+          </template>
+
+          <template v-else>
+            <p v-if="agrupamentoComparativo === 'materia_prima'" class="texto-secundario">
+              Rendimento e custo unitário não se aplicam a este agrupamento: uma matéria-prima
+              atravessa vários lotes e não produz nada sozinha.
+            </p>
+            <p v-if="!comparativo.length" class="estado">Nenhum dado para este agrupamento.</p>
+            <GraficoBarras
+              v-else
+              :rotulos="rotulosComparativo"
+              :dados="dadosComparativo"
+              :titulo="metricaComparativoAtual.rotulo"
+              :formatador="metricaComparativoAtual.formatador"
+              :cor="metricaComparativoAtual.cor"
+              horizontal
+            />
+          </template>
         </div>
       </div>
       <div class="cartao">
@@ -391,60 +446,129 @@ onMounted(() => {
 
 .indicadores {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
 }
 
 .cartao-indicador {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 1.1rem 1.25rem;
+  gap: 0.4rem;
+  padding: 1.6rem 1.5rem;
   background: var(--branco);
   border: 1px solid var(--cinza-300);
   border-radius: var(--raio);
   box-shadow: var(--sombra);
 }
 
-.cartao-indicador--destaque {
-  border-color: var(--verde-500);
-  border-width: 2px;
-  background: var(--verde-100);
-}
-
-.cartao-indicador__ordem {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.9rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--cinza-300);
-}
-
-.cartao-indicador--destaque .cartao-indicador__ordem {
-  color: #a9d6bb;
-}
-
 .cartao-indicador__rotulo {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--cinza-500);
-  padding-right: 1.2rem;
 }
 
 .cartao-indicador__valor {
-  font-size: 1.6rem;
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
   font-weight: 700;
   color: var(--verde-900);
-  line-height: 1.15;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .cartao-indicador__nota {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--cinza-500);
+}
+
+.barra {
+  height: 6px;
+  margin: 0.15rem 0 0.1rem;
+  border-radius: 3px;
+  background: var(--cinza-100);
+  overflow: hidden;
+}
+
+.barra__preenchida {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--verde-500);
+}
+
+.secundarios {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem 1.5rem;
+  margin: 0;
+}
+
+.secundarios__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.secundarios dt {
+  font-size: 0.8125rem;
+  color: var(--cinza-500);
+}
+
+.secundarios dd {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--cinza-900);
+}
+
+.secundarios__alternar {
+  margin-top: 1.1rem;
+  font-size: 0.875rem;
+}
+
+.explicacoes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0;
+  padding: 0.9rem 0 0;
+  border-top: 1px solid var(--cinza-100);
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--cinza-700);
+}
+
+.explicacoes strong {
+  color: var(--cinza-900);
+}
+
+.abas {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--raio);
+  background: var(--cinza-100);
+}
+
+.abas__item {
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: var(--raio-sm);
+  background: none;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--cinza-700);
+  cursor: pointer;
+}
+
+.abas__item:hover:not(.abas__item--ativa) {
+  color: var(--verde-900);
+}
+
+.abas__item--ativa {
+  background: var(--branco);
+  color: var(--verde-900);
+  box-shadow: var(--sombra);
 }
 
 .secao__topo {
@@ -489,10 +613,22 @@ onMounted(() => {
   .controles {
     width: 100%;
   }
+
+  .indicadores {
+    grid-template-columns: 1fr;
+  }
+
+  .secundarios {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 560px) {
   .filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .secundarios {
     grid-template-columns: 1fr;
   }
 
