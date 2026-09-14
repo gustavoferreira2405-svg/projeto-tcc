@@ -32,6 +32,8 @@
   --cinza-50: #f7f9f8;
   --branco: #ffffff;
 
+  --borda: #e3e9e5;
+
   --raio: 10px;
   --raio-sm: 6px;
   --sombra: 0 1px 3px rgba(16, 34, 26, 0.08), 0 1px 2px rgba(16, 34, 26, 0.04);
@@ -74,10 +76,12 @@ h4 {
 }
 
 h1 {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
+  letter-spacing: -0.015em;
 }
 h2 {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
 }
 h3 {
   font-size: 1rem;
@@ -186,13 +190,13 @@ a {
 /* ---------------------------------------------------------------- Cartões */
 .cartao {
   background: var(--branco);
-  border: 1px solid var(--cinza-300);
+  border: 1px solid var(--borda);
   border-radius: var(--raio);
   box-shadow: var(--sombra);
 }
 
 .cartao__corpo {
-  padding: 1.25rem;
+  padding: 1.5rem;
 }
 
 /* ---------------------------------------------------------------- Alertas */
@@ -223,23 +227,39 @@ a {
   flex-direction: column;
 }
 .pilha--sm {
-  gap: 0.75rem;
+  gap: 0.85rem;
 }
 .pilha--md {
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 .pilha--lg {
-  gap: 2rem;
+  gap: 2.25rem;
 }
 
 .texto-secundario {
   color: var(--cinza-500);
   font-size: 0.9375rem;
+  line-height: 1.55;
 }
 
 .numero {
   font-family: var(--fonte-num);
   font-variant-numeric: tabular-nums;
+}
+
+.barra {
+  height: 6px;
+  margin: 0.15rem 0 0.1rem;
+  border-radius: 3px;
+  background: var(--cinza-100);
+  overflow: hidden;
+}
+
+.barra__preenchida {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--verde-500);
 }
 
 /* Visível só para leitores de tela */

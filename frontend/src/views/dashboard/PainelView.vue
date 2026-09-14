@@ -480,21 +480,6 @@ onMounted(() => {
   color: var(--cinza-500);
 }
 
-.barra {
-  height: 6px;
-  margin: 0.15rem 0 0.1rem;
-  border-radius: 3px;
-  background: var(--cinza-100);
-  overflow: hidden;
-}
-
-.barra__preenchida {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--verde-500);
-}
-
 .secundarios {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

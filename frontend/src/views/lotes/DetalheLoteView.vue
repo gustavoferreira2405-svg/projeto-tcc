@@ -31,6 +31,24 @@ const materiaPrimaPrincipal = computed(
 
 const rendimentoAcimaDeCem = computed(() => Number(lote.value?.indicadores?.rendimento_pct) > 100)
 
+function procedenciaCurta(mp) {
+  const procedencia = (mp.procedencia ?? '').trim()
+  const fornecedor = (mp.fornecedor?.nome ?? '').trim()
+
+  if (!procedencia) return ''
+  if (!fornecedor || !procedencia.startsWith(fornecedor)) return procedencia
+
+  const resto = procedencia.slice(fornecedor.length).replace(/^[\s\-–,]+/, '')
+
+  return resto || ''
+}
+
+const larguraDoRendimento = computed(() => {
+  const pct = lote.value?.indicadores?.rendimento_pct
+  if (pct === null || pct === undefined) return '0%'
+  return `${Math.min(100, Math.max(0, Number(pct)))}%`
+})
+
 async function carregar() {
   carregando.value = true
   erro.value = ''
@@ -122,18 +140,14 @@ onMounted(carregar)
               <strong class="metrica__valor numero">
                 {{ formatarPercentual(lote.indicadores?.rendimento_pct) }}
               </strong>
+              <div v-if="lote.indicadores?.rendimento_pct !== null" class="barra">
+                <span class="barra__preenchida" :style="{ width: larguraDoRendimento }" />
+              </div>
               <span class="metrica__nota">
-                sobre
+                {{ formatarPercentual(lote.indicadores?.desperdicio_pct) }} de perda, sobre
                 {{ formatarQuantidade(lote.indicadores?.materia_prima_principal, materiaPrimaPrincipal?.materia_prima?.unidade_medida) }}
-                de {{ materiaPrimaPrincipal?.materia_prima?.nome ?? '—' }}
+                de {{ materiaPrimaPrincipal?.materia_prima?.nome ?? 'matéria-prima principal' }}
               </span>
-            </div>
-            <div class="metrica">
-              <span class="metrica__rotulo">Desperdício</span>
-              <strong class="metrica__valor numero">
-                {{ formatarPercentual(lote.indicadores?.desperdicio_pct) }}
-              </strong>
-              <span class="metrica__nota">complementar do rendimento</span>
             </div>
           </div>
           <p v-if="rendimentoAcimaDeCem" class="alerta alerta--atencao">
@@ -157,8 +171,7 @@ onMounted(carregar)
                 <tr>
                   <th scope="col">Matéria-prima</th>
                   <th scope="col">Lote de origem</th>
-                  <th scope="col">Procedência</th>
-                  <th scope="col">Fornecedor</th>
+                  <th scope="col">Origem</th>
                   <th scope="col" class="direita">Quantidade</th>
                   <th scope="col" class="direita">Custo unitário</th>
                   <th scope="col" class="direita">Custo</th>
@@ -171,8 +184,12 @@ onMounted(carregar)
                     <span v-if="mp.principal" class="etiqueta">principal</span>
                   </td>
                   <td data-rotulo="Lote de origem" class="numero">{{ mp.lote_mp }}</td>
-                  <td data-rotulo="Procedência">{{ mp.procedencia }}</td>
-                  <td data-rotulo="Fornecedor">{{ mp.fornecedor?.nome ?? '—' }}</td>
+                  <td data-rotulo="Origem" class="origem">
+                    <span>{{ mp.fornecedor?.nome ?? 'Fornecedor não informado' }}</span>
+                    <span v-if="procedenciaCurta(mp)" class="origem__procedencia">
+                      {{ procedenciaCurta(mp) }}
+                    </span>
+                  </td>
                   <td data-rotulo="Quantidade" class="direita numero">
                     {{ formatarQuantidade(mp.quantidade_utilizada, mp.materia_prima?.unidade_medida) }}
                   </td>
@@ -272,37 +289,53 @@ onMounted(carregar)
 
 .cartoes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
 }
 
 .metrica {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 1rem;
+  gap: 0.35rem;
+  padding: 1.25rem;
   background: var(--cinza-50);
-  border: 1px solid var(--cinza-300);
+  border: 1px solid var(--borda);
   border-radius: var(--raio);
 }
 
 .metrica__rotulo {
   font-size: 0.8125rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--cinza-500);
 }
 
 .metrica__valor {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--verde-900);
 }
 
 .metrica__nota {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--cinza-500);
+}
+
+.origem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.origem__procedencia {
+  font-size: 0.8125rem;
+  color: var(--cinza-500);
+}
+
+@media (max-width: 860px) {
+  .cartoes {
+    grid-template-columns: 1fr;
+  }
 }
 
 .tabela-area {

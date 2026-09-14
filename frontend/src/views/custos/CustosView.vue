@@ -30,6 +30,7 @@ const porProduto = ref([])
 const paginacao = ref({ ultimaPagina: 1, total: 0 })
 const carregando = ref(false)
 const erro = ref('')
+const mostrarRecorte = ref(false)
 
 const colunasLotes = [
   { chave: 'codigo_lote', rotulo: 'Lote' },
@@ -173,19 +174,28 @@ onMounted(() => {
       </div>
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
-          <h2>O que este número inclui</h2>
-          <p class="texto-secundario">
-            Apenas o <strong>custo direto de matéria-prima</strong>: para cada lote, a quantidade
-            consumida multiplicada pelo preço pago na entrega de onde ela saiu. É apuração por
-            medição: cada real é verificável na linha de consumo que o originou.
-          </p>
-          <p class="texto-secundario">
-            <strong>Não inclui</strong> mão de obra, energia, água nem depreciação. Essas despesas
-            são medidas por mês e só chegariam a um lote por um critério de rateio, que é escolha
-            contábil e não fato observado na produção. Registrá-las exigiria um lançamento
-            paralelo, exatamente o que este sistema dispensa. Com o custo de matéria-prima em mãos, você
-            aplica o critério de rateio que conhece.
-          </p>
+          <button
+            class="botao-link recorte__alternar"
+            type="button"
+            :aria-expanded="mostrarRecorte"
+            @click="mostrarRecorte = !mostrarRecorte"
+          >
+            {{ mostrarRecorte ? 'Ocultar' : 'O que este número inclui, e o que não inclui' }}
+          </button>
+          <template v-if="mostrarRecorte">
+            <p class="texto-secundario">
+              Apenas o <strong>custo direto de matéria-prima</strong>: para cada lote, a quantidade
+              consumida multiplicada pelo preço pago na entrega de onde ela saiu. É apuração por
+              medição: cada real é verificável na linha de consumo que o originou.
+            </p>
+            <p class="texto-secundario">
+              <strong>Não inclui</strong> mão de obra, energia, água nem depreciação. Essas
+              despesas são medidas por mês e só chegariam a um lote por um critério de rateio, que
+              é escolha contábil e não fato observado na produção. Registrá-las exigiria um
+              lançamento paralelo, exatamente o que este sistema dispensa. Com o custo de
+              matéria-prima em mãos, você aplica o critério de rateio que conhece.
+            </p>
+          </template>
         </div>
       </div>
       <div v-if="porProduto.length" class="cartao">
@@ -291,37 +301,40 @@ onMounted(() => {
 .metrica {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 1.1rem 1.25rem;
+  gap: 0.4rem;
+  padding: 1.6rem 1.5rem;
   background: var(--branco);
-  border: 1px solid var(--cinza-300);
+  border: 1px solid var(--borda);
   border-radius: var(--raio);
   box-shadow: var(--sombra);
 }
 
 .metrica--destaque {
-  border-color: var(--verde-500);
-  border-width: 2px;
+  border-color: #c4e2d0;
   background: var(--verde-100);
 }
 
 .metrica__rotulo {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--cinza-500);
 }
 
 .metrica__valor {
-  font-size: 1.6rem;
+  font-size: 1.75rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--verde-900);
 }
 
 .metrica__nota {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--cinza-500);
+}
+
+.recorte__alternar {
+  align-self: flex-start;
+  font-size: 0.9375rem;
 }
 
 .codigo {

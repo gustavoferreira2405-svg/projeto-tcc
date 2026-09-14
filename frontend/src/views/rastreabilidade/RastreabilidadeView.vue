@@ -230,8 +230,7 @@ onMounted(async () => {
           <div class="pilha">
             <h2>De onde veio este lote?</h2>
             <p class="texto-secundario">
-              Informe o código impresso na embalagem para ver a matéria-prima, o lote de origem, a
-              procedência e o fornecedor.
+              Mostra a matéria-prima consumida, o lote de origem, a procedência e o fornecedor.
             </p>
           </div>
           <form class="consulta" @submit.prevent="consultarMontante">

@@ -188,11 +188,11 @@ async function sair() {
 }
 
 .navegacao {
-  width: 240px;
+  width: 248px;
   flex-shrink: 0;
-  padding: 1rem 0.75rem;
+  padding: 1.25rem 0.85rem;
   background: var(--branco);
-  border-right: 1px solid var(--cinza-300);
+  border-right: 1px solid var(--borda);
   position: sticky;
   top: 60px;
   align-self: stretch;
@@ -237,6 +237,7 @@ async function sair() {
 .navegacao__item.router-link-active {
   background: var(--verde-100);
   color: var(--verde-900);
+  font-weight: 700;
 }
 
 .navegacao__item--secundario {

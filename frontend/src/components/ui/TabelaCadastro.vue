@@ -67,21 +67,23 @@ defineProps({
 }
 
 .tabela th {
-  padding: 0.6rem 0.75rem;
+  padding: 0.5rem 0.85rem 0.7rem;
   text-align: left;
   font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--cinza-500);
-  border-bottom: 1px solid var(--cinza-300);
+  border-bottom: 1px solid var(--borda);
   white-space: nowrap;
 }
 
 .tabela td {
-  padding: 0.75rem;
+  padding: 0.85rem;
   border-bottom: 1px solid var(--cinza-100);
   vertical-align: middle;
+}
+
+.tabela tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .tabela tbody tr:hover {
@@ -90,6 +92,7 @@ defineProps({
 
 .tabela__celula--direita {
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .tabela__celula--centro {
