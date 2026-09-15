@@ -15,12 +15,6 @@ const erroGeral = ref('')
 const enviando = ref(false)
 const senhaVisivel = ref(false)
 
-const destaques = [
-  'Um lançamento de lote gera estoque, custo e rastreabilidade.',
-  'Do produto acabado de volta ao fornecedor da fruta.',
-  'Custo por quilo calculado, sem planilha paralela.',
-]
-
 async function entrar() {
   enviando.value = true
   erros.value = {}
@@ -58,35 +52,43 @@ async function entrar() {
           </div>
         </div>
 
-        <h1 class="marca__frase">
-          Registre o lote uma vez.<br />
-          O resto o sistema calcula.
-        </h1>
+        <svg class="fluxo" viewBox="0 0 440 186" role="img" aria-labelledby="fluxo-titulo">
+          <title id="fluxo-titulo">
+            O recebimento e o lote de produção derivam estoque, rastreabilidade, custo de
+            matéria-prima e indicadores.
+          </title>
 
-        <ul class="marca__lista">
-          <li v-for="destaque in destaques" :key="destaque">{{ destaque }}</li>
-        </ul>
+          <g class="fluxo__caixa">
+            <rect x="1" y="30" width="150" height="42" rx="8" />
+            <rect x="1" y="112" width="150" height="42" rx="8" />
+          </g>
+
+          <g class="fluxo__rotulo">
+            <text x="76" y="56">Recebimento</text>
+            <text x="76" y="138">Lote de produção</text>
+          </g>
+
+          <g class="fluxo__linha">
+            <path d="M151 51 C 178 51, 178 93, 200 93" />
+            <path d="M151 133 C 178 133, 178 93, 200 93" />
+            <path d="M200 93 C 228 93, 228 17, 258 17" />
+            <path d="M200 93 C 228 93, 228 68, 258 68" />
+            <path d="M200 93 C 228 93, 228 119, 258 119" />
+            <path d="M200 93 C 228 93, 228 170, 258 170" />
+          </g>
+
+          <circle class="fluxo__no" cx="200" cy="93" r="4" />
+
+          <g class="fluxo__derivado">
+            <text x="268" y="22">Estoque</text>
+            <text x="268" y="73">Rastreabilidade</text>
+            <text x="268" y="124">Custo de matéria-prima</text>
+            <text x="268" y="175">Indicadores</text>
+          </g>
+        </svg>
+
+        <p class="marca__legenda">Dois registros à esquerda. Tudo à direita é calculado.</p>
       </div>
-
-      <svg class="marca__grafismo" viewBox="0 0 400 300" aria-hidden="true" preserveAspectRatio="none">
-        <g fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.13">
-          <path d="M40 260 L40 150 L200 150" />
-          <path d="M120 260 L120 110 L200 110" />
-          <path d="M200 110 L200 190 L360 190" />
-          <path d="M200 150 L280 150 L280 60 L360 60" />
-          <path d="M200 190 L200 240 L360 240" />
-        </g>
-        <g fill="#ffffff" opacity="0.2">
-          <circle cx="40" cy="260" r="5" />
-          <circle cx="120" cy="260" r="5" />
-          <circle cx="200" cy="110" r="7" />
-          <circle cx="200" cy="150" r="7" />
-          <circle cx="200" cy="190" r="7" />
-          <circle cx="360" cy="60" r="5" />
-          <circle cx="360" cy="190" r="5" />
-          <circle cx="360" cy="240" r="5" />
-        </g>
-      </svg>
     </section>
 
     <section class="acesso">
@@ -174,7 +176,7 @@ async function entrar() {
   display: flex;
   align-items: center;
   overflow: hidden;
-  padding: 3.5rem;
+  padding: clamp(2rem, 4vw, 3.5rem);
   color: var(--branco);
   background:
     radial-gradient(120% 90% at 15% 0%, #21723f 0%, transparent 55%),
@@ -187,7 +189,8 @@ async function entrar() {
   display: flex;
   flex-direction: column;
   gap: 2.25rem;
-  max-width: 27rem;
+  width: 100%;
+  max-width: 30rem;
 }
 
 .marca__identidade {
@@ -217,48 +220,43 @@ async function entrar() {
   color: rgba(255, 255, 255, 0.62);
 }
 
-.marca__frase {
-  margin: 0;
-  font-size: clamp(1.75rem, 2.6vw, 2.4rem);
-  line-height: 1.22;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-.marca__lista {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.9375rem;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.marca__lista li {
-  position: relative;
-  padding-left: 1.5rem;
-}
-
-.marca__lista li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.55em;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--verde-500);
-}
-
-.marca__grafismo {
-  position: absolute;
-  right: -4%;
-  bottom: -6%;
-  width: 62%;
+.fluxo {
+  width: 100%;
   height: auto;
-  pointer-events: none;
+}
+
+.fluxo__caixa rect {
+  fill: rgba(255, 255, 255, 0.09);
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1;
+}
+
+.fluxo__rotulo text {
+  fill: var(--branco);
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.fluxo__linha path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.25;
+}
+
+.fluxo__no {
+  fill: var(--verde-500);
+}
+
+.fluxo__derivado text {
+  fill: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+}
+
+.marca__legenda {
+  margin: 0;
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .acesso {
@@ -360,10 +358,11 @@ async function entrar() {
 @media (max-width: 900px) {
   .login {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
 
   .marca {
-    padding: 2rem 1.5rem;
+    padding: 1.75rem 1.5rem;
   }
 
   .marca__conteudo {
@@ -371,15 +370,11 @@ async function entrar() {
     max-width: none;
   }
 
-  .marca__frase {
-    font-size: 1.5rem;
-  }
-
-  .marca__lista {
+  .fluxo {
     display: none;
   }
 
-  .marca__grafismo {
+  .marca__legenda {
     display: none;
   }
 
