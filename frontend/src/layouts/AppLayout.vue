@@ -1,14 +1,18 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
+import LogoSistema from '@/components/ui/LogoSistema.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
 const menuAberto = ref(false)
+
+/* Inicial do usuário para o avatar do topo — só apresentação, sem lógica nova */
+const inicial = computed(() => (auth.usuario?.nome ?? '?').trim().charAt(0).toUpperCase())
 
 const modulos = [
   { rota: 'painel', rotulo: 'Painel', icone: '▦' },
@@ -47,10 +51,14 @@ async function sair() {
         <span class="apenas-leitor">Abrir menu de navegação</span>
       </button>
       <div class="topo__marca">
-        <strong>Gestão da Produção</strong>
-        <span class="topo__subtitulo">Agroindústria</span>
+        <LogoSistema :tamanho="34" class="topo__logo" />
+        <div class="topo__marca-texto">
+          <strong>Gestão da Produção</strong>
+          <span class="topo__subtitulo">Agroindústria</span>
+        </div>
       </div>
       <div class="topo__usuario">
+        <span class="topo__avatar" aria-hidden="true">{{ inicial }}</span>
         <div class="topo__identificacao">
           <span class="topo__nome">{{ auth.usuario?.nome }}</span>
           <span class="topo__perfil">{{ auth.usuario?.perfil_rotulo }}</span>
@@ -143,8 +151,30 @@ async function sair() {
 
 .topo__marca {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
   line-height: 1.2;
+}
+
+.topo__marca-texto {
+  display: flex;
+  flex-direction: column;
+}
+
+.topo__logo {
+  color: rgba(255, 255, 255, 0.16);
+}
+
+/* Avatar: só a inicial, para dar um ponto de referência visual no topo */
+.topo__avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
 .topo__subtitulo {
@@ -218,6 +248,7 @@ async function sair() {
 }
 
 .navegacao__item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -228,6 +259,9 @@ async function sair() {
   text-decoration: none;
   font-weight: 600;
   font-size: 0.9375rem;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 
 .navegacao__item:hover {
@@ -237,6 +271,22 @@ async function sair() {
 .navegacao__item.router-link-active {
   background: var(--verde-100);
   color: var(--verde-900);
+}
+
+/*
+  Barra à esquerda do item ativo: quem chega na tela precisa saber onde está
+  sem ter que comparar tons de verde.
+*/
+.navegacao__item.router-link-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  border-radius: 0 3px 3px 0;
+  background: var(--verde-700);
 }
 
 .navegacao__item--secundario {
