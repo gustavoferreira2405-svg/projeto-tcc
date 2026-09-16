@@ -55,6 +55,18 @@ export const useCadastrosStore = defineStore('cadastros', () => {
     carregado.value = false
   }
 
+  /*
+    Para telas que só precisam da lista de produtos — o painel, por exemplo.
+    carregar() busca quatro listas de uma vez, e no servidor de desenvolvimento,
+    que atende uma requisição por vez, as três não usadas viram espera pura.
+  */
+  async function carregarProdutos() {
+    if (carregado.value || produtos.value.length) return
+
+    const resposta = await produtosApi.listar({ por_pagina: 100, ativo: 1 })
+    produtos.value = resposta.data
+  }
+
   async function carregar(forcar = false) {
     if (carregado.value && !forcar) return
     if (promessaEmAndamento) return promessaEmAndamento
@@ -99,6 +111,7 @@ export const useCadastrosStore = defineStore('cadastros', () => {
     materiaPrimaPorId,
     fornecedorPorId,
     carregar,
+    carregarProdutos,
     invalidar,
   }
 })

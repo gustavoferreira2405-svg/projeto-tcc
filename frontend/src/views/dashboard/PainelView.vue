@@ -232,7 +232,8 @@ async function carregarAlertas() {
 }
 
 onMounted(async () => {
-  cadastros.carregar()
+  /* O painel só usa a lista de produtos, no filtro. */
+  cadastros.carregarProdutos()
   /*
     Alertas só depois dos indicadores: o servidor de desenvolvimento atende uma
     requisição por vez, e os números são o que a tela precisa mostrar primeiro.
