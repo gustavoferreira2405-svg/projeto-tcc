@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
+import { estoqueApi } from '@/api/estoque'
 import { mensagemDeErro } from '@/api/http'
 import { painelApi } from '@/api/painel'
 import GraficoBarras from '@/components/charts/GraficoBarras.vue'
@@ -61,6 +62,20 @@ const opcoesAgrupamentoComparativo = [
 
 const unidade = computed(() => indicadores.value?.unidade_medida ?? '')
 const misturaUnidades = computed(() => (indicadores.value?.unidades_distintas ?? 0) > 1)
+
+/*
+  Alertas de estoque e validade. Não dependem do recorte de datas do painel —
+  estoque baixo hoje é estoque baixo independente do período consultado —
+  por isso carregam uma vez e ficam fora do carregar().
+*/
+const alertas = ref(null)
+
+/* Largura da barra de rendimento: 0 a 100, sem estourar se o dado vier torto */
+const rendimentoBarra = computed(() => {
+  const valor = Number(indicadores.value?.rendimento_pct ?? 0)
+  if (!Number.isFinite(valor)) return 0
+  return Math.min(Math.max(valor, 0), 100)
+})
 
 const metricaSerieAtual = computed(() => metricas[metricaSerie.value])
 const metricaComparativoAtual = computed(() => metricas[metricaComparativo.value])
@@ -172,9 +187,23 @@ function limparFiltros() {
   Object.assign(filtros, { data_inicio: '', data_fim: '', produto_id: '' })
 }
 
-onMounted(() => {
+async function carregarAlertas() {
+  try {
+    alertas.value = await estoqueApi.alertas()
+  } catch {
+    /* O painel continua útil sem os alertas: falha aqui não derruba a tela. */
+    alertas.value = null
+  }
+}
+
+onMounted(async () => {
   cadastros.carregar()
-  carregar()
+  /*
+    Alertas só depois dos indicadores: o servidor de desenvolvimento atende uma
+    requisição por vez, e os números são o que a tela precisa mostrar primeiro.
+  */
+  await carregar()
+  carregarAlertas()
 })
 </script>
 <template>
@@ -223,62 +252,144 @@ onMounted(() => {
         ({{ indicadores.unidades_distintas }} unidades). O volume somado e o rendimento perdem
         significado físico assim. Filtre por um produto para uma leitura confiável.
       </p>
-      <div class="indicadores">
-        <article class="cartao-indicador">
-          <span class="cartao-indicador__ordem">1</span>
-          <span class="cartao-indicador__rotulo">Volume produzido</span>
-          <strong class="cartao-indicador__valor numero">
-            {{ formatarQuantidade(indicadores.volume_produzido, unidade) }}
-          </strong>
-          <span class="cartao-indicador__nota">
-            em {{ indicadores.quantidade_lotes }} lote(s)
+      <!--
+        Os seis indicadores continuam todos na tela, mas por peso de decisão:
+        custo unitário e rendimento são o que o gestor decide, e por isso ficam
+        grandes. Desperdício vive dentro da barra de rendimento, já que é o
+        complemento dele e não uma medida independente.
+      -->
+      <div class="destaques">
+        <article class="heroi">
+          <span class="heroi__ordem">6</span>
+          <span class="heroi__rotulo">
+            Custo de MP{{ unidade ? ` por ${unidade}` : ' por unidade' }}
           </span>
-        </article>
-        <article class="cartao-indicador">
-          <span class="cartao-indicador__ordem">2</span>
-          <span class="cartao-indicador__rotulo">Consumo de matéria-prima</span>
-          <strong class="cartao-indicador__valor numero">
-            {{ formatarQuantidade(indicadores.consumo_materia_prima) }}
+          <strong class="heroi__valor numero">
+            {{ formatarMoeda(indicadores.custo_unitario_medio) }}
           </strong>
-          <span class="cartao-indicador__nota">soma de todas as matérias-primas</span>
+          <span class="heroi__nota">ponderado pela produção de cada lote</span>
         </article>
-        <article class="cartao-indicador cartao-indicador--destaque">
-          <span class="cartao-indicador__ordem">3</span>
-          <span class="cartao-indicador__rotulo">Rendimento</span>
-          <strong class="cartao-indicador__valor numero">
+
+        <article class="heroi">
+          <span class="heroi__ordem">3</span>
+          <span class="heroi__rotulo">Rendimento</span>
+          <strong class="heroi__valor numero">
             {{ formatarPercentual(indicadores.rendimento_pct) }}
           </strong>
-          <span class="cartao-indicador__nota">
+
+          <div
+            v-if="indicadores.rendimento_pct !== null"
+            class="barra"
+            role="img"
+            :aria-label="`Rendimento de ${formatarPercentual(indicadores.rendimento_pct)}, desperdício de ${formatarPercentual(indicadores.desperdicio_pct)}`"
+          >
+            <div class="barra__aproveitado" :style="{ width: `${rendimentoBarra}%` }"></div>
+          </div>
+
+          <div v-if="indicadores.rendimento_pct !== null" class="legenda">
+            <span class="legenda__item">
+              <span class="legenda__marca legenda__marca--verde" aria-hidden="true"></span>
+              Virou produto {{ formatarPercentual(indicadores.rendimento_pct) }}
+            </span>
+            <span class="legenda__item">
+              <span class="legenda__marca legenda__marca--perda" aria-hidden="true"></span>
+              Perda de processo {{ formatarPercentual(indicadores.desperdicio_pct) }}
+              <span class="legenda__ordem">4</span>
+            </span>
+          </div>
+
+          <span class="heroi__nota">
             sobre {{ formatarQuantidade(indicadores.materia_prima_principal) }} de matéria-prima
             principal
           </span>
         </article>
-        <article class="cartao-indicador">
-          <span class="cartao-indicador__ordem">4</span>
-          <span class="cartao-indicador__rotulo">Desperdício</span>
-          <strong class="cartao-indicador__valor numero">
-            {{ formatarPercentual(indicadores.desperdicio_pct) }}
+      </div>
+
+      <div class="secundarios">
+        <article class="mini">
+          <span class="mini__ordem">1</span>
+          <span class="mini__rotulo">Volume produzido</span>
+          <strong class="mini__valor numero">
+            {{ formatarQuantidade(indicadores.volume_produzido, unidade) }}
           </strong>
-          <span class="cartao-indicador__nota">complementar do rendimento</span>
+          <span class="mini__nota">em {{ indicadores.quantidade_lotes }} lote(s)</span>
         </article>
-        <article class="cartao-indicador">
-          <span class="cartao-indicador__ordem">5</span>
-          <span class="cartao-indicador__rotulo">Custo de matéria-prima</span>
-          <strong class="cartao-indicador__valor numero">
+        <article class="mini">
+          <span class="mini__ordem">2</span>
+          <span class="mini__rotulo">Consumo de matéria-prima</span>
+          <strong class="mini__valor numero">
+            {{ formatarQuantidade(indicadores.consumo_materia_prima) }}
+          </strong>
+          <span class="mini__nota">soma de todas as matérias-primas</span>
+        </article>
+        <article class="mini">
+          <span class="mini__ordem">5</span>
+          <span class="mini__rotulo">Custo de matéria-prima</span>
+          <strong class="mini__valor numero">
             {{ formatarMoeda(indicadores.custo_materia_prima) }}
           </strong>
-          <span class="cartao-indicador__nota">quantidade consumida × preço pago</span>
+          <span class="mini__nota">quantidade consumida × preço pago</span>
         </article>
-        <article class="cartao-indicador cartao-indicador--destaque">
-          <span class="cartao-indicador__ordem">6</span>
-          <span class="cartao-indicador__rotulo">
-            Custo de MP{{ unidade ? ` por ${unidade}` : ' por unidade' }}
-          </span>
-          <strong class="cartao-indicador__valor numero">
-            {{ formatarMoeda(indicadores.custo_unitario_medio) }}
-          </strong>
-          <span class="cartao-indicador__nota">ponderado pela produção de cada lote</span>
-        </article>
+      </div>
+
+      <!-- O que exige ação hoje: não depende do recorte de datas do painel -->
+      <div v-if="alertas" class="cartao">
+        <div class="cartao__corpo pilha pilha--sm">
+          <div class="atencao-topo">
+            <h2>Precisa de atenção</h2>
+            <span v-if="alertas.total" class="selo">{{ alertas.total }}</span>
+            <span v-else class="selo selo--ok">tudo certo</span>
+          </div>
+
+          <p v-if="!alertas.total" class="texto-secundario">
+            Nenhuma matéria-prima abaixo do mínimo e nenhum lote vencendo nos próximos
+            {{ alertas.dias_para_alerta_de_validade }} dias.
+          </p>
+
+          <div v-else class="atencao-grupos">
+            <div v-if="alertas.abaixo_do_minimo.length" class="atencao-grupo">
+              <p class="atencao-grupo__rotulo">Abaixo do estoque mínimo</p>
+              <ul class="atencao-lista">
+                <li
+                  v-for="item in alertas.abaixo_do_minimo"
+                  :key="item.materia_prima_id"
+                  class="atencao-linha"
+                >
+                  <span class="atencao-linha__nome">{{ item.nome }}</span>
+                  <span class="numero numero--negativo">
+                    {{ formatarQuantidade(item.saldo, item.unidade_medida) }}
+                  </span>
+                  <span class="atencao-linha__ref">
+                    mínimo {{ formatarQuantidade(item.estoque_minimo, item.unidade_medida) }}
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div v-if="alertas.vencendo.length" class="atencao-grupo">
+              <p class="atencao-grupo__rotulo">
+                Vencendo em até {{ alertas.dias_para_alerta_de_validade }} dias
+              </p>
+              <ul class="atencao-lista">
+                <li
+                  v-for="lote in alertas.vencendo"
+                  :key="lote.recebimento_id"
+                  class="atencao-linha"
+                >
+                  <span class="atencao-linha__nome">
+                    {{ lote.materia_prima.nome }} · lote {{ lote.numero_lote }}
+                  </span>
+                  <span class="numero">
+                    {{ formatarQuantidade(lote.saldo, lote.materia_prima.unidade_medida) }}
+                  </span>
+                  <span class="atencao-linha__ref">
+                    vence em {{ lote.dias_para_vencer }} dia(s)
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
@@ -389,45 +500,36 @@ onMounted(() => {
   min-height: var(--alvo);
 }
 
-.indicadores {
+/* --------------------------------------------- Indicadores em destaque */
+.destaques {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
-.cartao-indicador {
+.heroi {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 1.1rem 1.25rem;
+  gap: 0.4rem;
+  padding: 1.5rem 1.6rem;
   background: var(--branco);
   border: 1px solid var(--cinza-300);
   border-radius: var(--raio);
   box-shadow: var(--sombra);
 }
 
-.cartao-indicador--destaque {
-  border-color: var(--verde-500);
-  border-width: 2px;
-  background: var(--verde-100);
-}
-
-.cartao-indicador__ordem {
+.heroi__ordem {
   position: absolute;
-  top: 0.75rem;
-  right: 0.9rem;
+  top: 1rem;
+  right: 1.1rem;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--cinza-300);
 }
 
-.cartao-indicador--destaque .cartao-indicador__ordem {
-  color: #a9d6bb;
-}
-
-.cartao-indicador__rotulo {
-  font-size: 0.75rem;
+.heroi__rotulo {
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -435,14 +537,191 @@ onMounted(() => {
   padding-right: 1.2rem;
 }
 
-.cartao-indicador__valor {
-  font-size: 1.6rem;
+.heroi__valor {
+  font-size: 2.6rem;
   font-weight: 700;
   color: var(--verde-900);
-  line-height: 1.15;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
-.cartao-indicador__nota {
+.heroi__nota {
+  font-size: 0.8125rem;
+  color: var(--cinza-500);
+}
+
+/* Barra de rendimento: o desperdício é o que sobra dela, não outro cartão */
+.barra {
+  display: flex;
+  height: 14px;
+  margin-top: 0.35rem;
+  border-radius: 7px;
+  background: var(--laranja-100);
+  overflow: hidden;
+}
+
+.barra__aproveitado {
+  background: var(--verde-500);
+  border-radius: 7px 0 0 7px;
+  transition: width 0.3s ease;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin-top: 0.15rem;
+  font-size: 0.8125rem;
+  color: var(--cinza-700);
+}
+
+.legenda__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legenda__marca {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legenda__marca--verde {
+  background: var(--verde-500);
+}
+
+.legenda__marca--perda {
+  background: var(--laranja-600);
+}
+
+.legenda__ordem {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--cinza-300);
+}
+
+/* ------------------------------------------- Indicadores de contexto */
+.secundarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1px;
+  background: var(--cinza-300);
+  border: 1px solid var(--cinza-300);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+
+.mini {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.95rem 1.15rem;
+  background: var(--branco);
+}
+
+.mini__ordem {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.9rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--cinza-300);
+}
+
+.mini__rotulo {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cinza-500);
+  padding-right: 1.2rem;
+}
+
+.mini__valor {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--cinza-900);
+  line-height: 1.2;
+}
+
+.mini__nota {
+  font-size: 0.75rem;
+  color: var(--cinza-500);
+}
+
+/* ------------------------------------------------- Precisa de atenção */
+.atencao-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.selo {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 0.5rem;
+  border-radius: 12px;
+  background: var(--laranja-600);
+  color: var(--branco);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.selo--ok {
+  background: var(--verde-100);
+  color: var(--verde-900);
+  font-weight: 600;
+}
+
+.atencao-grupos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.atencao-grupo__rotulo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cinza-500);
+  margin-bottom: 0.4rem;
+}
+
+.atencao-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.atencao-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--cinza-100);
+  font-size: 0.875rem;
+}
+
+.atencao-linha:last-child {
+  border-bottom: none;
+}
+
+.atencao-linha__nome {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.atencao-linha__ref {
+  grid-column: 1 / -1;
   font-size: 0.75rem;
   color: var(--cinza-500);
 }
@@ -478,6 +757,14 @@ onMounted(() => {
 }
 
 @media (max-width: 860px) {
+  .destaques {
+    grid-template-columns: 1fr;
+  }
+
+  .heroi__valor {
+    font-size: 2.1rem;
+  }
+
   .filtros {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
