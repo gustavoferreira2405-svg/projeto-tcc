@@ -97,6 +97,14 @@ const fichasDeAlerta = computed(() => {
   return [...abaixoDoMinimo, ...vencendo]
 })
 
+/*
+  A faixa assume a cor do alerta mais grave que ela contém: falta de material
+  para a produção pesa mais que um lote que ainda vai vencer.
+*/
+const severidadeDosAlertas = computed(() =>
+  alertas.value?.abaixo_do_minimo?.length ? 'critico' : 'aviso',
+)
+
 /* Largura da barra de rendimento: 0 a 100, sem estourar se o dado vier torto */
 const rendimentoBarra = computed(() => {
   const valor = Number(indicadores.value?.rendimento_pct ?? 0)
@@ -360,7 +368,11 @@ onMounted(async () => {
       </div>
 
       <!-- O que exige ação hoje: não depende do recorte de datas do painel -->
-      <div v-if="alertas" class="faixa-alerta">
+      <div
+        v-if="alertas"
+        class="faixa-alerta"
+        :class="alertas.total ? `faixa-alerta--${severidadeDosAlertas}` : ''"
+      >
         <div class="faixa-alerta__topo">
           <span class="faixa-alerta__titulo">Precisa de atenção</span>
           <span v-if="alertas.total" class="selo">{{ alertas.total }}</span>
@@ -665,8 +677,16 @@ onMounted(async () => {
   gap: 0.6rem;
   padding: 0.9rem 1.1rem;
   background: var(--branco);
-  border-left: 3px solid var(--laranja-600);
+  border-left: 3px solid var(--cinza-300);
   border-radius: var(--raio-sm);
+}
+
+.faixa-alerta--critico {
+  border-left-color: var(--vermelho-600);
+}
+
+.faixa-alerta--aviso {
+  border-left-color: var(--azul-600);
 }
 
 .faixa-alerta__topo {
@@ -702,10 +722,18 @@ onMounted(async () => {
   height: 21px;
   padding: 0 0.4rem;
   border-radius: 11px;
-  background: var(--laranja-600);
+  background: var(--cinza-500);
   color: var(--branco);
   font-size: 0.75rem;
   font-weight: 700;
+}
+
+.faixa-alerta--critico .selo {
+  background: var(--vermelho-600);
+}
+
+.faixa-alerta--aviso .selo {
+  background: var(--azul-600);
 }
 
 /* Fichas: nome e o número que importa. O resto está no title e no Estoque. */
@@ -730,19 +758,35 @@ onMounted(async () => {
   cursor: default;
 }
 
+/*
+  Os dois tipos se distinguem por matiz E por forma: vermelho redondo para
+  falta de material, azul quadrado para validade. Cor sozinha não serve —
+  quem tem daltonismo vermelho-verde não separaria dois tons quentes.
+*/
 .ficha__marca {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+  width: 8px;
+  height: 8px;
   flex-shrink: 0;
+}
+
+.ficha--critico {
+  background: var(--vermelho-100);
+  border-color: #f3b4ae;
 }
 
 .ficha--critico .ficha__marca {
   background: var(--vermelho-600);
+  border-radius: 50%;
+}
+
+.ficha--aviso {
+  background: var(--azul-100);
+  border-color: #b2ccff;
 }
 
 .ficha--aviso .ficha__marca {
-  background: var(--laranja-600);
+  background: var(--azul-600);
+  border-radius: 2px;
 }
 
 .ficha__nome {
@@ -764,10 +808,12 @@ onMounted(async () => {
 
 .legenda__marca--critico {
   background: var(--vermelho-600);
+  border-radius: 50%;
 }
 
 .legenda__marca--aviso {
-  background: var(--laranja-600);
+  background: var(--azul-600);
+  border-radius: 2px;
 }
 
 .secao__topo {
