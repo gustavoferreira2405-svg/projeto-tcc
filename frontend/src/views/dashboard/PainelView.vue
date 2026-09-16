@@ -70,6 +70,33 @@ const misturaUnidades = computed(() => (indicadores.value?.unidades_distintas ??
 */
 const alertas = ref(null)
 
+/*
+  Os dois tipos de alerta viram uma lista só de fichas curtas: nome e o número
+  que importa. O detalhe (numero do lote, valor do minimo) fica no title e na
+  tela de Estoque — no painel ele so competia com os indicadores.
+*/
+const fichasDeAlerta = computed(() => {
+  if (!alertas.value) return []
+
+  const abaixoDoMinimo = alertas.value.abaixo_do_minimo.map((item) => ({
+    chave: `minimo-${item.materia_prima_id}`,
+    tipo: 'critico',
+    nome: item.nome,
+    valor: formatarQuantidade(item.saldo, item.unidade_medida),
+    detalhe: `Estoque mínimo: ${formatarQuantidade(item.estoque_minimo, item.unidade_medida)}`,
+  }))
+
+  const vencendo = alertas.value.vencendo.map((lote) => ({
+    chave: `validade-${lote.recebimento_id}`,
+    tipo: 'aviso',
+    nome: lote.materia_prima.nome,
+    valor: `${lote.dias_para_vencer} d`,
+    detalhe: `Lote ${lote.numero_lote} · vence em ${lote.dias_para_vencer} dia(s)`,
+  }))
+
+  return [...abaixoDoMinimo, ...vencendo]
+})
+
 /* Largura da barra de rendimento: 0 a 100, sem estourar se o dado vier torto */
 const rendimentoBarra = computed(() => {
   const valor = Number(indicadores.value?.rendimento_pct ?? 0)
@@ -333,63 +360,40 @@ onMounted(async () => {
       </div>
 
       <!-- O que exige ação hoje: não depende do recorte de datas do painel -->
-      <div v-if="alertas" class="cartao">
-        <div class="cartao__corpo pilha pilha--sm">
-          <div class="atencao-topo">
-            <h2>Precisa de atenção</h2>
-            <span v-if="alertas.total" class="selo">{{ alertas.total }}</span>
-            <span v-else class="selo selo--ok">tudo certo</span>
-          </div>
-
-          <p v-if="!alertas.total" class="texto-secundario">
-            Nenhuma matéria-prima abaixo do mínimo e nenhum lote vencendo nos próximos
-            {{ alertas.dias_para_alerta_de_validade }} dias.
-          </p>
-
-          <div v-else class="atencao-grupos">
-            <div v-if="alertas.abaixo_do_minimo.length" class="atencao-grupo">
-              <p class="atencao-grupo__rotulo">Abaixo do estoque mínimo</p>
-              <ul class="atencao-lista">
-                <li
-                  v-for="item in alertas.abaixo_do_minimo"
-                  :key="item.materia_prima_id"
-                  class="atencao-linha"
-                >
-                  <span class="atencao-linha__nome">{{ item.nome }}</span>
-                  <span class="numero numero--negativo">
-                    {{ formatarQuantidade(item.saldo, item.unidade_medida) }}
-                  </span>
-                  <span class="atencao-linha__ref">
-                    mínimo {{ formatarQuantidade(item.estoque_minimo, item.unidade_medida) }}
-                  </span>
-                </li>
-              </ul>
-            </div>
-
-            <div v-if="alertas.vencendo.length" class="atencao-grupo">
-              <p class="atencao-grupo__rotulo">
-                Vencendo em até {{ alertas.dias_para_alerta_de_validade }} dias
-              </p>
-              <ul class="atencao-lista">
-                <li
-                  v-for="lote in alertas.vencendo"
-                  :key="lote.recebimento_id"
-                  class="atencao-linha"
-                >
-                  <span class="atencao-linha__nome">
-                    {{ lote.materia_prima.nome }} · lote {{ lote.numero_lote }}
-                  </span>
-                  <span class="numero">
-                    {{ formatarQuantidade(lote.saldo, lote.materia_prima.unidade_medida) }}
-                  </span>
-                  <span class="atencao-linha__ref">
-                    vence em {{ lote.dias_para_vencer }} dia(s)
-                  </span>
-                </li>
-              </ul>
-            </div>
-          </div>
+      <div v-if="alertas" class="faixa-alerta">
+        <div class="faixa-alerta__topo">
+          <span class="faixa-alerta__titulo">Precisa de atenção</span>
+          <span v-if="alertas.total" class="selo">{{ alertas.total }}</span>
+          <span v-else class="faixa-alerta__ok">tudo em dia</span>
+          <RouterLink v-if="alertas.total" class="faixa-alerta__link" :to="{ name: 'estoque' }">
+            Ver no estoque
+          </RouterLink>
         </div>
+
+        <ul v-if="alertas.total" class="fichas">
+          <li
+            v-for="ficha in fichasDeAlerta"
+            :key="ficha.chave"
+            class="ficha"
+            :class="`ficha--${ficha.tipo}`"
+            :title="ficha.detalhe"
+          >
+            <span class="ficha__marca" aria-hidden="true"></span>
+            <span class="ficha__nome">{{ ficha.nome }}</span>
+            <span class="ficha__valor numero">{{ ficha.valor }}</span>
+          </li>
+        </ul>
+
+        <p v-if="alertas.total" class="faixa-alerta__legenda">
+          <span class="legenda__item">
+            <span class="legenda__marca legenda__marca--critico" aria-hidden="true"></span>
+            abaixo do mínimo
+          </span>
+          <span class="legenda__item">
+            <span class="legenda__marca legenda__marca--aviso" aria-hidden="true"></span>
+            vencendo em até {{ alertas.dias_para_alerta_de_validade }} dias
+          </span>
+        </p>
       </div>
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
@@ -652,78 +656,118 @@ onMounted(async () => {
   color: var(--cinza-500);
 }
 
-/* ------------------------------------------------- Precisa de atenção */
-.atencao-topo {
+/* -------------------------------------------------- Faixa de atenção
+   Deliberadamente mais leve que um cartão: sem sombra e sem borda completa.
+   Ela avisa, não compete com os indicadores. */
+.faixa-alerta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--branco);
+  border-left: 3px solid var(--laranja-600);
+  border-radius: var(--raio-sm);
+}
+
+.faixa-alerta__topo {
   display: flex;
   align-items: center;
   gap: 0.6rem;
 }
 
-.selo {
-  display: inline-grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 0.5rem;
-  border-radius: 12px;
-  background: var(--laranja-600);
-  color: var(--branco);
+.faixa-alerta__titulo {
   font-size: 0.8125rem;
-  font-weight: 700;
-}
-
-.selo--ok {
-  background: var(--verde-100);
-  color: var(--verde-900);
-  font-weight: 600;
-}
-
-.atencao-grupos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.25rem;
-}
-
-.atencao-grupo__rotulo {
-  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--cinza-500);
-  margin-bottom: 0.4rem;
+  color: var(--cinza-700);
 }
 
-.atencao-lista {
+.faixa-alerta__ok {
+  font-size: 0.875rem;
+  color: var(--cinza-500);
+}
+
+.faixa-alerta__link {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--verde-700);
+}
+
+.selo {
+  display: inline-grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 0.4rem;
+  border-radius: 11px;
+  background: var(--laranja-600);
+  color: var(--branco);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Fichas: nome e o número que importa. O resto está no title e no Estoque. */
+.fichas {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 
-.atencao-linha {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 0.75rem;
-  padding: 0.45rem 0;
-  border-bottom: 1px solid var(--cinza-100);
-  font-size: 0.875rem;
+.ficha {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--cinza-300);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  background: var(--cinza-50);
+  cursor: default;
 }
 
-.atencao-linha:last-child {
-  border-bottom: none;
+.ficha__marca {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
-.atencao-linha__nome {
-  font-weight: 600;
+.ficha--critico .ficha__marca {
+  background: var(--vermelho-600);
+}
+
+.ficha--aviso .ficha__marca {
+  background: var(--laranja-600);
+}
+
+.ficha__nome {
   overflow-wrap: anywhere;
 }
 
-.atencao-linha__ref {
-  grid-column: 1 / -1;
+.ficha__valor {
+  font-weight: 700;
+  color: var(--cinza-900);
+}
+
+.faixa-alerta__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
   font-size: 0.75rem;
   color: var(--cinza-500);
+}
+
+.legenda__marca--critico {
+  background: var(--vermelho-600);
+}
+
+.legenda__marca--aviso {
+  background: var(--laranja-600);
 }
 
 .secao__topo {
