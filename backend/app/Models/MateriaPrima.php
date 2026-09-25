@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\PertenceAEmpresa;
 use Database\Factories\MateriaPrimaFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class MateriaPrima extends Model
 {
     /** @use HasFactory<MateriaPrimaFactory> */
-    use HasFactory;
+    use HasFactory, PertenceAEmpresa;
 
     protected $table = 'materias_primas';
 

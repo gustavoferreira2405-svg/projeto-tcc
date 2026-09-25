@@ -22,6 +22,7 @@ class UsuarioController extends Controller
         $this->authorize('viewAny', User::class);
 
         $usuarios = User::query()
+            ->where('empresa_id', $request->user()->empresa_id)
             ->when($request->filled('busca'), fn ($q) => $q->where(
                 fn ($grupo) => $grupo
                     ->where('name', 'ilike', '%'.$this->termoDeBusca($request).'%')
@@ -39,7 +40,10 @@ class UsuarioController extends Controller
 
     public function store(UsuarioRequest $request): JsonResponse
     {
-        $usuario = User::create($request->validated());
+        $usuario = new User($request->validated());
+        $usuario->empresa_id = $request->user()->empresa_id;
+        $usuario->save();
+
         $this->auditoria->registrarCriacao($usuario);
 
         return UserResource::make($usuario->loadCount('lotes'))
@@ -93,7 +97,8 @@ class UsuarioController extends Controller
 
     private function ultimoAdministradorAtivo(User $usuario): bool
     {
-        return User::where('role', PerfilUsuario::Admin)
+        return User::where('empresa_id', $usuario->empresa_id)
+            ->where('role', PerfilUsuario::Admin)
             ->where('ativo', true)
             ->whereKeyNot($usuario->getKey())
             ->doesntExist();

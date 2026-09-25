@@ -48,7 +48,7 @@ async function sair() {
       </button>
       <div class="topo__marca">
         <strong>Gestão da Produção</strong>
-        <span class="topo__subtitulo">Agroindústria</span>
+        <span class="topo__subtitulo">{{ auth.empresa?.nome_exibicao ?? 'Agroindústria' }}</span>
       </div>
       <div class="topo__usuario">
         <div class="topo__identificacao">

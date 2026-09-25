@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Support\EmpresaAtual;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
@@ -55,8 +56,11 @@ class AuditoriaService
         ?array $novos = null,
         ?User $usuario = null,
     ): void {
+        $autor = $usuario ?? $this->request->user();
+
         AuditLog::create([
-            'user_id' => $usuario?->id ?? $this->request->user()?->id,
+            'empresa_id' => $autor?->empresa_id ?? EmpresaAtual::id(),
+            'user_id' => $autor?->id,
             'acao' => $acao,
             'entidade' => $entidade,
             'entidade_id' => $entidadeId,

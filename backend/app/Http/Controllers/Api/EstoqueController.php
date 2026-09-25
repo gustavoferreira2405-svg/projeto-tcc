@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Recebimento;
 use App\Services\EstoqueService;
 use App\Support\Decimal;
+use App\Support\EmpresaAtual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -39,7 +40,7 @@ class EstoqueController extends Controller
         $this->authorize('viewAny', Recebimento::class);
 
         $parametros = $request->validate([
-            'materia_prima_id' => ['nullable', 'integer', 'exists:materias_primas,id'],
+            'materia_prima_id' => ['nullable', 'integer', EmpresaAtual::existe('materias_primas')],
             'com_saldo' => ['nullable', 'boolean'],
         ]);
 

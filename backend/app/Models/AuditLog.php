@@ -2,16 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\PertenceAEmpresa;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AuditLog extends Model
 {
+    use PertenceAEmpresa;
+
     protected $table = 'audit_logs';
 
     public $timestamps = false;
 
     protected $fillable = [
+        'empresa_id',
         'user_id',
         'acao',
         'entidade',

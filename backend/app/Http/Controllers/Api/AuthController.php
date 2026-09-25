@@ -38,7 +38,7 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $token,
-            'usuario' => new UserResource($usuario),
+            'usuario' => new UserResource($usuario->load('empresa')),
         ]);
     }
 
@@ -54,6 +54,6 @@ class AuthController extends Controller
 
     public function me(Request $request): UserResource
     {
-        return new UserResource($request->user());
+        return new UserResource($request->user()->load('empresa'));
     }
 }

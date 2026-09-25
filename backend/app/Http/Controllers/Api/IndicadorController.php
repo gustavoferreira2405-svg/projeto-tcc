@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Lote;
 use App\Services\IndicadorService;
 use App\Support\Decimal;
+use App\Support\EmpresaAtual;
 use App\Support\FiltroDeLotes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -87,8 +88,8 @@ class IndicadorController extends Controller
         return $request->validate([
             'data_inicio' => ['nullable', 'date'],
             'data_fim' => ['nullable', 'date', 'after_or_equal:data_inicio'],
-            'produto_id' => ['nullable', 'integer', 'exists:produtos,id'],
-            'lote_id' => ['nullable', 'integer', 'exists:lotes,id'],
+            'produto_id' => ['nullable', 'integer', EmpresaAtual::existe('produtos')],
+            'lote_id' => ['nullable', 'integer', EmpresaAtual::existe('lotes')],
             ...$regrasExtras,
         ]);
     }

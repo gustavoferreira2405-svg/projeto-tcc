@@ -13,6 +13,7 @@ class MateriaPrimaFactory extends Factory
     public function definition(): array
     {
         return [
+            'empresa_id' => fn () => EmpresaFactory::idPadrao(),
             'nome' => ucfirst(fake()->unique()->word()).' in natura',
             'unidade_medida' => UnidadeMedida::Quilograma->value,
             'custo_unitario_referencia' => fake()->randomFloat(4, 0.5, 30),

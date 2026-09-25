@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PerfilUsuario;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -38,10 +39,21 @@ class User extends Authenticatable
         ];
     }
 
+    /** @return BelongsTo<Empresa, $this> */
+    public function empresa(): BelongsTo
+    {
+        return $this->belongsTo(Empresa::class);
+    }
+
     /** @return HasMany<Lote, $this> */
     public function lotes(): HasMany
     {
         return $this->hasMany(Lote::class);
+    }
+
+    public function mesmaEmpresaQue(User $outro): bool
+    {
+        return $this->empresa_id !== null && $this->empresa_id === $outro->empresa_id;
     }
 
     public function ehAdmin(): bool

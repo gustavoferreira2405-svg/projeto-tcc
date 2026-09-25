@@ -96,7 +96,8 @@ class UsuarioRequest extends FormRequest
             return;
         }
 
-        $outrosAdmins = User::where('role', PerfilUsuario::Admin)
+        $outrosAdmins = User::where('empresa_id', $alvo->empresa_id)
+            ->where('role', PerfilUsuario::Admin)
             ->where('ativo', true)
             ->whereKeyNot($alvo->getKey())
             ->count();

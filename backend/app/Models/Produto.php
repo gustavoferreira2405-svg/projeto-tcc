@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\PertenceAEmpresa;
 use Database\Factories\ProdutoFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,7 @@ use Illuminate\Support\Str;
 class Produto extends Model
 {
     /** @use HasFactory<ProdutoFactory> */
-    use HasFactory;
+    use HasFactory, PertenceAEmpresa;
 
     protected $table = 'produtos';
 

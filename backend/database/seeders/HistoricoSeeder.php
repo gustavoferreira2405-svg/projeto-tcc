@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Empresa;
 use App\Models\Fornecedor;
 use App\Models\Lote;
 use App\Models\MateriaPrima;
@@ -9,6 +10,7 @@ use App\Models\Produto;
 use App\Models\Recebimento;
 use App\Models\User;
 use App\Services\CodigoLoteService;
+use App\Support\EmpresaAtual;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
@@ -38,13 +40,27 @@ class HistoricoSeeder extends Seeder
 
     public function run(): void
     {
+        if (EmpresaAtual::definida()) {
+            $this->complementar();
+
+            return;
+        }
+
+        EmpresaAtual::usar(
+            Empresa::query()->orderBy('id')->firstOrFail(),
+            fn () => $this->complementar(),
+        );
+    }
+
+    private function complementar(): void
+    {
         mt_srand(20260914);
 
         $hoje = CarbonImmutable::today();
         $produtos = Produto::all()->keyBy('nome');
         $materiasPrimas = MateriaPrima::all()->keyBy('nome');
 
-        $registrante = User::orderBy('id')->firstOrFail();
+        $registrante = User::where('empresa_id', EmpresaAtual::id())->orderBy('id')->firstOrFail();
 
         $fornecedoresFruta = Fornecedor::whereIn('nome', [
             'Sitio Boa Esperanca',

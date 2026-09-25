@@ -3,9 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Fornecedor;
+use App\Support\EmpresaAtual;
 use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class FornecedorRequest extends FormRequest
 {
@@ -26,14 +26,14 @@ class FornecedorRequest extends FormRequest
                 'required',
                 'string',
                 'max:'.Limites::NOME_MAXIMO,
-                Rule::unique('fornecedores', 'nome')->ignore($this->route('fornecedor')),
+                EmpresaAtual::unico('fornecedores', 'nome')->ignore($this->route('fornecedor')),
             ],
 
             'documento' => [
                 'nullable',
                 'string',
                 'max:'.Limites::DOCUMENTO_MAXIMO,
-                Rule::unique('fornecedores', 'documento')->ignore($this->route('fornecedor')),
+                EmpresaAtual::unico('fornecedores', 'documento')->ignore($this->route('fornecedor')),
             ],
             'contato' => ['nullable', 'string', 'max:'.Limites::NOME_MAXIMO],
         ];

@@ -16,14 +16,15 @@ class LoteFactory extends Factory
         $dataFabricacao = fake()->dateTimeBetween('-6 months', 'now');
 
         return [
+            'empresa_id' => fn () => EmpresaFactory::idPadrao(),
             'codigo_lote' => strtoupper(fake()->unique()->bothify('???-########-###')),
-            'produto_id' => Produto::factory(),
+            'produto_id' => fn (array $a) => Produto::factory()->state(['empresa_id' => $a['empresa_id']]),
             'quantidade_produzida' => fake()->randomFloat(4, 50, 1000),
             'unidade_medida' => 'kg',
             'data_fabricacao' => $dataFabricacao,
             'data_validade' => (clone $dataFabricacao)->modify('+12 months'),
             'observacoes' => null,
-            'user_id' => User::factory(),
+            'user_id' => fn (array $a) => User::factory()->state(['empresa_id' => $a['empresa_id']]),
         ];
     }
 }

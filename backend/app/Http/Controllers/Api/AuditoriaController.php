@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\AuditLogResource;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Support\EmpresaAtual;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -16,7 +17,7 @@ class AuditoriaController extends Controller
         $this->authorize('viewAny', User::class);
 
         $filtros = $request->validate([
-            'user_id' => ['nullable', 'integer', 'exists:users,id'],
+            'user_id' => ['nullable', 'integer', EmpresaAtual::existe('users')],
             'acao' => ['nullable', 'string', 'max:20'],
             'entidade' => ['nullable', 'string', 'max:60'],
             'data_inicio' => ['nullable', 'date'],

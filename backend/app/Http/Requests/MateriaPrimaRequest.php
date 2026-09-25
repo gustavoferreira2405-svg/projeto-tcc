@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\UnidadeMedida;
 use App\Models\MateriaPrima;
+use App\Support\EmpresaAtual;
 use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,7 +28,7 @@ class MateriaPrimaRequest extends FormRequest
                 'required',
                 'string',
                 'max:'.Limites::NOME_MAXIMO,
-                Rule::unique('materias_primas', 'nome')->ignore($this->route('materiaPrima')),
+                EmpresaAtual::unico('materias_primas', 'nome')->ignore($this->route('materiaPrima')),
             ],
             'unidade_medida' => ['required', Rule::in(UnidadeMedida::valores())],
 

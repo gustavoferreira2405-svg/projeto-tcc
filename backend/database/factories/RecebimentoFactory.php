@@ -17,15 +17,16 @@ class RecebimentoFactory extends Factory
         $recebimento = fake()->dateTimeBetween('-8 months', 'now');
 
         return [
-            'materia_prima_id' => MateriaPrima::factory(),
+            'empresa_id' => fn () => EmpresaFactory::idPadrao(),
+            'materia_prima_id' => fn (array $a) => MateriaPrima::factory()->state(['empresa_id' => $a['empresa_id']]),
             'numero_lote' => strtoupper(fake()->unique()->bothify('??-####-####')),
-            'fornecedor_id' => Fornecedor::factory(),
+            'fornecedor_id' => fn (array $a) => Fornecedor::factory()->state(['empresa_id' => $a['empresa_id']]),
             'procedencia' => fake()->company().' - '.fake()->city(),
             'quantidade_recebida' => fake()->randomFloat(4, 500, 5000),
             'custo_unitario' => fake()->randomFloat(4, 0.5, 30),
             'data_recebimento' => $recebimento,
             'data_validade' => (clone $recebimento)->modify('+6 months'),
-            'user_id' => User::factory(),
+            'user_id' => fn (array $a) => User::factory()->state(['empresa_id' => $a['empresa_id']]),
         ];
     }
 

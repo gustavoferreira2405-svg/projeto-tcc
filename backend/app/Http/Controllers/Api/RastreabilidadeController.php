@@ -8,6 +8,7 @@ use App\Models\Lote;
 use App\Models\Recebimento;
 use App\Services\RastreabilidadeService;
 use App\Support\Decimal;
+use App\Support\EmpresaAtual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -51,9 +52,9 @@ class RastreabilidadeController extends Controller
 
         $dados = $request->validate([
 
-            'recebimento_id' => ['nullable', 'integer', 'exists:recebimentos,id'],
+            'recebimento_id' => ['nullable', 'integer', EmpresaAtual::existe('recebimentos')],
 
-            'materia_prima_id' => ['nullable', 'integer', 'exists:materias_primas,id'],
+            'materia_prima_id' => ['nullable', 'integer', EmpresaAtual::existe('materias_primas')],
             'lote_mp' => ['nullable', 'string', 'max:60'],
         ]);
 
@@ -96,8 +97,8 @@ class RastreabilidadeController extends Controller
         $filtros = $request->validate([
             'lote_mp' => ['nullable', 'string', 'max:60'],
             'procedencia' => ['nullable', 'string', 'max:200'],
-            'fornecedor_id' => ['nullable', 'integer', 'exists:fornecedores,id'],
-            'materia_prima_id' => ['nullable', 'integer', 'exists:materias_primas,id'],
+            'fornecedor_id' => ['nullable', 'integer', EmpresaAtual::existe('fornecedores')],
+            'materia_prima_id' => ['nullable', 'integer', EmpresaAtual::existe('materias_primas')],
             'data_inicio' => ['nullable', 'date'],
             'data_fim' => ['nullable', 'date'],
         ]);

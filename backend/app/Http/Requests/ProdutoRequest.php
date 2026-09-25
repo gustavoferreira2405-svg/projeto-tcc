@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\UnidadeMedida;
 use App\Models\Produto;
+use App\Support\EmpresaAtual;
 use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -28,7 +29,7 @@ class ProdutoRequest extends FormRequest
                 'string',
                 'max:'.Limites::NOME_MAXIMO,
 
-                Rule::unique('produtos', 'nome')->ignore($this->route('produto')),
+                EmpresaAtual::unico('produtos', 'nome')->ignore($this->route('produto')),
             ],
             'unidade_medida' => ['required', Rule::in(UnidadeMedida::valores())],
             'descricao' => ['nullable', 'string', 'max:'.Limites::TEXTO_LONGO_MAXIMO],

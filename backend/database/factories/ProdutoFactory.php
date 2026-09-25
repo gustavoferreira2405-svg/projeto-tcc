@@ -13,6 +13,7 @@ class ProdutoFactory extends Factory
     public function definition(): array
     {
         return [
+            'empresa_id' => fn () => EmpresaFactory::idPadrao(),
             'nome' => 'Polpa de '.fake()->unique()->word(),
             'unidade_medida' => UnidadeMedida::Quilograma->value,
             'descricao' => fake()->optional()->sentence(),

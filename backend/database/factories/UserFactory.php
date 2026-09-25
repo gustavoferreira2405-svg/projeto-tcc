@@ -14,6 +14,7 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'empresa_id' => fn () => EmpresaFactory::idPadrao(),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),

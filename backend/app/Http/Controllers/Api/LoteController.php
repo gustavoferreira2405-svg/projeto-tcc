@@ -10,6 +10,7 @@ use App\Models\Produto;
 use App\Services\AuditoriaService;
 use App\Services\CodigoLoteService;
 use App\Services\LoteService;
+use App\Support\EmpresaAtual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -92,7 +93,7 @@ class LoteController extends Controller
         $this->authorize('create', Lote::class);
 
         $dados = $request->validate([
-            'produto_id' => ['required', 'integer', 'exists:produtos,id'],
+            'produto_id' => ['required', 'integer', EmpresaAtual::existe('produtos')],
             'data_fabricacao' => ['required', 'date'],
         ]);
 

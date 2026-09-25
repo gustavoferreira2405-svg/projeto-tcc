@@ -19,6 +19,7 @@ class UserResource extends JsonResource
             'perfil' => $this->role->value,
             'perfil_rotulo' => $this->role->rotulo(),
             'ativo' => $this->ativo,
+            'empresa' => EmpresaResource::make($this->whenLoaded('empresa')),
             'permissoes' => [
                 'gerencia_cadastros' => $this->gerenciaCadastros(),
                 'gerencia_usuarios' => $this->gerenciaUsuarios(),

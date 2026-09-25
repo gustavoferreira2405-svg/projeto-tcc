@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\PertenceAEmpresa;
 use Database\Factories\RecebimentoFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Recebimento extends Model
 {
     /** @use HasFactory<RecebimentoFactory> */
-    use HasFactory;
+    use HasFactory, PertenceAEmpresa;
 
     protected $table = 'recebimentos';
 
@@ -37,6 +38,11 @@ class Recebimento extends Model
             'data_recebimento' => 'date',
             'data_validade' => 'date',
         ];
+    }
+
+    public function empresaHerdada(): ?int
+    {
+        return $this->empresaDe(MateriaPrima::class, $this->materia_prima_id);
     }
 
     /** @return BelongsTo<MateriaPrima, $this> */

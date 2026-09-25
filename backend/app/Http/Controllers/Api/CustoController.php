@@ -7,6 +7,7 @@ use App\Http\Resources\LoteCustoResumoResource;
 use App\Models\Lote;
 use App\Services\CustoService;
 use App\Support\Decimal;
+use App\Support\EmpresaAtual;
 use App\Support\FiltroDeLotes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -57,7 +58,7 @@ class CustoController extends Controller
         $parametros = $request->validate([
             'data_inicio' => ['nullable', 'date'],
             'data_fim' => ['nullable', 'date', 'after_or_equal:data_inicio'],
-            'produto_id' => ['nullable', 'integer', 'exists:produtos,id'],
+            'produto_id' => ['nullable', 'integer', EmpresaAtual::existe('produtos')],
         ]);
 
         $filtro = FiltroDeLotes::de($parametros);

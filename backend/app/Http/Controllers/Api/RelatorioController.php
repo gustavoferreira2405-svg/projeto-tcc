@@ -7,6 +7,7 @@ use App\Models\Lote;
 use App\Services\CustoService;
 use App\Services\IndicadorService;
 use App\Support\Decimal;
+use App\Support\EmpresaAtual;
 use App\Support\FiltroDeLotes;
 use App\Support\PlanilhaCsv;
 use Illuminate\Http\JsonResponse;
@@ -145,7 +146,7 @@ class RelatorioController extends Controller
         return $request->validate([
             'data_inicio' => ['nullable', 'date'],
             'data_fim' => ['nullable', 'date', 'after_or_equal:data_inicio'],
-            'produto_id' => ['nullable', 'integer', 'exists:produtos,id'],
+            'produto_id' => ['nullable', 'integer', EmpresaAtual::existe('produtos')],
             'formato' => ['nullable', Rule::in(['json', 'csv'])],
         ]);
     }

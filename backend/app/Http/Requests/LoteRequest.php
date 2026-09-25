@@ -5,10 +5,10 @@ namespace App\Http\Requests;
 use App\Models\Lote;
 use App\Models\Produto;
 use App\Models\Recebimento;
+use App\Support\EmpresaAtual;
 use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class LoteRequest extends FormRequest
@@ -33,7 +33,7 @@ class LoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'produto_id' => ['required', 'integer', Rule::exists('produtos', 'id')],
+            'produto_id' => ['required', 'integer', EmpresaAtual::existe('produtos')],
             'quantidade_produzida' => [
                 'required',
                 'numeric',
@@ -57,7 +57,7 @@ class LoteRequest extends FormRequest
 
             'materias_primas' => ['required', 'array', 'min:1', 'max:50'],
 
-            'materias_primas.*.recebimento_id' => ['required', 'integer', Rule::exists('recebimentos', 'id')],
+            'materias_primas.*.recebimento_id' => ['required', 'integer', EmpresaAtual::existe('recebimentos')],
             'materias_primas.*.principal' => ['boolean'],
             'materias_primas.*.quantidade_utilizada' => [
                 'required',

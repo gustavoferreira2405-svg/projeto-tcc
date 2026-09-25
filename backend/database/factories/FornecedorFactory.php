@@ -12,6 +12,7 @@ class FornecedorFactory extends Factory
     public function definition(): array
     {
         return [
+            'empresa_id' => fn () => EmpresaFactory::idPadrao(),
             'nome' => 'Fazenda '.fake()->unique()->lastName(),
             'documento' => fake()->unique()->numerify('##.###.###/0001-##'),
             'contato' => fake()->phoneNumber(),

@@ -10,6 +10,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   const autenticado = computed(() => Boolean(token.value && usuario.value))
   const perfil = computed(() => usuario.value?.perfil ?? null)
+  const empresa = computed(() => usuario.value?.empresa ?? null)
   const gerenciaCadastros = computed(() => usuario.value?.permissoes?.gerencia_cadastros ?? false)
   const gerenciaUsuarios = computed(() => usuario.value?.permissoes?.gerencia_usuarios ?? false)
 
@@ -58,6 +59,7 @@ export const useAuthStore = defineStore('auth', () => {
     carregando,
     autenticado,
     perfil,
+    empresa,
     gerenciaCadastros,
     gerenciaUsuarios,
     entrar,

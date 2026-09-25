@@ -3,9 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Recebimento;
+use App\Support\EmpresaAtual;
 use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class RecebimentoRequest extends FormRequest
@@ -23,17 +23,17 @@ class RecebimentoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'materia_prima_id' => ['required', 'integer', Rule::exists('materias_primas', 'id')],
+            'materia_prima_id' => ['required', 'integer', EmpresaAtual::existe('materias_primas')],
             'numero_lote' => [
                 'required',
                 'string',
                 'max:'.Limites::NUMERO_LOTE_MAXIMO,
 
-                Rule::unique('recebimentos', 'numero_lote')
+                EmpresaAtual::unico('recebimentos', 'numero_lote')
                     ->where('materia_prima_id', $this->input('materia_prima_id'))
                     ->ignore($this->route('recebimento')),
             ],
-            'fornecedor_id' => ['nullable', 'integer', Rule::exists('fornecedores', 'id')],
+            'fornecedor_id' => ['nullable', 'integer', EmpresaAtual::existe('fornecedores')],
             'procedencia' => ['required', 'string', 'max:'.Limites::PROCEDENCIA_MAXIMA],
             'quantidade_recebida' => [
                 'nullable',

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\PertenceAEmpresa;
 use Database\Factories\LoteFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Lote extends Model
 {
     /** @use HasFactory<LoteFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, PertenceAEmpresa, SoftDeletes;
 
     protected $table = 'lotes';
 
@@ -35,6 +36,11 @@ class Lote extends Model
             'data_fabricacao' => 'date',
             'data_validade' => 'date',
         ];
+    }
+
+    public function empresaHerdada(): ?int
+    {
+        return $this->empresaDe(Produto::class, $this->produto_id);
     }
 
     /** @return BelongsTo<Produto, $this> */

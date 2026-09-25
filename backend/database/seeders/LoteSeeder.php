@@ -10,6 +10,7 @@ use App\Models\Produto;
 use App\Models\Recebimento;
 use App\Models\User;
 use App\Services\CodigoLoteService;
+use App\Support\EmpresaAtual;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
@@ -39,7 +40,9 @@ class LoteSeeder extends Seeder
     {
         mt_srand(20260828);
 
-        $registrantes = User::whereIn('role', [PerfilUsuario::Operador, PerfilUsuario::Gestor])->get();
+        $registrantes = User::where('empresa_id', EmpresaAtual::id())
+            ->whereIn('role', [PerfilUsuario::Operador, PerfilUsuario::Gestor])
+            ->get();
         $produtos = Produto::all()->keyBy('nome');
         $materiasPrimas = MateriaPrima::all()->keyBy('nome');
         $fornecedoresFruta = Fornecedor::whereIn('nome', [
