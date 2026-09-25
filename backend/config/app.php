@@ -56,6 +56,8 @@ return [
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
 
+    'fuso_de_exibicao' => env('APP_FUSO_DE_EXIBICAO', 'America/Sao_Paulo'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

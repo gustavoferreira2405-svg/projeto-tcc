@@ -6,6 +6,7 @@ import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import { rastreabilidadeApi } from '@/api/rastreabilidade'
 import { clientesApi } from '@/api/cadastros'
+import BotaoPdfDoLote from '@/components/rastreabilidade/BotaoPdfDoLote.vue'
 import CadeiaMontante from '@/components/rastreabilidade/CadeiaMontante.vue'
 import ListaCliente from '@/components/rastreabilidade/ListaCliente.vue'
 import ListaJusante from '@/components/rastreabilidade/ListaJusante.vue'
@@ -392,7 +393,13 @@ onMounted(async () => {
       </div>
     </div>
     <div v-if="modo === 'montante' && percursoMontante" class="cartao">
-      <div class="cartao__corpo">
+      <div class="cartao__corpo pilha pilha--md">
+        <div class="resultado__barra">
+          <p class="texto-secundario">
+            O relatório reúne origem, produção e destino com os dados da empresa no cabeçalho.
+          </p>
+          <BotaoPdfDoLote :codigo-lote="percursoMontante.lote.codigo_lote" />
+        </div>
         <CadeiaMontante :percurso="percursoMontante" @ver-jusante="verJusante" @ver-cliente="verCliente" />
       </div>
     </div>
@@ -481,6 +488,20 @@ onMounted(async () => {
 .modos__botao--ativo {
   color: var(--verde-900);
   border-bottom-color: var(--verde-700);
+}
+
+.resultado__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--cinza-100);
+}
+
+.resultado__barra p {
+  max-width: 52ch;
 }
 
 .consulta {

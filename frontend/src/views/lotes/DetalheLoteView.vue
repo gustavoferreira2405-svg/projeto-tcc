@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import { rastreabilidadeApi } from '@/api/rastreabilidade'
+import BotaoPdfDoLote from '@/components/rastreabilidade/BotaoPdfDoLote.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import {
   formatarData,
@@ -99,6 +100,7 @@ onMounted(carregar)
           </p>
         </div>
         <div class="cabecalho__acoes">
+          <BotaoPdfDoLote :codigo-lote="lote.codigo_lote" secundario />
           <RouterLink
             v-if="auth.gerenciaCadastros"
             class="botao botao--secundario"
@@ -333,6 +335,8 @@ onMounted(carregar)
 
 .cabecalho__acoes {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 0.6rem;
 }
 

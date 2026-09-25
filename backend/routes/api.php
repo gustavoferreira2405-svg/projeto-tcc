@@ -76,6 +76,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('busca', [RastreabilidadeController::class, 'busca']);
 
         Route::get('lote/{codigoLote}', [RastreabilidadeController::class, 'montante']);
+        Route::get('lote/{codigoLote}/pdf', [RastreabilidadeController::class, 'pdfDoLote'])
+            ->middleware('throttle:20,1');
         Route::get('cliente/{cliente}', [RastreabilidadeController::class, 'cliente']);
     });
 

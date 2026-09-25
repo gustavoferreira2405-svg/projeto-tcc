@@ -7,12 +7,14 @@ use App\Http\Resources\LoteMateriaPrimaResource;
 use App\Models\Cliente;
 use App\Models\Lote;
 use App\Models\Recebimento;
+use App\Services\DocumentoRastreabilidadeService;
 use App\Services\RastreabilidadeService;
 use App\Support\Decimal;
 use App\Support\EmpresaAtual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
 
 class RastreabilidadeController extends Controller
@@ -45,6 +47,19 @@ class RastreabilidadeController extends Controller
                 'destinos' => $percurso['destinos'],
                 'resumo' => $percurso['resumo'],
             ],
+        ]);
+    }
+
+    public function pdfDoLote(Request $request, string $codigoLote, DocumentoRastreabilidadeService $documento): Response
+    {
+        $this->authorize('viewAny', Lote::class);
+
+        $lote = Lote::where('codigo_lote', $codigoLote)->firstOrFail();
+
+        return response($documento->pdfDoLote($lote, $request->user()), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$documento->nomeDoArquivo($lote).'"',
+            'Cache-Control' => 'no-store, private',
         ]);
     }
 
