@@ -40,6 +40,10 @@ defineProps({
           {{ formatarQuantidade(percurso.resumo.volume_total_produzido) }}
         </strong>
       </div>
+      <div class="alcance__metrica alcance__metrica--clientes">
+        <span class="alcance__rotulo">Clientes a avisar</span>
+        <strong class="numero">{{ percurso.resumo.clientes_atingidos ?? 0 }}</strong>
+      </div>
     </div>
     <p v-if="!percurso.lotes.length" class="estado">
       Nenhum lote de produção usou esta matéria-prima com este lote de origem.
@@ -82,6 +86,34 @@ defineProps({
           </tbody>
         </table>
       </div>
+
+      <p class="seta" aria-hidden="true">↓ chegou a</p>
+
+      <p v-if="!percurso.clientes?.length" class="estado">
+        Nenhum destes lotes saiu para clientes. O recall fica restrito ao estoque da agroindústria.
+      </p>
+
+      <ul v-else class="clientes">
+        <li v-for="linha in percurso.clientes" :key="linha.cliente.id" class="cliente">
+          <div class="cliente__topo">
+            <strong>{{ linha.cliente.nome }}</strong>
+            <span v-if="linha.cliente.localidade" class="texto-secundario">{{ linha.cliente.localidade }}</span>
+          </div>
+          <p class="cliente__contato">
+            {{ linha.cliente.contato || 'Sem contato cadastrado' }}
+            <span v-if="linha.cliente.documento" class="texto-secundario numero">· {{ linha.cliente.documento }}</span>
+          </p>
+          <p class="cliente__lotes">
+            Recebeu
+            <template v-for="(codigo, i) in linha.lotes" :key="codigo"
+              >{{ i > 0 ? ', ' : '' }}<span class="numero">{{ codigo }}</span></template
+            ><span class="texto-secundario"
+              >, em {{ linha.entregas }} {{ linha.entregas === 1 ? 'entrega' : 'entregas' }}, a última em
+              {{ formatarData(linha.ultima_entrega) }}.</span
+            >
+          </p>
+        </li>
+      </ul>
     </template>
   </div>
 </template>
@@ -141,6 +173,48 @@ defineProps({
 .alcance__metrica strong {
   font-size: 1.4rem;
   color: var(--verde-900);
+}
+
+.alcance__metrica--clientes {
+  background: var(--laranja-100);
+  border-color: #f5c99a;
+}
+
+.alcance__metrica--clientes strong {
+  color: #7a3c06;
+}
+
+.clientes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cliente {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--laranja-600);
+  border-radius: var(--raio);
+  background: var(--branco);
+}
+
+.cliente__topo {
+  display: flex;
+  flex-direction: column;
+}
+
+.cliente__contato {
+  font-weight: 600;
+}
+
+.cliente__lotes {
+  font-size: 0.9375rem;
 }
 
 .seta {

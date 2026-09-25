@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Lote;
 use App\Models\Produto;
 use App\Models\Recebimento;
+use App\Services\ProdutoAcabadoService;
 use App\Support\EmpresaAtual;
 use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
@@ -88,6 +89,8 @@ class LoteRequest extends FormRequest
 
             if ($this->loteEmEdicao() === null) {
                 $this->validarCadastrosAtivos($validator);
+            } else {
+                $this->validarProducaoJaExpedida($validator);
             }
         });
     }
@@ -186,6 +189,26 @@ class LoteRequest extends FormRequest
                         ."em saldo, e você lançou {$this->numero($solicitado)} {$unidade}.",
                 );
             }
+        }
+    }
+
+    private function validarProducaoJaExpedida(Validator $validator): void
+    {
+        $lote = $this->loteEmEdicao();
+        $novaQuantidade = $this->input('quantidade_produzida');
+
+        if ($lote === null || ! is_numeric($novaQuantidade)) {
+            return;
+        }
+
+        $expedido = app(ProdutoAcabadoService::class)->expedidoPorLote([$lote->id])[$lote->id] ?? 0.0;
+
+        if ((float) $novaQuantidade < $expedido) {
+            $validator->errors()->add(
+                'quantidade_produzida',
+                'Deste lote já saíram '.$this->numero($expedido)." {$lote->unidade_medida} para clientes. "
+                    .'A quantidade produzida não pode ficar abaixo disso.',
+            );
         }
     }
 

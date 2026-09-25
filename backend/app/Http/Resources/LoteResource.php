@@ -9,12 +9,7 @@ use App\Support\Decimal;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * @mixin Lote
- * Repare que custo e indicadores aparecem no JSON mas nao existem no banco:
- * sao derivados aqui, a cada consulta, a partir das linhas do lote. E o ponto
- * onde a regra de ouro fica visivel no contrato da API.
- */
+/** @mixin Lote */
 class LoteResource extends JsonResource
 {
     /** @return array<string, mixed> */
@@ -39,6 +34,14 @@ class LoteResource extends JsonResource
                 'nome' => $this->usuario->name,
             ]),
             'criado_em' => $this->created_at?->toIso8601String(),
+
+            $this->mergeWhen(
+                array_key_exists('quantidade_expedida', $this->resource->getAttributes()),
+                fn () => [
+                    'quantidade_expedida' => Decimal::quantidade($this->quantidadeExpedida()),
+                    'saldo_produto' => Decimal::quantidade($this->saldoDeProduto()),
+                ],
+            ),
 
             'materias_primas' => LoteMateriaPrimaResource::collection(
                 $this->whenLoaded('materiasPrimas')

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\LoteMateriaPrimaResource;
+use App\Models\Cliente;
 use App\Models\Lote;
 use App\Models\Recebimento;
 use App\Services\RastreabilidadeService;
@@ -41,9 +42,17 @@ class RastreabilidadeController extends Controller
                     'registrado_por' => $percurso['lote']->usuario?->name,
                 ],
                 'origens' => $percurso['origens'],
+                'destinos' => $percurso['destinos'],
                 'resumo' => $percurso['resumo'],
             ],
         ]);
+    }
+
+    public function cliente(Cliente $cliente): JsonResponse
+    {
+        $this->authorize('viewAny', Lote::class);
+
+        return response()->json(['data' => $this->rastreabilidade->cliente($cliente)]);
     }
 
     public function jusante(Request $request): JsonResponse
@@ -67,6 +76,7 @@ class RastreabilidadeController extends Controller
             'quantidade_total_consumida' => Decimal::quantidade($percurso['resumo']['quantidade_total_consumida']),
             'saldo_em_estoque' => Decimal::quantidade($percurso['resumo']['saldo_em_estoque']),
             'volume_total_produzido' => Decimal::quantidade($percurso['resumo']['volume_total_produzido']),
+            'clientes_atingidos' => $percurso['resumo']['clientes_atingidos'],
         ];
 
         return response()->json(['data' => $percurso]);

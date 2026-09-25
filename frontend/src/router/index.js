@@ -72,7 +72,7 @@ const routes = [
     path: '/estoque',
     name: 'estoque',
     component: () => import('@/views/estoque/EstoqueView.vue'),
-    meta: { titulo: 'Estoque de matéria-prima' },
+    meta: { titulo: 'Estoque' },
   },
 
   {
@@ -103,6 +103,32 @@ const routes = [
   },
 
   {
+    path: '/expedicoes',
+    name: 'expedicoes',
+    component: () => import('@/views/expedicoes/ListaExpedicoesView.vue'),
+    meta: { titulo: 'Expedições' },
+  },
+  {
+    path: '/expedicoes/nova',
+    name: 'expedicoes.nova',
+    component: () => import('@/views/expedicoes/FormExpedicaoView.vue'),
+    meta: { titulo: 'Registrar expedição' },
+  },
+  {
+    path: '/expedicoes/:id/editar',
+    name: 'expedicoes.editar',
+    component: () => import('@/views/expedicoes/FormExpedicaoView.vue'),
+    props: true,
+    meta: { titulo: 'Editar expedição' },
+  },
+  {
+    path: '/expedicoes/:id',
+    name: 'expedicoes.detalhe',
+    component: () => import('@/views/expedicoes/DetalheExpedicaoView.vue'),
+    props: true,
+    meta: { titulo: 'Expedição' },
+  },
+  {
     path: '/rastreabilidade',
     name: 'rastreabilidade',
     component: () => import('@/views/rastreabilidade/RastreabilidadeView.vue'),
@@ -127,6 +153,12 @@ const routes = [
     name: 'cadastros.materias-primas',
     component: () => import('@/views/cadastros/MateriasPrimasView.vue'),
     meta: { titulo: 'Matérias-primas' },
+  },
+  {
+    path: '/cadastros/clientes',
+    name: 'cadastros.clientes',
+    component: () => import('@/views/cadastros/ClientesView.vue'),
+    meta: { titulo: 'Clientes' },
   },
   {
     path: '/cadastros/fornecedores',

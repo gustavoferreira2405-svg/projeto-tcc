@@ -15,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class LoteController extends Controller
 {
@@ -44,6 +45,7 @@ class LoteController extends Controller
             )
 
             ->with(self::RELACOES)
+            ->withSum('itensExpedidos as quantidade_expedida', 'quantidade')
             ->orderByDesc('data_fabricacao')
             ->orderByDesc('id')
             ->paginate($this->porPagina($request))
@@ -57,7 +59,7 @@ class LoteController extends Controller
         $lote = $this->lotes->criar($request->validated(), $request->user());
         $this->auditoria->registrarCriacao($lote);
 
-        return LoteResource::make($lote->load(self::RELACOES))
+        return LoteResource::make($this->carregar($lote))
             ->response()
             ->setStatusCode(201);
     }
@@ -66,7 +68,7 @@ class LoteController extends Controller
     {
         $this->authorize('view', $lote);
 
-        return LoteResource::make($lote->load(self::RELACOES));
+        return LoteResource::make($this->carregar($lote));
     }
 
     public function update(LoteRequest $request, Lote $lote): LoteResource
@@ -75,17 +77,31 @@ class LoteController extends Controller
         $atualizado = $this->lotes->atualizar($lote, $request->validated());
         $this->auditoria->registrarAtualizacao($atualizado, $anteriores);
 
-        return LoteResource::make($atualizado->load(self::RELACOES));
+        return LoteResource::make($this->carregar($atualizado));
     }
 
     public function destroy(Lote $lote): JsonResponse
     {
         $this->authorize('delete', $lote);
 
+        $clientes = $lote->itensExpedidos()->with('expedicao')->get()->pluck('expedicao.cliente_id')->unique()->count();
+
+        if ($clientes > 0) {
+            throw ValidationException::withMessages([
+                'lote' => "Este lote já foi expedido para {$clientes} cliente(s) e não pode ser excluído, "
+                    .'pois é a origem registrada dessas entregas.',
+            ]);
+        }
+
         $this->auditoria->registrarExclusao($lote);
         $lote->delete();
 
         return response()->json(null, 204);
+    }
+
+    private function carregar(Lote $lote): Lote
+    {
+        return $lote->load(self::RELACOES)->loadSum('itensExpedidos as quantidade_expedida', 'quantidade');
     }
 
     public function proximoCodigo(Request $request): JsonResponse

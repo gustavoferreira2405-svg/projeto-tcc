@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
+import { rastreabilidadeApi } from '@/api/rastreabilidade'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import {
   formatarData,
@@ -18,6 +19,8 @@ const router = useRouter()
 const auth = useAuthStore()
 
 const lote = ref(null)
+const destinos = ref(null)
+const saldoProduto = computed(() => Number(lote.value?.saldo_produto ?? lote.value?.quantidade_produzida ?? 0))
 const carregando = ref(true)
 const erro = ref('')
 
@@ -54,6 +57,10 @@ async function carregar() {
   erro.value = ''
   try {
     lote.value = await lotesApi.obter(route.params.id)
+    rastreabilidadeApi
+      .montante(lote.value.codigo_lote)
+      .then((percurso) => (destinos.value = percurso.destinos ?? []))
+      .catch(() => (destinos.value = []))
   } catch (e) {
     erro.value = mensagemDeErro(e, 'Não foi possível carregar este lote.')
   } finally {
@@ -207,6 +214,62 @@ onMounted(carregar)
       </div>
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
+          <div class="destino__topo">
+            <div class="pilha">
+              <h2>Destino</h2>
+              <p class="texto-secundario">Para quem este lote foi expedido.</p>
+            </div>
+            <p class="destino__saldo" :class="{ 'destino__saldo--zerado': saldoProduto <= 0 }">
+              <template v-if="saldoProduto > 0">
+                Na agroindústria:
+                <strong class="numero">{{ formatarQuantidade(saldoProduto, lote.unidade_medida) }}</strong>
+              </template>
+              <template v-else>Totalmente expedido</template>
+            </p>
+          </div>
+          <p v-if="destinos === null" class="texto-secundario">Carregando…</p>
+          <p v-else-if="!destinos.length" class="texto-secundario">
+            Nenhuma expedição registrada para este lote.
+            <RouterLink :to="{ name: 'expedicoes.nova' }">Registrar expedição</RouterLink>
+          </p>
+          <div v-else class="tabela-area">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th scope="col">Data</th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Nota fiscal</th>
+                  <th scope="col" class="direita">Quantidade</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="destino in destinos" :key="destino.expedicao_id">
+                  <td data-rotulo="Data" class="numero">{{ formatarData(destino.data_expedicao) }}</td>
+                  <td data-rotulo="Cliente">
+                    {{ destino.cliente?.nome }}
+                    <span v-if="destino.cliente?.localidade" class="texto-secundario">
+                      · {{ destino.cliente.localidade }}
+                    </span>
+                  </td>
+                  <td data-rotulo="Nota fiscal">
+                    <RouterLink
+                      class="numero"
+                      :to="{ name: 'expedicoes.detalhe', params: { id: destino.expedicao_id } }"
+                    >
+                      {{ destino.documento_fiscal || `Expedição ${destino.expedicao_id}` }}
+                    </RouterLink>
+                  </td>
+                  <td data-rotulo="Quantidade" class="direita numero">
+                    {{ formatarQuantidade(destino.quantidade, lote.unidade_medida) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="cartao">
+        <div class="cartao__corpo pilha pilha--sm">
           <h2>Ficha do lote</h2>
           <dl class="ficha">
             <div><dt>Código</dt><dd class="numero">{{ lote.codigo_lote }}</dd></div>
@@ -325,6 +388,26 @@ onMounted(carregar)
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
+}
+
+.destino__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.destino__saldo {
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--raio-sm);
+  background: var(--laranja-100);
+  font-size: 0.9375rem;
+}
+
+.destino__saldo--zerado {
+  background: var(--cinza-100);
+  color: var(--cinza-700);
 }
 
 .origem__procedencia {

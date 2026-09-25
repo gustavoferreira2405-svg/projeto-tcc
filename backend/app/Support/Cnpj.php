@@ -52,13 +52,18 @@ final class Cnpj
 
     public static function gerar(): string
     {
-        $base = '';
+        $raiz = '';
 
         for ($i = 0; $i < 8; $i++) {
-            $base .= (string) random_int(0, 9);
+            $raiz .= (string) random_int(0, 9);
         }
 
-        $base .= '0001';
+        return self::completar($raiz.'0001');
+    }
+
+    public static function completar(string $base): string
+    {
+        $base = substr(self::limpar($base), 0, 12);
         $primeiro = self::digito($base, self::PESOS_PRIMEIRO_DIGITO);
         $segundo = self::digito($base.$primeiro, self::PESOS_SEGUNDO_DIGITO);
 

@@ -1,11 +1,13 @@
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import { rastreabilidadeApi } from '@/api/rastreabilidade'
+import { clientesApi } from '@/api/cadastros'
 import CadeiaMontante from '@/components/rastreabilidade/CadeiaMontante.vue'
+import ListaCliente from '@/components/rastreabilidade/ListaCliente.vue'
 import ListaJusante from '@/components/rastreabilidade/ListaJusante.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
@@ -21,7 +23,8 @@ const cadastros = useCadastrosStore()
 
 const modos = [
   { valor: 'montante', rotulo: 'Por lote de produção' },
-  { valor: 'jusante', rotulo: 'Por lote de matéria-prima' },
+  { valor: 'jusante', rotulo: 'Recall por matéria-prima' },
+  { valor: 'cliente', rotulo: 'Por cliente' },
   { valor: 'busca', rotulo: 'Busca livre' },
 ]
 
@@ -85,6 +88,43 @@ function verJusante({ materiaPrimaId, loteMp }) {
   jusante.materia_prima_id = materiaPrimaId
   jusante.lote_mp = loteMp
   consultarJusante()
+}
+
+const clienteId = ref(route.query.cliente_id ? Number(route.query.cliente_id) : '')
+const clientes = ref([])
+const percursoCliente = ref(null)
+
+const opcoesCliente = computed(() =>
+  clientes.value.map((c) => ({ valor: c.id, rotulo: c.localidade ? `${c.nome} (${c.localidade})` : c.nome })),
+)
+
+async function consultarCliente() {
+  if (!clienteId.value) return
+
+  carregando.value = true
+  erro.value = ''
+  percursoCliente.value = null
+
+  try {
+    percursoCliente.value = await rastreabilidadeApi.cliente(clienteId.value)
+    sincronizarUrl()
+  } catch (e) {
+    erro.value = mensagemDeErro(e, 'Não foi possível consultar os lotes deste cliente.')
+  } finally {
+    carregando.value = false
+  }
+}
+
+function verCliente(id) {
+  modo.value = 'cliente'
+  clienteId.value = id
+  consultarCliente()
+}
+
+function verLote(codigo) {
+  modo.value = 'montante'
+  codigoLote.value = codigo
+  consultarMontante()
 }
 
 const filtrosBusca = reactive({
@@ -174,6 +214,9 @@ function sincronizarUrl() {
     query.materia_prima_id = String(jusante.materia_prima_id)
     query.lote_mp = jusante.lote_mp
   }
+  if (modo.value === 'cliente' && clienteId.value) {
+    query.cliente_id = String(clienteId.value)
+  }
 
   router.replace({ query })
 }
@@ -196,6 +239,11 @@ async function carregarCodigosDeLote() {
 onMounted(async () => {
   await cadastros.carregar()
   carregarCodigosDeLote()
+  clientesApi
+    .listar({ por_pagina: 100 })
+    .then((r) => (clientes.value = r.data))
+    .catch(() => (clientes.value = []))
+  if (modo.value === 'cliente' && clienteId.value) consultarCliente()
   if (modo.value === 'montante' && codigoLote.value) consultarMontante()
   if (modo.value === 'jusante' && jusante.materia_prima_id) consultarJusante()
   if (modo.value === 'busca') consultarBusca()
@@ -206,8 +254,8 @@ onMounted(async () => {
     <header class="pilha">
       <h1>Rastreabilidade</h1>
       <p class="texto-secundario">
-        Reconstitui o percurso do produto nos dois sentidos, ancorado no número do lote. Nada aqui
-        é lançado: tudo já foi registrado junto com o lote de produção.
+        Do fornecedor da matéria-prima até o cliente que recebeu o produto, ancorado no número do
+        lote. Nada aqui é lançado: tudo vem dos recebimentos, dos lotes e das expedições.
       </p>
     </header>
     <div class="modos" role="tablist" aria-label="Sentido da consulta">
@@ -228,9 +276,9 @@ onMounted(async () => {
       <div class="cartao__corpo pilha pilha--sm">
         <template v-if="modo === 'montante'">
           <div class="pilha">
-            <h2>De onde veio este lote?</h2>
+            <h2>De onde veio e para onde foi este lote?</h2>
             <p class="texto-secundario">
-              Mostra a matéria-prima consumida, o lote de origem, a procedência e o fornecedor.
+              Mostra a matéria-prima consumida com o fornecedor, e os clientes que receberam o lote.
             </p>
           </div>
           <form class="consulta" @submit.prevent="consultarMontante">
@@ -248,10 +296,10 @@ onMounted(async () => {
         </template>
         <template v-else-if="modo === 'jusante'">
           <div class="pilha">
-            <h2>Para onde foi esta matéria-prima?</h2>
+            <h2>Uma matéria-prima deu problema. Quem precisa ser avisado?</h2>
             <p class="texto-secundario">
-              Informe a matéria-prima e o lote que veio do fornecedor para ver todos os lotes de
-              produção atingidos. É a consulta de recall.
+              Informe a matéria-prima e o lote do fornecedor. O sistema mostra os lotes de produção que
+              a usaram e os clientes que receberam esses lotes.
             </p>
           </div>
           <form class="consulta consulta--jusante" @submit.prevent="consultarJusante">
@@ -269,6 +317,25 @@ onMounted(async () => {
             />
             <button class="botao botao--primario" type="submit" :disabled="carregando">
               {{ carregando ? 'Consultando…' : 'Rastrear' }}
+            </button>
+          </form>
+        </template>
+        <template v-else-if="modo === 'cliente'">
+          <div class="pilha">
+            <h2>O que este cliente recebeu?</h2>
+            <p class="texto-secundario">
+              Útil quando a reclamação chega pelo cliente: mostra todos os lotes entregues a ele.
+            </p>
+          </div>
+          <form class="consulta" @submit.prevent="consultarCliente">
+            <CampoSelecao
+              v-model="clienteId"
+              rotulo="Cliente"
+              placeholder="Selecione"
+              :opcoes="opcoesCliente"
+            />
+            <button class="botao botao--primario" type="submit" :disabled="carregando">
+              {{ carregando ? 'Consultando…' : 'Consultar' }}
             </button>
           </form>
         </template>
@@ -326,12 +393,17 @@ onMounted(async () => {
     </div>
     <div v-if="modo === 'montante' && percursoMontante" class="cartao">
       <div class="cartao__corpo">
-        <CadeiaMontante :percurso="percursoMontante" @ver-jusante="verJusante" />
+        <CadeiaMontante :percurso="percursoMontante" @ver-jusante="verJusante" @ver-cliente="verCliente" />
       </div>
     </div>
     <div v-else-if="modo === 'jusante' && percursoJusante" class="cartao">
       <div class="cartao__corpo">
         <ListaJusante :percurso="percursoJusante" />
+      </div>
+    </div>
+    <div v-else-if="modo === 'cliente' && percursoCliente" class="cartao">
+      <div class="cartao__corpo">
+        <ListaCliente :percurso="percursoCliente" @ver-lote="verLote" />
       </div>
     </div>
     <div v-else-if="modo === 'busca'" class="cartao">

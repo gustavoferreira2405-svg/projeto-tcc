@@ -12,6 +12,8 @@ export const rastreabilidadeApi = {
       .then((r) => r.data.data),
 
   busca: (filtros) => http.get('/rastreabilidade/busca', { params: filtros }).then((r) => r.data),
+
+  cliente: (clienteId) => http.get(`/rastreabilidade/cliente/${clienteId}`).then((r) => r.data.data),
 }
 
 export default rastreabilidadeApi

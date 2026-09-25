@@ -14,6 +14,7 @@ const modulos = [
   { rota: 'painel', rotulo: 'Painel', icone: '▦' },
   { rota: 'recebimentos', rotulo: 'Recebimentos', icone: '⇥' },
   { rota: 'lotes', rotulo: 'Lotes de produção', icone: '▣' },
+  { rota: 'expedicoes', rotulo: 'Expedições', icone: '⇤' },
   { rota: 'estoque', rotulo: 'Estoque', icone: '▤' },
   { rota: 'rastreabilidade', rotulo: 'Rastreabilidade', icone: '⇄' },
   { rota: 'custos', rotulo: 'Custo de MP', icone: '₵' },
@@ -23,6 +24,7 @@ const cadastros = [
   { rota: 'cadastros.produtos', rotulo: 'Produtos' },
   { rota: 'cadastros.materias-primas', rotulo: 'Matérias-primas' },
   { rota: 'cadastros.fornecedores', rotulo: 'Fornecedores' },
+  { rota: 'cadastros.clientes', rotulo: 'Clientes' },
 ]
 
 const conta = computed(() => [

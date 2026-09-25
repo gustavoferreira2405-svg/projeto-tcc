@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Lote;
 use App\Models\Recebimento;
 use App\Services\EstoqueService;
+use App\Services\ProdutoAcabadoService;
 use App\Support\Decimal;
 use App\Support\EmpresaAtual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class EstoqueController extends Controller
 {
@@ -76,6 +79,47 @@ class EstoqueController extends Controller
                 'total' => $alertas['total'],
                 'dias_para_alerta_de_validade' => $alertas['dias_para_alerta_de_validade'],
             ],
+        ]);
+    }
+
+    public function produtos(Request $request, ProdutoAcabadoService $produtoAcabado): JsonResponse
+    {
+        $this->authorize('viewAny', Lote::class);
+
+        $parametros = $request->validate([
+            'produto_id' => ['nullable', 'integer', EmpresaAtual::existe('produtos')],
+        ]);
+
+        $hoje = Carbon::today();
+
+        $lotes = $produtoAcabado->lotesComSaldo($parametros['produto_id'] ?? null)
+            ->limit(200)
+            ->get()
+            ->map(fn (Lote $lote) => [
+                'id' => $lote->id,
+                'codigo_lote' => $lote->codigo_lote,
+                'produto' => ['id' => $lote->produto->id, 'nome' => $lote->produto->nome],
+                'unidade_medida' => $lote->unidade_medida,
+                'data_fabricacao' => $lote->data_fabricacao?->toDateString(),
+                'data_validade' => $lote->data_validade?->toDateString(),
+                'dias_para_vencer' => $lote->data_validade
+                    ? (int) $hoje->diffInDays($lote->data_validade, false)
+                    : null,
+                'quantidade_produzida' => Decimal::quantidade((float) $lote->quantidade_produzida),
+                'quantidade_expedida' => Decimal::quantidade($lote->quantidadeExpedida()),
+                'saldo' => Decimal::quantidade($lote->saldoDeProduto()),
+            ]);
+
+        $resumo = array_map(fn (array $linha) => [
+            ...$linha,
+            'quantidade_produzida' => Decimal::quantidade($linha['quantidade_produzida']),
+            'quantidade_expedida' => Decimal::quantidade($linha['quantidade_expedida']),
+            'saldo' => Decimal::quantidade($linha['saldo']),
+        ], $produtoAcabado->resumoPorProduto());
+
+        return response()->json([
+            'data' => $lotes->values(),
+            'resumo' => $resumo,
         ]);
     }
 

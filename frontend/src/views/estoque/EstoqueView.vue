@@ -1,7 +1,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 
+import { useRoute, useRouter } from 'vue-router'
+
 import { estoqueApi } from '@/api/estoque'
+import { produtoAcabadoApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
@@ -9,6 +12,8 @@ import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const cadastros = useCadastrosStore()
+const route = useRoute()
+const router = useRouter()
 
 const saldos = ref([])
 const resumo = ref(null)
@@ -121,7 +126,44 @@ async function carregarLotes() {
   })
 }
 
+const abas = [
+  { valor: 'materia', rotulo: 'Matéria-prima' },
+  { valor: 'produto', rotulo: 'Produto acabado' },
+]
+const aba = ref(route.query.aba === 'produto' ? 'produto' : 'materia')
+const produtoAcabado = ref(null)
+
+const colunasProduto = [
+  { chave: 'produto', rotulo: 'Produto' },
+  { chave: 'quantidade_produzida', rotulo: 'Produzido', alinhamento: 'direita' },
+  { chave: 'quantidade_expedida', rotulo: 'Expedido', alinhamento: 'direita' },
+  { chave: 'saldo', rotulo: 'Na agroindústria', alinhamento: 'direita' },
+  { chave: 'lotes_com_saldo', rotulo: 'Lotes', alinhamento: 'direita' },
+]
+
+const colunasLoteProduto = [
+  { chave: 'codigo_lote', rotulo: 'Lote' },
+  { chave: 'produto', rotulo: 'Produto' },
+  { chave: 'data_validade', rotulo: 'Validade' },
+  { chave: 'saldo', rotulo: 'Disponível', alinhamento: 'direita' },
+]
+
+async function carregarProdutoAcabado() {
+  try {
+    produtoAcabado.value = await produtoAcabadoApi.lotesComSaldo()
+  } catch (e) {
+    erro.value = mensagemDeErro(e, 'Não foi possível carregar o estoque de produto acabado.')
+  }
+}
+
+function trocarAba(valor) {
+  aba.value = valor
+  router.replace({ query: valor === 'produto' ? { aba: 'produto' } : {} })
+  if (valor === 'produto' && !produtoAcabado.value) carregarProdutoAcabado()
+}
+
 onMounted(async () => {
+  if (aba.value === 'produto') carregarProdutoAcabado()
   await cadastros.carregar()
   await carregar()
 })
@@ -129,16 +171,109 @@ onMounted(async () => {
 <template>
   <section class="pilha pilha--md">
     <header class="pilha">
-      <h1>Estoque de matéria-prima</h1>
+      <h1>Estoque</h1>
       <p class="texto-secundario">
-        O saldo não é lançado nem mantido em paralelo: é
-        <strong>o que foi recebido menos o que os lotes consumiram</strong>, calculado a cada
-        consulta. Por isso não tem como divergir da produção.
+        Nenhum saldo é lançado à mão. Matéria-prima é
+        <strong>o que foi recebido menos o que os lotes consumiram</strong>; produto acabado é
+        <strong>o que foi produzido menos o que foi expedido</strong>.
       </p>
     </header>
+
+    <div class="abas-estoque" role="tablist" aria-label="Tipo de estoque">
+      <button
+        v-for="opcao in abas"
+        :key="opcao.valor"
+        class="abas-estoque__item"
+        :class="{ 'abas-estoque__item--ativa': aba === opcao.valor }"
+        type="button"
+        role="tab"
+        :aria-selected="aba === opcao.valor"
+        @click="trocarAba(opcao.valor)"
+      >
+        {{ opcao.rotulo }}
+      </button>
+    </div>
+
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
+
+    <template v-if="aba === 'produto'">
+      <p v-if="!produtoAcabado" class="texto-secundario">Carregando…</p>
+      <template v-else>
+        <div class="cartao">
+          <div class="cartao__corpo pilha pilha--sm">
+            <h2>Saldo por produto</h2>
+            <TabelaCadastro
+              :colunas="colunasProduto"
+              :linhas="produtoAcabado.resumo.map((l) => ({ ...l, id: l.produto_id }))"
+              mensagem-vazia="Nenhum lote produzido ainda."
+            >
+              <template #celula-quantidade_produzida="{ linha }">
+                <span class="numero">{{ formatarQuantidade(linha.quantidade_produzida, linha.unidade_medida) }}</span>
+              </template>
+              <template #celula-quantidade_expedida="{ linha }">
+                <span class="numero">{{ formatarQuantidade(linha.quantidade_expedida, linha.unidade_medida) }}</span>
+              </template>
+              <template #celula-saldo="{ linha }">
+                <strong class="numero">{{ formatarQuantidade(linha.saldo, linha.unidade_medida) }}</strong>
+              </template>
+              <template #celula-lotes_com_saldo="{ linha }">
+                <span class="numero">{{ linha.lotes_com_saldo }}</span>
+                <span v-if="linha.lotes_vencidos_com_saldo" class="etiqueta etiqueta--alerta">
+                  {{ linha.lotes_vencidos_com_saldo }} vencido(s)
+                </span>
+              </template>
+            </TabelaCadastro>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <div class="cartao__corpo pilha pilha--sm">
+            <div class="pilha">
+              <h2>Lotes à disposição para expedir</h2>
+              <p class="texto-secundario">Do que vence primeiro para o último. É nesta ordem que devem sair.</p>
+            </div>
+            <TabelaCadastro
+              :colunas="colunasLoteProduto"
+              :linhas="produtoAcabado.data"
+              tem-acoes
+              mensagem-vazia="Todo o produto fabricado já foi expedido."
+            >
+              <template #celula-codigo_lote="{ linha }">
+                <RouterLink class="numero" :to="{ name: 'lotes.detalhe', params: { id: linha.id } }">
+                  {{ linha.codigo_lote }}
+                </RouterLink>
+              </template>
+              <template #celula-produto="{ linha }">{{ linha.produto.nome }}</template>
+              <template #celula-data_validade="{ linha }">
+                {{ formatarData(linha.data_validade) }}
+                <span
+                  v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= diasDeAlerta"
+                  class="etiqueta etiqueta--alerta"
+                >
+                  {{ linha.dias_para_vencer < 0 ? 'vencido' : `${linha.dias_para_vencer}d` }}
+                </span>
+              </template>
+              <template #celula-saldo="{ linha }">
+                <strong class="numero">{{ formatarQuantidade(linha.saldo, linha.unidade_medida) }}</strong>
+              </template>
+              <template #acoes="{ linha }">
+                <RouterLink
+                  v-if="linha.dias_para_vencer === null || linha.dias_para_vencer >= 0"
+                  class="botao-link"
+                  :to="{ name: 'expedicoes.nova' }"
+                >
+                  Expedir
+                </RouterLink>
+                <span v-else class="texto-secundario">descartar</span>
+              </template>
+            </TabelaCadastro>
+          </div>
+        </div>
+      </template>
+    </template>
+
     <p v-else-if="carregando && !resumo" class="texto-secundario">Carregando…</p>
-    <template v-if="resumo">
+    <template v-if="aba === 'materia' && resumo">
       <div v-if="alertas" class="cartao" :class="{ 'cartao--alerta': alertas.total > 0 }">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="alertas__cabecalho">
@@ -321,6 +456,33 @@ onMounted(async () => {
   border-color: var(--laranja-600);
   border-width: 2px;
   background: var(--laranja-100);
+}
+
+.abas-estoque {
+  display: flex;
+  gap: 0.25rem;
+  align-self: flex-start;
+  padding: 0.25rem;
+  border-radius: var(--raio);
+  background: var(--cinza-100);
+}
+
+.abas-estoque__item {
+  min-height: 40px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--raio-sm);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--cinza-700);
+  cursor: pointer;
+}
+
+.abas-estoque__item--ativa {
+  background: var(--branco);
+  color: var(--verde-900);
+  box-shadow: var(--sombra);
 }
 
 .alertas__cabecalho {

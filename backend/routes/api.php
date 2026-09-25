@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Api\AuditoriaController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\ContaController;
 use App\Http\Controllers\Api\CustoController;
 use App\Http\Controllers\Api\EmpresaController;
 use App\Http\Controllers\Api\EstoqueController;
+use App\Http\Controllers\Api\ExpedicaoController;
 use App\Http\Controllers\Api\FornecedorController;
 use App\Http\Controllers\Api\IndicadorController;
 use App\Http\Controllers\Api\LoteController;
@@ -54,9 +56,15 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::apiResource('recebimentos', RecebimentoController::class);
 
+    Route::apiResource('clientes', ClienteController::class);
+
+    Route::apiResource('expedicoes', ExpedicaoController::class)
+        ->parameters(['expedicoes' => 'expedicao']);
+
     Route::prefix('estoque')->group(function () {
         Route::get('alertas', [EstoqueController::class, 'alertas']);
         Route::get('lotes', [EstoqueController::class, 'porLote']);
+        Route::get('produtos', [EstoqueController::class, 'produtos']);
         Route::get('/', [EstoqueController::class, 'index']);
     });
 
@@ -68,6 +76,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('busca', [RastreabilidadeController::class, 'busca']);
 
         Route::get('lote/{codigoLote}', [RastreabilidadeController::class, 'montante']);
+        Route::get('cliente/{cliente}', [RastreabilidadeController::class, 'cliente']);
     });
 
     Route::get('custos', [CustoController::class, 'index']);

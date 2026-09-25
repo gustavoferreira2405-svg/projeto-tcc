@@ -1,6 +1,6 @@
 import http from './http'
 
-function recursoRest(caminho) {
+export function recursoRest(caminho) {
   return {
     listar: (params) => http.get(caminho, { params }).then((r) => r.data),
     obter: (id) => http.get(`${caminho}/${id}`).then((r) => r.data.data),
@@ -13,6 +13,7 @@ function recursoRest(caminho) {
 export const produtosApi = recursoRest('/produtos')
 export const materiasPrimasApi = recursoRest('/materias-primas')
 export const fornecedoresApi = recursoRest('/fornecedores')
+export const clientesApi = recursoRest('/clientes')
 
 export const opcoesApi = {
   obter: () => http.get('/opcoes').then((r) => r.data.data),

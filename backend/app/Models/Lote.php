@@ -67,6 +67,28 @@ class Lote extends Model
         return $this->hasMany(LoteMateriaPrima::class)->where('principal', true);
     }
 
+    /** @return HasMany<ExpedicaoItem, $this> */
+    public function itensExpedidos(): HasMany
+    {
+        return $this->hasMany(ExpedicaoItem::class)->whereHas('expedicao');
+    }
+
+    public function quantidadeExpedida(): float
+    {
+        if (array_key_exists('quantidade_expedida', $this->attributes)) {
+            return round((float) $this->attributes['quantidade_expedida'], 4);
+        }
+
+        return round($this->relationLoaded('itensExpedidos')
+            ? $this->itensExpedidos->sum(fn (ExpedicaoItem $item) => (float) $item->quantidade)
+            : (float) $this->itensExpedidos()->sum('quantidade'), 4);
+    }
+
+    public function saldoDeProduto(): float
+    {
+        return round((float) $this->quantidade_produzida - $this->quantidadeExpedida(), 4);
+    }
+
     public function materiaPrimaPrincipal(): ?LoteMateriaPrima
     {
         return $this->materiasPrimas->firstWhere('principal', true);
