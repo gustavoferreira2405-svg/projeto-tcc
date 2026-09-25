@@ -247,6 +247,60 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+.form-acesso {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.form-acesso .campo__entrada {
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+.form-acesso .botao {
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+.acesso-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.75rem;
+}
+
+.acesso-cabecalho h1 {
+  font-size: 1.75rem;
+}
+
+.acesso-rodape {
+  margin: 1.5rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--cinza-700);
+}
+
+.girando {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--branco);
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .girando {
+    animation: none;
+  }
+}
+
 .barra {
   height: 6px;
   margin: 0.15rem 0 0.1rem;

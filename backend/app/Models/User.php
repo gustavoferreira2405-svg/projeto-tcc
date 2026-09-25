@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PerfilUsuario;
+use App\Notifications\RedefinicaoDeSenha;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -49,6 +50,11 @@ class User extends Authenticatable
     public function lotes(): HasMany
     {
         return $this->hasMany(Lote::class);
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new RedefinicaoDeSenha($token));
     }
 
     public function mesmaEmpresaQue(User $outro): bool

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
@@ -24,6 +24,17 @@ const cadastros = [
   { rota: 'cadastros.materias-primas', rotulo: 'Matérias-primas' },
   { rota: 'cadastros.fornecedores', rotulo: 'Fornecedores' },
 ]
+
+const conta = computed(() => [
+  { rota: 'minha-conta', rotulo: 'Minha conta' },
+  { rota: 'empresa', rotulo: 'Empresa' },
+  ...(auth.gerenciaUsuarios
+    ? [
+        { rota: 'admin.usuarios', rotulo: 'Usuários' },
+        { rota: 'admin.auditoria', rotulo: 'Auditoria' },
+      ]
+    : []),
+])
 
 watch(() => route.fullPath, () => (menuAberto.value = false))
 
@@ -51,10 +62,10 @@ async function sair() {
         <span class="topo__subtitulo">{{ auth.empresa?.nome_exibicao ?? 'Agroindústria' }}</span>
       </div>
       <div class="topo__usuario">
-        <div class="topo__identificacao">
+        <RouterLink class="topo__identificacao" :to="{ name: 'minha-conta' }" title="Minha conta">
           <span class="topo__nome">{{ auth.usuario?.nome }}</span>
           <span class="topo__perfil">{{ auth.usuario?.perfil_rotulo }}</span>
-        </div>
+        </RouterLink>
         <button class="botao botao--secundario topo__sair" type="button" @click="sair">Sair</button>
       </div>
     </header>
@@ -78,6 +89,14 @@ async function sair() {
           <li v-for="cadastro in cadastros" :key="cadastro.rota">
             <RouterLink class="navegacao__item navegacao__item--secundario" :to="{ name: cadastro.rota }">
               {{ cadastro.rotulo }}
+            </RouterLink>
+          </li>
+        </ul>
+        <p class="navegacao__titulo">Conta</p>
+        <ul class="navegacao__lista">
+          <li v-for="item in conta" :key="item.rota">
+            <RouterLink class="navegacao__item navegacao__item--secundario" :to="{ name: item.rota }">
+              {{ item.rotulo }}
             </RouterLink>
           </li>
         </ul>
@@ -164,6 +183,14 @@ async function sair() {
   flex-direction: column;
   align-items: flex-end;
   line-height: 1.2;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--raio-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+.topo__identificacao:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .topo__nome {

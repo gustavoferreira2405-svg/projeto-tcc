@@ -1,6 +1,8 @@
 <script setup>
 import { computed, useId } from 'vue'
 
+import { aplicarMascara } from '@/composables/useMascara'
+
 const modelo = defineModel({ type: [String, Number], default: '' })
 
 const props = defineProps({
@@ -17,7 +19,21 @@ const props = defineProps({
   minimo: { type: [String, Number], default: undefined },
   maximo: { type: [String, Number], default: undefined },
   sugestoes: { type: Array, default: () => [] },
+  mascara: { type: String, default: undefined },
+  placeholder: { type: String, default: undefined },
 })
+
+const inputmodePadrao = { cnpj: 'text', cep: 'numeric', telefone: 'tel' }
+
+const modoDeEntrada = computed(() => props.inputmode ?? inputmodePadrao[props.mascara])
+
+function aoEntrar(evento) {
+  const alvo = evento.target
+  const valor = props.mascara ? aplicarMascara(props.mascara, alvo.value) : alvo.value
+
+  if (alvo.value !== valor) alvo.value = valor
+  modelo.value = valor
+}
 
 const id = useId()
 const idErro = computed(() => `${id}-erro`)
@@ -78,15 +94,17 @@ function aoColar(evento) {
     <input
       v-else
       :id="id"
-      v-model="modelo"
+      :value="modelo"
       class="campo__entrada"
       :type="tipo"
       :step="passo"
       :min="minimo"
       :max="maximo"
       :maxlength="limiteCaracteres"
-      :inputmode="inputmode"
+      :inputmode="modoDeEntrada"
       :autocomplete="autocomplete"
+      :placeholder="placeholder"
+      @input="aoEntrar"
       :list="sugestoes.length ? idLista : undefined"
       :aria-invalid="Boolean(erro)"
       :aria-describedby="descrito"
@@ -105,7 +123,7 @@ function aoColar(evento) {
       aria-live="polite"
     >
       {{ usados }} de {{ limiteCaracteres }} caracteres
-      <template v-if="noLimite">— limite atingido</template>
+      <template v-if="noLimite">, limite atingido</template>
     </span>
     <span v-if="erro" :id="idErro" class="campo__erro" role="alert">{{ erro }}</span>
   </div>

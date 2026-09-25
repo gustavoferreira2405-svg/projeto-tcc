@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Api\AuditoriaController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ContaController;
 use App\Http\Controllers\Api\CustoController;
+use App\Http\Controllers\Api\EmpresaController;
 use App\Http\Controllers\Api\EstoqueController;
 use App\Http\Controllers\Api\FornecedorController;
 use App\Http\Controllers\Api\IndicadorController;
@@ -19,14 +21,24 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:6,1');
 
+    Route::get('opcoes-de-cadastro', [ContaController::class, 'opcoes']);
+    Route::post('registrar', [ContaController::class, 'registrar'])->middleware('throttle:5,1');
+    Route::post('esqueci-senha', [ContaController::class, 'esqueciSenha'])->middleware('throttle:5,1');
+    Route::post('redefinir-senha', [ContaController::class, 'redefinirSenha'])->middleware('throttle:5,1');
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
+        Route::put('senha', [ContaController::class, 'alterarSenha'])->middleware('throttle:6,1');
+        Route::put('perfil', [ContaController::class, 'atualizarPerfil']);
     });
 });
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('opcoes', OpcoesController::class);
+
+    Route::get('empresa', [EmpresaController::class, 'show']);
+    Route::put('empresa', [EmpresaController::class, 'update']);
 
     Route::apiResource('usuarios', UsuarioController::class)
         ->parameters(['usuarios' => 'usuario']);

@@ -22,6 +22,14 @@ class AuditoriaService
         $this->registrar('logout', 'User', $usuario->id, usuario: $usuario);
     }
 
+    public function registrarAberturaDeConta(User $usuario): void
+    {
+        $empresa = $usuario->empresa;
+
+        $this->registrar('criou', 'Empresa', $empresa?->id, novos: $empresa?->attributesToArray(), usuario: $usuario);
+        $this->registrar('criou', 'User', $usuario->id, novos: $usuario->attributesToArray(), usuario: $usuario);
+    }
+
     public function registrarCriacao(Model $modelo): void
     {
         $this->registrar('criou', class_basename($modelo), $modelo->getKey(), novos: $modelo->attributesToArray());

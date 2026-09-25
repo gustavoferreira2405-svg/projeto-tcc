@@ -7,7 +7,49 @@ const routes = [
     path: '/login',
     name: 'login',
     component: () => import('@/views/auth/LoginView.vue'),
-    meta: { publico: true, layout: 'auth', titulo: 'Entrar' },
+    meta: { publico: true, somenteVisitante: true, layout: 'auth', titulo: 'Entrar' },
+  },
+  {
+    path: '/criar-conta',
+    name: 'criar-conta',
+    component: () => import('@/views/auth/CriarContaView.vue'),
+    meta: { publico: true, somenteVisitante: true, layout: 'auth', titulo: 'Criar conta' },
+  },
+  {
+    path: '/esqueci-senha',
+    name: 'esqueci-senha',
+    component: () => import('@/views/auth/EsqueciSenhaView.vue'),
+    meta: { publico: true, somenteVisitante: true, layout: 'auth', titulo: 'Esqueci minha senha' },
+  },
+  {
+    path: '/redefinir-senha',
+    name: 'redefinir-senha',
+    component: () => import('@/views/auth/RedefinirSenhaView.vue'),
+    meta: { publico: true, layout: 'auth', titulo: 'Nova senha' },
+  },
+  {
+    path: '/minha-conta',
+    name: 'minha-conta',
+    component: () => import('@/views/conta/MinhaContaView.vue'),
+    meta: { titulo: 'Minha conta' },
+  },
+  {
+    path: '/empresa',
+    name: 'empresa',
+    component: () => import('@/views/conta/EmpresaView.vue'),
+    meta: { titulo: 'Empresa' },
+  },
+  {
+    path: '/admin/usuarios',
+    name: 'admin.usuarios',
+    component: () => import('@/views/admin/UsuariosView.vue'),
+    meta: { titulo: 'Usuários', exigePerfil: 'admin' },
+  },
+  {
+    path: '/admin/auditoria',
+    name: 'admin.auditoria',
+    component: () => import('@/views/admin/AuditoriaView.vue'),
+    meta: { titulo: 'Auditoria', exigePerfil: 'admin' },
   },
   {
     path: '/',
@@ -118,7 +160,7 @@ router.beforeEach(async (to) => {
     return { name: 'login', query: { destino: to.fullPath } }
   }
 
-  if (to.name === 'login' && auth.autenticado) {
+  if (to.meta.somenteVisitante && auth.autenticado) {
     return { name: 'painel' }
   }
 

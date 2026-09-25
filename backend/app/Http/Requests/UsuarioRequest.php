@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\PerfilUsuario;
 use App\Models\User;
 use App\Support\Limites;
+use App\Support\RegrasDeConta;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -41,13 +42,7 @@ class UsuarioRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($alvo),
             ],
 
-            'password' => [
-                $alvo ? 'nullable' : 'required',
-                'string',
-                'min:8',
-                'max:255',
-                'confirmed',
-            ],
+            'password' => RegrasDeConta::senhaNova(obrigatoria: $alvo === null),
             'role' => ['required', Rule::in(PerfilUsuario::valores())],
             'ativo' => ['boolean'],
         ];
@@ -127,6 +122,7 @@ class UsuarioRequest extends FormRequest
         return [
             'email.unique' => 'Já existe um usuário com este e-mail.',
             'password.min' => 'A senha deve ter pelo menos 8 caracteres.',
+            'password.regex' => 'A senha precisa ter letras e números.',
             'password.confirmed' => 'A confirmação da senha não confere.',
             'role.in' => 'Escolha um perfil de acesso da lista.',
         ];

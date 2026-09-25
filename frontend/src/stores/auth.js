@@ -22,6 +22,23 @@ export const useAuthStore = defineStore('auth', () => {
     return data.usuario
   }
 
+  async function registrar(dados) {
+    const { data } = await http.post('/auth/registrar', dados)
+    token.value = data.token
+    usuario.value = data.usuario
+    guardarToken(data.token)
+    return data.usuario
+  }
+
+  function atualizarUsuario(dados) {
+    usuario.value = { ...usuario.value, ...dados }
+  }
+
+  function atualizarEmpresa(dados) {
+    if (!usuario.value) return
+    usuario.value = { ...usuario.value, empresa: dados }
+  }
+
   async function sair() {
     try {
       await http.post('/auth/logout')
@@ -63,6 +80,9 @@ export const useAuthStore = defineStore('auth', () => {
     gerenciaCadastros,
     gerenciaUsuarios,
     entrar,
+    registrar,
+    atualizarUsuario,
+    atualizarEmpresa,
     sair,
     encerrarSessaoLocal,
     restaurarSessao,
