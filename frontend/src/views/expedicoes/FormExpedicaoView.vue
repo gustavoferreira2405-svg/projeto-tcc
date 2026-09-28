@@ -7,8 +7,10 @@ import { expedicoesApi, produtoAcabadoApi } from '@/api/expedicoes'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
+import { useAvisosStore } from '@/stores/avisos'
 
 const props = defineProps({
   id: { type: [String, Number], default: null },
@@ -35,6 +37,8 @@ const form = ref({
   observacoes: '',
   itens: [novaLinha()],
 })
+
+const { marcarComoSalvo } = useAlteracoesPendentes(() => form.value)
 
 const opcoesCliente = computed(() =>
   clientes.value
@@ -130,6 +134,8 @@ async function salvar() {
     const expedicao = editando.value
       ? await expedicoesApi.atualizar(props.id, dados)
       : await expedicoesApi.criar(dados)
+    marcarComoSalvo()
+    useAvisosStore().avisar(editando.value ? 'Expedição atualizada.' : 'Expedição registrada.')
     router.push({ name: 'expedicoes.detalhe', params: { id: expedicao.id } })
   } catch (erro) {
     erros.value = errosDeValidacao(erro)
@@ -186,6 +192,7 @@ async function carregar() {
           quantidade: String(Number(item.quantidade)),
         })),
       }
+      marcarComoSalvo()
     }
   } catch (erro) {
     erroGeral.value = mensagemDeErro(erro, 'Não foi possível carregar os dados do formulário.')

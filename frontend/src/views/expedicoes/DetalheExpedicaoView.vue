@@ -6,6 +6,7 @@ import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
+import { useAvisosStore } from '@/stores/avisos'
 import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps({
@@ -34,6 +35,7 @@ async function excluir() {
   erroExclusao.value = ''
   try {
     await expedicoesApi.excluir(props.id)
+    useAvisosStore().avisar('Expedição excluída. As quantidades voltaram ao saldo dos lotes.')
     router.push({ name: 'expedicoes' })
   } catch (e) {
     erroExclusao.value = mensagemDeErro(e, 'Não foi possível excluir.')

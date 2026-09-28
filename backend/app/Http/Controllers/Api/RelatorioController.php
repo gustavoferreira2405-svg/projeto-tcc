@@ -59,8 +59,8 @@ class RelatorioController extends Controller
         if (($parametros['formato'] ?? 'json') === 'csv') {
             return PlanilhaCsv::baixar(
                 $this->nomeArquivo('producao', $filtro),
-                ['Lote', 'Produto', 'Fabricacao', 'Validade', 'Produzido', 'Unidade',
-                    'Consumo total de MP', 'MP principal', 'Rendimento (%)', 'Desperdicio (%)'],
+                ['Lote', 'Produto', 'Fabricação', 'Validade', 'Produzido', 'Unidade',
+                    'Consumo total de MP', 'MP principal', 'Rendimento (%)', 'Desperdício (%)'],
                 $linhas->map(fn (array $l) => array_values($l)),
             );
         }
@@ -105,8 +105,8 @@ class RelatorioController extends Controller
         if (($parametros['formato'] ?? 'json') === 'csv') {
             return PlanilhaCsv::baixar(
                 $this->nomeArquivo('custos', $filtro),
-                ['Lote', 'Produto', 'Fabricacao', 'Produzido', 'Unidade',
-                    'Custo materia-prima', 'Custo MP por unidade'],
+                ['Lote', 'Produto', 'Fabricação', 'Produzido', 'Unidade',
+                    'Custo de matéria-prima', 'Custo MP por unidade'],
                 $linhas->map(fn (array $l) => array_values($l)),
             );
         }

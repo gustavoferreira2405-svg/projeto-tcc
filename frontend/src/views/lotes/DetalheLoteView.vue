@@ -13,6 +13,7 @@ import {
   formatarPercentual,
   formatarQuantidade,
 } from '@/composables/useFormatacao'
+import { useAvisosStore } from '@/stores/avisos'
 import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
@@ -74,6 +75,7 @@ async function excluir() {
   erroExclusao.value = ''
   try {
     await lotesApi.excluir(lote.value.id)
+    useAvisosStore().avisar(`Lote ${lote.value.codigo_lote} excluído das consultas.`)
     router.push({ name: 'lotes' })
   } catch (e) {
     erroExclusao.value = mensagemDeErro(e, 'Não foi possível excluir o lote.')
@@ -439,9 +441,7 @@ onMounted(carregar)
   padding: 0.6rem 0.75rem;
   text-align: left;
   font-size: 0.8125rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font-weight: 600;
   color: var(--cinza-500);
   border-bottom: 1px solid var(--cinza-300);
   white-space: nowrap;

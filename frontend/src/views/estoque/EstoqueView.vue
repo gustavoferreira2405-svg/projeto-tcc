@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
 
@@ -7,6 +7,7 @@ import { estoqueApi } from '@/api/estoque'
 import { produtoAcabadoApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { useCadastrosStore } from '@/stores/cadastros'
@@ -156,11 +157,10 @@ async function carregarProdutoAcabado() {
   }
 }
 
-function trocarAba(valor) {
-  aba.value = valor
+watch(aba, (valor) => {
   router.replace({ query: valor === 'produto' ? { aba: 'produto' } : {} })
   if (valor === 'produto' && !produtoAcabado.value) carregarProdutoAcabado()
-}
+})
 
 onMounted(async () => {
   if (aba.value === 'produto') carregarProdutoAcabado()
@@ -179,22 +179,9 @@ onMounted(async () => {
       </p>
     </header>
 
-    <div class="abas-estoque" role="tablist" aria-label="Tipo de estoque">
-      <button
-        v-for="opcao in abas"
-        :key="opcao.valor"
-        class="abas-estoque__item"
-        :class="{ 'abas-estoque__item--ativa': aba === opcao.valor }"
-        type="button"
-        role="tab"
-        :aria-selected="aba === opcao.valor"
-        @click="trocarAba(opcao.valor)"
-      >
-        {{ opcao.rotulo }}
-      </button>
-    </div>
-
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
+
+    <SeletorDeAbas v-model="aba" :abas="abas" rotulo="Tipo de estoque">
 
     <template v-if="aba === 'produto'">
       <p v-if="!produtoAcabado" class="texto-secundario">Carregando…</p>
@@ -449,6 +436,7 @@ onMounted(async () => {
         </div>
       </div>
     </template>
+    </SeletorDeAbas>
   </section>
 </template>
 <style scoped>
@@ -456,33 +444,6 @@ onMounted(async () => {
   border-color: var(--laranja-600);
   border-width: 2px;
   background: var(--laranja-100);
-}
-
-.abas-estoque {
-  display: flex;
-  gap: 0.25rem;
-  align-self: flex-start;
-  padding: 0.25rem;
-  border-radius: var(--raio);
-  background: var(--cinza-100);
-}
-
-.abas-estoque__item {
-  min-height: 40px;
-  padding: 0 1rem;
-  border: 0;
-  border-radius: var(--raio-sm);
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  color: var(--cinza-700);
-  cursor: pointer;
-}
-
-.abas-estoque__item--ativa {
-  background: var(--branco);
-  color: var(--verde-900);
-  box-shadow: var(--sombra);
 }
 
 .alertas__cabecalho {

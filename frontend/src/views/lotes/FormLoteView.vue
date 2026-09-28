@@ -1,11 +1,12 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { useDerivacao } from '@/composables/useDerivacao'
 import {
   formatarData,
@@ -14,6 +15,7 @@ import {
   formatarQuantidade,
 } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
+import { useAvisosStore } from '@/stores/avisos'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const route = useRoute()
@@ -30,6 +32,8 @@ const form = ref({
   observacoes: '',
   materias_primas: [linhaMateriaPrimaVazia(true)],
 })
+
+const { marcarComoSalvo } = useAlteracoesPendentes(() => form.value)
 
 const erros = ref({})
 const erroGeral = ref('')
@@ -146,14 +150,19 @@ async function salvar() {
       : await lotesApi.criar(dados)
 
     cadastros.invalidar()
+    marcarComoSalvo()
 
+    useAvisosStore().avisar(editandoId.value ? `Lote ${lote.codigo_lote} atualizado.` : `Lote ${lote.codigo_lote} registrado.`)
     router.push({ name: 'lotes.detalhe', params: { id: lote.id } })
   } catch (erro) {
     erros.value = errosDeValidacao(erro)
     erroGeral.value = Object.keys(erros.value).length
       ? 'Verifique os campos destacados abaixo.'
       : mensagemDeErro(erro, 'Não foi possível registrar o lote.')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    await nextTick()
+    const campoComErro = document.querySelector('#conteudo [aria-invalid="true"]')
+    if (campoComErro) campoComErro.focus()
+    else window.scrollTo({ top: 0 })
   } finally {
     salvando.value = false
   }
@@ -176,6 +185,7 @@ async function carregarParaEdicao() {
       })),
     }
     codigoPrevisto.value = lote.codigo_lote
+    marcarComoSalvo()
   } catch (erro) {
     erroGeral.value = mensagemDeErro(erro, 'Não foi possível carregar o lote.')
   } finally {
@@ -380,7 +390,7 @@ onMounted(async () => {
           </div>
         </section>
       </div>
-      <aside class="resumo">
+      <div class="resumo">
         <div class="cartao">
           <div class="cartao__corpo pilha pilha--sm">
             <h2>O que este lote vai gerar</h2>
@@ -430,7 +440,7 @@ onMounted(async () => {
             </div>
           </div>
         </div>
-      </aside>
+      </div>
     </form>
   </section>
 </template>
@@ -518,10 +528,8 @@ onMounted(async () => {
 }
 
 .origem dt {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--cinza-500);
 }
 

@@ -126,10 +126,8 @@ defineProps({
 }
 
 .origem__etiqueta {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--laranja-600);
 }
 
@@ -163,10 +161,8 @@ defineProps({
 }
 
 .alcance__rotulo {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--cinza-500);
 }
 
@@ -244,9 +240,7 @@ defineProps({
   padding: 0.6rem 0.75rem;
   text-align: left;
   font-size: 0.8125rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font-weight: 600;
   color: var(--cinza-500);
   border-bottom: 1px solid var(--cinza-300);
   white-space: nowrap;

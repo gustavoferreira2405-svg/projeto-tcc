@@ -2,7 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import SimboloMarca from '@/components/marca/SimboloMarca.vue'
+import IconeNavegacao from '@/components/ui/IconeNavegacao.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useAvisosStore } from '@/stores/avisos'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -11,13 +14,13 @@ const router = useRouter()
 const menuAberto = ref(false)
 
 const modulos = [
-  { rota: 'painel', rotulo: 'Painel', icone: '▦' },
-  { rota: 'recebimentos', rotulo: 'Recebimentos', icone: '⇥' },
-  { rota: 'lotes', rotulo: 'Lotes de produção', icone: '▣' },
-  { rota: 'expedicoes', rotulo: 'Expedições', icone: '⇤' },
-  { rota: 'estoque', rotulo: 'Estoque', icone: '▤' },
-  { rota: 'rastreabilidade', rotulo: 'Rastreabilidade', icone: '⇄' },
-  { rota: 'custos', rotulo: 'Custo de MP', icone: '₵' },
+  { rota: 'painel', rotulo: 'Painel', icone: 'painel' },
+  { rota: 'recebimentos', rotulo: 'Recebimentos', icone: 'recebimentos' },
+  { rota: 'lotes', rotulo: 'Lotes de produção', icone: 'lotes' },
+  { rota: 'expedicoes', rotulo: 'Expedições', icone: 'expedicoes' },
+  { rota: 'estoque', rotulo: 'Estoque', icone: 'estoque' },
+  { rota: 'rastreabilidade', rotulo: 'Rastreabilidade', icone: 'rastreabilidade' },
+  { rota: 'custos', rotulo: 'Custo de matéria-prima', icone: 'custos' },
 ]
 
 const cadastros = [
@@ -38,16 +41,28 @@ const conta = computed(() => [
     : []),
 ])
 
+const iniciais = computed(() =>
+  (auth.usuario?.nome ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0].toUpperCase())
+    .join(''),
+)
+
 watch(() => route.fullPath, () => (menuAberto.value = false))
 
 async function sair() {
   await auth.sair()
+  useAvisosStore().avisar('Sessão encerrada.', 'info')
   router.push({ name: 'login' })
 }
 </script>
+
 <template>
   <div class="app">
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
     <header class="topo">
       <button
         class="topo__menu"
@@ -56,21 +71,39 @@ async function sair() {
         aria-controls="navegacao-principal"
         @click="menuAberto = !menuAberto"
       >
-        <span aria-hidden="true">☰</span>
-        <span class="apenas-leitor">Abrir menu de navegação</span>
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <path
+            :d="menuAberto ? 'M5 5l10 10M15 5 5 15' : 'M3 5.5h14M3 10h14M3 14.5h14'"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="apenas-leitor">{{ menuAberto ? 'Fechar menu de navegação' : 'Abrir menu de navegação' }}</span>
       </button>
-      <div class="topo__marca">
-        <strong>Gestão da Produção</strong>
-        <span class="topo__subtitulo">{{ auth.empresa?.nome_exibicao ?? 'Agroindústria' }}</span>
-      </div>
+
+      <RouterLink class="topo__marca" :to="{ name: 'painel' }">
+        <SimboloMarca :tamanho="34" />
+        <span class="topo__textos">
+          <span class="topo__sistema">Gestão da Produção</span>
+          <span class="topo__empresa">{{ auth.empresa?.nome_exibicao ?? 'Agroindústria' }}</span>
+        </span>
+      </RouterLink>
+
       <div class="topo__usuario">
-        <RouterLink class="topo__identificacao" :to="{ name: 'minha-conta' }" title="Minha conta">
-          <span class="topo__nome">{{ auth.usuario?.nome }}</span>
-          <span class="topo__perfil">{{ auth.usuario?.perfil_rotulo }}</span>
+        <RouterLink class="topo__identificacao" :to="{ name: 'minha-conta' }">
+          <span class="topo__avatar" aria-hidden="true">{{ iniciais }}</span>
+          <span class="topo__quem">
+            <span class="topo__nome">{{ auth.usuario?.nome }}</span>
+            <span class="topo__perfil">{{ auth.usuario?.perfil_rotulo }}</span>
+          </span>
+          <span class="apenas-leitor">, abrir minha conta</span>
         </RouterLink>
-        <button class="botao botao--secundario topo__sair" type="button" @click="sair">Sair</button>
+        <button class="topo__sair" type="button" @click="sair">Sair</button>
       </div>
     </header>
+
     <div class="corpo">
       <nav
         id="navegacao-principal"
@@ -81,21 +114,23 @@ async function sair() {
         <ul class="navegacao__lista">
           <li v-for="modulo in modulos" :key="modulo.rota">
             <RouterLink class="navegacao__item" :to="{ name: modulo.rota }">
-              <span class="navegacao__icone" aria-hidden="true">{{ modulo.icone }}</span>
+              <IconeNavegacao :nome="modulo.icone" />
               {{ modulo.rotulo }}
             </RouterLink>
           </li>
         </ul>
-        <p class="navegacao__titulo">Cadastros</p>
-        <ul class="navegacao__lista">
+
+        <p id="navegacao-cadastros" class="navegacao__titulo">Cadastros</p>
+        <ul class="navegacao__lista" aria-labelledby="navegacao-cadastros">
           <li v-for="cadastro in cadastros" :key="cadastro.rota">
             <RouterLink class="navegacao__item navegacao__item--secundario" :to="{ name: cadastro.rota }">
               {{ cadastro.rotulo }}
             </RouterLink>
           </li>
         </ul>
-        <p class="navegacao__titulo">Conta</p>
-        <ul class="navegacao__lista">
+
+        <p id="navegacao-conta" class="navegacao__titulo">Conta</p>
+        <ul class="navegacao__lista" aria-labelledby="navegacao-conta">
           <li v-for="item in conta" :key="item.rota">
             <RouterLink class="navegacao__item navegacao__item--secundario" :to="{ name: item.rota }">
               {{ item.rotulo }}
@@ -103,12 +138,14 @@ async function sair() {
           </li>
         </ul>
       </nav>
+
       <main id="conteudo" class="conteudo" tabindex="-1">
         <RouterView />
       </main>
     </div>
   </div>
 </template>
+
 <style scoped>
 .app {
   min-height: 100vh;
@@ -139,60 +176,94 @@ async function sair() {
 }
 
 .topo {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.6rem 1rem;
-  background: var(--verde-900);
-  color: var(--branco);
   position: sticky;
   top: 0;
   z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 60px;
+  padding: 0.5rem 1.25rem;
+  background: var(--verde-900);
+  color: var(--branco);
 }
 
 .topo__menu {
   display: none;
   min-width: var(--alvo);
   min-height: var(--alvo);
-  font-size: 1.25rem;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: var(--raio-sm);
+  background: transparent;
   color: var(--branco);
   cursor: pointer;
 }
 
 .topo__marca {
   display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.2rem 0.4rem 0.2rem 0.2rem;
+  border-radius: var(--raio);
+  color: inherit;
+  text-decoration: none;
+}
+
+.topo__textos {
+  display: flex;
   flex-direction: column;
   line-height: 1.2;
 }
 
-.topo__subtitulo {
-  font-size: 0.75rem;
-  opacity: 0.75;
+.topo__sistema {
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.topo__empresa {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .topo__usuario {
-  margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.5rem;
+  margin-left: auto;
 }
 
 .topo__identificacao {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  line-height: 1.2;
-  padding: 0.3rem 0.5rem;
-  border-radius: var(--raio-sm);
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.6rem 0.3rem 0.3rem;
+  border-radius: 999px;
   color: inherit;
   text-decoration: none;
 }
 
 .topo__identificacao:hover {
   background: rgba(255, 255, 255, 0.1);
+}
+
+.topo__avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--verde-100);
+  color: var(--verde-900);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.topo__quem {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
 }
 
 .topo__nome {
@@ -202,12 +273,23 @@ async function sair() {
 
 .topo__perfil {
   font-size: 0.75rem;
-  opacity: 0.75;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .topo__sair {
   min-height: 36px;
-  padding: 0 0.85rem;
+  padding: 0 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--raio-sm);
+  background: transparent;
+  color: var(--branco);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.topo__sair:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .corpo {
@@ -217,32 +299,31 @@ async function sair() {
 }
 
 .navegacao {
-  width: 248px;
+  position: sticky;
+  top: 60px;
+  align-self: stretch;
+  width: 252px;
   flex-shrink: 0;
   padding: 1.25rem 0.85rem;
   background: var(--branco);
   border-right: 1px solid var(--borda);
-  position: sticky;
-  top: 60px;
-  align-self: stretch;
 }
 
 .navegacao__lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .navegacao__titulo {
-  margin: 1.5rem 0 0.5rem;
+  margin: 1.5rem 0 0.4rem;
   padding-left: 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--cinza-500);
 }
 
@@ -254,13 +335,14 @@ async function sair() {
   padding: 0 0.75rem;
   border-radius: var(--raio-sm);
   color: var(--cinza-700);
-  text-decoration: none;
   font-weight: 600;
   font-size: 0.9375rem;
+  text-decoration: none;
 }
 
 .navegacao__item:hover {
   background: var(--cinza-100);
+  color: var(--cinza-900);
 }
 
 .navegacao__item.router-link-active {
@@ -270,32 +352,33 @@ async function sair() {
 }
 
 .navegacao__item--secundario {
+  padding-left: 2.45rem;
   font-weight: 500;
-  padding-left: 1.6rem;
-}
-
-.navegacao__icone {
-  font-size: 1.05rem;
-  width: 1.2rem;
-  text-align: center;
 }
 
 .conteudo {
   flex: 1;
   min-width: 0;
-  padding: 1.5rem;
   max-width: 1280px;
+  padding: 1.75rem;
 }
 
 @media (max-width: 860px) {
+  .topo {
+    padding: 0.5rem 0.75rem;
+    gap: 0.6rem;
+  }
+
   .topo__menu {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  }
+
+  .topo__quem {
+    display: none;
   }
 
   .topo__identificacao {
-    display: none;
+    padding: 0.2rem;
   }
 
   .corpo {
@@ -303,11 +386,11 @@ async function sair() {
   }
 
   .navegacao {
+    position: static;
     display: none;
     width: 100%;
-    position: static;
     border-right: none;
-    border-bottom: 1px solid var(--cinza-300);
+    border-bottom: 1px solid var(--borda);
   }
 
   .navegacao--aberta {
@@ -315,8 +398,20 @@ async function sair() {
   }
 
   .conteudo {
-    padding: 1rem;
     width: 100%;
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .topo__textos {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 }
 </style>

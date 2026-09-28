@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { contaApi, empresaApi } from '@/api/conta'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import CamposEmpresa from '@/components/conta/CamposEmpresa.vue'
+import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -25,6 +26,8 @@ const aviso = ref('')
 const carregando = ref(true)
 const salvando = ref(false)
 
+const { marcarComoSalvo } = useAlteracoesPendentes(() => form.value)
+
 function paraFormulario(empresa) {
   const saida = {}
   for (const campo of CAMPOS) saida[campo] = empresa[campo] ?? ''
@@ -40,6 +43,7 @@ async function carregar() {
     dados.value = empresa
     form.value = paraFormulario(empresa)
     opcoes.value = opcoesDeCadastro
+    marcarComoSalvo()
   } catch (erro) {
     erroGeral.value = mensagemDeErro(erro, 'Não foi possível carregar os dados da empresa.')
   } finally {
@@ -57,6 +61,7 @@ async function salvar() {
     const empresa = await empresaApi.atualizar(form.value)
     dados.value = empresa
     form.value = paraFormulario(empresa)
+    marcarComoSalvo()
     auth.atualizarEmpresa(empresa)
     aviso.value = 'Dados da empresa salvos. Os próximos documentos de rastreabilidade já saem com eles.'
   } catch (erro) {

@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { Bar } from 'vue-chartjs'
 
 import { cores, grade, textoEixo } from './chartjs'
+import DadosDoGrafico from './DadosDoGrafico.vue'
+import { descreverSerie } from './descricao'
 
 const props = defineProps({
   rotulos: { type: Array, required: true },
@@ -61,12 +63,23 @@ const opcoes = computed(() => ({
     },
   },
 }))
+
+const descricao = computed(() => descreverSerie(props))
 </script>
+
 <template>
   <div class="grafico" :style="{ height: `${Math.max(300, horizontal ? rotulos.length * 38 + 60 : 300)}px` }">
-    <Bar :data="dadosDoGrafico" :options="opcoes" />
+    <Bar :data="dadosDoGrafico" :options="opcoes" :aria-label="descricao" />
   </div>
+  <DadosDoGrafico
+    :titulo="titulo"
+    :rotulos="rotulos"
+    :dados="dados"
+    :formatador="formatador"
+    rotulo-da-coluna="Item"
+  />
 </template>
+
 <style scoped>
 .grafico {
   position: relative;

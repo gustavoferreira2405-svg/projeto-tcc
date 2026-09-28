@@ -114,7 +114,7 @@ class LoteService
             }
         }
 
-        throw new \RuntimeException('Nao foi possivel gerar um codigo de lote livre.');
+        throw new \RuntimeException('Não foi possível gerar um código de lote livre.');
     }
 
     private function ehColisaoDeCodigoDeLote(QueryException $erro): bool

@@ -1,15 +1,17 @@
 import { computed, reactive, ref, watch } from 'vue'
 
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
+import { useAvisosStore } from '@/stores/avisos'
 
 /**
  * @param {object} opcoes
  * @param {object} opcoes.api          cliente REST (produtosApi, etc.)
  * @param {Function} opcoes.formVazio  devolve o objeto inicial do formulário
  * @param {string} opcoes.rotuloItem   nome singular, usado nas mensagens
- * @param {Function} [opcoes.aoMudar]  chamado após salvar ou excluir com
+ * @param {Function} [opcoes.aoMudar]  chamado após salvar ou excluir com sucesso
  */
 export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMudar = null }) {
+  const avisos = useAvisosStore()
   const itens = ref([])
   const paginacao = ref({ paginaAtual: 1, ultimaPagina: 1, total: 0 })
   const carregando = ref(false)
@@ -112,12 +114,13 @@ export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMu
     erroForm.value = ''
 
     try {
-      if (editando.value) {
-        await api.atualizar(editando.value.id, form.value)
-      } else {
-        await api.criar(form.value)
-      }
+      const eraEdicao = Boolean(editando.value)
+      const salvo = eraEdicao
+        ? await api.atualizar(editando.value.id, form.value)
+        : await api.criar(form.value)
+      const nome = salvo?.nome ?? salvo?.name ?? form.value.nome ?? form.value.name ?? ''
       fecharModal()
+      avisos.avisar(eraEdicao ? `Alterações salvas: ${nome}.` : `Cadastro concluído: ${nome}.`)
       await carregar()
       aoMudar?.()
       return true
@@ -147,8 +150,10 @@ export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMu
     erroExclusao.value = ''
 
     try {
-      await api.excluir(itemParaExcluir.value.id)
+      const nome = itemParaExcluir.value.nome ?? itemParaExcluir.value.name ?? ''
+      const resposta = await api.excluir(itemParaExcluir.value.id)
       itemParaExcluir.value = null
+      avisos.avisar(resposta?.data?.mensagem ?? `Excluído: ${nome}.`)
       await carregar()
       aoMudar?.()
     } catch (erro) {

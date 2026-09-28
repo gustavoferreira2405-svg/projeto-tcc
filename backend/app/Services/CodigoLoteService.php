@@ -26,7 +26,7 @@ class CodigoLoteService
 
         if ($sequencial > self::SEQUENCIAL_MAXIMO) {
             throw new \RuntimeException(
-                "Limite de lotes diarios atingido para o produto {$produto->nome} em {$data->format('d/m/Y')}."
+                "Limite de lotes diários atingido para o produto {$produto->nome} em {$data->format('d/m/Y')}."
             );
         }
 

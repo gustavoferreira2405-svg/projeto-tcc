@@ -1,0 +1,100 @@
+<script setup>
+import { computed } from 'vue'
+
+const props = defineProps({
+  titulo: { type: String, default: '' },
+  rotulos: { type: Array, required: true },
+  dados: { type: Array, required: true },
+  formatador: { type: Function, default: (v) => v },
+  rotuloDaColuna: { type: String, default: 'Período' },
+})
+
+const linhas = computed(() =>
+  props.rotulos.map((rotulo, i) => ({
+    rotulo,
+    valor: props.dados[i] === null || props.dados[i] === undefined ? '—' : props.formatador(props.dados[i]),
+  })),
+)
+</script>
+
+<template>
+  <details class="dados-do-grafico">
+    <summary>Ver os números do gráfico</summary>
+    <div class="dados-do-grafico__area">
+      <table>
+        <caption class="apenas-leitor">{{ titulo }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ rotuloDaColuna }}</th>
+            <th scope="col" class="direita">{{ titulo }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="linha in linhas" :key="linha.rotulo">
+            <th scope="row">{{ linha.rotulo }}</th>
+            <td class="direita numero">{{ linha.valor }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</template>
+
+<style scoped>
+.dados-do-grafico {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.dados-do-grafico summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.25rem;
+  border-radius: var(--raio-sm);
+  font-weight: 600;
+  color: var(--verde-700);
+  cursor: pointer;
+}
+
+.dados-do-grafico summary:hover {
+  text-decoration: underline;
+}
+
+.dados-do-grafico__area {
+  max-height: 320px;
+  margin-top: 0.5rem;
+  overflow: auto;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.85rem;
+  border-bottom: 1px solid var(--cinza-100);
+  text-align: left;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--cinza-50);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--cinza-500);
+}
+
+tbody th {
+  font-weight: 400;
+}
+
+.direita {
+  text-align: right;
+}
+</style>

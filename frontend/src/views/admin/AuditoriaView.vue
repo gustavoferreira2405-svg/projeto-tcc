@@ -299,10 +299,8 @@ onMounted(carregar)
 .alteracoes th {
   padding: 0.4rem 0.6rem;
   text-align: left;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--cinza-500);
   border-bottom: 1px solid var(--cinza-300);
 }

@@ -203,7 +203,9 @@ router.beforeEach(async (to) => {
   return true
 })
 
-router.afterEach((to) => {
+router.afterEach((to, _from, falha) => {
+  if (falha) return
+
   document.title = to.meta.titulo
     ? `${to.meta.titulo} · Gestão da Produção`
     : 'Gestão da Produção'

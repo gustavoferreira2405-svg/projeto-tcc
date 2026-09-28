@@ -44,7 +44,7 @@ class PlanilhaCsv
         }
 
         if (is_bool($valor)) {
-            return $valor ? 'Sim' : 'Nao';
+            return $valor ? 'Sim' : 'Não';
         }
 
         if (is_numeric($valor) && ! is_string($valor)) {

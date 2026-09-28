@@ -57,7 +57,7 @@ defineProps({
       </div>
     </section>
 
-    <main class="acesso" id="conteudo">
+    <main id="conteudo" class="acesso" tabindex="-1">
       <div class="acesso__caixa">
         <slot />
       </div>
@@ -168,6 +168,10 @@ defineProps({
   display: grid;
   place-items: center;
   padding: 3rem 1.5rem;
+}
+
+.acesso:focus {
+  outline: none;
 }
 
 .acesso__caixa {

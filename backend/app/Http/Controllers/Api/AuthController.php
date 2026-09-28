@@ -28,7 +28,7 @@ class AuthController extends Controller
 
         if (! $usuario->ativo) {
             throw ValidationException::withMessages([
-                'email' => 'Este usuario esta inativo. Procure o administrador.',
+                'email' => 'Este usuário está inativo. Procure o administrador da empresa.',
             ]);
         }
 
@@ -49,7 +49,7 @@ class AuthController extends Controller
 
         $this->auditoria->registrarLogout($usuario);
 
-        return response()->json(['mensagem' => 'Sessao encerrada.']);
+        return response()->json(['mensagem' => 'Sessão encerrada.']);
     }
 
     public function me(Request $request): UserResource

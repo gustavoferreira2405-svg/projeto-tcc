@@ -13,6 +13,7 @@ import ListaJusante from '@/components/rastreabilidade/ListaJusante.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
+import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
@@ -259,20 +260,7 @@ onMounted(async () => {
         lote. Nada aqui é lançado: tudo vem dos recebimentos, dos lotes e das expedições.
       </p>
     </header>
-    <div class="modos" role="tablist" aria-label="Sentido da consulta">
-      <button
-        v-for="opcao in modos"
-        :key="opcao.valor"
-        class="modos__botao"
-        :class="{ 'modos__botao--ativo': modo === opcao.valor }"
-        type="button"
-        role="tab"
-        :aria-selected="modo === opcao.valor"
-        @click="modo = opcao.valor"
-      >
-        {{ opcao.rotulo }}
-      </button>
-    </div>
+    <SeletorDeAbas v-model="modo" :abas="modos" rotulo="Tipo de consulta" variante="sublinhada">
     <div class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <template v-if="modo === 'montante'">
@@ -458,38 +446,10 @@ onMounted(async () => {
         />
       </div>
     </div>
+    </SeletorDeAbas>
   </section>
 </template>
 <style scoped>
-.modos {
-  display: flex;
-  gap: 0.35rem;
-  border-bottom: 1px solid var(--cinza-300);
-  overflow-x: auto;
-}
-
-.modos__botao {
-  min-height: var(--alvo);
-  padding: 0 1rem;
-  background: transparent;
-  border: none;
-  border-bottom: 3px solid transparent;
-  font: inherit;
-  font-weight: 600;
-  color: var(--cinza-500);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.modos__botao:hover {
-  color: var(--cinza-900);
-}
-
-.modos__botao--ativo {
-  color: var(--verde-900);
-  border-bottom-color: var(--verde-700);
-}
-
 .resultado__barra {
   display: flex;
   align-items: center;

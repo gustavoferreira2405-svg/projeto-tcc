@@ -1,12 +1,4 @@
-/* =========================================================================
-   Design system — Gestão da Produção em Agroindústrias
-   Prioridades: legibilidade para quem vem do caderno e da planilha,
-   alvos grandes o bastante para uso no celular dentro da fábrica,
-   e contraste suficiente para telas vistas sob luz forte.
-   ========================================================================= */
-
 :root {
-  /* Verde da agroindústria, usado com parcimônia: navegação e ações */
   --verde-900: #123f24;
   --verde-700: #1f6b3b;
   --verde-500: #2e8b4f;
@@ -21,11 +13,6 @@
 
   --cinza-900: #10221a;
   --cinza-700: #3f5148;
-  /*
-    Escurecido de #6b7c73 para atender WCAG AA (4,5:1) também sobre o cinza
-    dos cartões: o tom anterior dava 3,91:1 ali. É a cor dos textos de ajuda —
-    justamente o que o operador leigo mais precisa conseguir ler.
-  */
   --cinza-500: #5c6b62;
   --cinza-300: #d3dbd6;
   --cinza-100: #eef2ef;
@@ -42,7 +29,6 @@
   --fonte: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --fonte-num: 'Segoe UI', system-ui, sans-serif;
 
-  /* Alvo mínimo de toque: 44px é o piso confortável no celular */
   --alvo: 44px;
 }
 
@@ -95,7 +81,6 @@ a {
   color: var(--verde-700);
 }
 
-/* Foco sempre visível — requisito de acessibilidade */
 :focus-visible {
   outline: 3px solid var(--verde-500);
   outline-offset: 2px;
@@ -316,7 +301,6 @@ a {
   background: var(--verde-500);
 }
 
-/* Visível só para leitores de tela */
 .apenas-leitor {
   position: absolute;
   width: 1px;
@@ -338,10 +322,6 @@ a {
   background: #912018;
 }
 
-/*
-  Ações dentro de uma linha de tabela. Continua sendo <button> (não link):
-  são ações, não navegação — o leitor de tela precisa saber a diferença.
-*/
 .botao-link {
   display: inline-flex;
   align-items: center;
@@ -372,14 +352,12 @@ a {
 }
 
 @media (max-width: 720px) {
-  /* No cartão do celular as ações ganham mais área de toque */
   .botao-link {
     min-height: var(--alvo);
     padding: 0 0.75rem;
   }
 }
 
-/* Aviso que não é erro: a operação prossegue, mas merece conferência */
 .alerta--atencao {
   background: var(--laranja-100);
   border-color: #f5c98a;
@@ -388,7 +366,6 @@ a {
   font-size: 0.875rem;
 }
 
-/* Número que ultrapassou um limite (saldo negativo, por exemplo) */
 .numero--negativo {
   color: var(--vermelho-600);
 }

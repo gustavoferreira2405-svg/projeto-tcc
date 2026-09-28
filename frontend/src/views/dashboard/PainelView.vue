@@ -1,13 +1,16 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { mensagemDeErro } from '@/api/http'
 import { painelApi } from '@/api/painel'
 import GraficoBarras from '@/components/charts/GraficoBarras.vue'
 import GraficoLinha from '@/components/charts/GraficoLinha.vue'
 import { cores } from '@/components/charts/chartjs'
+import PrimeirosPassos from '@/components/conta/PrimeirosPassos.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import {
   formatarData,
   formatarMoeda,
@@ -18,6 +21,7 @@ import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const cadastros = useCadastrosStore()
+const route = useRoute()
 
 const filtros = reactive({
   data_inicio: '',
@@ -68,6 +72,13 @@ const opcoesAgrupamentoComparativo = [
 
 const unidade = computed(() => indicadores.value?.unidade_medida ?? '')
 const misturaUnidades = computed(() => (indicadores.value?.unidades_distintas ?? 0) > 1)
+
+const semFiltro = computed(() => !filtros.data_inicio && !filtros.data_fim && !filtros.produto_id)
+const mostrarPrimeirosPassos = computed(
+  () =>
+    Boolean(route.query.bemvindo) ||
+    (indicadores.value !== null && Number(indicadores.value.quantidade_lotes) === 0 && semFiltro.value),
+)
 
 const larguraDoRendimento = computed(() => {
   const pct = indicadores.value?.rendimento_pct
@@ -199,6 +210,7 @@ onMounted(() => {
         valor desta tela foi digitado.
       </p>
     </header>
+    <PrimeirosPassos v-if="mostrarPrimeirosPassos" />
     <div class="cartao">
       <div class="cartao__corpo">
         <div class="filtros">
@@ -322,23 +334,10 @@ onMounted(() => {
         </div>
       </div>
       <div class="cartao">
-        <div class="cartao__corpo pilha pilha--sm">
+        <div class="cartao__corpo">
+          <SeletorDeAbas v-model="grafico" :abas="abasDeGrafico" rotulo="Tipo de gráfico">
           <div class="secao__topo">
             <div class="pilha">
-              <div class="abas" role="tablist" aria-label="Tipo de gráfico">
-                <button
-                  v-for="aba in abasDeGrafico"
-                  :key="aba.valor"
-                  class="abas__item"
-                  :class="{ 'abas__item--ativa': grafico === aba.valor }"
-                  type="button"
-                  role="tab"
-                  :aria-selected="grafico === aba.valor"
-                  @click="grafico = aba.valor"
-                >
-                  {{ aba.rotulo }}
-                </button>
-              </div>
               <p class="texto-secundario">
                 <template v-if="grafico === 'serie'">
                   {{ metricaSerieAtual.rotulo }} ao longo do período.
@@ -399,6 +398,7 @@ onMounted(() => {
               horizontal
             />
           </template>
+          </SeletorDeAbas>
         </div>
       </div>
       <div class="cartao">
@@ -526,35 +526,6 @@ onMounted(() => {
   color: var(--cinza-900);
 }
 
-.abas {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: var(--raio);
-  background: var(--cinza-100);
-}
-
-.abas__item {
-  padding: 0.5rem 0.9rem;
-  border: 0;
-  border-radius: var(--raio-sm);
-  background: none;
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--cinza-700);
-  cursor: pointer;
-}
-
-.abas__item:hover:not(.abas__item--ativa) {
-  color: var(--verde-900);
-}
-
-.abas__item--ativa {
-  background: var(--branco);
-  color: var(--verde-900);
-  box-shadow: var(--sombra);
-}
 
 .secao__topo {
   display: flex;
