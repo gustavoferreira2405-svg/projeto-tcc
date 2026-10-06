@@ -76,6 +76,10 @@ class EstoqueController extends Controller
                     $alertas['abaixo_do_minimo'],
                 ),
                 'vencendo' => array_map($this->formatarLinhaDeLote(...), $alertas['vencendo']),
+                'produto_vencendo' => array_map(
+                    fn (array $linha) => [...$linha, 'saldo' => Decimal::quantidade($linha['saldo'])],
+                    $alertas['produto_vencendo'],
+                ),
                 'total' => $alertas['total'],
                 'dias_para_alerta_de_validade' => $alertas['dias_para_alerta_de_validade'],
             ],

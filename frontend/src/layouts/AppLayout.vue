@@ -4,12 +4,23 @@ import { useRoute, useRouter } from 'vue-router'
 
 import SimboloMarca from '@/components/marca/SimboloMarca.vue'
 import IconeNavegacao from '@/components/ui/IconeNavegacao.vue'
+import { useAlertasStore } from '@/stores/alertas'
 import { useAuthStore } from '@/stores/auth'
 import { useAvisosStore } from '@/stores/avisos'
 
 const auth = useAuthStore()
+const alertas = useAlertasStore()
 const route = useRoute()
 const router = useRouter()
+
+watch(() => route.path, () => alertas.atualizar(), { immediate: true })
+
+const rotuloAlertas = computed(() => {
+  if (!alertas.total) return 'Alertas de estoque: nada precisa de atenção'
+  return alertas.total === 1
+    ? 'Alertas de estoque: 1 item precisa de atenção'
+    : `Alertas de estoque: ${alertas.total} itens precisam de atenção`
+})
 
 const menuAberto = ref(false)
 
@@ -92,6 +103,26 @@ async function sair() {
       </RouterLink>
 
       <div class="topo__usuario">
+        <RouterLink
+          class="topo__alertas"
+          :to="{ name: 'estoque' }"
+          :aria-label="rotuloAlertas"
+          :title="rotuloAlertas"
+        >
+          <svg viewBox="0 0 20 20" width="21" height="21" aria-hidden="true">
+            <path
+              d="M10 2.8a4.6 4.6 0 0 0-4.6 4.6c0 3.6-1.6 5.3-1.6 5.3h12.4s-1.6-1.7-1.6-5.3A4.6 4.6 0 0 0 10 2.8ZM8.2 15.6a1.9 1.9 0 0 0 3.6 0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span v-if="alertas.total" class="topo__contador" aria-hidden="true">
+            {{ alertas.total > 99 ? '99+' : alertas.total }}
+          </span>
+        </RouterLink>
         <RouterLink class="topo__identificacao" :to="{ name: 'minha-conta' }">
           <span class="topo__avatar" aria-hidden="true">{{ iniciais }}</span>
           <span class="topo__quem">
@@ -232,6 +263,37 @@ async function sair() {
   align-items: center;
   gap: 0.5rem;
   margin-left: auto;
+}
+
+.topo__alertas {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--alvo);
+  height: var(--alvo);
+  border-radius: 50%;
+  color: var(--branco);
+}
+
+.topo__alertas:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.topo__contador {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border: 2px solid var(--verde-900);
+  border-radius: 10px;
+  background: var(--vermelho-600);
+  color: var(--branco);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
 }
 
 .topo__identificacao {

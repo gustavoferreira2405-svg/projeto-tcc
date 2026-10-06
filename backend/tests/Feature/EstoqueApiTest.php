@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Expedicao;
+use App\Models\ExpedicaoItem;
 use App\Models\Fornecedor;
 use App\Models\Lote;
 use App\Models\LoteMateriaPrima;
@@ -332,6 +334,56 @@ class EstoqueApiTest extends TestCase
             ->getJson('/api/estoque/alertas')
             ->assertOk()
             ->assertJsonCount(0, 'data.vencendo');
+    }
+
+    public function test_produto_acabado_vencendo_ou_vencido_com_saldo_gera_alerta(): void
+    {
+        $this->fruta->update(['estoque_minimo' => null]);
+
+        Lote::factory()->create([
+            'codigo_lote' => 'PMA-VENCE',
+            'quantidade_produzida' => 100,
+            'data_validade' => now()->addDays(5)->toDateString(),
+        ]);
+        Lote::factory()->create([
+            'codigo_lote' => 'PMA-VENCIDO',
+            'quantidade_produzida' => 40,
+            'data_validade' => now()->subDays(3)->toDateString(),
+        ]);
+        Lote::factory()->create([
+            'codigo_lote' => 'PMA-LONGE',
+            'quantidade_produzida' => 80,
+            'data_validade' => now()->addDays(200)->toDateString(),
+        ]);
+
+        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+            ->getJson('/api/estoque/alertas')
+            ->assertOk()
+            ->assertJsonCount(2, 'data.produto_vencendo')
+            ->assertJsonPath('data.produto_vencendo.0.codigo_lote', 'PMA-VENCIDO')
+            ->assertJsonPath('data.produto_vencendo.0.dias_para_vencer', -3)
+            ->assertJsonPath('data.produto_vencendo.0.saldo', '40.0000')
+            ->assertJsonPath('data.produto_vencendo.1.codigo_lote', 'PMA-VENCE')
+            ->assertJsonPath('data.total', 2);
+    }
+
+    public function test_produto_acabado_ja_expedido_nao_gera_alerta(): void
+    {
+        $lote = Lote::factory()->create([
+            'quantidade_produzida' => 100,
+            'data_validade' => now()->addDays(5)->toDateString(),
+        ]);
+
+        ExpedicaoItem::factory()->create([
+            'expedicao_id' => Expedicao::factory()->create()->id,
+            'lote_id' => $lote->id,
+            'quantidade' => 100,
+        ]);
+
+        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+            ->getJson('/api/estoque/alertas')
+            ->assertOk()
+            ->assertJsonCount(0, 'data.produto_vencendo');
     }
 
     public function test_estoque_exige_autenticacao(): void

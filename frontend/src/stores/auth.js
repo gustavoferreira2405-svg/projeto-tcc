@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 import http, { guardarToken, lerToken, limparToken } from '@/api/http'
+import { useAlertasStore } from '@/stores/alertas'
 
 export const useAuthStore = defineStore('auth', () => {
   const usuario = ref(null)
@@ -52,6 +53,7 @@ export const useAuthStore = defineStore('auth', () => {
     usuario.value = null
     token.value = null
     limparToken()
+    useAlertasStore().limpar()
   }
 
   async function restaurarSessao() {

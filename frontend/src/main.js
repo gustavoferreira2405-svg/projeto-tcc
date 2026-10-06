@@ -2,8 +2,9 @@ import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 
 import App from './App.vue'
-import { registrarPerdaDeSessao } from './api/http'
+import http, { registrarPerdaDeSessao } from './api/http'
 import router from './router'
+import { useAlertasStore } from './stores/alertas'
 import { useAuthStore } from './stores/auth'
 
 import './assets/base.css'
@@ -17,6 +18,12 @@ const auth = useAuthStore()
 registrarPerdaDeSessao(() => {
   auth.encerrarSessaoLocal()
   router.push({ name: 'login' })
+})
+
+const alertas = useAlertasStore()
+http.interceptors.response.use((resposta) => {
+  alertas.observarGravacao(resposta.config)
+  return resposta
 })
 
 app.mount('#app')

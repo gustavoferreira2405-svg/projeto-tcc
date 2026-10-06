@@ -6,62 +6,38 @@ import { useRoute, useRouter } from 'vue-router'
 import { estoqueApi } from '@/api/estoque'
 import { produtoAcabadoApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
+import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
+import { useAlertasStore } from '@/stores/alertas'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const cadastros = useCadastrosStore()
 const route = useRoute()
 const router = useRouter()
 
+const alertas = useAlertasStore()
+
 const saldos = ref([])
 const resumo = ref(null)
 const lotes = ref([])
-const alertas = ref(null)
 const carregando = ref(false)
 const erro = ref('')
 
 const materiaPrimaSelecionada = ref('')
 const somenteComSaldo = ref(true)
-const diasDeAlerta = ref(30)
 const verTodosOsAlertas = ref(false)
 
-const LIMITE_DE_ALERTAS = 3
+const LIMITE_DE_ALERTAS = 4
 
-const alertasOrdenados = computed(() => {
-  if (!alertas.value) return []
+const prazosDeAlerta = alertas.prazos.map((dias) => ({ valor: dias, rotulo: `${dias} dias` }))
 
-  const repor = alertas.value.abaixo_do_minimo.map((dado) => ({
-    chave: `min-${dado.materia_prima_id}`,
-    tipo: 'minimo',
-    dado,
-  }))
-
-  const vencendo = [...alertas.value.vencendo]
-    .sort((a, b) => a.dias_para_vencer - b.dias_para_vencer)
-    .map((dado) => ({
-      chave: `val-${dado.recebimento_id}`,
-      tipo: 'validade',
-      dado,
-    }))
-
-  return [...repor, ...vencendo]
-})
-
-const alertasVisiveis = computed(() =>
-  verTodosOsAlertas.value
-    ? alertasOrdenados.value
-    : alertasOrdenados.value.slice(0, LIMITE_DE_ALERTAS),
-)
-
-const prazosDeAlerta = [
-  { valor: 7, rotulo: '7 dias' },
-  { valor: 15, rotulo: '15 dias' },
-  { valor: 30, rotulo: '30 dias' },
-  { valor: 60, rotulo: '60 dias' },
-]
+function trocarPrazo(valor) {
+  verTodosOsAlertas.value = false
+  alertas.definirPrazo(Number(valor))
+}
 
 const colunasSaldo = [
   { chave: 'nome', rotulo: 'Matéria-prima' },
@@ -96,27 +72,14 @@ async function carregar() {
   erro.value = ''
 
   try {
-    const [resSaldo, resAlertas] = await Promise.all([
-      estoqueApi.saldo(),
-      estoqueApi.alertas({ dias: diasDeAlerta.value }),
-    ])
+    const [resSaldo] = await Promise.all([estoqueApi.saldo(), alertas.atualizar({ forcar: true })])
     saldos.value = resSaldo.data
     resumo.value = resSaldo.resumo
-    alertas.value = resAlertas
     await carregarLotes()
   } catch (e) {
     erro.value = mensagemDeErro(e, 'Não foi possível carregar o estoque.')
   } finally {
     carregando.value = false
-  }
-}
-
-async function recarregarAlertas() {
-  try {
-    verTodosOsAlertas.value = false
-    alertas.value = await estoqueApi.alertas({ dias: diasDeAlerta.value })
-  } catch (e) {
-    erro.value = mensagemDeErro(e, 'Não foi possível atualizar os alertas.')
   }
 }
 
@@ -179,7 +142,51 @@ onMounted(async () => {
       </p>
     </header>
 
-    <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
+    <p v-if="erro || alertas.erro" class="alerta alerta--erro" role="alert">{{ erro || alertas.erro }}</p>
+
+    <div
+      v-if="alertas.dados"
+      id="alertas"
+      class="cartao"
+      :class="{ 'cartao--alerta': alertas.total > 0 }"
+    >
+      <div class="cartao__corpo pilha pilha--sm">
+        <div class="alertas__cabecalho">
+          <h2>Precisa de atenção ({{ alertas.total }})</h2>
+          <CampoSelecao
+            :model-value="alertas.dias"
+            rotulo="Avisar validade com"
+            :opcoes="prazosDeAlerta"
+            @update:model-value="trocarPrazo"
+          />
+        </div>
+
+        <ListaDeAlertas
+          v-if="alertas.total"
+          :itens="alertas.itens"
+          :limite="verTodosOsAlertas ? 0 : LIMITE_DE_ALERTAS"
+        />
+
+        <button
+          v-if="alertas.itens.length > LIMITE_DE_ALERTAS"
+          class="botao-link"
+          type="button"
+          :aria-expanded="verTodosOsAlertas"
+          @click="verTodosOsAlertas = !verTodosOsAlertas"
+        >
+          {{
+            verTodosOsAlertas
+              ? 'Mostrar menos'
+              : `Ver os outros ${alertas.itens.length - LIMITE_DE_ALERTAS}`
+          }}
+        </button>
+
+        <p v-if="!alertas.total" class="texto-secundario">
+          Nada para repor, e nenhum lote de matéria-prima ou de produto vencendo nos próximos
+          {{ alertas.dias }} dias.
+        </p>
+      </div>
+    </div>
 
     <SeletorDeAbas v-model="aba" :abas="abas" rotulo="Tipo de estoque">
 
@@ -234,7 +241,7 @@ onMounted(async () => {
               <template #celula-data_validade="{ linha }">
                 {{ formatarData(linha.data_validade) }}
                 <span
-                  v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= diasDeAlerta"
+                  v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= alertas.dias"
                   class="etiqueta etiqueta--alerta"
                 >
                   {{ linha.dias_para_vencer < 0 ? 'vencido' : `${linha.dias_para_vencer}d` }}
@@ -261,75 +268,6 @@ onMounted(async () => {
 
     <p v-else-if="carregando && !resumo" class="texto-secundario">Carregando…</p>
     <template v-if="aba === 'materia' && resumo">
-      <div v-if="alertas" class="cartao" :class="{ 'cartao--alerta': alertas.total > 0 }">
-        <div class="cartao__corpo pilha pilha--sm">
-          <div class="alertas__cabecalho">
-            <h2>Precisa de atenção ({{ alertas.total }})</h2>
-            <CampoSelecao
-              v-model="diasDeAlerta"
-              rotulo="Avisar validade com"
-              :opcoes="prazosDeAlerta"
-              @update:model-value="recarregarAlertas"
-            />
-          </div>
-          <div v-if="alertas.total" class="resumo">
-            <span v-if="alertas.abaixo_do_minimo.length" class="resumo__parte">
-              <strong>{{ alertas.abaixo_do_minimo.length }}</strong> para repor
-            </span>
-            <span v-if="alertas.vencendo.length" class="resumo__parte">
-              <strong>{{ alertas.vencendo.length }}</strong>
-              vencendo em até {{ alertas.dias_para_alerta_de_validade }} dias
-            </span>
-          </div>
-
-          <ul v-if="alertas.total" class="alertas">
-            <li v-for="item in alertasVisiveis" :key="item.chave">
-              <span class="alertas__tipo" :class="`alertas__tipo--${item.tipo}`">
-                {{ item.tipo === 'minimo' ? 'repor' : 'validade' }}
-              </span>
-              <span class="alertas__texto">
-                <template v-if="item.tipo === 'minimo'">
-                  <strong>{{ item.dado.nome }}</strong> está com
-                  {{ formatarQuantidade(item.dado.saldo, item.dado.unidade_medida) }}, abaixo do
-                  mínimo de
-                  {{ formatarQuantidade(item.dado.estoque_minimo, item.dado.unidade_medida) }}.
-                </template>
-                <template v-else>
-                  Lote <strong class="numero">{{ item.dado.numero_lote }}</strong> de
-                  {{ item.dado.materia_prima.nome }},
-                  {{ formatarQuantidade(item.dado.saldo, item.dado.materia_prima.unidade_medida) }}
-                  em estoque,
-                  <template v-if="item.dado.dias_para_vencer < 0">
-                    <strong>vencido há {{ Math.abs(item.dado.dias_para_vencer) }} dias</strong>.
-                  </template>
-                  <template v-else>
-                    vence em <strong>{{ item.dado.dias_para_vencer }} dias</strong>.
-                  </template>
-                </template>
-              </span>
-            </li>
-          </ul>
-
-          <button
-            v-if="alertasOrdenados.length > LIMITE_DE_ALERTAS"
-            class="botao-link"
-            type="button"
-            :aria-expanded="verTodosOsAlertas"
-            @click="verTodosOsAlertas = !verTodosOsAlertas"
-          >
-            {{
-              verTodosOsAlertas
-                ? 'Mostrar menos'
-                : `Ver os outros ${alertasOrdenados.length - LIMITE_DE_ALERTAS}`
-            }}
-          </button>
-
-          <p v-if="!alertas.total" class="texto-secundario">
-            Nenhuma matéria-prima abaixo do mínimo, e nenhum lote vencendo nos próximos
-            {{ alertas.dias_para_alerta_de_validade }} dias.
-          </p>
-        </div>
-      </div>
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="pilha">
@@ -426,7 +364,7 @@ onMounted(async () => {
             <template #celula-data_validade="{ linha }">
               {{ formatarData(linha.data_validade) }}
               <span
-                v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= diasDeAlerta"
+                v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= alertas.dias"
                 class="etiqueta etiqueta--alerta"
               >
                 {{ linha.dias_para_vencer < 0 ? 'vencido' : `${linha.dias_para_vencer}d` }}
@@ -456,68 +394,6 @@ onMounted(async () => {
 
 .alertas__cabecalho .campo {
   min-width: 11rem;
-}
-
-.resumo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.resumo__parte {
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
-  background: var(--branco);
-  border: 1px solid var(--cinza-300);
-  font-size: 0.875rem;
-  color: var(--cinza-700);
-}
-
-.resumo__parte strong {
-  color: var(--cinza-900);
-}
-
-.alertas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
-}
-
-.alertas li {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.alertas__texto {
-  flex: 1 1 14rem;
-}
-
-.alertas__tipo {
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-}
-
-.alertas__tipo--minimo {
-  background: var(--vermelho-100);
-  color: #7a271a;
-  border: 1px solid #fda29b;
-}
-
-.alertas__tipo--validade {
-  background: var(--branco);
-  color: #7a3c06;
-  border: 1px solid #f5c98a;
 }
 
 .secao__topo {

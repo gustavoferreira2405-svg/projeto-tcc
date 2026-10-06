@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Lote;
 use App\Models\MateriaPrima;
 use App\Models\Recebimento;
 use App\Support\FiltroDeLotes;
@@ -13,6 +14,8 @@ class EstoqueService
     public const DIAS_PARA_ALERTA_DE_VALIDADE = 30;
 
     public const DIAS_MAXIMO_DE_ALERTA = 365;
+
+    public function __construct(private readonly ProdutoAcabadoService $produtoAcabado) {}
 
     /**
      * @param  array<string, mixed>  $filtros
@@ -119,12 +122,36 @@ class EstoqueService
             },
         ));
 
+        $produtoVencendo = $this->produtoAcabadoVencendo($diasParaAlerta);
+
         return [
             'abaixo_do_minimo' => $abaixoDoMinimo,
             'vencendo' => $vencendo,
-            'total' => count($abaixoDoMinimo) + count($vencendo),
+            'produto_vencendo' => $produtoVencendo,
+            'total' => count($abaixoDoMinimo) + count($vencendo) + count($produtoVencendo),
             'dias_para_alerta_de_validade' => $diasParaAlerta,
         ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function produtoAcabadoVencendo(int $diasParaAlerta): array
+    {
+        $hoje = Carbon::today();
+
+        return $this->produtoAcabado->lotesComSaldo()
+            ->whereNotNull('lotes.data_validade')
+            ->whereDate('lotes.data_validade', '<=', $hoje->copy()->addDays($diasParaAlerta))
+            ->get()
+            ->map(fn (Lote $lote) => [
+                'lote_id' => $lote->id,
+                'codigo_lote' => $lote->codigo_lote,
+                'produto' => ['id' => $lote->produto->id, 'nome' => $lote->produto->nome],
+                'unidade_medida' => $lote->unidade_medida,
+                'saldo' => $lote->saldoDeProduto(),
+                'data_validade' => $lote->data_validade->toDateString(),
+                'dias_para_vencer' => (int) $hoje->diffInDays($lote->data_validade, false),
+            ])
+            ->all();
     }
 
     /** @return array<int, array<string, mixed>> */

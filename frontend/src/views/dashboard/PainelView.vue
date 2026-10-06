@@ -8,6 +8,7 @@ import GraficoBarras from '@/components/charts/GraficoBarras.vue'
 import GraficoLinha from '@/components/charts/GraficoLinha.vue'
 import { cores } from '@/components/charts/chartjs'
 import PrimeirosPassos from '@/components/conta/PrimeirosPassos.vue'
+import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
 import MenuExportar from '@/components/painel/MenuExportar.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
@@ -20,10 +21,14 @@ import {
 } from '@/composables/useFormatacao'
 import { mensagemDeErroEmArquivo, salvarArquivo } from '@/composables/useDownload'
 import { LIMITES } from '@/limites'
+import { useAlertasStore } from '@/stores/alertas'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const cadastros = useCadastrosStore()
+const alertas = useAlertasStore()
 const route = useRoute()
+
+const LIMITE_DE_ALERTAS = 3
 
 const filtros = reactive({
   data_inicio: '',
@@ -247,6 +252,17 @@ onMounted(() => {
       </p>
     </header>
     <PrimeirosPassos v-if="mostrarPrimeirosPassos" />
+    <section v-if="alertas.total" class="cartao atencao" aria-labelledby="painel-atencao">
+      <div class="cartao__corpo pilha pilha--sm">
+        <div class="atencao__topo">
+          <h2 id="painel-atencao">Precisa de atenção ({{ alertas.total }})</h2>
+          <RouterLink class="botao-link" :to="{ name: 'estoque' }">
+            {{ alertas.total > LIMITE_DE_ALERTAS ? `Ver todos os ${alertas.total} no estoque` : 'Abrir o estoque' }}
+          </RouterLink>
+        </div>
+        <ListaDeAlertas :itens="alertas.itens" :limite="LIMITE_DE_ALERTAS" />
+      </div>
+    </section>
     <div class="cartao">
       <div class="cartao__corpo">
         <div class="filtros">
@@ -457,6 +473,19 @@ onMounted(() => {
 
 .filtros__limpar {
   min-height: var(--alvo);
+}
+
+.atencao {
+  border: 2px solid var(--laranja-600);
+  background: var(--laranja-100);
+}
+
+.atencao__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
 }
 
 .indicadores {
