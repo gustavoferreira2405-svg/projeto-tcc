@@ -8,6 +8,7 @@ import GraficoBarras from '@/components/charts/GraficoBarras.vue'
 import GraficoLinha from '@/components/charts/GraficoLinha.vue'
 import { cores } from '@/components/charts/chartjs'
 import PrimeirosPassos from '@/components/conta/PrimeirosPassos.vue'
+import MenuExportar from '@/components/painel/MenuExportar.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
@@ -17,6 +18,7 @@ import {
   formatarPercentual,
   formatarQuantidade,
 } from '@/composables/useFormatacao'
+import { mensagemDeErroEmArquivo, salvarArquivo } from '@/composables/useDownload'
 import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
 
@@ -132,17 +134,51 @@ const parametros = computed(() => ({
   produto_id: filtros.produto_id || undefined,
 }))
 
-const baixando = ref('')
+const exportacoes = [
+  {
+    chave: 'resumo',
+    rotulo: 'Resumo do período',
+    formato: 'PDF',
+    descricao: 'Indicadores, comparação por produto e lista de lotes, pronto para imprimir.',
+    caminho: '/relatorios/periodo/pdf',
+    nomePadrao: 'resumo-da-producao.pdf',
+  },
+  {
+    chave: 'producao',
+    rotulo: 'Produção por lote',
+    formato: 'CSV',
+    descricao: 'Rendimento e desperdício de cada lote, para abrir no Excel.',
+    caminho: '/relatorios/producao',
+    extras: { formato: 'csv' },
+    nomePadrao: 'relatorio-producao.csv',
+  },
+  {
+    chave: 'custos',
+    rotulo: 'Custo por lote',
+    formato: 'CSV',
+    descricao: 'Custo de matéria-prima de cada lote, para abrir no Excel.',
+    caminho: '/relatorios/custos',
+    extras: { formato: 'csv' },
+    nomePadrao: 'relatorio-custos.csv',
+  },
+]
 
-async function baixarRelatorio(tipo) {
-  baixando.value = tipo
+const exportando = ref('')
+
+async function exportar(opcao) {
+  exportando.value = opcao.chave
   erro.value = ''
   try {
-    await painelApi.baixarCsv(tipo, parametros.value)
+    const arquivo = await painelApi.arquivo(
+      opcao.caminho,
+      { ...parametros.value, ...opcao.extras },
+      opcao.nomePadrao,
+    )
+    salvarArquivo(arquivo.conteudo, arquivo.nome)
   } catch (e) {
-    erro.value = mensagemDeErro(e, 'Não foi possível gerar o relatório.')
+    erro.value = await mensagemDeErroEmArquivo(e, 'Não foi possível gerar o arquivo agora.')
   } finally {
-    baixando.value = ''
+    exportando.value = ''
   }
 }
 
@@ -230,6 +266,7 @@ onMounted(() => {
           />
           <CampoSelecao
             v-model="filtros.produto_id"
+            class="filtros__produto"
             rotulo="Produto"
             placeholder="Todos"
             :opcoes="cadastros.produtosParaSelecao"
@@ -237,6 +274,12 @@ onMounted(() => {
           <button class="botao botao--secundario filtros__limpar" type="button" @click="limparFiltros">
             Limpar
           </button>
+          <MenuExportar
+            class="filtros__exportar"
+            :opcoes="exportacoes"
+            :ocupado="exportando"
+            @escolher="exportar"
+          />
         </div>
       </div>
     </div>
@@ -401,41 +444,13 @@ onMounted(() => {
           </SeletorDeAbas>
         </div>
       </div>
-      <div class="cartao">
-        <div class="cartao__corpo pilha pilha--sm">
-          <div class="pilha">
-            <h2>Relatórios</h2>
-            <p class="texto-secundario">
-              Exporta o recorte atual em CSV, pronto para abrir no Excel.
-            </p>
-          </div>
-          <div class="relatorios">
-            <button
-              class="botao botao--secundario"
-              type="button"
-              :disabled="baixando === 'producao'"
-              @click="baixarRelatorio('producao')"
-            >
-              {{ baixando === 'producao' ? 'Gerando…' : 'Baixar relatório de produção' }}
-            </button>
-            <button
-              class="botao botao--secundario"
-              type="button"
-              :disabled="baixando === 'custos'"
-              @click="baixarRelatorio('custos')"
-            >
-              {{ baixando === 'custos' ? 'Gerando…' : 'Baixar relatório de custos' }}
-            </button>
-          </div>
-        </div>
-      </div>
     </template>
   </section>
 </template>
 <style scoped>
 .filtros {
   display: grid;
-  grid-template-columns: 160px 160px minmax(0, 1fr) auto;
+  grid-template-columns: 160px 160px minmax(0, 1fr) auto auto;
   gap: 1rem;
   align-items: end;
 }
@@ -547,22 +562,12 @@ onMounted(() => {
   color: var(--cinza-500);
 }
 
-.relatorios {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.relatorios .botao {
-  text-decoration: none;
-}
-
 @media (max-width: 860px) {
   .filtros {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .filtros__limpar {
+  .filtros__produto {
     grid-column: 1 / -1;
   }
 
@@ -586,10 +591,6 @@ onMounted(() => {
 
   .secundarios {
     grid-template-columns: 1fr;
-  }
-
-  .relatorios .botao {
-    width: 100%;
   }
 }
 </style>

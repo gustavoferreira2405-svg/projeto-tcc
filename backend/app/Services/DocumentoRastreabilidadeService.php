@@ -4,8 +4,7 @@ namespace App\Services;
 
 use App\Models\Lote;
 use App\Models\User;
-use Dompdf\Dompdf;
-use Dompdf\Options;
+use App\Support\GeradorDePdf;
 use Illuminate\Support\Carbon;
 
 class DocumentoRastreabilidadeService
@@ -36,22 +35,11 @@ class DocumentoRastreabilidadeService
 
     public function pdfDoLote(Lote $lote, User $emissor): string
     {
-        $opcoes = new Options;
-        $opcoes->set('defaultFont', 'DejaVu Sans');
-        $opcoes->set('isRemoteEnabled', false);
-        $opcoes->set('isPhpEnabled', false);
-
-        $dompdf = new Dompdf($opcoes);
-        $dompdf->setPaper('A4', 'portrait');
-        $dompdf->loadHtml($this->htmlDoLote($lote, $emissor), 'UTF-8');
-        $dompdf->addInfo('Title', 'Rastreabilidade do lote '.$lote->codigo_lote);
-        $dompdf->addInfo('Author', $emissor->empresa?->nomeDeExibicao() ?? '');
-        $dompdf->render();
-
-        $fonte = $dompdf->getFontMetrics()->getFont('DejaVu Sans');
-        $dompdf->getCanvas()->page_text(505, 810, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 7.5, [0.36, 0.42, 0.38]);
-
-        return $dompdf->output();
+        return GeradorDePdf::gerar(
+            $this->htmlDoLote($lote, $emissor),
+            'Rastreabilidade do lote '.$lote->codigo_lote,
+            $emissor->empresa?->nomeDeExibicao() ?? '',
+        );
     }
 
     public function nomeDoArquivo(Lote $lote): string

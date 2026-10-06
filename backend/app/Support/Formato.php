@@ -7,9 +7,9 @@ use Illuminate\Support\Carbon;
 
 final class Formato
 {
-    public static function numero(float $valor): string
+    public static function numero(float $valor, int $casas = 4): string
     {
-        return rtrim(rtrim(number_format($valor, 4, ',', '.'), '0'), ',');
+        return rtrim(rtrim(number_format($valor, $casas, ',', '.'), '0'), ',');
     }
 
     public static function data(CarbonInterface|string|null $data): string
@@ -21,12 +21,30 @@ final class Formato
         return ($data instanceof CarbonInterface ? $data : Carbon::parse($data))->format('d/m/Y');
     }
 
-    public static function quantidade(float|string|null $valor, ?string $unidade = null): string
+    public static function quantidade(float|string|null $valor, ?string $unidade = null, int $casas = 4): string
     {
         if ($valor === null || $valor === '') {
             return '—';
         }
 
-        return trim(self::numero((float) $valor).' '.($unidade ?? ''));
+        return trim(self::numero((float) $valor, $casas).' '.($unidade ?? ''));
+    }
+
+    public static function dinheiro(float|string|null $valor): string
+    {
+        if ($valor === null || $valor === '') {
+            return '—';
+        }
+
+        return 'R$ '.number_format((float) $valor, 2, ',', '.');
+    }
+
+    public static function percentual(float|string|null $valor): string
+    {
+        if ($valor === null || $valor === '') {
+            return '—';
+        }
+
+        return number_format((float) $valor, 2, ',', '.').'%';
     }
 }

@@ -7,24 +7,14 @@ export const painelApi = {
 
   comparativo: (params) => http.get('/indicadores/comparativo', { params }).then((r) => r.data),
 
-  baixarCsv: async (tipo, params) => {
-    const resposta = await http.get(`/relatorios/${tipo}`, {
-      params: { ...params, formato: 'csv' },
-      responseType: 'blob',
-    })
+  arquivo: async (caminho, params, nomePadrao) => {
+    const resposta = await http.get(caminho, { params, responseType: 'blob' })
 
-    const nomeArquivo =
-      /filename=([^;]+)/i.exec(resposta.headers['content-disposition'] ?? '')?.[1]?.trim() ??
-      `relatorio-${tipo}.csv`
+    const nome =
+      /filename="?([^";]+)"?/i.exec(resposta.headers['content-disposition'] ?? '')?.[1]?.trim() ??
+      nomePadrao
 
-    const url = URL.createObjectURL(resposta.data)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = nomeArquivo.replace(/^"|"$/g, '')
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(url)
+    return { conteudo: resposta.data, nome }
   },
 
   relatorio: (tipo, params) => http.get(`/relatorios/${tipo}`, { params }).then((r) => r.data),

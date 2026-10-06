@@ -93,5 +93,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('relatorios')->group(function () {
         Route::get('producao', [RelatorioController::class, 'producao']);
         Route::get('custos', [RelatorioController::class, 'custos']);
+        Route::get('periodo/pdf', [RelatorioController::class, 'pdfDoPeriodo'])
+            ->middleware('throttle:20,1');
     });
 });

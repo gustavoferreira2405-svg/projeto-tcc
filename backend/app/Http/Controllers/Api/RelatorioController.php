@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Lote;
 use App\Services\CustoService;
+use App\Services\DocumentoPeriodoService;
 use App\Services\IndicadorService;
 use App\Support\Decimal;
 use App\Support\EmpresaAtual;
@@ -12,6 +13,7 @@ use App\Support\FiltroDeLotes;
 use App\Support\PlanilhaCsv;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -125,6 +127,19 @@ class RelatorioController extends Controller
         ]);
     }
 
+    public function pdfDoPeriodo(Request $request, DocumentoPeriodoService $documento): Response
+    {
+        $this->authorize('viewAny', Lote::class);
+
+        $filtro = FiltroDeLotes::de($this->validar($request));
+
+        return response($documento->pdf($filtro, $request->user()), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$this->nomeArquivo('resumo-da-producao', $filtro, 'pdf').'"',
+            'Cache-Control' => 'no-store, private',
+        ]);
+    }
+
     /** @return array<string, mixed> */
     private function resumoDeIndicadores(FiltroDeLotes $filtro): array
     {
@@ -151,7 +166,7 @@ class RelatorioController extends Controller
         ]);
     }
 
-    private function nomeArquivo(string $tipo, FiltroDeLotes $filtro): string
+    private function nomeArquivo(string $tipo, FiltroDeLotes $filtro, string $extensao = 'csv'): string
     {
         $filtros = $filtro->comoArray();
         $inicio = isset($filtros['data_inicio'])
@@ -161,6 +176,8 @@ class RelatorioController extends Controller
             ? Carbon::parse($filtros['data_fim'])->format('Ymd')
             : Carbon::today()->format('Ymd');
 
-        return "relatorio-{$tipo}-{$inicio}-a-{$fim}.csv";
+        return $extensao === 'csv'
+            ? "relatorio-{$tipo}-{$inicio}-a-{$fim}.csv"
+            : "{$tipo}-{$inicio}-a-{$fim}.{$extensao}";
     }
 }
