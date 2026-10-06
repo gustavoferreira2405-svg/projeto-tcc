@@ -22,6 +22,8 @@ class Recebimento extends Model
         'numero_lote',
         'fornecedor_id',
         'procedencia',
+        'documento_fiscal',
+        'chave_nfe',
         'quantidade_recebida',
         'custo_unitario',
         'data_recebimento',
@@ -89,6 +91,7 @@ class Recebimento extends Model
             fn (Builder $grupo) => $grupo
                 ->where('numero_lote', 'ilike', '%'.$termo.'%')
                 ->orWhere('procedencia', 'ilike', '%'.$termo.'%')
+                ->orWhere('documento_fiscal', 'ilike', '%'.$termo.'%')
         ));
     }
 

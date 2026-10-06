@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe22261034567890000112550010000048711123456781" versao="4.00">
+      <ide>
+        <cUF>22</cUF>
+        <natOp>VENDA DE PRODUCAO DO ESTABELECIMENTO</natOp>
+        <mod>55</mod>
+        <serie>1</serie>
+        <nNF>4871</nNF>
+        <dhEmi>2026-10-05T09:12:00-03:00</dhEmi>
+        <tpNF>1</tpNF>
+        <tpAmb>2</tpAmb>
+      </ide>
+      <emit>
+        <CNPJ>34567890000112</CNPJ>
+        <xNome>Cooperativa dos Fruticultores do Vale</xNome>
+        <xFant>Coopvale</xFant>
+        <enderEmit>
+          <xLgr>Estrada Vicinal do Vale</xLgr>
+          <nro>S/N</nro>
+          <xBairro>Zona Rural</xBairro>
+          <xMun>Altos</xMun>
+          <UF>PI</UF>
+          <fone>8632621400</fone>
+        </enderEmit>
+      </emit>
+      <dest>
+        <CNPJ>11222333000181</CNPJ>
+        <xNome>Polpa do Vale Agroindustria Ltda</xNome>
+        <enderDest>
+          <xLgr>Rodovia PI-112</xLgr>
+          <nro>km 8</nro>
+          <xBairro>Zona Rural</xBairro>
+          <xMun>Uniao</xMun>
+          <UF>PI</UF>
+        </enderDest>
+      </dest>
+      <det nItem="1">
+        <prod>
+          <cProd>1010</cProd>
+          <xProd>MANGA TOMMY ATKINS IN NATURA</xProd>
+          <NCM>08045020</NCM>
+          <uCom>KG</uCom>
+          <qCom>850.0000</qCom>
+          <vUnCom>2.9000000000</vUnCom>
+          <vProd>2465.00</vProd>
+          <rastro>
+            <nLote>MA-202610-221</nLote>
+            <qLote>850.000</qLote>
+            <dFab>2026-10-03</dFab>
+            <dVal>2026-10-20</dVal>
+          </rastro>
+        </prod>
+      </det>
+      <det nItem="2">
+        <prod>
+          <cProd>1020</cProd>
+          <xProd>ACEROLA IN NATURA CX 10KG</xProd>
+          <NCM>08109000</NCM>
+          <uCom>CX</uCom>
+          <qCom>30.0000</qCom>
+          <vUnCom>52.0000000000</vUnCom>
+          <vProd>1560.00</vProd>
+          <rastro>
+            <nLote>AC-202610-087</nLote>
+            <qLote>30.000</qLote>
+            <dFab>2026-10-04</dFab>
+            <dVal>2026-10-12</dVal>
+          </rastro>
+        </prod>
+      </det>
+      <det nItem="3">
+        <prod>
+          <cProd>3001</cProd>
+          <xProd>EMBALAGEM PLASTICA POTE 1KG</xProd>
+          <NCM>39231090</NCM>
+          <uCom>UN</uCom>
+          <qCom>1000.0000</qCom>
+          <vUnCom>0.3800000000</vUnCom>
+          <vProd>380.00</vProd>
+        </prod>
+      </det>
+      <det nItem="4">
+        <prod>
+          <cProd>9001</cProd>
+          <xProd>FRETE DE ENTREGA</xProd>
+          <NCM>00000000</NCM>
+          <uCom>UN</uCom>
+          <qCom>1.0000</qCom>
+          <vUnCom>150.0000000000</vUnCom>
+          <vProd>150.00</vProd>
+        </prod>
+      </det>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <tpAmb>2</tpAmb>
+      <chNFe>22261034567890000112550010000048711123456781</chNFe>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>

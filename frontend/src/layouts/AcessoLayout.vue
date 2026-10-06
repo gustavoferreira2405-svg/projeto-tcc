@@ -20,23 +20,26 @@ defineProps({
 
         <svg class="fluxo" viewBox="0 0 440 186" role="img" aria-labelledby="fluxo-titulo">
           <title id="fluxo-titulo">
-            O recebimento e o lote de produção derivam estoque, rastreabilidade, custo de
-            matéria-prima e indicadores.
+            O recebimento, o lote de produção e a expedição derivam estoque, rastreabilidade,
+            custo de matéria-prima e indicadores.
           </title>
 
           <g class="fluxo__caixa">
-            <rect x="1" y="30" width="150" height="42" rx="8" />
-            <rect x="1" y="112" width="150" height="42" rx="8" />
+            <rect x="1" y="8" width="150" height="42" rx="8" />
+            <rect x="1" y="72" width="150" height="42" rx="8" />
+            <rect x="1" y="136" width="150" height="42" rx="8" />
           </g>
 
           <g class="fluxo__rotulo">
-            <text x="76" y="56">Recebimento</text>
-            <text x="76" y="138">Lote de produção</text>
+            <text x="76" y="34">Recebimento</text>
+            <text x="76" y="98">Lote de produção</text>
+            <text x="76" y="162">Expedição</text>
           </g>
 
           <g class="fluxo__linha">
-            <path d="M151 51 C 178 51, 178 93, 200 93" />
-            <path d="M151 133 C 178 133, 178 93, 200 93" />
+            <path d="M151 29 C 178 29, 178 93, 200 93" />
+            <path d="M151 93 L 200 93" />
+            <path d="M151 157 C 178 157, 178 93, 200 93" />
             <path d="M200 93 C 228 93, 228 17, 258 17" />
             <path d="M200 93 C 228 93, 228 68, 258 68" />
             <path d="M200 93 C 228 93, 228 119, 258 119" />
@@ -53,7 +56,7 @@ defineProps({
           </g>
         </svg>
 
-        <p class="marca__legenda">Dois registros à esquerda. Tudo à direita é calculado.</p>
+        <p class="marca__legenda">Três registros à esquerda. Tudo à direita é calculado.</p>
       </div>
     </section>
 

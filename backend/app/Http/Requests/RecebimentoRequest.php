@@ -35,6 +35,7 @@ class RecebimentoRequest extends FormRequest
             ],
             'fornecedor_id' => ['nullable', 'integer', EmpresaAtual::existe('fornecedores')],
             'procedencia' => ['required', 'string', 'max:'.Limites::PROCEDENCIA_MAXIMA],
+            'documento_fiscal' => ['nullable', 'string', 'max:'.Limites::DOCUMENTO_FISCAL_MAXIMO],
             'quantidade_recebida' => [
                 'nullable',
                 'numeric',
@@ -91,6 +92,11 @@ class RecebimentoRequest extends FormRequest
         if ($this->has('numero_lote')) {
             $this->merge(['numero_lote' => trim((string) $this->input('numero_lote'))]);
         }
+
+        if ($this->has('documento_fiscal')) {
+            $documento = trim((string) $this->input('documento_fiscal'));
+            $this->merge(['documento_fiscal' => $documento === '' ? null : $documento]);
+        }
     }
 
     /** @return array<string, string> */
@@ -116,6 +122,7 @@ class RecebimentoRequest extends FormRequest
             'materia_prima_id' => 'matéria-prima',
             'numero_lote' => 'número do lote',
             'fornecedor_id' => 'fornecedor',
+            'documento_fiscal' => 'nota fiscal',
             'quantidade_recebida' => 'quantidade recebida',
             'custo_unitario' => 'custo unitário',
             'data_recebimento' => 'data de recebimento',

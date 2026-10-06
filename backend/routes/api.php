@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\EmpresaController;
 use App\Http\Controllers\Api\EstoqueController;
 use App\Http\Controllers\Api\ExpedicaoController;
 use App\Http\Controllers\Api\FornecedorController;
+use App\Http\Controllers\Api\ImportacaoNfeController;
 use App\Http\Controllers\Api\IndicadorController;
 use App\Http\Controllers\Api\LoteController;
 use App\Http\Controllers\Api\MateriaPrimaController;
@@ -54,6 +55,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('fornecedores', FornecedorController::class)
         ->parameters(['fornecedores' => 'fornecedor']);
 
+    Route::post('recebimentos/nfe/leitura', [ImportacaoNfeController::class, 'leitura'])
+        ->middleware('throttle:30,1');
+    Route::post('recebimentos/nfe', [ImportacaoNfeController::class, 'store']);
     Route::apiResource('recebimentos', RecebimentoController::class);
 
     Route::apiResource('clientes', ClienteController::class);

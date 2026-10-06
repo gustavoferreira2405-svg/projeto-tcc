@@ -22,6 +22,8 @@ final class Limites
 
     public const DOCUMENTO_MAXIMO = 20;
 
+    public const DOCUMENTO_FISCAL_MAXIMO = 60;
+
     public const BUSCA_MAXIMA = 100;
 
     public const ANOS_RETROATIVOS = 5;
@@ -50,6 +52,7 @@ final class Limites
             'procedencia_maxima' => self::PROCEDENCIA_MAXIMA,
             'numero_lote_maximo' => self::NUMERO_LOTE_MAXIMO,
             'documento_maximo' => self::DOCUMENTO_MAXIMO,
+            'documento_fiscal_maximo' => self::DOCUMENTO_FISCAL_MAXIMO,
             'busca_maxima' => self::BUSCA_MAXIMA,
             'data_minima' => self::dataMinima(),
             'data_maxima' => self::dataMaxima(),

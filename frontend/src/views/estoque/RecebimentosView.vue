@@ -23,6 +23,7 @@ const crud = useCrud({
     numero_lote: '',
     fornecedor_id: '',
     procedencia: '',
+    documento_fiscal: '',
     quantidade_recebida: '',
     custo_unitario: '',
     data_recebimento: new Date().toISOString().slice(0, 10),
@@ -75,14 +76,19 @@ onMounted(() => {
       <div class="pilha">
         <h1>Recebimentos de matéria-prima</h1>
         <p class="texto-secundario">
-          O primeiro dos dois registros operacionais do sistema. Comprar matéria-prima é um evento
+          O primeiro dos três registros operacionais do sistema. Comprar matéria-prima é um evento
           anterior e externo à produção, então não pode ser derivado dela. Sem este registro o
           saldo de estoque não teria de onde partir.
         </p>
       </div>
-      <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
-        Registrar recebimento
-      </button>
+      <div class="cabecalho__acoes">
+        <RouterLink class="botao botao--secundario" :to="{ name: 'recebimentos.importar' }">
+          Importar nota fiscal (XML)
+        </RouterLink>
+        <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+          Registrar recebimento
+        </button>
+      </div>
     </header>
     <div class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
@@ -92,7 +98,7 @@ onMounted(() => {
             rotulo="Buscar"
             tipo="search"
             :limite-caracteres="LIMITES.BUSCA"
-            ajuda="Número do lote ou procedência"
+            ajuda="Lote, procedência ou nota fiscal"
           />
           <CampoSelecao
             v-model="crud.filtros.materia_prima_id"
@@ -208,7 +214,15 @@ onMounted(() => {
             :limite-caracteres="LIMITES.PROCEDENCIA"
             obrigatorio
             :erro="crud.erros.procedencia"
-            ajuda="Fazenda, região ou nota fiscal de origem"
+            ajuda="Fazenda ou região de origem"
+          />
+          <CampoTexto
+            v-model="crud.form.documento_fiscal"
+            rotulo="Nota fiscal"
+            :limite-caracteres="LIMITES.DOCUMENTO_FISCAL"
+            placeholder="NF-e 4871"
+            :erro="crud.erros.documento_fiscal"
+            ajuda="Opcional. Ajuda a localizar a compra num recall."
           />
         </div>
         <div class="grade">
@@ -326,6 +340,16 @@ onMounted(() => {
   max-width: 68ch;
 }
 
+.cabecalho__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.cabecalho__acoes .botao {
+  text-decoration: none;
+}
+
 .filtros,
 .grade {
   display: grid;
@@ -357,6 +381,7 @@ onMounted(() => {
 }
 
 @media (max-width: 720px) {
+  .cabecalho__acoes,
   .cabecalho .botao {
     width: 100%;
   }

@@ -33,6 +33,8 @@ class RecebimentoResource extends JsonResource
                 'nome' => $this->fornecedor->nome,
             ] : null),
             'procedencia' => $this->procedencia,
+            'documento_fiscal' => $this->documento_fiscal,
+            'chave_nfe' => $this->chave_nfe,
             'quantidade_recebida' => Decimal::quantidade($recebido),
             'custo_unitario' => $this->custo_unitario,
             'data_recebimento' => $this->data_recebimento?->toDateString(),

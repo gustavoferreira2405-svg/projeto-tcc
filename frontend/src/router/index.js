@@ -69,6 +69,12 @@ const routes = [
     meta: { titulo: 'Recebimentos' },
   },
   {
+    path: '/recebimentos/importar',
+    name: 'recebimentos.importar',
+    component: () => import('@/views/estoque/ImportarNfeView.vue'),
+    meta: { titulo: 'Importar nota fiscal' },
+  },
+  {
     path: '/estoque',
     name: 'estoque',
     component: () => import('@/views/estoque/EstoqueView.vue'),

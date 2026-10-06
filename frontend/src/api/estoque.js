@@ -6,6 +6,14 @@ export const recebimentosApi = {
   criar: (dados) => http.post('/recebimentos', dados).then((r) => r.data.data),
   atualizar: (id, dados) => http.put(`/recebimentos/${id}`, dados).then((r) => r.data.data),
   excluir: (id) => http.delete(`/recebimentos/${id}`),
+  lerNfe: (arquivo) => {
+    const dados = new FormData()
+    dados.append('arquivo', arquivo)
+    return http
+      .post('/recebimentos/nfe/leitura', dados, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data.data)
+  },
+  importarNfe: (dados) => http.post('/recebimentos/nfe', dados).then((r) => r.data),
 }
 
 export const estoqueApi = {
