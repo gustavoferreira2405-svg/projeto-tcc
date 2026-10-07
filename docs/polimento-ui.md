@@ -325,7 +325,7 @@ Feita numa passada só, sem avaliação independente.
 - **ceiling:** atingido para o modo de operação, em que o mundo empresta só tipo, cor, densidade e um movimento próprio.
 - **material_fixes:**
   1. A direção foi escolhida pelo autor num quadro montado à mão, sem o sorteio automático de conceitos.
-  2. Dois registros dos dados de demonstração aparecem nas telas da apresentação e chamam atenção pelo motivo errado: o lote `PGO-20260909-001`, com rendimento de 434% e vencido, e o recebimento `3423423`, de 41.240 unidades de embalagem. Corrigir ou remover antes da banca, decisão do autor (é dado, fora do escopo de interface).
+  2. Dois registros dos dados de demonstração aparecem nas telas da apresentação e chamam atenção pelo motivo errado: o lote `PGO-20260909-001`, com rendimento de 434% e vencido, e o recebimento `3423423`, de 41.240 unidades de embalagem. Corrigir ou remover antes da banca, decisão do autor (é dado, fora do escopo de interface). **Resolvido em 07/10/2026:** eram registros de teste digitados em 09/09 (polpa de goiaba feita com manga; embalagem a R$ 3.423,00 com procedência "safdaf"). Por decisão do autor, foram excluídos pelo próprio sistema, com registro na auditoria e cópia do banco feita antes. O painel passou a 41 lotes e 60,71% de rendimento, e o estoque de embalagem a 10.413,2 un.
 - **keep:** a etiqueta do lote igual em todas as telas e a cadeia da rastreabilidade.
 
 ### O que ficou de fora, de propósito
