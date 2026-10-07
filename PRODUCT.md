@@ -1,0 +1,74 @@
+# Product
+
+
+## Platform
+
+web
+
+## Users
+
+Pequenas e médias agroindústrias: polpa de frutas, laticínios, açúcar mascavo. Cada conta é uma agroindústria, com três perfis de acesso:
+
+- Administrador: o dono ou responsável. Cadastra usuários, dados da empresa e tudo o que os outros fazem.
+- Gestor: cuida de cadastros, lotes e consultas.
+- Operador: registra recebimentos, lotes e expedições.
+
+Quem mais usa tem pouca familiaridade com computador (confirmado em 06/10/2026). O uso se divide igualmente entre o computador do escritório, onde o gestor consulta e emite relatórios, e o celular ou tablet na produção, onde o operador lança o que acabou de acontecer (confirmado em 06/10/2026).
+
+## Product Purpose
+
+Integrar produção, rastreabilidade e custo de matéria-prima numa ferramenta só, sem planilha paralela. Sucesso é conseguir responder em minutos, a qualquer momento, de onde veio e para onde foi cada lote, quanto custou a matéria-prima de cada um e o que está para vencer ou acabar.
+
+É o trabalho de conclusão de curso de Gustavo Ferreira dos Santos (Engenharia de Software, Centro Universitário Campo Real) e é avaliado por uma banca em apresentações com demonstração ao vivo.
+
+## Positioning
+
+Três registros operacionais geram todas as informações gerenciais: o recebimento da matéria-prima, o lote de produção e a expedição. Nenhum valor derivado é gravado. Estoque, custo, indicadores, alertas e rastreabilidade são calculados a cada consulta a partir desses registros, então nunca ficam desatualizados nem pedem lançamento à parte.
+
+Não é um ERP. Não trata venda, preço, margem nem financeiro.
+
+## Operating Context
+
+- Matéria-prima chega com nota fiscal, muitas vezes em XML de NF-e, e com o lote do fornecedor na embalagem.
+- O lote de produção registra quanto de cada lote de matéria-prima foi consumido e quanto foi produzido.
+- O produto acabado sai para clientes (mercados, lanchonetes, sorveterias) com nota fiscal.
+- Rotulagem com lote e validade, registro em órgão sanitário (MAPA, SIF, SIE, SIM, VISA) e recall são o contexto regulatório que dá sentido à rastreabilidade.
+- Documentos gerados: relatório de rastreabilidade do lote em PDF, resumo da produção do período em PDF e planilhas CSV.
+
+## Capabilities and Constraints
+
+Funcionalidades confirmadas: criar conta com dados da empresa, login, esqueci a senha, minha conta, usuários e auditoria; cadastros de produtos, matérias-primas, fornecedores e clientes; recebimentos (manual ou por XML de NF-e); lotes de produção; expedições; estoque de matéria-prima e de produto acabado; alertas de estoque mínimo e validade; rastreabilidade por lote, por matéria-prima (recall) e por cliente; custo de matéria-prima; painel com seis indicadores, gráficos e exportação.
+
+Restrições:
+
+- Backend Laravel 13 com API REST; front Vue 3 com Vite, Pinia, Vue Router, Axios e Chart.js. O sistema está em fase final.
+- Interface em português do Brasil.
+- Textos do sistema sem travessão.
+- Os indicadores de produtividade, margem de lucro, giro de estoque e desempenho operacional foram retirados do escopo e não voltam.
+- QR code na rastreabilidade está em avaliação, sem decisão.
+
+## Brand Commitments
+
+- Nome atual: "Gestão da Produção". É provisório; o nome final e o logo ainda serão escolhidos pelo autor.
+- Existe um símbolo próprio (componente `SimboloMarca`), usado no cabeçalho e na tela de login.
+- Voz: direta, simples, explicando o que aconteceu e o que fazer, sem jargão técnico.
+
+## Evidence on Hand
+
+- Banco de demonstração com a agroindústria fictícia "Polpa do Vale Agroindústria Ltda": 42 lotes de abril a setembro de 2026, 4 produtos, 6 clientes e 66 expedições (`backup/banco-apresentacao.sql`).
+- Nota fiscal fictícia para demonstrar a importação: `backup/nfe-exemplo-demonstracao.xml`.
+- Não há clientes reais, depoimentos, números de uso nem certificações. Nada disso pode ser inventado.
+
+## Product Principles
+
+1. Registrar uma vez, derivar o resto. Nenhuma tela pede para digitar o que o sistema já pode calcular.
+2. Cada número mostra de onde veio. Indicador, saldo e custo levam ao registro que os originou.
+3. A pergunta do dia a dia vem antes da completude. Cada tela responde primeiro o que o usuário precisa saber agora.
+4. Funcionar igual no escritório e na produção, para quem tem pouca prática com computador.
+
+## Accessibility & Inclusion
+
+- Meta WCAG 2.1 AA: contraste, foco visível, navegação por teclado e leitor de tela.
+- Situação nunca indicada só por cor.
+- Pouca familiaridade com computador: textos simples, poucas decisões por tela, mensagens de erro que dizem como corrigir.
+- Telas pequenas e toque têm o mesmo peso que o computador.
