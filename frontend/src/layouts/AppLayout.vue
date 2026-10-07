@@ -13,7 +13,13 @@ const alertas = useAlertasStore()
 const route = useRoute()
 const router = useRouter()
 
-watch(() => route.path, () => alertas.atualizar(), { immediate: true })
+watch(
+  () => route.path,
+  () => {
+    if (auth.autenticado) alertas.atualizar()
+  },
+  { immediate: true },
+)
 
 const rotuloAlertas = computed(() => {
   if (!alertas.total) return 'Alertas de estoque: nada precisa de atenção'

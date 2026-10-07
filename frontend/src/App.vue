@@ -7,7 +7,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 
 const route = useRoute()
 
-const usaMoldura = computed(() => route.meta.layout !== 'auth')
+const usaMoldura = computed(() => route.matched.length > 0 && route.meta.layout !== 'auth')
 
 const anuncio = ref('')
 
