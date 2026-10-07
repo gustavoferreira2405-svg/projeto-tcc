@@ -4,12 +4,13 @@ import { computed, onMounted } from 'vue'
 import { recebimentosApi } from '@/api/estoque'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
-import { formatarData, formatarMoeda, formatarQuantidade } from '@/composables/useFormatacao'
+import { formatarData, formatarMoeda, formatarPrazo, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
 
@@ -76,11 +77,17 @@ onMounted(() => {
     <header class="cabecalho">
       <div class="pilha">
         <h1>Recebimentos de matéria-prima</h1>
-        <p class="texto-secundario">
-          O primeiro dos três registros operacionais do sistema. Comprar matéria-prima é um evento
-          anterior e externo à produção, então não pode ser derivado dela. Sem este registro o
-          saldo de estoque não teria de onde partir.
-        </p>
+        <p class="texto-secundario">Registre cada entrega de matéria-prima que chega à agroindústria.</p>
+        <ComoFunciona>
+          <p>
+            O recebimento é o primeiro dos três registros do sistema, antes do lote de produção e da
+            expedição. A compra acontece antes e fora da produção, por isso é registrada à parte.
+          </p>
+          <p>
+            O estoque de matéria-prima parte daqui: cada entrega soma ao saldo, e cada lote de
+            produção que a usa desconta dele.
+          </p>
+        </ComoFunciona>
       </div>
       <div class="cabecalho__acoes">
         <RouterLink class="botao botao--secundario" :to="{ name: 'recebimentos.importar' }">
@@ -153,7 +160,7 @@ onMounted(() => {
               v-if="diasParaVencer(linha) !== null && diasParaVencer(linha) <= 30 && Number(linha.saldo) > 0"
               class="etiqueta etiqueta--alerta"
             >
-              {{ diasParaVencer(linha) < 0 ? 'vencido' : `${diasParaVencer(linha)}d` }}
+              {{ formatarPrazo(diasParaVencer(linha), true) }}
             </span>
           </template>
           <template #acoes="{ linha }">
@@ -168,6 +175,10 @@ onMounted(() => {
             </button>
           </template>
         </TabelaCadastro>
+        <p v-if="crud.itens.some((linha) => linha.total_lotes_atendidos)" class="nota-tabela">
+          Entregas já usadas em algum lote de produção não podem ser excluídas, porque são a origem
+          registrada desses lotes. Para corrigir um dado, use Editar.
+        </p>
         <PaginacaoSimples
           v-model="crud.filtros.pagina"
           :ultima-pagina="crud.paginacao.ultimaPagina"
@@ -364,21 +375,6 @@ onMounted(() => {
 
 .numero--zerado {
   color: var(--cinza-500);
-}
-
-.etiqueta {
-  display: inline-block;
-  margin-left: 0.35rem;
-  padding: 0.05rem 0.45rem;
-  border-radius: 999px;
-  font-size: var(--tipo-mini);
-  font-weight: 700;
-}
-
-.etiqueta--alerta {
-  background: var(--laranja-100);
-  color: #7a3c06;
-  border: 1px solid #f5c98a;
 }
 
 @media (max-width: 720px) {

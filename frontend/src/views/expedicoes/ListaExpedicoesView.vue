@@ -6,6 +6,7 @@ import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
@@ -96,9 +97,14 @@ onMounted(async () => {
     <header class="cabecalho">
       <div class="pilha">
         <h1>Expedições</h1>
-        <p class="texto-secundario">
-          Saída do produto acabado para os clientes. É este registro que diz para onde foi cada lote.
-        </p>
+        <p class="texto-secundario">Registre cada saída de produto acabado para um cliente.</p>
+        <ComoFunciona>
+          <p>
+            A expedição é o terceiro registro do sistema. É ela que diz para onde foi cada lote e,
+            num recall, a quem avisar.
+          </p>
+          <p>Cada expedição desconta do saldo de produto acabado do lote que saiu.</p>
+        </ComoFunciona>
       </div>
       <RouterLink class="botao botao--primario" :to="{ name: 'expedicoes.nova' }">
         Registrar expedição

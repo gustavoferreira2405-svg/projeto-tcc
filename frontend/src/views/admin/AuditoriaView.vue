@@ -5,6 +5,7 @@ import { auditoriaApi } from '@/api/administracao'
 import { mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import { LIMITES } from '@/limites'
 
@@ -124,11 +125,13 @@ onMounted(carregar)
   <section class="pilha pilha--md">
     <header class="pilha">
       <h1>Registro de auditoria</h1>
-      <p class="texto-secundario">
-        Quem fez o quê, quando e de onde. O registro é somente leitura: o sistema apenas
-        acrescenta linhas, nunca altera nem apaga. De outro modo deixaria de servir como prova
-        do que aconteceu.
-      </p>
+      <p class="texto-secundario">Quem fez o quê, quando e de onde.</p>
+      <ComoFunciona>
+        <p>
+          O registro é somente leitura: o sistema apenas acrescenta linhas, nunca altera nem apaga.
+          Se pudesse ser alterado, deixaria de servir como prova do que aconteceu.
+        </p>
+      </ComoFunciona>
     </header>
     <div class="cartao">
       <div class="cartao__corpo">

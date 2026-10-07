@@ -6,6 +6,7 @@ import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { useDerivacao } from '@/composables/useDerivacao'
@@ -203,10 +204,17 @@ onMounted(async () => {
   <section class="pilha pilha--md">
     <header class="pilha">
       <h1>{{ editandoId ? 'Editar lote' : 'Registrar lote de produção' }}</h1>
-      <p class="texto-secundario">
-        Este é o lançamento da produção. A rastreabilidade, o custo e os indicadores são
-        gerados automaticamente a partir do que você registrar aqui.
-      </p>
+      <p class="texto-secundario">Informe o produto, a quantidade produzida e as matérias-primas usadas.</p>
+      <ComoFunciona>
+        <p>
+          Este é o lançamento da produção. A rastreabilidade, o custo e os números do painel saem
+          do que você registrar aqui, sem nenhum outro lançamento.
+        </p>
+        <p>
+          Por isso vale conferir o lote de origem de cada matéria-prima: é por ele que se chega ao
+          fornecedor num recall.
+        </p>
+      </ComoFunciona>
     </header>
     <p v-if="erroGeral" class="alerta alerta--erro" role="alert">{{ erroGeral }}</p>
     <p v-if="carregando" class="texto-secundario">Carregando…</p>
@@ -404,7 +412,7 @@ onMounted(async () => {
                 <dd class="numero">{{ formatarMoeda(derivados.custoMateriaPrima.value) }}</dd>
               </div>
               <div class="indicador">
-                <dt>Custo de MP por {{ unidadeProduto || 'unidade' }}</dt>
+                <dt>Custo de matéria-prima por {{ unidadeProduto || 'unidade' }}</dt>
                 <dd class="numero">{{ formatarMoeda(derivados.custoUnitario.value) }}</dd>
               </div>
               <div class="indicador">

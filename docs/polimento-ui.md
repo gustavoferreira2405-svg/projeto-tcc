@@ -171,3 +171,14 @@ Verificado: build sem erro; axe sem violações em 12 telas, no computador e no 
 - A cadeia, a ficha e a régua passaram a ser estilos compartilhados, usados pelas três consultas de rastreabilidade.
 
 Verificado: build sem erro; axe sem violações em 6 telas, no computador e no celular; 2 a 4 cartões por tela, contra 4 a 7 antes.
+
+### Lote 4: textos que orientam a tarefa (`clarify`)
+
+- **Uma frase útil no topo de cada tela, e "Como funciona" recolhível** (`components/ui/ComoFunciona.vue`, escolha do autor). O texto de cada tela agora diz o que se faz ali ("Registre cada entrega de matéria-prima que chega à agroindústria", "Descubra de onde veio e para quem foi cada lote"). A explicação de antes, escrita para a banca, não foi apagada: ficou no "Como funciona", um botão com `aria-expanded` e a seta desenhada em SVG, fechado por padrão. Aplicado em 13 telas: painel, recebimentos, lotes (lista e formulário), expedições, estoque, rastreabilidade, custos, clientes, fornecedores, usuários e auditoria. Resolve o problema 3 (Nielsen 2 e 8).
+- **Termos explicados onde aparecem.** "Recall" ganhou definição no "Como funciona" da rastreabilidade (recolhimento de um produto que já saiu), como pedia a persona de primeira vez.
+- **Por que algumas linhas não têm "Excluir"** (problema 9). Em Recebimentos, quando a página tem entregas já usadas em lote, uma nota abaixo da tabela explica: são a origem registrada desses lotes, e o caminho é Editar. A regra é a mesma do backend, que já recusava a exclusão; nada mudou nela.
+- **Abreviações e plurais artificiais** (problema 8). Os selos "8d" viraram "vence em 8 dias", "vence amanhã", "vence hoje" ou "vencido"; na lista de alertas, "vencido há 19 dias". "MP" e "MP/un." viraram "matéria-prima" e "custo por unidade" em colunas, rótulos e gráfico. "lote(s)", "entrega(s)", "vencido(s)" e "matéria(s)-prima(s)" viraram singular ou plural conforme o número (`plural()` e `formatarPrazo()` em `useFormatacao.js`). As mensagens de erro que vêm do backend ainda usam "(s)" e ficam como estão, porque o backend está fora do escopo.
+- **Custos na linguagem da régua.** Os três cartões de indicador da tela de custos, que tinham ficado fora do lote 3, viraram a régua de números, com "O que este custo inclui" no rodapé dela. Filtros fora do cartão, como no painel. Os estilos do rodapé da régua passaram para `base.css`.
+- **Selos com um estilo só.** O selo (`.etiqueta`) estava copiado em quatro telas, com canto de pílula. Agora é um estilo compartilhado em `base.css`, com canto de etiqueta (3 px) e sem quebra de linha, o que corrigiu o selo de validade que se partia em duas linhas na coluna estreita de Recebimentos.
+
+Verificado: build sem erro; 295 testes do backend passando; axe sem violações em 12 telas no computador e no celular, também com o "Como funciona" aberto; nenhuma rolagem lateral.

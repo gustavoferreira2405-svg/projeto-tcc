@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
-import { formatarQuantidade } from '@/composables/useFormatacao'
+import { formatarPrazo, formatarQuantidade } from '@/composables/useFormatacao'
 
 const props = defineProps({
   itens: { type: Array, required: true },
@@ -16,15 +16,6 @@ const etiquetas = {
   usar: 'usar logo',
   expedir: 'expedir logo',
   descartar: 'descartar',
-}
-
-function prazo(dias) {
-  if (dias < 0) {
-    const passados = Math.abs(dias)
-    return `vencido há ${passados} ${passados === 1 ? 'dia' : 'dias'}`
-  }
-  if (dias === 0) return 'vence hoje'
-  return `vence em ${dias} ${dias === 1 ? 'dia' : 'dias'}`
 }
 </script>
 
@@ -42,14 +33,14 @@ function prazo(dias) {
           Lote <EtiquetaLote :codigo="item.dado.numero_lote" origem /> de
           {{ item.dado.materia_prima.nome }},
           {{ formatarQuantidade(item.dado.saldo, item.dado.materia_prima.unidade_medida) }} em estoque,
-          <strong>{{ prazo(item.dias) }}</strong>.
+          <strong>{{ formatarPrazo(item.dias) }}</strong>.
         </template>
         <template v-else>
           Lote
           <EtiquetaLote :codigo="item.dado.codigo_lote" :lote-id="item.dado.lote_id" />
           de {{ item.dado.produto.nome }},
           {{ formatarQuantidade(item.dado.saldo, item.dado.unidade_medida) }} na agroindústria,
-          <strong>{{ prazo(item.dias) }}</strong>.
+          <strong>{{ formatarPrazo(item.dias) }}</strong>.
         </template>
       </span>
     </li>

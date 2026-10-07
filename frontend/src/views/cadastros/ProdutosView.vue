@@ -9,6 +9,7 @@ import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
+import { plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useCadastrosStore } from '@/stores/cadastros'
@@ -162,7 +163,7 @@ async function alternarSituacao(produto) {
           Excluir <strong>{{ crud.itemParaExcluir?.nome }}</strong> permanentemente?
         </p>
         <p v-if="crud.itemParaExcluir?.total_lotes > 0" class="alerta alerta--info">
-          Este produto já foi usado em {{ crud.itemParaExcluir.total_lotes }} lote(s). Nesse caso a
+          Este produto já foi usado em {{ plural(crud.itemParaExcluir.total_lotes, 'lote', 'lotes') }}. Nesse caso a
           exclusão não é permitida. Use <strong>Inativar</strong> para tirá-lo da lista sem perder
           o histórico.
         </p>

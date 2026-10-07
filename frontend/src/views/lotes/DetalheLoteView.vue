@@ -471,17 +471,6 @@ onMounted(carregar)
   text-align: right;
 }
 
-.etiqueta {
-  display: inline-block;
-  margin-left: 0.4rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-size: var(--tipo-mini);
-  font-weight: 700;
-  background: var(--verde-100);
-  color: var(--verde-900);
-}
-
 .ficha {
   margin: 0;
   display: grid;

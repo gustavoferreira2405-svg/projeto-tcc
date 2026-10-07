@@ -9,7 +9,7 @@ import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
-import { formatarMoeda, formatarQuantidade } from '@/composables/useFormatacao'
+import { formatarMoeda, formatarQuantidade, plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useCadastrosStore } from '@/stores/cadastros'
@@ -207,7 +207,7 @@ async function alternarSituacao(materiaPrima) {
           Excluir <strong>{{ crud.itemParaExcluir?.nome }}</strong> permanentemente?
         </p>
         <p v-if="crud.itemParaExcluir?.total_consumos > 0" class="alerta alerta--info">
-          Esta matéria-prima já foi usada em {{ crud.itemParaExcluir.total_consumos }} lote(s).
+          Esta matéria-prima já foi usada em {{ plural(crud.itemParaExcluir.total_consumos, 'lote', 'lotes') }}.
           Nesse caso a exclusão não é permitida, porque é ela que liga o lote de origem aos lotes
           produzidos. Use <strong>Inativar</strong>.
         </p>

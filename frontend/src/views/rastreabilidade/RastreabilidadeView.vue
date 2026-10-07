@@ -12,6 +12,7 @@ import ListaCliente from '@/components/rastreabilidade/ListaCliente.vue'
 import ListaJusante from '@/components/rastreabilidade/ListaJusante.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
@@ -256,10 +257,18 @@ onMounted(async () => {
   <section class="pilha pilha--md">
     <header class="pilha">
       <h1>Rastreabilidade</h1>
-      <p class="texto-secundario">
-        Do fornecedor da matéria-prima até o cliente que recebeu o produto, ancorado no número do
-        lote. Nada aqui é lançado: tudo vem dos recebimentos, dos lotes e das expedições.
-      </p>
+      <p class="texto-secundario">Descubra de onde veio e para quem foi cada lote.</p>
+      <ComoFunciona>
+        <p>
+          A consulta junta os três registros do sistema: o recebimento diz de qual fornecedor veio
+          a matéria-prima, o lote de produção diz o que foi usado, e a expedição diz qual cliente
+          recebeu. Nada é lançado nesta tela.
+        </p>
+        <p>
+          Recall é o recolhimento de um produto que já saiu. Se uma matéria-prima deu problema, a
+          aba "Recall por matéria-prima" mostra os lotes que a usaram e os clientes a avisar.
+        </p>
+      </ComoFunciona>
     </header>
     <SeletorDeAbas v-model="modo" :abas="modos" rotulo="Tipo de consulta" variante="sublinhada">
     <div class="cartao">

@@ -5,6 +5,7 @@ import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
@@ -38,7 +39,7 @@ const colunas = [
   { chave: 'data_fabricacao', rotulo: 'Fabricação' },
   { chave: 'quantidade_produzida', rotulo: 'Produzido', alinhamento: 'direita' },
   { chave: 'rendimento', rotulo: 'Rendimento', alinhamento: 'direita' },
-  { chave: 'custo_unitario', rotulo: 'Custo MP/un.', alinhamento: 'direita' },
+  { chave: 'custo_unitario', rotulo: 'Custo por unidade', alinhamento: 'direita' },
 ]
 
 async function carregar() {
@@ -102,10 +103,13 @@ onMounted(() => {
     <header class="cabecalho">
       <div class="pilha">
         <h1>Lotes de produção</h1>
-        <p class="texto-secundario">
-          Histórico dos lotes registrados. Rendimento e custo de matéria-prima são derivados de cada
-          registro, sem lançamento adicional.
-        </p>
+        <p class="texto-secundario">Todos os lotes produzidos, com rendimento e custo de cada um.</p>
+        <ComoFunciona>
+          <p>
+            Rendimento e custo de matéria-prima são calculados a partir do próprio lote, sem
+            lançamento adicional. Para corrigir um desses números, edite o lote.
+          </p>
+        </ComoFunciona>
       </div>
       <RouterLink class="botao botao--primario" :to="{ name: 'lotes.novo' }">
         Registrar lote

@@ -5,6 +5,7 @@ import { custosApi } from '@/api/custos'
 import { mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
@@ -12,6 +13,7 @@ import {
   formatarData,
   formatarMoeda,
   formatarQuantidade,
+  plural,
 } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
@@ -38,16 +40,16 @@ const colunasLotes = [
   { chave: 'produto', rotulo: 'Produto' },
   { chave: 'data_fabricacao', rotulo: 'Fabricação' },
   { chave: 'quantidade_produzida', rotulo: 'Produzido', alinhamento: 'direita' },
-  { chave: 'custo_materia_prima', rotulo: 'Custo de MP', alinhamento: 'direita' },
-  { chave: 'custo_unitario', rotulo: 'Custo MP/un.', alinhamento: 'direita' },
+  { chave: 'custo_materia_prima', rotulo: 'Custo de matéria-prima', alinhamento: 'direita' },
+  { chave: 'custo_unitario', rotulo: 'Custo por unidade', alinhamento: 'direita' },
 ]
 
 const colunasProduto = [
   { chave: 'produto', rotulo: 'Produto' },
   { chave: 'quantidade_lotes', rotulo: 'Lotes', alinhamento: 'direita' },
   { chave: 'volume_produzido', rotulo: 'Volume', alinhamento: 'direita' },
-  { chave: 'custo_materia_prima', rotulo: 'Custo de MP', alinhamento: 'direita' },
-  { chave: 'custo_unitario_medio', rotulo: 'Custo MP/un. médio', alinhamento: 'direita' },
+  { chave: 'custo_materia_prima', rotulo: 'Custo de matéria-prima', alinhamento: 'direita' },
+  { chave: 'custo_unitario_medio', rotulo: 'Custo médio por unidade', alinhamento: 'direita' },
 ]
 
 const produtoMaisCaro = computed(() => {
@@ -113,92 +115,91 @@ onMounted(() => {
   <section class="pilha pilha--md">
     <header class="pilha">
       <h1>Custo de matéria-prima</h1>
-      <p class="texto-secundario">
-        Derivado do registro de produção: para cada lote, a quantidade consumida multiplicada
-        pelo preço pago na entrega. É apuração por <strong>medição</strong>: nada aqui é
-        estimado, e não há lançamento de custo nesta tela.
-      </p>
+      <p class="texto-secundario">Quanto custou a matéria-prima de cada lote e de cada produto.</p>
+      <ComoFunciona>
+        <p>
+          O custo sai do registro de produção: para cada lote, a quantidade consumida de cada
+          matéria-prima vezes o preço pago na entrega de onde ela saiu.
+        </p>
+        <p>É um valor medido, não estimado. Não há lançamento de custo nesta tela.</p>
+      </ComoFunciona>
     </header>
-    <div class="cartao">
-      <div class="cartao__corpo">
-        <div class="filtros">
-          <CampoTexto
-            v-model="filtros.data_inicio"
-            rotulo="De"
-            tipo="date"
-            :minimo="LIMITES.DATA_MINIMA"
-            :maximo="LIMITES.HOJE"
-          />
-          <CampoTexto
-            v-model="filtros.data_fim"
-            rotulo="Até"
-            tipo="date"
-            :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
-            :maximo="LIMITES.HOJE"
-          />
-          <CampoSelecao
-            v-model="filtros.produto_id"
-            rotulo="Produto"
-            placeholder="Todos"
-            :opcoes="cadastros.produtosParaSelecao"
-          />
-          <button class="botao botao--secundario filtros__limpar" type="button" @click="limparFiltros">
-            Limpar
-          </button>
-        </div>
-      </div>
+    <div class="filtros">
+      <CampoTexto
+        v-model="filtros.data_inicio"
+        rotulo="De"
+        tipo="date"
+        :minimo="LIMITES.DATA_MINIMA"
+        :maximo="LIMITES.HOJE"
+      />
+      <CampoTexto
+        v-model="filtros.data_fim"
+        rotulo="Até"
+        tipo="date"
+        :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
+        :maximo="LIMITES.HOJE"
+      />
+      <CampoSelecao
+        v-model="filtros.produto_id"
+        rotulo="Produto"
+        placeholder="Todos"
+        :opcoes="cadastros.produtosParaSelecao"
+      />
+      <button class="botao botao--secundario filtros__limpar" type="button" @click="limparFiltros">
+        Limpar
+      </button>
     </div>
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
     <template v-if="resumo">
-      <div class="cartoes">
-        <div class="metrica">
-          <span class="metrica__rotulo">Custo de matéria-prima</span>
-          <strong class="metrica__valor numero">
-            {{ formatarMoeda(resumo.custo_materia_prima) }}
-          </strong>
-          <span class="metrica__nota">{{ resumo.quantidade_lotes }} lote(s)</span>
-        </div>
-        <div class="metrica">
-          <span class="metrica__rotulo">Volume produzido</span>
-          <strong class="metrica__valor numero">
-            {{ formatarQuantidade(resumo.volume_produzido) }}
-          </strong>
-          <span class="metrica__nota">soma da produção dos lotes</span>
-        </div>
-        <div class="metrica metrica--destaque">
-          <span class="metrica__rotulo">Custo de MP por unidade</span>
-          <strong class="metrica__valor numero">
-            {{ formatarMoeda(resumo.custo_unitario_medio) }}
-          </strong>
-          <span class="metrica__nota">ponderado pela produção de cada lote</span>
-        </div>
-      </div>
-      <div class="cartao">
-        <div class="cartao__corpo pilha pilha--sm">
+      <section class="regua" aria-label="Custo no período">
+        <dl class="regua__linha">
+          <div class="regua__item">
+            <dt>Custo de matéria-prima</dt>
+            <dd class="regua__valor regua__valor--destaque numero">
+              {{ formatarMoeda(resumo.custo_materia_prima) }}
+            </dd>
+            <dd class="regua__nota">em {{ plural(resumo.quantidade_lotes, 'lote', 'lotes') }}</dd>
+          </div>
+          <div class="regua__item">
+            <dt>Volume produzido</dt>
+            <dd class="regua__valor regua__valor--destaque numero">
+              {{ formatarQuantidade(resumo.volume_produzido) }}
+            </dd>
+            <dd class="regua__nota">soma da produção dos lotes</dd>
+          </div>
+          <div class="regua__item">
+            <dt>Custo por unidade</dt>
+            <dd class="regua__valor regua__valor--destaque numero">
+              {{ formatarMoeda(resumo.custo_unitario_medio) }}
+            </dd>
+            <dd class="regua__nota">ponderado pela produção de cada lote</dd>
+          </div>
+        </dl>
+        <div class="regua__rodape">
           <button
-            class="botao-link recorte__alternar"
+            class="botao-link"
             type="button"
             :aria-expanded="mostrarRecorte"
             @click="mostrarRecorte = !mostrarRecorte"
           >
-            {{ mostrarRecorte ? 'Ocultar' : 'O que este número inclui, e o que não inclui' }}
+            {{ mostrarRecorte ? 'Ocultar' : 'O que este custo inclui, e o que não inclui' }}
           </button>
-          <template v-if="mostrarRecorte">
-            <p class="texto-secundario">
+          <div v-if="mostrarRecorte" class="regua__explicacoes">
+            <p>
               Apenas o <strong>custo direto de matéria-prima</strong>: para cada lote, a quantidade
-              consumida multiplicada pelo preço pago na entrega de onde ela saiu. É apuração por
-              medição: cada real é verificável na linha de consumo que o originou.
+              consumida vezes o preço pago na entrega de onde ela saiu. Cada real pode ser conferido
+              na linha de consumo que deu origem a ele.
             </p>
-            <p class="texto-secundario">
+            <p>
               <strong>Não inclui</strong> mão de obra, energia, água nem depreciação. Essas
               despesas são medidas por mês e só chegariam a um lote por um critério de rateio, que
               é escolha contábil e não fato observado na produção. Registrá-las exigiria um
-              lançamento paralelo, exatamente o que este sistema dispensa. Com o custo de
+              lançamento paralelo, justamente o que este sistema dispensa. Com o custo de
               matéria-prima em mãos, você aplica o critério de rateio que conhece.
             </p>
-          </template>
+          </div>
         </div>
-      </div>
+      </section>
       <div v-if="porProduto.length" class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="pilha">
@@ -233,7 +234,7 @@ onMounted(() => {
         <div class="pilha">
           <h2>Custo lote a lote</h2>
           <p class="texto-secundario">
-            <strong>Custo MP/un.</strong> é o custo de matéria-prima dividido pela quantidade
+            <strong>Custo por unidade</strong> é o custo de matéria-prima dividido pela quantidade
             produzida. É o número que permite comparar lotes de tamanhos diferentes.
           </p>
         </div>
@@ -289,51 +290,6 @@ onMounted(() => {
 
 .filtros__limpar {
   min-height: var(--alvo);
-}
-
-.cartoes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem;
-}
-
-.metrica {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 1.6rem 1.5rem;
-  background: var(--branco);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  box-shadow: var(--sombra);
-}
-
-.metrica--destaque {
-  border-color: #c4e2d0;
-  background: var(--verde-100);
-}
-
-.metrica__rotulo {
-  font-size: var(--tipo-meta);
-  font-weight: 600;
-  color: var(--cinza-500);
-}
-
-.metrica__valor {
-  font-size: var(--tipo-titulo);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--verde-900);
-}
-
-.metrica__nota {
-  font-size: var(--tipo-meta);
-  color: var(--cinza-500);
-}
-
-.recorte__alternar {
-  align-self: flex-start;
-  font-size: var(--tipo-compacto);
 }
 
 @media (max-width: 860px) {

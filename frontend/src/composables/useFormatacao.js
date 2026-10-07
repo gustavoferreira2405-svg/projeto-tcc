@@ -53,6 +53,21 @@ export function formatarData(valor, vazio = '—') {
   return Number.isNaN(objeto.getTime()) ? vazio : data.format(objeto)
 }
 
+export function plural(quantidade, singular, pluralizado) {
+  return `${quantidade} ${Number(quantidade) === 1 ? singular : pluralizado}`
+}
+
+export function formatarPrazo(dias, curto = false) {
+  if (dias < 0) {
+    if (curto) return 'vencido'
+    const passados = Math.abs(dias)
+    return `vencido há ${plural(passados, 'dia', 'dias')}`
+  }
+  if (dias === 0) return 'vence hoje'
+  if (dias === 1) return 'vence amanhã'
+  return `vence em ${dias} dias`
+}
+
 export function useFormatacao() {
-  return { formatarMoeda, formatarQuantidade, formatarPercentual, formatarData }
+  return { formatarMoeda, formatarQuantidade, formatarPercentual, formatarData, formatarPrazo, plural }
 }

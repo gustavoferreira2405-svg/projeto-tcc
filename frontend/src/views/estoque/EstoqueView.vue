@@ -8,10 +8,11 @@ import { produtoAcabadoApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
 import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
-import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
+import { formatarData, formatarPrazo, formatarQuantidade, plural } from '@/composables/useFormatacao'
 import { useAlertasStore } from '@/stores/alertas'
 import { useCadastrosStore } from '@/stores/cadastros'
 
@@ -136,11 +137,15 @@ onMounted(async () => {
   <section class="pilha pilha--md">
     <header class="pilha">
       <h1>Estoque</h1>
-      <p class="texto-secundario">
-        Nenhum saldo é lançado à mão. Matéria-prima é
-        <strong>o que foi recebido menos o que os lotes consumiram</strong>; produto acabado é
-        <strong>o que foi produzido menos o que foi expedido</strong>.
-      </p>
+      <p class="texto-secundario">Quanto há de matéria-prima e de produto acabado, e o que vence primeiro.</p>
+      <ComoFunciona>
+        <p>
+          Nenhum saldo é lançado à mão. Matéria-prima é
+          <strong>o que foi recebido menos o que os lotes consumiram</strong>; produto acabado é
+          <strong>o que foi produzido menos o que foi expedido</strong>.
+        </p>
+        <p>Para corrigir um saldo, corrija o recebimento, o lote ou a expedição que deu origem a ele.</p>
+      </ComoFunciona>
     </header>
 
     <p v-if="erro || alertas.erro" class="alerta alerta--erro" role="alert">{{ erro || alertas.erro }}</p>
@@ -214,7 +219,7 @@ onMounted(async () => {
               <template #celula-lotes_com_saldo="{ linha }">
                 <span class="numero">{{ linha.lotes_com_saldo }}</span>
                 <span v-if="linha.lotes_vencidos_com_saldo" class="etiqueta etiqueta--alerta">
-                  {{ linha.lotes_vencidos_com_saldo }} vencido(s)
+                  {{ plural(linha.lotes_vencidos_com_saldo, 'vencido', 'vencidos') }}
                 </span>
               </template>
             </TabelaCadastro>
@@ -243,7 +248,7 @@ onMounted(async () => {
                   v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= alertas.dias"
                   class="etiqueta etiqueta--alerta"
                 >
-                  {{ linha.dias_para_vencer < 0 ? 'vencido' : `${linha.dias_para_vencer}d` }}
+                  {{ formatarPrazo(linha.dias_para_vencer, true) }}
                 </span>
               </template>
               <template #celula-saldo="{ linha }">
@@ -272,14 +277,14 @@ onMounted(async () => {
           <div class="pilha">
             <h2>Saldo por matéria-prima</h2>
             <p class="texto-secundario">
-              {{ resumo.materias_primas }} matéria(s)-prima(s) ·
+              {{ plural(resumo.materias_primas, 'matéria-prima', 'matérias-primas') }} ·
               {{ resumo.abaixo_do_minimo }} abaixo do mínimo
             </p>
           </div>
           <TabelaCadastro :colunas="colunasSaldo" :linhas="saldos" :carregando="false">
             <template #celula-nome="{ linha }">
               {{ linha.nome }}
-              <span v-if="linha.saldo_incompleto" class="etiqueta etiqueta--aviso" :title="`${linha.recebimentos_sem_quantidade} entrega(s) sem quantidade conhecida`">
+              <span v-if="linha.saldo_incompleto" class="etiqueta etiqueta--aviso" :title="`${plural(linha.recebimentos_sem_quantidade, 'entrega', 'entregas')} sem quantidade conhecida`">
                 saldo parcial
               </span>
             </template>
@@ -366,7 +371,7 @@ onMounted(async () => {
                 v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= alertas.dias"
                 class="etiqueta etiqueta--alerta"
               >
-                {{ linha.dias_para_vencer < 0 ? 'vencido' : `${linha.dias_para_vencer}d` }}
+                {{ formatarPrazo(linha.dias_para_vencer, true) }}
               </span>
             </template>
           </TabelaCadastro>
@@ -410,27 +415,6 @@ onMounted(async () => {
 
 .numero--alerta {
   color: var(--vermelho-600);
-}
-
-.etiqueta {
-  display: inline-block;
-  margin-left: 0.35rem;
-  padding: 0.05rem 0.45rem;
-  border-radius: 999px;
-  font-size: var(--tipo-mini);
-  font-weight: 700;
-}
-
-.etiqueta--alerta {
-  background: var(--laranja-100);
-  color: #7a3c06;
-  border: 1px solid #f5c98a;
-}
-
-.etiqueta--aviso {
-  background: var(--cinza-100);
-  color: var(--cinza-700);
-  border: 1px solid var(--cinza-300);
 }
 
 @media (max-width: 860px) {

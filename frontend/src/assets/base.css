@@ -287,6 +287,39 @@ a {
   line-height: 1.55;
 }
 
+.nota-tabela {
+  max-width: 68ch;
+  font-size: var(--tipo-rotulo);
+  color: var(--cinza-500);
+}
+
+.etiqueta {
+  display: inline-block;
+  margin-left: var(--espaco-1);
+  padding: 0.0625rem var(--espaco-2);
+  border: 1px solid #a9d6bb;
+  border-radius: 3px;
+  background: var(--verde-100);
+  color: var(--verde-900);
+  font-size: var(--tipo-mini);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: 0.0625rem;
+}
+
+.etiqueta--alerta {
+  border-color: #f5c98a;
+  background: var(--laranja-100);
+  color: #7a3c06;
+}
+
+.etiqueta--aviso {
+  border-color: var(--cinza-300);
+  background: var(--cinza-100);
+  color: var(--cinza-700);
+}
+
 .numero {
   font-family: var(--fonte-num);
   font-variant-numeric: tabular-nums;
@@ -500,6 +533,27 @@ a {
     border-left: 0;
     border-top: 1px solid var(--borda);
   }
+}
+
+.regua__rodape {
+  padding: 0 var(--espaco-4) var(--espaco-4);
+}
+
+.regua__explicacoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  max-width: 80ch;
+  margin: var(--espaco-2) var(--espaco-2) 0;
+  padding: var(--espaco-3) 0 0;
+  border-top: 1px solid var(--cinza-100);
+  list-style: none;
+  font-size: var(--tipo-rotulo);
+  color: var(--cinza-700);
+}
+
+.regua__explicacoes strong {
+  color: var(--cinza-900);
 }
 
 /* ------------------------------------- Cadeia: origem, produção, destino */

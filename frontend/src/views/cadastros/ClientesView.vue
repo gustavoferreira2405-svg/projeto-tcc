@@ -5,6 +5,7 @@ import { clientesApi } from '@/api/cadastros'
 import { contaApi } from '@/api/conta'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
@@ -50,10 +51,13 @@ onMounted(async () => {
     <header class="cabecalho">
       <div class="pilha">
         <h1>Clientes</h1>
-        <p class="texto-secundario">
-          Destino do produto acabado. É o cliente registrado na expedição que fecha a
-          rastreabilidade e diz a quem avisar num recall.
-        </p>
+        <p class="texto-secundario">Quem recebe o produto acabado.</p>
+        <ComoFunciona>
+          <p>
+            O cliente informado na expedição fecha a rastreabilidade: é por ele que o sistema sabe a
+            quem avisar num recall.
+          </p>
+        </ComoFunciona>
       </div>
       <button
         v-if="auth.gerenciaCadastros"

@@ -12,6 +12,7 @@ import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
 import MenuExportar from '@/components/painel/MenuExportar.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import {
   formatarData,
@@ -60,7 +61,7 @@ const metricas = {
   rendimento_pct: { rotulo: 'Rendimento', formatador: (v) => formatarPercentual(v), cor: cores.verde },
   desperdicio_pct: { rotulo: 'Desperdício', formatador: (v) => formatarPercentual(v), cor: cores.laranja },
   custo_materia_prima: { rotulo: 'Custo de matéria-prima', formatador: (v) => formatarMoeda(v), cor: cores.azul },
-  custo_unitario_medio: { rotulo: 'Custo de MP por unidade', formatador: (v) => formatarMoeda(v), cor: cores.laranja },
+  custo_unitario_medio: { rotulo: 'Custo por unidade', formatador: (v) => formatarMoeda(v), cor: cores.laranja },
 }
 
 const opcoesMetrica = Object.entries(metricas).map(([valor, m]) => ({ valor, rotulo: m.rotulo }))
@@ -246,10 +247,15 @@ onMounted(() => {
   <section class="pilha pilha--md">
     <header class="pilha">
       <h1>Painel gerencial</h1>
-      <p class="texto-secundario">
-        Os seis indicadores consolidados automaticamente a partir dos lotes registrados. Nenhum
-        valor desta tela foi digitado.
-      </p>
+      <p class="texto-secundario">Volume, rendimento e custo da produção no período escolhido.</p>
+      <ComoFunciona>
+        <p>
+          Todos os números são calculados a partir dos lotes de produção registrados no período.
+          Nenhum valor desta tela é digitado: para mudar um número, corrija o lote que deu origem
+          a ele.
+        </p>
+        <p>O detalhe de cada cálculo fica em "Como cada número é calculado", logo abaixo dos números.</p>
+      </ComoFunciona>
     </header>
     <PrimeirosPassos v-if="mostrarPrimeirosPassos" />
     <section v-if="alertas.total" class="cartao atencao" aria-labelledby="painel-atencao">
@@ -354,7 +360,7 @@ onMounted(() => {
           >
             {{ mostrarComoCalcula ? 'Ocultar' : 'Como cada número é calculado' }}
           </button>
-          <ul v-if="mostrarComoCalcula" class="explicacoes">
+          <ul v-if="mostrarComoCalcula" class="regua__explicacoes">
             <li>
               <strong>Volume produzido.</strong> Soma da quantidade de todos os lotes do período.
             </li>
@@ -483,26 +489,6 @@ onMounted(() => {
 .regua__secundario {
   font-size: var(--tipo-subtitulo);
   font-weight: 600;
-}
-
-.regua__rodape {
-  padding: 0 var(--espaco-4) var(--espaco-4);
-}
-
-.explicacoes {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin: var(--espaco-2) var(--espaco-2) 0;
-  padding: var(--espaco-3) 0 0;
-  border-top: 1px solid var(--cinza-100);
-  list-style: none;
-  font-size: var(--tipo-rotulo);
-  color: var(--cinza-700);
-}
-
-.explicacoes strong {
-  color: var(--cinza-900);
 }
 
 

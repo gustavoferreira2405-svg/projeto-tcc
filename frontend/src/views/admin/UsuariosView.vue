@@ -4,6 +4,7 @@ import { computed, onMounted } from 'vue'
 import { usuariosApi } from '@/api/administracao'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import DistintivoSituacao from '@/components/ui/DistintivoSituacao.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
@@ -64,10 +65,13 @@ onMounted(() => {
     <header class="cabecalho">
       <div class="pilha">
         <h1>Usuários</h1>
-        <p class="texto-secundario">
-          Perfis de acesso do sistema. Usuários não são excluídos, apenas inativados, porque cada
-          lote guarda quem o registrou.
-        </p>
+        <p class="texto-secundario">Quem acessa o sistema e com qual perfil.</p>
+        <ComoFunciona>
+          <p>
+            Usuários não são excluídos, apenas inativados, porque cada lote guarda quem o
+            registrou.
+          </p>
+        </ComoFunciona>
       </div>
       <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
         Novo usuário
@@ -211,7 +215,7 @@ onMounted(() => {
         </p>
         <p class="alerta alerta--info">
           A pessoa deixa de entrar no sistema imediatamente e as sessões abertas caem. Os
-          {{ crud.itemParaExcluir?.total_lotes ?? 0 }} lote(s) que ela registrou continuam
+          lotes que ela registrou ({{ crud.itemParaExcluir?.total_lotes ?? 0 }}) continuam
           intactos, com o nome dela preservado no histórico.
         </p>
       </div>
@@ -264,17 +268,6 @@ onMounted(() => {
   width: 20px;
   height: 20px;
   accent-color: var(--verde-700);
-}
-
-.etiqueta {
-  display: inline-block;
-  margin-left: 0.4rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-size: var(--tipo-mini);
-  font-weight: 700;
-  background: var(--verde-100);
-  color: var(--verde-900);
 }
 
 @media (max-width: 720px) {

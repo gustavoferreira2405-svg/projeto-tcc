@@ -3,10 +3,12 @@ import { onMounted } from 'vue'
 
 import { fornecedoresApi } from '@/api/cadastros'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
+import { plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useCadastrosStore } from '@/stores/cadastros'
@@ -35,10 +37,13 @@ onMounted(() => crud.carregar())
     <header class="cabecalho">
       <div class="pilha">
         <h1>Fornecedores</h1>
-        <p class="texto-secundario">
-          Origem das matérias-primas. É o fornecedor registrado no lote que sustenta a
-          rastreabilidade até a procedência.
-        </p>
+        <p class="texto-secundario">De quem a agroindústria compra matéria-prima.</p>
+        <ComoFunciona>
+          <p>
+            O fornecedor informado em cada recebimento leva a rastreabilidade até a procedência da
+            matéria-prima.
+          </p>
+        </ComoFunciona>
       </div>
       <button
         v-if="auth.gerenciaCadastros"
@@ -150,7 +155,7 @@ onMounted(() => crud.carregar())
           Excluir <strong>{{ crud.itemParaExcluir?.nome }}</strong> permanentemente?
         </p>
         <p v-if="crud.itemParaExcluir?.total_fornecimentos > 0" class="alerta alerta--info">
-          Este fornecedor consta em {{ crud.itemParaExcluir.total_fornecimentos }} entrega(s) de
+          Este fornecedor consta em {{ plural(crud.itemParaExcluir.total_fornecimentos, 'entrega', 'entregas') }} de
           matéria-prima. A exclusão não é permitida: ele é a origem registrada dessas entregas.
         </p>
       </div>
