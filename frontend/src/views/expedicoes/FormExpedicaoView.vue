@@ -8,6 +8,7 @@ import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
+import LinkVoltar from '@/components/ui/LinkVoltar.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
@@ -208,9 +209,9 @@ onMounted(carregar)
 <template>
   <section class="pilha pilha--md">
     <header class="pilha">
-      <RouterLink class="voltar" :to="editando ? { name: 'expedicoes.detalhe', params: { id } } : { name: 'expedicoes' }">
-        ← {{ editando ? 'Voltar à expedição' : 'Expedições' }}
-      </RouterLink>
+      <LinkVoltar :para="editando ? { name: 'expedicoes.detalhe', params: { id } } : { name: 'expedicoes' }">
+        {{ editando ? 'Voltar à expedição' : 'Expedições' }}
+      </LinkVoltar>
       <h1>{{ editando ? 'Editar expedição' : 'Registrar expedição' }}</h1>
       <p class="texto-secundario">
         Informe o cliente e os lotes que saíram. O saldo de cada lote é conferido na hora de salvar.
@@ -342,11 +343,6 @@ onMounted(carregar)
 </template>
 
 <style scoped>
-.voltar {
-  font-size: var(--tipo-compacto);
-  font-weight: 600;
-}
-
 .grade {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);

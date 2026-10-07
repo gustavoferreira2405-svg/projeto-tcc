@@ -193,3 +193,11 @@ Verificado: build sem erro; 295 testes do backend passando; axe sem violações 
 - Selo "inativo" em Clientes em cinza (estava verde desde o lote 4, quando o selo virou estilo compartilhado).
 
 Como foi verificado: o script de captura ganhou três opções que mexem só no navegador de teste: segurar as chamadas da API (para fotografar o carregamento), bloquear uma chamada (para fotografar o erro) e rodar um filtro sem resultado (para fotografar o vazio). Build sem erro; 295 testes do backend passando; axe sem violações em 14 telas no estado normal e nos estados de carregamento, vazio e erro, no computador e no celular.
+
+### Lote 6: celular e alvos de toque (`adapt`)
+
+- **Formulário de lote no celular** (problema 1). Abaixo de 1.024 px, o resumo "O que este lote vai gerar" e o botão "Registrar lote" subiam para antes dos campos; agora ficam no fim, na ordem em que a pessoa preenche. A regra para telas de até 700 px estava quebrada (aplicava `align-self` em vez de mudar as colunas), por isso as grades de duas e três colunas ficavam espremidas em 390 px; agora viram uma coluna. A opção "Principal" ganhou alvo de 44 px e marcador de 24 px.
+- **Links de voltar** (`components/ui/LinkVoltar.vue`, problemas 2 e 12). O glifo "←", lido em voz alta como "seta para a esquerda", virou uma seta desenhada em SVG e escondida do leitor de tela. O alvo passou de 21 a 23 px para 32 px no computador e 44 px no celular, com fundo ao passar o mouse. Aplicado no detalhe do lote, no detalhe e no formulário da expedição e na importação de NF-e.
+- **"Esqueci minha senha"** (problema 2) com o mesmo tratamento: de 21 px para 32 px no computador e 44 px no celular.
+
+Medido: nenhum alvo interativo abaixo de 24 px nas telas afetadas (antes eram 9 combinações de tela e tamanho); no celular, sobra só o campo de arquivo da importação, escondido de propósito atrás da área de soltar arquivo, que é o alvo real. Build sem erro; 295 testes do backend passando; axe sem violações; nenhuma rolagem lateral.

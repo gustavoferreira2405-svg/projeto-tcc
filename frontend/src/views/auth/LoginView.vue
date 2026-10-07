@@ -87,9 +87,21 @@ async function entrar() {
 }
 
 .link-discreto {
+  display: inline-flex;
+  align-items: center;
   align-self: flex-end;
+  min-height: 32px;
+  margin-right: calc(var(--espaco-2) * -1);
+  padding: 0 var(--espaco-2);
+  border-radius: var(--raio-sm);
   font-size: var(--tipo-rotulo);
   font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .link-discreto {
+    min-height: var(--alvo);
+  }
 }
 
 .alerta {

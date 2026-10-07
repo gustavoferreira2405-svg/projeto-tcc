@@ -6,6 +6,7 @@ import { recebimentosApi } from '@/api/estoque'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import LinkVoltar from '@/components/ui/LinkVoltar.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { formatarData, formatarMoeda, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
@@ -211,7 +212,7 @@ onMounted(() => cadastros.carregar())
 <template>
   <section class="pilha pilha--md">
     <header class="pilha">
-      <RouterLink class="voltar" :to="{ name: 'recebimentos' }">← Recebimentos</RouterLink>
+      <LinkVoltar :para="{ name: 'recebimentos' }">Recebimentos</LinkVoltar>
       <h1>Importar nota fiscal</h1>
       <p class="texto-secundario">
         Os itens da NF-e viram recebimentos já preenchidos. Você só confere, liga cada item a uma
@@ -428,11 +429,6 @@ onMounted(() => cadastros.carregar())
 </template>
 
 <style scoped>
-.voltar {
-  font-size: var(--tipo-compacto);
-  font-weight: 600;
-}
-
 .arquivo {
   position: relative;
   display: flex;

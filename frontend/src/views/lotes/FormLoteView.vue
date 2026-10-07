@@ -514,15 +514,15 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 32px;
+  min-height: var(--alvo);
   font-size: var(--tipo-compacto);
   font-weight: 600;
   cursor: pointer;
 }
 
 .principal input {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   accent-color: var(--verde-700);
 }
 
@@ -632,15 +632,17 @@ onMounted(async () => {
 
   .resumo {
     position: static;
-    order: -1;
   }
 }
 
 @media (max-width: 700px) {
   .grade--2,
-  .grade--3,
-  .linha__remover {
-    align-self: start;
+  .grade--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .linha__topo {
+    flex-wrap: wrap;
   }
 }
 </style>

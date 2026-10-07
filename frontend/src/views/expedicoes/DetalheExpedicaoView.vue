@@ -6,6 +6,7 @@ import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
+import LinkVoltar from '@/components/ui/LinkVoltar.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { useAvisosStore } from '@/stores/avisos'
@@ -52,7 +53,7 @@ onMounted(carregar)
 
 <template>
   <section class="pilha pilha--md">
-    <RouterLink class="voltar" :to="{ name: 'expedicoes' }">← Expedições</RouterLink>
+    <LinkVoltar :para="{ name: 'expedicoes' }">Expedições</LinkVoltar>
 
     <h1 v-if="!expedicao || erro" class="apenas-leitor">Expedição</h1>
     <div v-if="erro" class="alerta alerta--erro falha" role="alert">
@@ -181,11 +182,6 @@ onMounted(carregar)
 </template>
 
 <style scoped>
-.voltar {
-  font-size: var(--tipo-compacto);
-  font-weight: 600;
-}
-
 .cabecalho {
   display: flex;
   align-items: flex-start;

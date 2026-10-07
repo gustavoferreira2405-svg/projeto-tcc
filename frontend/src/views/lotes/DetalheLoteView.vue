@@ -8,6 +8,7 @@ import { rastreabilidadeApi } from '@/api/rastreabilidade'
 import BotaoPdfDoLote from '@/components/rastreabilidade/BotaoPdfDoLote.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
+import LinkVoltar from '@/components/ui/LinkVoltar.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import {
   formatarData,
@@ -99,7 +100,7 @@ onMounted(carregar)
     <template v-else-if="lote">
       <header class="cabecalho">
         <div class="pilha">
-          <RouterLink class="voltar" :to="{ name: 'lotes' }">← Lotes de produção</RouterLink>
+          <LinkVoltar :para="{ name: 'lotes' }">Lotes de produção</LinkVoltar>
           <h1 class="titulo-lote"><EtiquetaLote :codigo="lote.codigo_lote" grande /></h1>
           <p class="texto-secundario">
             {{ lote.produto?.nome }} ·
@@ -351,16 +352,6 @@ onMounted(carregar)
 
 .cabecalho__acoes .botao {
   text-decoration: none;
-}
-
-.voltar {
-  font-size: var(--tipo-rotulo);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.voltar:hover {
-  text-decoration: underline;
 }
 
 .cartoes {
