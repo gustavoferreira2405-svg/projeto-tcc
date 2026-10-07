@@ -126,7 +126,7 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
               <span v-if="grupo.cliente?.localidade" class="texto-secundario">{{ grupo.cliente.localidade }}</span>
             </div>
             <p v-if="grupo.cliente?.contato || grupo.cliente?.documento" class="texto-secundario">
-              {{ grupo.cliente?.contato }}
+              {{ grupo.cliente?.contato }}<template v-if="grupo.cliente?.contato && grupo.cliente?.documento"> · </template>
               <span v-if="grupo.cliente?.documento" class="numero">{{ grupo.cliente.documento }}</span>
             </p>
             <table class="entregas">

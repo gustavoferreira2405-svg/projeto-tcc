@@ -103,7 +103,7 @@ defineProps({
             </div>
             <p class="contato">
               {{ linha.cliente.contato || 'Sem contato cadastrado' }}
-              <span v-if="linha.cliente.documento" class="texto-secundario numero">{{ linha.cliente.documento }}</span>
+              <span v-if="linha.cliente.documento" class="texto-secundario numero"> · {{ linha.cliente.documento }}</span>
             </p>
             <p class="recebidos">
               Recebeu

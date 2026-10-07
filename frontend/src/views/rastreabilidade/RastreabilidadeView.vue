@@ -472,12 +472,14 @@ onMounted(async () => {
 .consulta {
   display: grid;
   grid-template-columns: minmax(0, 380px) auto;
+  justify-content: start;
   gap: 1rem;
   align-items: start;
 }
 
 .consulta--jusante {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  justify-content: stretch;
 }
 
 .consulta .botao {
@@ -494,6 +496,7 @@ onMounted(async () => {
   .consulta,
   .consulta--jusante {
     grid-template-columns: 1fr;
+    justify-content: stretch;
   }
 
   .consulta .botao {
