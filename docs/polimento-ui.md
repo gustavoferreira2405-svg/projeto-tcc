@@ -212,3 +212,123 @@ Medido: nenhum alvo interativo abaixo de 24 px nas telas afetadas (antes eram 9 
 - No celular, os seletores "Indicador" e "Agrupar" do gráfico ficam um embaixo do outro; lado a lado, cortavam o texto ("Volume produz").
 
 Verificado: build sem erro; 295 testes do backend passando; axe sem violações nas 48 combinações de tela e tamanho, com os três tipos de aviso abertos no painel.
+
+### Correções encontradas no fechamento
+
+- **Telas públicas abertas pelo endereço caíam no login** (commit `b5d7e3a`). Abrir `/criar-conta`, `/esqueci-senha` ou `/redefinir-senha` (o link do e-mail de nova senha) direto pelo endereço levava ao login. Antes de o roteador resolver a rota, o `App.vue` montava o layout interno, que pedia os alertas de estoque sem token; o 401 era tratado como sessão perdida. O defeito veio com os alertas visíveis (commit `04877f3`), não com o polimento, e por isso os prints de antes de "criar conta" e "esqueci minha senha" mostram a tela de login. Agora o layout só é escolhido depois de a rota ser resolvida, e os alertas só são buscados com sessão ativa.
+- **Botão "Rastrear"** (problema 15, commit `725754d`). Ocupava metade da largura porque a coluna automática da grade absorvia o espaço livre; voltou ao tamanho do texto.
+- Contato e CNPJ dos clientes, na cadeia e no recall, separados por " · " (estavam colados).
+
+## Fechamento (depois do polimento)
+
+Reavaliação com os mesmos instrumentos do diagnóstico: as 24 telas nos dois tamanhos, axe-core 4.10.2, o script de medidas e a leitura dos prints. `critique` e revisão final feitos num contexto só (execução degradada, como no diagnóstico). Prints de depois: `docs/polimento-ui/depois/`, com os mesmos nomes de arquivo dos prints de antes.
+
+### Notas
+
+| Avaliação | Antes | Depois |
+|---|---|---|
+| Heurísticas de Nielsen (critique) | 26/40, Aceitável | 33/40, Bom |
+| Auditoria técnica (audit) | 12/20, Aceitável | 15/20, Bom |
+
+#### Heurísticas de Nielsen
+
+| # | Heurística | Antes | Depois | O que mudou e o que falta |
+|---|---|---|---|---|
+| 1 | Visibilidade do estado do sistema | 3 | 4 | Esqueleto com frase do que está carregando, lista que esmaece ao atualizar, erro com "Tentar de novo". |
+| 2 | Correspondência com o mundo real | 2 | 3 | Topo das telas fala da tarefa; "8d", "MP" e "(s)" por extenso; recall explicado. Falta: mensagens que vêm do backend ainda usam "(s)", e "Recall" segue como nome de aba. |
+| 3 | Controle e liberdade | 3 | 3 | "Limpar filtros" na lista vazia. Continua sem desfazer depois de excluir (seria funcionalidade nova). |
+| 4 | Consistência e padrões | 3 | 4 | Etiqueta do lote, régua, selos, estados, links de voltar e "Como funciona" iguais em todas as telas; "Excluir" ausente agora explicado. Cadastros em janela e lotes em página continuam (mudar seria mudar fluxo). |
+| 5 | Prevenção de erros | 3 | 3 | Sem mudança; já era bom. |
+| 6 | Reconhecer em vez de lembrar | 3 | 4 | O lote tem uma forma só em qualquer tela; selos sem abreviação. |
+| 7 | Flexibilidade e eficiência | 2 | 2 | Sem atalhos nem ações em lote; fora do escopo de interface. |
+| 8 | Estética e design minimalista | 2 | 3 | Sombras de 175 para 42 (só o link de pular, fora da tela), régua no lugar de cartões de indicador, textos longos recolhidos. Cada seção ainda vive numa superfície branca, e as listas no celular são longas. |
+| 9 | Reconhecer e se recuperar de erros | 3 | 4 | Erro de lista e de detalhe com saída; vazio com próximo passo. |
+| 10 | Ajuda e documentação | 2 | 3 | "Como funciona" em 13 telas, ao lado da tarefa. Não há uma ajuda reunida. |
+| | **Total** | **26** | **33** | |
+
+#### Auditoria técnica
+
+| # | Dimensão | Antes | Depois | Evidência |
+|---|---|---|---|---|
+| 1 | Acessibilidade | 3 | 3 | axe sem violações nas 48 combinações e nos estados de carregamento, vazio e erro; alvos abaixo de 24 px de 18 para 2 (os dois são o campo de arquivo escondido de propósito atrás da área de soltar); glifos lidos em voz alta removidos; seleção sem depender só de cor; `h1` em todos os estados. Fica em 3 porque não houve teste com leitor de tela real nem com zoom de 200%. |
+| 2 | Desempenho | 3 | 3 | Fonte própria de 88 KB com `font-display: swap`; telas e gráfico sob demanda. O painel ainda faz várias chamadas ao abrir. |
+| 3 | Responsividade | 2 | 3 | Formulário de lote corrigido no celular, controles do gráfico empilhados, alvos de 44 px no celular, nenhuma rolagem lateral. Tabelas longas empilhadas continuam extensas. |
+| 4 | Tokens e tema | 2 | 3 | Escala de tipo de 10 passos (de 17 tamanhos soltos para os 10 da escala), escala de espaço, tokens de estado; das 44 cores fixas restam as da marca e as de reserva do gráfico. Sem tema escuro, por decisão de produto (o PRODUCT.md pede tema claro). |
+| 5 | Integridade da implementação | 2 | 3 | Nenhum gradiente, caixa alta, faixa lateral ou glifo-ícone; cartões de indicador substituídos. A superfície branca por seção é o que ainda lembra painel genérico. |
+| | **Total** | **12** | **15** | |
+
+### Problemas do diagnóstico
+
+| # | Problema | Situação | Lote |
+|---|---|---|---|
+| 1 | Formulário de lote no celular | Resolvido | 6 |
+| 2 | Alvos de toque abaixo de 24 px | Resolvido | 6 |
+| 3 | Topo das telas explicando arquitetura | Resolvido | 4 |
+| 4 | Códigos e quantidades quebrando | Resolvido | 2 |
+| 5 | Identidade genérica | Resolvido (nova direção) | 1 a 3 |
+| 6 | Sem escala tipográfica | Resolvido | 1 |
+| 7 | "Carregando…" em página vazia | Resolvido | 5 |
+| 8 | Abreviações e plurais artificiais | Resolvido na interface; mensagens do backend ficam | 4 |
+| 9 | "Excluir" sumindo sem explicação | Resolvido com nota; "Editar" e "Excluir" seguem em cada linha | 4 |
+| 10 | Rastreabilidade em grade de cartões | Resolvido | 2 |
+| 11 | Cores fixas fora dos tokens | Resolvido | 7 |
+| 12 | Glifos no lugar de ícones | Resolvido | 6 e 7 |
+| 13 | Faixa lateral colorida | Resolvido | 2 |
+| 14 | Texto abaixo de 12 px e caixa alta | Resolvido | 1 |
+| 15 | Botão "Rastrear" largo demais | Resolvido | fechamento |
+
+### Antes e depois por tela
+
+Prints em `docs/polimento-ui/antes/` e `docs/polimento-ui/depois/`, pelo nome da tela (`-computador.jpg` e `-celular.jpg`).
+
+| Tela | Antes | Depois | Nielsen | WCAG |
+|---|---|---|---|---|
+| Login, criar conta, esqueci a senha (`login`, `criar-conta`, `esqueci-senha`) | Gradiente verde, "AGROINDÚSTRIA" em caixa alta, "Esqueci minha senha" com 21 px de altura. Criar conta e esqueci a senha não abriam pelo endereço. | Verde chapado, os três registros como etiquetas brancas, link com 32 px (44 no celular). As três telas abrem pelo endereço. | 4, 8 | 2.5.8 |
+| Painel (`painel`) | Sete superfícies, três cartões de indicador com número verde, texto sobre "indicadores consolidados", "Carregando indicadores…". | Frase da tarefa e "Como funciona"; atenção com etiquetas; filtros como barra; régua de números; gráfico numa cor; esqueleto da régua ao carregar. | 1, 2, 8 | 1.4.1 |
+| Recebimentos (`recebimentos`) | Texto sobre "registros operacionais", selos "8d", "Excluir" sumindo sem motivo, códigos quebrando. | Frase da tarefa; selos "vence em 7 dias" e "vencido" sem quebra; nota sobre por que não há "Excluir"; vazio com "Registrar o primeiro recebimento" e "Importar nota fiscal". | 2, 4, 6, 9 | 1.4.1 |
+| Importar NF-e (`importar-nfe`) | "← Recebimentos" com 23 px. | Link de voltar com seta em SVG e 32 px (44 no celular). | 4 | 2.5.8, 1.1.1 |
+| Lotes de produção (`lotes`) | "Custo MP/un.", mesma mensagem para lista vazia com e sem filtro. | "Custo por unidade"; vazio distingue filtro de primeiro uso, com ação para cada caso; erro com "Tentar de novo". | 2, 9 | |
+| Registrar lote (`lote-novo`) | No celular, resumo e botão salvar antes dos campos; duas colunas espremidas em 390 px; opção "Principal" com 20 px. | Campos em uma coluna e "Registrar lote" no fim; opção "Principal" com alvo de 44 px; "+" em SVG. | 7, 8 | 2.5.8 |
+| Detalhe do lote (`lote-detalhe`) | Caixas cinza dentro de cartão, "← Lotes de produção" com 21 px, sem título enquanto carregava. | Código do lote como etiqueta grande no título; régua; link de voltar com 32 px; esqueleto e título para leitor de tela ao carregar ou falhar. | 1, 4, 8 | 2.4.6, 2.5.8 |
+| Expedições: lista, nova, detalhe (`expedicoes`, `expedicao-nova`, `expedicao-detalhe`) | "← Expedições" com 23 px; detalhe sem título e sem saída em caso de erro. | Etiquetas nos lotes; vazio com "Registrar a primeira expedição"; erro com "Tentar de novo"; links de voltar com 32 px. | 4, 9 | 2.4.6, 2.5.8 |
+| Estoque (`estoque`, `estoque-produto`) | Texto longo no topo, selos "8d", "matéria(s)-prima(s)", sombras em todas as caixas. | Frase da tarefa; selos por extenso; plurais corretos; esqueleto por aba. | 2, 6 | |
+| Rastreabilidade por lote (`rastreabilidade-lote`) | Grade de cartões iguais, faixa lateral verde, setas "↓", mesmo cliente repetido, botão "Rastrear" do tamanho do campo. | Ficha do lote com etiqueta grande e a cadeia origem, produção e destino; clientes agrupados; botão do tamanho do texto. | 4, 8 | 1.1.1 |
+| Recall (`rastreabilidade-recall`) | Caixa laranja de borda grossa, cartões com faixa lateral, "recall" sem explicação. | Etiqueta do lote de origem, régua com o alcance, clientes em linhas com as etiquetas recebidas; recall explicado no "Como funciona". | 2, 8, 10 | |
+| Consulta por cliente (`rastreabilidade-cliente`) | Caixa azul de resumo. | Régua com expedições, lotes e datas; etiquetas na tabela. | 4, 8 | |
+| Custos (`custos`) | Três cartões de indicador, "Custo de MP", "Custo MP/un.", filtros dentro de cartão. | Régua com "O que este custo inclui" no rodapé; termos por extenso; filtros como barra; de 4 para 2 superfícies. | 2, 8 | |
+| Cadastros (`produtos`, `clientes`; fornecedores e matérias-primas iguais) | Texto sobre rastreabilidade no topo, "(s)" nas confirmações. | Frase da tarefa e "Como funciona"; plurais corretos; vazio com "Cadastrar o primeiro…" só para quem pode cadastrar; selo "inativo" em cinza. | 2, 9 | |
+| Conta, empresa, usuários, auditoria (`minha-conta`, `empresa`, `usuarios`, `auditoria`) | "Carregando…" em página vazia; sombras em cada linha da auditoria (17). | Esqueleto; frase da tarefa e "Como funciona"; uma superfície plana. | 1, 8 | |
+
+### Medidas automáticas, antes e depois
+
+Somadas nas 48 combinações de tela e tamanho.
+
+| Medida | Antes | Depois |
+|---|---|---|
+| Violações do axe | 0 | 0 |
+| Telas com rolagem lateral | 0 | 0 |
+| Alvos interativos abaixo de 24 px | 18 | 2 (campo de arquivo escondido) |
+| Tamanhos de fonte diferentes em uso | 17 | 10 (a escala) |
+| Elementos com sombra | 175 | 42 (link de pular, fora da tela) |
+| Gradientes | 6 | 0 |
+| Textos em caixa alta | 6 | 0 |
+| Glifos usados como ícone | 22 | 6 (o "×" de multiplicação dentro de frases) |
+
+### Revisão final (finish review)
+
+Feita numa passada só, sem avaliação independente.
+
+**disposition: fix**
+
+- **persistence:** passa. `PRODUCT.md` presente; construção guiada por código, sem rodada de comps; `DESIGN.md` escrito depois desta revisão.
+- **fidelity:** sem comp aprovado; o quadro de direções foi referência, não especificação. TIPO: Archivo, uma família, estreita nas tabelas e na etiqueta, como o contrato pede. MATERIAL: a etiqueta é um desenho de traço, sem imitação de relevo ou papel. FUNDO: neutro claro (#f3f4f2), como o contrato pede. Primeira tela confere com o contrato item a item.
+- **ceiling:** atingido para o modo de operação, em que o mundo empresta só tipo, cor, densidade e um movimento próprio.
+- **material_fixes:**
+  1. A direção foi escolhida pelo autor num quadro montado à mão, sem o sorteio automático de conceitos.
+  2. Dois registros dos dados de demonstração aparecem nas telas da apresentação e chamam atenção pelo motivo errado: o lote `PGO-20260909-001`, com rendimento de 434% e vencido, e o recebimento `3423423`, de 41.240 unidades de embalagem. Corrigir ou remover antes da banca, decisão do autor (é dado, fora do escopo de interface).
+- **keep:** a etiqueta do lote igual em todas as telas e a cadeia da rastreabilidade.
+
+### O que ficou de fora, de propósito
+
+- Mudanças de fluxo (cadastros em janela e lotes em página), desfazer depois de excluir, atalhos e ações em lote: funcionalidade nova, fora do escopo.
+- Mensagens de erro que vêm do backend com "(s)": o backend não entra no polimento.
