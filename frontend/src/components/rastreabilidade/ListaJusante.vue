@@ -123,7 +123,7 @@ defineProps({
 </template>
 <style scoped>
 .regua__valor--atencao {
-  color: #8a3d06;
+  color: var(--atencao-texto);
 }
 
 .lote {

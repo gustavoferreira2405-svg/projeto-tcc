@@ -201,3 +201,14 @@ Como foi verificado: o script de captura ganhou três opções que mexem só no 
 - **"Esqueci minha senha"** (problema 2) com o mesmo tratamento: de 21 px para 32 px no computador e 44 px no celular.
 
 Medido: nenhum alvo interativo abaixo de 24 px nas telas afetadas (antes eram 9 combinações de tela e tamanho); no celular, sobra só o campo de arquivo da importação, escondido de propósito atrás da área de soltar arquivo, que é o alvo real. Build sem erro; 295 testes do backend passando; axe sem violações; nenhuma rolagem lateral.
+
+### Lote 7: acabamento (`polish`)
+
+- **Ícones desenhados no lugar de glifos** (problema 12). Os avisos que aparecem no canto da tela usavam "✓", "i", "!" e "×" como texto; agora são ícones em SVG, escondidos do leitor de tela (o botão de fechar continua com o nome "Fechar aviso"), e o botão de fechar passou de 28 para 32 px. O "+" de "Adicionar matéria-prima" e "Adicionar lote" também virou ícone. Sobra um único "×", que é sinal de multiplicação dentro de uma frase ("quantidade × preço da entrega") e é lido como "vezes".
+- **Cores fixas viraram tokens** (problema 11). Tokens de estado em `base.css`: atenção, erro e informação, cada um com fundo, borda e texto; mais `--verde-200`, `--verde-300`, `--vermelho-700`, `--veu` (fundo das janelas) e dois tons do menu lateral. Das 44 cores escritas à mão fora dos tokens, ficaram só as do símbolo da marca, os brancos translúcidos sobre fundo escuro e as cores de reserva do gráfico.
+- **Gráfico em uma cor só.** Ao trocar o indicador, a linha ficava azul ou laranja com o preenchimento verde, e o laranja sugeria alerta onde não havia. Agora o gráfico usa o verde da marca, com o preenchimento derivado da cor da linha, e lê as cores e os cinzas dos tokens em tempo de execução (`chartjs.js`), sem segunda tabela de cores.
+- **Abas em segmento** com borda na aba ativa, além do fundo branco, para a seleção não depender só de cor (WCAG 1.4.1).
+- Selos de situação e o selo de formato do menu Exportar com canto de etiqueta (3 px) em vez de pílula, como o resto.
+- No celular, os seletores "Indicador" e "Agrupar" do gráfico ficam um embaixo do outro; lado a lado, cortavam o texto ("Volume produz").
+
+Verificado: build sem erro; 295 testes do backend passando; axe sem violações nas 48 combinações de tela e tamanho, com os três tipos de aviso abertos no painel.

@@ -169,7 +169,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', aoClicarFora))
 
 .exportar__formato {
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--cinza-100);
   font-size: var(--tipo-mini);
   font-weight: 700;

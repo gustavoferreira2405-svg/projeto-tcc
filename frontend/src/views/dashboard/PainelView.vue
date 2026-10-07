@@ -6,7 +6,6 @@ import { mensagemDeErro } from '@/api/http'
 import { painelApi } from '@/api/painel'
 import GraficoBarras from '@/components/charts/GraficoBarras.vue'
 import GraficoLinha from '@/components/charts/GraficoLinha.vue'
-import { cores } from '@/components/charts/chartjs'
 import PrimeirosPassos from '@/components/conta/PrimeirosPassos.vue'
 import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
 import MenuExportar from '@/components/painel/MenuExportar.vue'
@@ -57,12 +56,12 @@ const abasDeGrafico = [
 ]
 
 const metricas = {
-  volume_produzido: { rotulo: 'Volume produzido', formatador: (v) => formatarQuantidade(v), cor: cores.verde },
-  consumo_materia_prima: { rotulo: 'Consumo de matéria-prima', formatador: (v) => formatarQuantidade(v), cor: cores.azul },
-  rendimento_pct: { rotulo: 'Rendimento', formatador: (v) => formatarPercentual(v), cor: cores.verde },
-  desperdicio_pct: { rotulo: 'Desperdício', formatador: (v) => formatarPercentual(v), cor: cores.laranja },
-  custo_materia_prima: { rotulo: 'Custo de matéria-prima', formatador: (v) => formatarMoeda(v), cor: cores.azul },
-  custo_unitario_medio: { rotulo: 'Custo por unidade', formatador: (v) => formatarMoeda(v), cor: cores.laranja },
+  volume_produzido: { rotulo: 'Volume produzido', formatador: (v) => formatarQuantidade(v) },
+  consumo_materia_prima: { rotulo: 'Consumo de matéria-prima', formatador: (v) => formatarQuantidade(v) },
+  rendimento_pct: { rotulo: 'Rendimento', formatador: (v) => formatarPercentual(v) },
+  desperdicio_pct: { rotulo: 'Desperdício', formatador: (v) => formatarPercentual(v) },
+  custo_materia_prima: { rotulo: 'Custo de matéria-prima', formatador: (v) => formatarMoeda(v) },
+  custo_unitario_medio: { rotulo: 'Custo por unidade', formatador: (v) => formatarMoeda(v) },
 }
 
 const opcoesMetrica = Object.entries(metricas).map(([valor, m]) => ({ valor, rotulo: m.rotulo }))
@@ -432,7 +431,6 @@ onMounted(() => {
               :dados="dadosSerie"
               :titulo="metricaSerieAtual.rotulo"
               :formatador="metricaSerieAtual.formatador"
-              :cor="metricaSerieAtual.cor"
             />
           </template>
 
@@ -448,7 +446,6 @@ onMounted(() => {
               :dados="dadosComparativo"
               :titulo="metricaComparativoAtual.rotulo"
               :formatador="metricaComparativoAtual.formatador"
-              :cor="metricaComparativoAtual.cor"
               horizontal
             />
           </template>
@@ -471,7 +468,7 @@ onMounted(() => {
 }
 
 .atencao {
-  border-color: #efc88f;
+  border-color: var(--atencao-borda);
   background: var(--laranja-100);
 }
 
@@ -532,8 +529,9 @@ onMounted(() => {
 }
 
 @media (max-width: 560px) {
-  .filtros {
-    grid-template-columns: 1fr;
+  .filtros,
+  .controles {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

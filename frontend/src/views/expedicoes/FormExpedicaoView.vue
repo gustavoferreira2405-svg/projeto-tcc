@@ -315,7 +315,8 @@ onMounted(carregar)
 
           <div>
             <button class="botao botao--secundario" type="button" @click="adicionarLinha">
-              + Adicionar lote
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" /></svg>
+              Adicionar lote
             </button>
           </div>
         </div>

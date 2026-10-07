@@ -85,7 +85,7 @@ async function enviar() {
   padding: 1.25rem;
   border-radius: var(--raio);
   background: var(--verde-100);
-  border: 1px solid #c4e2d0;
+  border: 1px solid var(--verde-200);
 }
 
 .confirmacao__titulo {
@@ -95,7 +95,7 @@ async function enviar() {
 
 .confirmacao__local {
   padding-top: 0.6rem;
-  border-top: 1px solid #c4e2d0;
+  border-top: 1px solid var(--verde-200);
   font-size: var(--tipo-rotulo);
   color: var(--cinza-700);
 }

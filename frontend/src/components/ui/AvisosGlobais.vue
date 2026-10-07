@@ -7,27 +7,37 @@ const avisos = useAvisosStore()
 
 const comuns = computed(() => avisos.avisos.filter((a) => a.tipo !== 'erro'))
 const erros = computed(() => avisos.avisos.filter((a) => a.tipo === 'erro'))
-
-const icone = { sucesso: '✓', info: 'i', erro: '!' }
 </script>
 
 <template>
   <div class="avisos">
     <div role="status" aria-live="polite" class="avisos__pilha">
       <p v-for="aviso in comuns" :key="aviso.id" class="aviso" :class="`aviso--${aviso.tipo}`">
-        <span class="aviso__icone" aria-hidden="true">{{ icone[aviso.tipo] }}</span>
+        <svg class="aviso__icone" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+          <circle cx="10" cy="10" r="10" fill="currentColor" />
+          <path v-if="aviso.tipo === 'sucesso'" d="m6 10.2 2.6 2.6L14 7.4" fill="none" stroke="var(--fundo-icone)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path v-else-if="aviso.tipo === 'erro'" d="M10 5.5v5.5m0 3.2v.1" fill="none" stroke="var(--fundo-icone)" stroke-width="2.2" stroke-linecap="round" />
+          <path v-else d="M10 9v5.5m0-8.7v.1" fill="none" stroke="var(--fundo-icone)" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
         <span class="aviso__texto">{{ aviso.texto }}</span>
         <button class="aviso__fechar" type="button" aria-label="Fechar aviso" @click="avisos.remover(aviso.id)">
-          <span aria-hidden="true">×</span>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+            <path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
         </button>
       </p>
     </div>
     <div role="alert" class="avisos__pilha">
       <p v-for="aviso in erros" :key="aviso.id" class="aviso aviso--erro">
-        <span class="aviso__icone" aria-hidden="true">{{ icone.erro }}</span>
+        <svg class="aviso__icone" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+          <circle cx="10" cy="10" r="10" fill="currentColor" />
+          <path d="M10 5.5v5.5m0 3.2v.1" fill="none" stroke="var(--fundo-icone)" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
         <span class="aviso__texto">{{ aviso.texto }}</span>
         <button class="aviso__fechar" type="button" aria-label="Fechar aviso" @click="avisos.remover(aviso.id)">
-          <span aria-hidden="true">×</span>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+            <path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
         </button>
       </p>
     </div>
@@ -72,19 +82,14 @@ const icone = { sucesso: '✓', info: 'i', erro: '!' }
 }
 
 .aviso__icone {
-  display: inline-grid;
-  place-items: center;
-  width: 1.35rem;
-  height: 1.35rem;
+  --fundo-icone: var(--branco);
   flex-shrink: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  font-size: var(--tipo-meta);
-  font-weight: 700;
+  margin-top: 0.0625rem;
+  color: rgba(255, 255, 255, 0.18);
 }
 
 .aviso--sucesso .aviso__icone {
-  background: var(--verde-500);
+  color: var(--verde-500);
 }
 
 .aviso__texto {
@@ -96,8 +101,9 @@ const icone = { sucesso: '✓', info: 'i', erro: '!' }
 .aviso__fechar {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  margin: -0.375rem 0;
   flex-shrink: 0;
   border: 0;
   border-radius: var(--raio-sm);

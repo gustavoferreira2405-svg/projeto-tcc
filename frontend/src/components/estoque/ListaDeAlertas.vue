@@ -82,20 +82,20 @@ const etiquetas = {
 
 .alertas__tipo--descartar {
   background: var(--vermelho-100);
-  border-color: #fda29b;
-  color: #7a271a;
+  border-color: var(--erro-borda);
+  color: var(--erro-texto);
 }
 
 .alertas__tipo--repor {
   background: var(--azul-100);
-  border-color: #b2ccff;
-  color: #194185;
+  border-color: var(--info-borda);
+  color: var(--info-texto);
 }
 
 .alertas__tipo--usar,
 .alertas__tipo--expedir {
   background: var(--branco);
-  border-color: #f5c98a;
-  color: #7a3c06;
+  border-color: var(--atencao-borda);
+  color: var(--atencao-texto);
 }
 </style>

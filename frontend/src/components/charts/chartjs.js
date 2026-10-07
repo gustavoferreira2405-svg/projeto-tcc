@@ -21,17 +21,23 @@ ChartJS.register(
   Legend,
 )
 
-export const cores = {
-  verde: '#1f6b3b',
-  verdeClaro: 'rgba(46, 139, 79, 0.18)',
-  azul: '#175cd3',
-  azulClaro: 'rgba(23, 92, 211, 0.18)',
-  laranja: '#b45309',
-  laranjaClaro: 'rgba(180, 83, 9, 0.18)',
-  cinza: '#6b7c73',
+const estilo = typeof document === 'undefined' ? null : getComputedStyle(document.documentElement)
+
+function token(nome, reserva) {
+  return estilo?.getPropertyValue(nome).trim() || reserva
 }
 
-export const grade = '#d3dbd6'
-export const textoEixo = '#3f5148'
+export function transparente(cor, alfa) {
+  const hex = cor.replace('#', '')
+  const n = parseInt(hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex, 16)
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alfa})`
+}
+
+export const cores = {
+  serie: token('--verde-700', '#1f6b3b'),
+}
+
+export const grade = token('--cinza-100', '#eceeed')
+export const textoEixo = token('--cinza-500', '#5b625e')
 
 export { ChartJS }

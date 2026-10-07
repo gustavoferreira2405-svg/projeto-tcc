@@ -11,7 +11,7 @@ const props = defineProps({
   dados: { type: Array, required: true },
   titulo: { type: String, default: '' },
   formatador: { type: Function, default: (v) => v },
-  cor: { type: String, default: cores.verde },
+  cor: { type: String, default: cores.serie },
   horizontal: { type: Boolean, default: false },
 })
 

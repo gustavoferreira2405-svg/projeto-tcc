@@ -104,6 +104,7 @@ function aoTeclar(evento, indice) {
 .seletor--segmentada .seletor__aba {
   min-height: 40px;
   padding: 0 1rem;
+  border: 1px solid transparent;
   border-radius: var(--raio-sm);
   color: var(--cinza-700);
 }
@@ -113,9 +114,9 @@ function aoTeclar(evento, indice) {
 }
 
 .seletor--segmentada .seletor__aba--ativa {
+  border-color: var(--cinza-300);
   background: var(--branco);
   color: var(--verde-900);
-  box-shadow: var(--sombra);
 }
 
 .seletor--sublinhada .seletor__lista {

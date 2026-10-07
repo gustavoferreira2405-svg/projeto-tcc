@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { Line } from 'vue-chartjs'
 
-import { cores, grade, textoEixo } from './chartjs'
+import { cores, grade, textoEixo, transparente } from './chartjs'
 import DadosDoGrafico from './DadosDoGrafico.vue'
 import { descreverSerie } from './descricao'
 
@@ -11,8 +11,7 @@ const props = defineProps({
   dados: { type: Array, required: true },
   titulo: { type: String, default: '' },
   formatador: { type: Function, default: (v) => v },
-  cor: { type: String, default: cores.verde },
-  corPreenchimento: { type: String, default: cores.verdeClaro },
+  cor: { type: String, default: cores.serie },
 })
 
 const dadosDoGrafico = computed(() => ({
@@ -22,7 +21,7 @@ const dadosDoGrafico = computed(() => ({
       label: props.titulo,
       data: props.dados,
       borderColor: props.cor,
-      backgroundColor: props.corPreenchimento,
+      backgroundColor: transparente(props.cor, 0.14),
       borderWidth: 2,
       pointRadius: 3,
       pointHoverRadius: 6,

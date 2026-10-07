@@ -406,7 +406,7 @@ async function sair() {
   padding-left: var(--espaco-3);
   font-size: var(--tipo-meta);
   font-weight: 600;
-  color: #a9c2b1;
+  color: var(--casco-apagado);
 }
 
 .navegacao__item {
@@ -423,7 +423,7 @@ async function sair() {
 }
 
 .navegacao__item:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--casco-realce);
   color: var(--branco);
 }
 

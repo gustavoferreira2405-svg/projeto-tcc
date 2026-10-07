@@ -118,7 +118,7 @@ onMounted(async () => {
 
 <style scoped>
 .primeiros-passos {
-  border-color: #c4e2d0;
+  border-color: var(--verde-200);
 }
 
 .topo {

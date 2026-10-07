@@ -384,7 +384,7 @@ onMounted(async () => {
 </template>
 <style scoped>
 .cartao--alerta {
-  border-color: #efc88f;
+  border-color: var(--atencao-borda);
   background: var(--laranja-100);
 }
 

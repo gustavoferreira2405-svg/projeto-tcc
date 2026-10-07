@@ -14,10 +14,13 @@
   --verde-900: #123f24;
   --verde-700: #1f6b3b;
   --verde-500: #2e8b4f;
+  --verde-300: #a9d6bb;
+  --verde-200: #c4e2d0;
   --verde-100: #e4f0e8;
 
   --laranja-600: #a3540a;
   --laranja-100: #fdf1df;
+  --vermelho-700: #8f1c13;
   --vermelho-600: #b42318;
   --vermelho-100: #fdecea;
   --azul-600: #1d4f9c;
@@ -34,6 +37,19 @@
   --borda: #dcdfdc;
   --casco: var(--verde-900);
   --casco-texto: #d9e6dd;
+  --casco-apagado: #a9c2b1;
+  --casco-realce: rgba(255, 255, 255, 0.09);
+  --veu: rgba(22, 26, 24, 0.5);
+
+  --atencao-fundo: var(--laranja-100);
+  --atencao-borda: #efc88f;
+  --atencao-texto: #7a3c06;
+  --erro-fundo: var(--vermelho-100);
+  --erro-borda: #f2b8b1;
+  --erro-texto: #7a1d14;
+  --info-fundo: var(--azul-100);
+  --info-borda: #bccde9;
+  --info-texto: #183f7a;
 
   --raio: 6px;
   --raio-sm: 4px;
@@ -256,8 +272,8 @@ a {
 
 .alerta--erro {
   background: var(--vermelho-100);
-  border-color: #f2b8b1;
-  color: #7a1d14;
+  border-color: var(--erro-borda);
+  color: var(--erro-texto);
 }
 
 .falha {
@@ -269,8 +285,8 @@ a {
 
 .alerta--info {
   background: var(--azul-100);
-  border-color: #bccde9;
-  color: #183f7a;
+  border-color: var(--info-borda);
+  color: var(--info-texto);
 }
 
 /* ------------------------------------------------------------- Utilidades */
@@ -304,7 +320,7 @@ a {
   display: inline-block;
   margin-left: var(--espaco-1);
   padding: 0.0625rem var(--espaco-2);
-  border: 1px solid #a9d6bb;
+  border: 1px solid var(--verde-300);
   border-radius: 3px;
   background: var(--verde-100);
   color: var(--verde-900);
@@ -316,9 +332,9 @@ a {
 }
 
 .etiqueta--alerta {
-  border-color: #f5c98a;
+  border-color: var(--atencao-borda);
   background: var(--laranja-100);
-  color: #7a3c06;
+  color: var(--atencao-texto);
 }
 
 .etiqueta--aviso {
@@ -420,7 +436,7 @@ a {
   color: var(--branco);
 }
 .botao--perigo:hover:not(:disabled) {
-  background: #8f1c13;
+  background: var(--vermelho-700);
 }
 
 .botao-link {
@@ -461,8 +477,8 @@ a {
 
 .alerta--atencao {
   background: var(--laranja-100);
-  border-color: #efc88f;
-  color: #6e3a05;
+  border-color: var(--atencao-borda);
+  color: var(--atencao-texto);
   display: block;
   font-size: var(--tipo-rotulo);
 }
@@ -647,7 +663,7 @@ a {
 
 .ficha__saldo {
   padding: var(--espaco-1) var(--espaco-3);
-  border: 1px solid #efc88f;
+  border: 1px solid var(--atencao-borda);
   border-radius: 3px;
   background: var(--laranja-100);
   font-size: var(--tipo-compacto);

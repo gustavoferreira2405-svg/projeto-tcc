@@ -100,7 +100,7 @@ function aoTeclar(evento) {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(16, 34, 26, 0.5);
+  background: var(--veu);
   display: flex;
   align-items: center;
   justify-content: center;
