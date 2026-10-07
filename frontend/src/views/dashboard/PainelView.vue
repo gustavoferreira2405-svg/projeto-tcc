@@ -13,6 +13,7 @@ import MenuExportar from '@/components/painel/MenuExportar.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
+import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import {
   formatarData,
@@ -302,7 +303,7 @@ onMounted(() => {
       />
     </div>
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
-    <p v-if="carregando && !indicadores" class="texto-secundario">Carregando indicadores…</p>
+    <EstadoCarregando v-if="carregando && !indicadores" forma="regua" rotulo="Calculando os números do período…" />
     <template v-if="indicadores">
       <p v-if="misturaUnidades" class="alerta alerta--atencao">
         O recorte selecionado reúne produtos medidos em unidades diferentes

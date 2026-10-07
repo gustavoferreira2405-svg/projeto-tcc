@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { contaApi, empresaApi } from '@/api/conta'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import CamposEmpresa from '@/components/conta/CamposEmpresa.vue'
+import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { useAuthStore } from '@/stores/auth'
 
@@ -86,7 +87,7 @@ onMounted(carregar)
       </p>
     </header>
 
-    <p v-if="carregando" class="texto-secundario">Carregando…</p>
+    <EstadoCarregando v-if="carregando" forma="pagina" rotulo="Carregando os dados da empresa…" />
     <p v-if="erroGeral && !form" class="alerta alerta--erro" role="alert">{{ erroGeral }}</p>
 
     <form v-if="form && podeEditar" class="cartao" novalidate @submit.prevent="salvar">

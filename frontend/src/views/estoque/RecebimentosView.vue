@@ -124,6 +124,7 @@ onMounted(() => {
           :linhas="crud.itens"
           :carregando="crud.carregando"
           :erro="crud.erroLista"
+          :recarregar="crud.carregar"
           tem-acoes
           :mensagem-vazia="
             crud.temFiltro
@@ -131,6 +132,19 @@ onMounted(() => {
               : 'Nenhum recebimento registrado ainda.'
           "
         >
+          <template #vazio>
+            <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
+              Limpar filtros
+            </button>
+            <template v-else>
+              <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+                Registrar o primeiro recebimento
+              </button>
+              <RouterLink class="botao botao--secundario" :to="{ name: 'recebimentos.importar' }">
+                Importar nota fiscal (XML)
+              </RouterLink>
+            </template>
+          </template>
           <template #celula-numero_lote="{ linha }">
             <EtiquetaLote :codigo="linha.numero_lote" origem />
           </template>

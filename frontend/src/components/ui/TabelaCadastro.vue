@@ -1,4 +1,6 @@
 <script setup>
+import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
+
 defineProps({
   colunas: { type: Array, required: true },
   linhas: { type: Array, default: () => [] },
@@ -6,14 +8,25 @@ defineProps({
   erro: { type: String, default: '' },
   mensagemVazia: { type: String, default: 'Nenhum registro encontrado.' },
   temAcoes: { type: Boolean, default: false },
+  recarregar: { type: Function, default: null },
 })
 </script>
 <template>
   <div class="tabela-area">
-    <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
-    <p v-else-if="carregando" class="estado" role="status">Carregando…</p>
-    <p v-else-if="!linhas.length" class="estado">{{ mensagemVazia }}</p>
-    <table v-else class="tabela">
+    <div v-if="erro" class="alerta alerta--erro falha" role="alert">
+      <p>{{ erro }}</p>
+      <button v-if="recarregar" class="botao botao--secundario" type="button" @click="recarregar()">
+        Tentar de novo
+      </button>
+    </div>
+    <EstadoCarregando v-else-if="carregando && !linhas.length" rotulo="Carregando a lista…" />
+    <div v-else-if="!linhas.length" class="estado">
+      <p>{{ mensagemVazia }}</p>
+      <div v-if="$slots.vazio" class="estado__acoes">
+        <slot name="vazio" />
+      </div>
+    </div>
+    <table v-else class="tabela" :class="{ 'tabela--atualizando': carregando }" :aria-busy="carregando">
       <thead>
         <tr>
           <th
@@ -47,6 +60,7 @@ defineProps({
         </tr>
       </tbody>
     </table>
+    <p v-if="carregando && linhas.length" class="apenas-leitor" role="status">Atualizando a lista…</p>
   </div>
 </template>
 <style scoped>
@@ -55,9 +69,24 @@ defineProps({
 }
 
 .estado {
-  padding: 2rem 1rem;
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-6) var(--espaco-4);
   text-align: center;
-  color: var(--cinza-500);
+  color: var(--cinza-700);
+}
+
+.estado__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-2);
+}
+
+.tabela--atualizando {
+  opacity: 0.55;
+  transition: opacity 0.15s ease-out;
 }
 
 .tabela {

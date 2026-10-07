@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
@@ -82,6 +82,10 @@ watch(
 
 watch(() => filtros.pagina, carregar)
 
+const temFiltro = computed(() =>
+  Boolean(filtros.codigo_lote || filtros.produto_id || filtros.data_inicio || filtros.data_fim),
+)
+
 function limparFiltros() {
   Object.assign(filtros, {
     codigo_lote: '',
@@ -155,9 +159,18 @@ onMounted(() => {
           :linhas="lotes"
           :carregando="carregando"
           :erro="erro"
+          :recarregar="carregar"
           tem-acoes
-          mensagem-vazia="Nenhum lote encontrado para este filtro."
+          :mensagem-vazia="temFiltro ? 'Nenhum lote para os filtros aplicados.' : 'Nenhum lote de produção registrado ainda.'"
         >
+          <template #vazio>
+            <button v-if="temFiltro" class="botao botao--secundario" type="button" @click="limparFiltros">
+              Limpar filtros
+            </button>
+            <RouterLink v-else class="botao botao--primario" :to="{ name: 'lotes.novo' }">
+              Registrar o primeiro lote
+            </RouterLink>
+          </template>
           <template #celula-codigo_lote="{ linha }">
             <EtiquetaLote :codigo="linha.codigo_lote" :lote-id="linha.id" />
           </template>

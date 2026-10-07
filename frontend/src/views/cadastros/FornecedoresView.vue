@@ -70,9 +70,18 @@ onMounted(() => crud.carregar())
           :linhas="crud.itens"
           :carregando="crud.carregando"
           :erro="crud.erroLista"
+          :recarregar="crud.carregar"
           :tem-acoes="auth.gerenciaCadastros"
           :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum fornecedor cadastrado ainda.'"
         >
+          <template #vazio>
+            <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
+              Limpar filtros
+            </button>
+            <button v-else-if="auth.gerenciaCadastros" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+              Cadastrar o primeiro fornecedor
+            </button>
+          </template>
           <template #celula-documento="{ linha }">
             <span class="numero">{{ linha.documento || '—' }}</span>
           </template>

@@ -102,6 +102,8 @@ watch(
 
 watch(() => filtros.pagina, carregar)
 
+const temFiltro = computed(() => Boolean(filtros.data_inicio || filtros.data_fim || filtros.produto_id))
+
 function limparFiltros() {
   Object.assign(filtros, { data_inicio: '', data_fim: '', produto_id: '', pagina: 1 })
 }
@@ -245,6 +247,11 @@ onMounted(() => {
           tem-acoes
           mensagem-vazia="Nenhum lote no período selecionado."
         >
+          <template #vazio>
+            <button v-if="temFiltro" class="botao botao--secundario" type="button" @click="limparFiltros">
+              Limpar filtros
+            </button>
+          </template>
           <template #celula-codigo_lote="{ linha }">
             <EtiquetaLote :codigo="linha.codigo_lote" :lote-id="linha.id" />
           </template>

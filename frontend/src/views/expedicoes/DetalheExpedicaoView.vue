@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
+import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
@@ -24,6 +25,7 @@ const excluindo = ref(false)
 const erroExclusao = ref('')
 
 async function carregar() {
+  erro.value = ''
   try {
     expedicao.value = await expedicoesApi.obter(props.id)
   } catch (e) {
@@ -52,8 +54,12 @@ onMounted(carregar)
   <section class="pilha pilha--md">
     <RouterLink class="voltar" :to="{ name: 'expedicoes' }">← Expedições</RouterLink>
 
-    <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
-    <p v-else-if="!expedicao" class="texto-secundario">Carregando…</p>
+    <h1 v-if="!expedicao || erro" class="apenas-leitor">Expedição</h1>
+    <div v-if="erro" class="alerta alerta--erro falha" role="alert">
+      <p>{{ erro }}</p>
+      <button class="botao botao--secundario" type="button" @click="carregar">Tentar de novo</button>
+    </div>
+    <EstadoCarregando v-else-if="!expedicao" forma="pagina" rotulo="Carregando a expedição…" />
 
     <template v-else>
       <header class="cabecalho">

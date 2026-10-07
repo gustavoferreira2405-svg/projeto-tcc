@@ -260,6 +260,13 @@ a {
   color: #7a1d14;
 }
 
+.falha {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
 .alerta--info {
   background: var(--azul-100);
   border-color: #bccde9;

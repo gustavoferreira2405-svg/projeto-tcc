@@ -7,6 +7,7 @@ import { lotesApi } from '@/api/lotes'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
+import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { useDerivacao } from '@/composables/useDerivacao'
@@ -217,8 +218,8 @@ onMounted(async () => {
       </ComoFunciona>
     </header>
     <p v-if="erroGeral" class="alerta alerta--erro" role="alert">{{ erroGeral }}</p>
-    <p v-if="carregando" class="texto-secundario">Carregando…</p>
-    <form class="disposicao" novalidate @submit.prevent="salvar">
+    <EstadoCarregando v-if="carregando" forma="pagina" rotulo="Carregando o lote…" />
+    <form v-else class="disposicao" novalidate @submit.prevent="salvar">
       <div class="pilha pilha--md">
         <section class="cartao">
           <div class="cartao__corpo pilha pilha--sm">

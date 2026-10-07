@@ -93,9 +93,18 @@ async function alternarSituacao(materiaPrima) {
           :linhas="crud.itens"
           :carregando="crud.carregando"
           :erro="crud.erroLista"
+          :recarregar="crud.carregar"
           :tem-acoes="auth.gerenciaCadastros"
           :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhuma matéria-prima cadastrada ainda.'"
         >
+          <template #vazio>
+            <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
+              Limpar filtros
+            </button>
+            <button v-else-if="auth.gerenciaCadastros" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+              Cadastrar a primeira matéria-prima
+            </button>
+          </template>
           <template #celula-custo_unitario_referencia="{ linha }">
             <span class="numero">{{ formatarMoeda(linha.custo_unitario_referencia) }}</span>
           </template>

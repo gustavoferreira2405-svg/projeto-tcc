@@ -6,6 +6,7 @@ import { mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
+import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import { LIMITES } from '@/limites'
 
@@ -155,8 +156,11 @@ onMounted(carregar)
         </div>
       </div>
     </div>
-    <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
-    <p v-else-if="carregando && !registros.length" class="texto-secundario">Carregando…</p>
+    <div v-if="erro" class="alerta alerta--erro falha" role="alert">
+      <p>{{ erro }}</p>
+      <button class="botao botao--secundario" type="button" @click="carregar">Tentar de novo</button>
+    </div>
+    <EstadoCarregando v-else-if="carregando && !registros.length" rotulo="Carregando o registro de auditoria…" />
     <p v-else-if="!registros.length" class="cartao estado">
       Nenhuma operação registrada para estes filtros.
     </p>

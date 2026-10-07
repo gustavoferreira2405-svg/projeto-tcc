@@ -82,9 +82,18 @@ async function alternarSituacao(produto) {
           :linhas="crud.itens"
           :carregando="crud.carregando"
           :erro="crud.erroLista"
+          :recarregar="crud.carregar"
           :tem-acoes="auth.gerenciaCadastros"
           :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum produto cadastrado ainda.'"
         >
+          <template #vazio>
+            <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
+              Limpar filtros
+            </button>
+            <button v-else-if="auth.gerenciaCadastros" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+              Cadastrar o primeiro produto
+            </button>
+          </template>
           <template #celula-total_lotes="{ linha }">
             <span class="numero">{{ linha.total_lotes }}</span>
           </template>

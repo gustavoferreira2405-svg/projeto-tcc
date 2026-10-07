@@ -150,9 +150,18 @@ onMounted(async () => {
           :linhas="expedicoes"
           :carregando="carregando"
           :erro="erro"
+          :recarregar="carregar"
           tem-acoes
           :mensagem-vazia="temFiltro ? 'Nenhuma expedição para os filtros aplicados.' : 'Nenhuma expedição registrada ainda.'"
         >
+          <template #vazio>
+            <button v-if="temFiltro" class="botao botao--secundario" type="button" @click="limparFiltros">
+              Limpar filtros
+            </button>
+            <RouterLink v-else class="botao botao--primario" :to="{ name: 'expedicoes.nova' }">
+              Registrar a primeira expedição
+            </RouterLink>
+          </template>
           <template #celula-data_expedicao="{ linha }">
             <span class="numero">{{ formatarData(linha.data_expedicao) }}</span>
           </template>

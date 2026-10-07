@@ -95,9 +95,15 @@ onMounted(() => {
           :linhas="crud.itens"
           :carregando="crud.carregando"
           :erro="crud.erroLista"
+          :recarregar="crud.carregar"
           tem-acoes
           :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum usuário encontrado.'"
         >
+          <template #vazio>
+            <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
+              Limpar filtros
+            </button>
+          </template>
           <template #celula-nome="{ linha }">
             {{ linha.nome }}
             <span v-if="ehEuMesmo(linha)" class="etiqueta">você</span>

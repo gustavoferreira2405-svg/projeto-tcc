@@ -7,6 +7,7 @@ import { expedicoesApi, produtoAcabadoApi } from '@/api/expedicoes'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
@@ -216,7 +217,7 @@ onMounted(carregar)
       </p>
     </header>
 
-    <p v-if="carregando" class="texto-secundario">Carregando…</p>
+    <EstadoCarregando v-if="carregando" forma="pagina" rotulo="Carregando clientes e lotes disponíveis…" />
 
     <form v-else ref="formulario" class="pilha pilha--md" novalidate @submit.prevent="salvar">
       <p v-if="erroGeral" class="alerta alerta--erro" role="alert">{{ erroGeral }}</p>

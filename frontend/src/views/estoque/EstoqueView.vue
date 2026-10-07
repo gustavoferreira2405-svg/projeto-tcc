@@ -9,6 +9,7 @@ import { mensagemDeErro } from '@/api/http'
 import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
+import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
@@ -197,7 +198,7 @@ onMounted(async () => {
     <SeletorDeAbas v-model="aba" :abas="abas" rotulo="Tipo de estoque">
 
     <template v-if="aba === 'produto'">
-      <p v-if="!produtoAcabado" class="texto-secundario">Carregando…</p>
+      <EstadoCarregando v-if="!produtoAcabado" rotulo="Carregando o estoque de produto acabado…" />
       <template v-else>
         <div class="cartao">
           <div class="cartao__corpo pilha pilha--sm">
@@ -270,7 +271,7 @@ onMounted(async () => {
       </template>
     </template>
 
-    <p v-else-if="carregando && !resumo" class="texto-secundario">Carregando…</p>
+    <EstadoCarregando v-else-if="carregando && !resumo" rotulo="Carregando o estoque de matéria-prima…" />
     <template v-if="aba === 'materia' && resumo">
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">

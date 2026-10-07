@@ -40,6 +40,10 @@ export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMu
     ),
   )
 
+  function limparFiltros() {
+    Object.assign(filtros, { busca: '', ativo: '', pagina: 1, ...filtrosIniciais })
+  }
+
   async function carregar() {
     carregando.value = true
     erroLista.value = ''
@@ -172,6 +176,7 @@ export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMu
     filtros,
     carregar,
     temFiltro,
+    limparFiltros,
 
     modalAberto,
     editando,

@@ -6,6 +6,7 @@ import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import { rastreabilidadeApi } from '@/api/rastreabilidade'
 import BotaoPdfDoLote from '@/components/rastreabilidade/BotaoPdfDoLote.vue'
+import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import {
@@ -89,8 +90,12 @@ onMounted(carregar)
 </script>
 <template>
   <section class="pilha pilha--md">
-    <p v-if="carregando" class="texto-secundario">Carregando…</p>
-    <p v-else-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
+    <h1 v-if="!lote || carregando || erro" class="apenas-leitor">Lote de produção</h1>
+    <EstadoCarregando v-if="carregando" forma="pagina" rotulo="Carregando o lote…" />
+    <div v-else-if="erro" class="alerta alerta--erro falha" role="alert">
+      <p>{{ erro }}</p>
+      <button class="botao botao--secundario" type="button" @click="carregar">Tentar de novo</button>
+    </div>
     <template v-else-if="lote">
       <header class="cabecalho">
         <div class="pilha">
@@ -232,7 +237,7 @@ onMounted(carregar)
               <template v-else>Totalmente expedido</template>
             </p>
           </div>
-          <p v-if="destinos === null" class="texto-secundario">Carregando…</p>
+          <EstadoCarregando v-if="destinos === null" :quantidade="2" rotulo="Carregando as expedições deste lote…" />
           <p v-else-if="!destinos.length" class="texto-secundario">
             Nenhuma expedição registrada para este lote.
             <RouterLink :to="{ name: 'expedicoes.nova' }">Registrar expedição</RouterLink>
