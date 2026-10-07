@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { useAvisosStore } from '@/stores/avisos'
@@ -133,9 +134,7 @@ onMounted(carregar)
               <tbody>
                 <tr v-for="item in expedicao.itens" :key="item.id">
                   <td data-rotulo="Lote">
-                    <RouterLink class="numero" :to="{ name: 'lotes.detalhe', params: { id: item.lote_id } }">
-                      {{ item.lote?.codigo_lote }}
-                    </RouterLink>
+                    <EtiquetaLote :codigo="item.lote?.codigo_lote ?? ''" :lote-id="item.lote_id" />
                   </td>
                   <td data-rotulo="Produto">{{ item.lote?.produto }}</td>
                   <td data-rotulo="Fabricação" class="numero">{{ formatarData(item.lote?.data_fabricacao) }}</td>

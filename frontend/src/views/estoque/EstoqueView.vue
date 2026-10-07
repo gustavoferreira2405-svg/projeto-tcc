@@ -8,6 +8,7 @@ import { produtoAcabadoApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
 import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
@@ -233,9 +234,7 @@ onMounted(async () => {
               mensagem-vazia="Todo o produto fabricado já foi expedido."
             >
               <template #celula-codigo_lote="{ linha }">
-                <RouterLink class="numero" :to="{ name: 'lotes.detalhe', params: { id: linha.id } }">
-                  {{ linha.codigo_lote }}
-                </RouterLink>
+                <EtiquetaLote :codigo="linha.codigo_lote" :lote-id="linha.id" />
               </template>
               <template #celula-produto="{ linha }">{{ linha.produto.nome }}</template>
               <template #celula-data_validade="{ linha }">
@@ -338,7 +337,7 @@ onMounted(async () => {
             mensagem-vazia="Nenhum lote de matéria-prima com saldo."
           >
             <template #celula-numero_lote="{ linha }">
-              <strong class="numero">{{ linha.numero_lote }}</strong>
+              <EtiquetaLote :codigo="linha.numero_lote" origem />
             </template>
             <template #celula-materia_prima="{ linha }">
               {{ linha.materia_prima.nome }}

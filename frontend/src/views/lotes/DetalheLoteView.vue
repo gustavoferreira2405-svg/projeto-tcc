@@ -6,6 +6,7 @@ import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import { rastreabilidadeApi } from '@/api/rastreabilidade'
 import BotaoPdfDoLote from '@/components/rastreabilidade/BotaoPdfDoLote.vue'
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import {
   formatarData,
@@ -94,7 +95,7 @@ onMounted(carregar)
       <header class="cabecalho">
         <div class="pilha">
           <RouterLink class="voltar" :to="{ name: 'lotes' }">← Lotes de produção</RouterLink>
-          <h1 class="numero">{{ lote.codigo_lote }}</h1>
+          <h1 class="titulo-lote"><EtiquetaLote :codigo="lote.codigo_lote" grande /></h1>
           <p class="texto-secundario">
             {{ lote.produto?.nome }} ·
             {{ formatarQuantidade(lote.quantidade_produzida, lote.unidade_medida) }} ·
@@ -194,7 +195,7 @@ onMounted(carregar)
                     {{ mp.materia_prima?.nome }}
                     <span v-if="mp.principal" class="etiqueta">principal</span>
                   </td>
-                  <td data-rotulo="Lote de origem" class="numero">{{ mp.lote_mp }}</td>
+                  <td data-rotulo="Lote de origem"><EtiquetaLote :codigo="mp.lote_mp" origem /></td>
                   <td data-rotulo="Origem" class="origem">
                     <span>{{ mp.fornecedor?.nome ?? 'Fornecedor não informado' }}</span>
                     <span v-if="procedenciaCurta(mp)" class="origem__procedencia">
@@ -330,9 +331,10 @@ onMounted(carregar)
   flex-wrap: wrap;
 }
 
-.cabecalho h1 {
-  font-size: var(--tipo-grande);
-  letter-spacing: 0.02em;
+.titulo-lote {
+  margin: var(--espaco-1) 0;
+  font-size: var(--tipo-corpo);
+  line-height: 1;
 }
 
 .cabecalho__acoes {

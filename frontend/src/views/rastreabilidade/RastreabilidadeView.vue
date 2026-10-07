@@ -12,6 +12,7 @@ import ListaCliente from '@/components/rastreabilidade/ListaCliente.vue'
 import ListaJusante from '@/components/rastreabilidade/ListaJusante.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
@@ -411,19 +412,14 @@ onMounted(async () => {
           mensagem-vazia="Nenhuma linha de consumo encontrada para estes filtros."
         >
           <template #celula-lote="{ linha }">
-            <RouterLink
-              class="codigo"
-              :to="{ name: 'lotes.detalhe', params: { id: linha.lote.id } }"
-            >
-              {{ linha.lote.codigo_lote }}
-            </RouterLink>
-            <span class="texto-secundario"> · {{ formatarData(linha.lote.data_fabricacao) }}</span>
+            <EtiquetaLote :codigo="linha.lote.codigo_lote" :lote-id="linha.lote.id" />
+            <span class="texto-secundario"> {{ formatarData(linha.lote.data_fabricacao) }}</span>
           </template>
           <template #celula-materia_prima="{ linha }">
             {{ linha.materia_prima?.nome ?? '—' }}
           </template>
           <template #celula-lote_mp="{ linha }">
-            <span class="numero">{{ linha.lote_mp }}</span>
+            <EtiquetaLote :codigo="linha.lote_mp" origem />
           </template>
           <template #celula-fornecedor="{ linha }">
             {{ linha.fornecedor?.nome ?? '—' }}
@@ -483,16 +479,6 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1rem;
-}
-
-.codigo {
-  font-family: var(--fonte-num);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.codigo:hover {
-  text-decoration: underline;
 }
 
 @media (max-width: 700px) {

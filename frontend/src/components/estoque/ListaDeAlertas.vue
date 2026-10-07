@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import { formatarQuantidade } from '@/composables/useFormatacao'
 
 const props = defineProps({
@@ -38,14 +39,14 @@ function prazo(dias) {
           {{ formatarQuantidade(item.dado.estoque_minimo, item.dado.unidade_medida) }}.
         </template>
         <template v-else-if="item.origem === 'materia_prima'">
-          Lote <strong class="numero">{{ item.dado.numero_lote }}</strong> de
+          Lote <EtiquetaLote :codigo="item.dado.numero_lote" origem /> de
           {{ item.dado.materia_prima.nome }},
           {{ formatarQuantidade(item.dado.saldo, item.dado.materia_prima.unidade_medida) }} em estoque,
           <strong>{{ prazo(item.dias) }}</strong>.
         </template>
         <template v-else>
           Lote
-          <RouterLink class="numero" :to="{ name: 'lotes.detalhe', params: { id: item.dado.lote_id } }">{{ item.dado.codigo_lote }}</RouterLink>
+          <EtiquetaLote :codigo="item.dado.codigo_lote" :lote-id="item.dado.lote_id" />
           de {{ item.dado.produto.nome }},
           {{ formatarQuantidade(item.dado.saldo, item.dado.unidade_medida) }} na agroindústria,
           <strong>{{ prazo(item.dias) }}</strong>.
@@ -81,7 +82,7 @@ function prazo(dias) {
   min-width: 6.5rem;
   padding: 0.05rem 0.5rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 3px;
   font-size: var(--tipo-mini);
   font-weight: 700;
   text-align: center;

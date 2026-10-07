@@ -290,6 +290,7 @@ a {
 .numero {
   font-family: var(--fonte-num);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .form-acesso {

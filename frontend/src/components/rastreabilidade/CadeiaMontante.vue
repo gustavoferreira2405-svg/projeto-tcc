@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 
 const props = defineProps({
@@ -9,326 +10,359 @@ const props = defineProps({
 
 const emit = defineEmits(['ver-jusante', 'ver-cliente'])
 
-const destinos = computed(() => props.percurso.destinos ?? [])
 const saldo = computed(() => Number(props.percurso.resumo?.saldo_produto ?? 0))
+const unidade = computed(() => props.percurso.lote.unidade_medida)
+
+const clientes = computed(() => {
+  const grupos = new Map()
+  for (const destino of props.percurso.destinos ?? []) {
+    const chave = destino.cliente?.id ?? `sem-${destino.expedicao_id}`
+    if (!grupos.has(chave)) grupos.set(chave, { cliente: destino.cliente, entregas: [] })
+    grupos.get(chave).entregas.push(destino)
+  }
+  return [...grupos.values()]
+})
+
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 </script>
 
 <template>
-  <div class="cadeia">
-    <section class="etapa" aria-labelledby="etapa-origem">
-      <h3 id="etapa-origem" class="etapa__titulo">
-        <span class="etapa__marca" aria-hidden="true">1</span>
-        Origem
-        <span class="etapa__apoio">matéria-prima que entrou no lote</span>
-      </h3>
-      <ul class="cartoes">
-        <li
-          v-for="origem in percurso.origens"
-          :key="origem.id"
-          class="cartao-cadeia"
-          :class="{ 'cartao-cadeia--destaque': origem.principal }"
-        >
-          <div class="cartao-cadeia__topo">
-            <h4>{{ origem.materia_prima.nome }}</h4>
-            <span v-if="origem.principal" class="etiqueta">principal</span>
-          </div>
-          <dl class="dados">
-            <div>
-              <dt>Lote de origem</dt>
-              <dd class="numero">{{ origem.lote_mp }}</dd>
-            </div>
-            <div>
-              <dt>Quantidade usada</dt>
-              <dd class="numero">
-                {{ formatarQuantidade(origem.quantidade_utilizada, origem.materia_prima.unidade_medida) }}
-              </dd>
-            </div>
-            <div class="dados__larga">
-              <dt>Fornecedor</dt>
-              <dd>
-                <template v-if="origem.fornecedor">
-                  {{ origem.fornecedor.nome }}
-                  <span v-if="origem.fornecedor.documento" class="texto-secundario numero">
-                    {{ origem.fornecedor.documento }}
-                  </span>
-                </template>
-                <template v-else>Não informado</template>
-              </dd>
-            </div>
-            <div class="dados__larga">
-              <dt>Procedência</dt>
-              <dd>{{ origem.procedencia }}</dd>
-            </div>
-          </dl>
-          <p v-if="origem.outros_lotes_afetados > 0" class="rodape">
-            Usada em mais {{ origem.outros_lotes_afetados }}
-            {{ origem.outros_lotes_afetados === 1 ? 'lote' : 'lotes' }}.
-            <button
-              class="botao-link"
-              type="button"
-              @click="emit('ver-jusante', { materiaPrimaId: origem.materia_prima.id, loteMp: origem.lote_mp })"
-            >
-              Ver o recall desta origem
-            </button>
-          </p>
-        </li>
-      </ul>
-    </section>
-
-    <p class="seta" aria-hidden="true">↓</p>
-
-    <section class="etapa" aria-labelledby="etapa-lote">
-      <h3 id="etapa-lote" class="etapa__titulo">
-        <span class="etapa__marca" aria-hidden="true">2</span>
-        Produção
-        <span class="etapa__apoio">o lote consultado</span>
-      </h3>
-      <div class="lote">
-        <RouterLink class="lote__codigo numero" :to="{ name: 'lotes.detalhe', params: { id: percurso.lote.id } }">
-          {{ percurso.lote.codigo_lote }}
-        </RouterLink>
-        <p class="lote__produto">
-          {{ percurso.lote.produto.nome }},
-          {{ formatarQuantidade(percurso.lote.quantidade_produzida, percurso.lote.unidade_medida) }}
-        </p>
-        <p class="texto-secundario">
-          Fabricado em {{ formatarData(percurso.lote.data_fabricacao) }}, validade
-          {{ formatarData(percurso.lote.data_validade) }}, registrado por
-          {{ percurso.lote.registrado_por ?? '—' }}.
-        </p>
-      </div>
-    </section>
-
-    <p class="seta" aria-hidden="true">↓</p>
-
-    <section class="etapa" aria-labelledby="etapa-destino">
-      <h3 id="etapa-destino" class="etapa__titulo">
-        <span class="etapa__marca" aria-hidden="true">3</span>
-        Destino
-        <span class="etapa__apoio">quem recebeu este lote</span>
-      </h3>
-
-      <p v-if="!destinos.length" class="vazio">
-        Nenhuma expedição registrada. O lote inteiro ainda está na agroindústria.
+  <div class="ficha">
+    <div class="ficha__lote">
+      <EtiquetaLote :codigo="percurso.lote.codigo_lote" :lote-id="percurso.lote.id" grande />
+      <p class="ficha__produto">
+        {{ percurso.lote.produto.nome }},
+        <span class="numero">{{ formatarQuantidade(percurso.lote.quantidade_produzida, unidade) }}</span>
       </p>
-
-      <ul v-else class="cartoes">
-        <li v-for="destino in destinos" :key="destino.expedicao_id" class="cartao-cadeia">
-          <div class="cartao-cadeia__topo">
-            <h4>{{ destino.cliente?.nome }}</h4>
-          </div>
-          <dl class="dados">
-            <div>
-              <dt>Data</dt>
-              <dd class="numero">{{ formatarData(destino.data_expedicao) }}</dd>
-            </div>
-            <div>
-              <dt>Quantidade</dt>
-              <dd class="numero">{{ formatarQuantidade(destino.quantidade, percurso.lote.unidade_medida) }}</dd>
-            </div>
-            <div>
-              <dt>Nota fiscal</dt>
-              <dd class="numero">{{ destino.documento_fiscal || '—' }}</dd>
-            </div>
-            <div>
-              <dt>Município</dt>
-              <dd>{{ destino.cliente?.localidade || '—' }}</dd>
-            </div>
-            <div v-if="destino.cliente?.contato" class="dados__larga">
-              <dt>Contato</dt>
-              <dd>{{ destino.cliente.contato }}</dd>
-            </div>
-          </dl>
-          <p class="rodape">
-            <button class="botao-link" type="button" @click="emit('ver-cliente', destino.cliente.id)">
-              Outros lotes deste cliente
-            </button>
-          </p>
-        </li>
-      </ul>
-
-      <p v-if="destinos.length" class="saldo" :class="{ 'saldo--zerado': saldo <= 0 }">
+      <p class="texto-secundario">
+        Fabricado em <span class="numero">{{ formatarData(percurso.lote.data_fabricacao) }}</span>, validade
+        <span class="numero">{{ formatarData(percurso.lote.data_validade) }}</span>, registrado por
+        {{ percurso.lote.registrado_por ?? 'não informado' }}.
+      </p>
+      <p class="ficha__saldo" :class="{ 'ficha__saldo--zerado': saldo <= 0 }">
         <template v-if="saldo > 0">
           Ainda na agroindústria:
-          <strong class="numero">{{ formatarQuantidade(saldo, percurso.lote.unidade_medida) }}</strong>
+          <strong class="numero">{{ formatarQuantidade(saldo, unidade) }}</strong>
         </template>
-        <template v-else>Lote totalmente expedido.</template>
+        <template v-else>Lote totalmente expedido</template>
       </p>
-    </section>
+    </div>
+
+    <ol class="cadeia">
+      <li class="marco" aria-labelledby="marco-origem">
+        <h3 id="marco-origem" class="marco__titulo">
+          Origem <span class="marco__apoio">matéria-prima que entrou no lote</span>
+        </h3>
+        <ul class="linhas">
+          <li v-for="origem in percurso.origens" :key="origem.id" class="linha">
+            <div class="linha__principal">
+              <strong>{{ origem.materia_prima.nome }}</strong>
+              <span v-if="origem.principal" class="marca-principal">principal</span>
+            </div>
+            <dl class="linha__dados">
+              <div>
+                <dt>Lote do fornecedor</dt>
+                <dd><EtiquetaLote :codigo="origem.lote_mp" origem /></dd>
+              </div>
+              <div>
+                <dt>Usado neste lote</dt>
+                <dd class="numero">
+                  {{ formatarQuantidade(origem.quantidade_utilizada, origem.materia_prima.unidade_medida) }}
+                </dd>
+              </div>
+              <div class="linha__larga">
+                <dt>Fornecedor</dt>
+                <dd>
+                  {{ origem.fornecedor?.nome ?? 'Não informado' }}
+                  <span v-if="origem.fornecedor?.documento" class="texto-secundario numero">
+                    {{ origem.fornecedor.documento }}
+                  </span>
+                </dd>
+              </div>
+              <div class="linha__larga">
+                <dt>Procedência</dt>
+                <dd>{{ origem.procedencia }}</dd>
+              </div>
+            </dl>
+            <p v-if="origem.outros_lotes_afetados > 0" class="linha__rodape">
+              Também usado em {{ plural(origem.outros_lotes_afetados, 'outro lote', 'outros lotes') }}.
+              <button
+                class="botao-link"
+                type="button"
+                @click="emit('ver-jusante', { materiaPrimaId: origem.materia_prima.id, loteMp: origem.lote_mp })"
+              >
+                Ver o recall desta origem
+              </button>
+            </p>
+          </li>
+        </ul>
+      </li>
+
+      <li class="marco" aria-labelledby="marco-producao">
+        <h3 id="marco-producao" class="marco__titulo">
+          Produção <span class="marco__apoio">o lote consultado</span>
+        </h3>
+        <p>
+          <span class="numero">{{ formatarQuantidade(percurso.lote.quantidade_produzida, unidade) }}</span>
+          de {{ percurso.lote.produto.nome }} em
+          <span class="numero">{{ formatarData(percurso.lote.data_fabricacao) }}</span>, a partir de
+          {{ plural(percurso.origens.length, 'lote de matéria-prima', 'lotes de matéria-prima') }}.
+        </p>
+      </li>
+
+      <li class="marco" aria-labelledby="marco-destino">
+        <h3 id="marco-destino" class="marco__titulo">
+          Destino <span class="marco__apoio">quem recebeu este lote</span>
+        </h3>
+
+        <p v-if="!clientes.length" class="vazio">
+          Nenhuma expedição registrada. O lote inteiro ainda está na agroindústria.
+        </p>
+
+        <ul v-else class="linhas">
+          <li v-for="grupo in clientes" :key="grupo.cliente?.id ?? grupo.entregas[0].expedicao_id" class="linha">
+            <div class="linha__principal">
+              <strong>{{ grupo.cliente?.nome ?? 'Cliente não informado' }}</strong>
+              <span v-if="grupo.cliente?.localidade" class="texto-secundario">{{ grupo.cliente.localidade }}</span>
+            </div>
+            <p v-if="grupo.cliente?.contato || grupo.cliente?.documento" class="texto-secundario">
+              {{ grupo.cliente?.contato }}
+              <span v-if="grupo.cliente?.documento" class="numero">{{ grupo.cliente.documento }}</span>
+            </p>
+            <table class="entregas">
+              <caption class="apenas-leitor">Entregas para {{ grupo.cliente?.nome }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Data</th>
+                  <th scope="col">Nota fiscal</th>
+                  <th scope="col" class="direita">Quantidade</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="entrega in grupo.entregas" :key="entrega.expedicao_id">
+                  <td class="numero">{{ formatarData(entrega.data_expedicao) }}</td>
+                  <td class="numero">{{ entrega.documento_fiscal || 'sem nota' }}</td>
+                  <td class="direita numero">{{ formatarQuantidade(entrega.quantidade, unidade) }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <p v-if="grupo.cliente" class="linha__rodape">
+              <button class="botao-link" type="button" @click="emit('ver-cliente', grupo.cliente.id)">
+                Outros lotes deste cliente
+              </button>
+            </p>
+          </li>
+        </ul>
+      </li>
+    </ol>
   </div>
 </template>
 
 <style scoped>
+.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+}
+
+.ficha__lote {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+}
+
+.ficha__produto {
+  font-size: var(--tipo-subtitulo);
+  font-weight: 600;
+}
+
+.ficha__saldo {
+  padding: var(--espaco-1) var(--espaco-3);
+  border: 1px solid #efc88f;
+  border-radius: 3px;
+  background: var(--laranja-100);
+  font-size: var(--tipo-compacto);
+}
+
+.ficha__saldo--zerado {
+  border-color: var(--cinza-300);
+  background: var(--cinza-100);
+}
+
 .cadeia {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-}
-
-.etapa {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.etapa__titulo {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  font-size: var(--tipo-subtitulo);
-}
-
-.etapa__marca {
-  display: inline-grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  background: var(--verde-700);
-  color: var(--branco);
-  font-size: var(--tipo-meta);
-  align-self: center;
-}
-
-.etapa__apoio {
-  font-size: var(--tipo-rotulo);
-  font-weight: 400;
-  color: var(--cinza-500);
-}
-
-.seta {
-  margin: 0;
-  padding-left: 0.45rem;
-  font-size: var(--tipo-secao);
-  line-height: 1;
-  color: var(--cinza-300);
-}
-
-.cartoes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.cartao-cadeia {
+.marco {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
+  gap: var(--espaco-3);
+  padding: 0 0 var(--espaco-6) var(--espaco-6);
+}
+
+.marco::before {
+  content: '';
+  position: absolute;
+  top: 0.3rem;
+  left: 0.3rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 3px solid var(--verde-700);
+  border-radius: 50%;
   background: var(--branco);
+  z-index: 1;
 }
 
-.cartao-cadeia--destaque {
-  border-color: var(--verde-500);
-  box-shadow: inset 3px 0 0 var(--verde-500);
+.marco::after {
+  content: '';
+  position: absolute;
+  top: 1.2rem;
+  bottom: 0;
+  left: calc(0.75rem - 1px);
+  width: 2px;
+  background: var(--verde-700);
+  opacity: 0.4;
 }
 
-.cartao-cadeia__topo {
+.marco:last-child {
+  padding-bottom: 0;
+}
+
+.marco:last-child::after {
+  display: none;
+}
+
+.marco__titulo {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--espaco-2);
+  font-size: var(--tipo-subtitulo);
 }
 
-.cartao-cadeia__topo h4 {
+.marco__apoio {
+  font-size: var(--tipo-rotulo);
+  font-weight: 400;
+  color: var(--cinza-500);
+}
+
+.linhas {
+  display: flex;
+  flex-direction: column;
   margin: 0;
-  font-size: var(--tipo-corpo);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--borda);
 }
 
-.dados {
+.linha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4) 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.linha__principal {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.marca-principal {
+  padding: 0 var(--espaco-2);
+  border: 1px solid var(--verde-700);
+  border-radius: 3px;
+  font-size: var(--tipo-mini);
+  font-weight: 700;
+  color: var(--verde-900);
+}
+
+.linha__dados {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem 1rem;
+  grid-template-columns: minmax(10rem, auto) minmax(8rem, auto) minmax(0, 2fr) minmax(0, 2fr);
+  gap: var(--espaco-2) var(--espaco-5);
   margin: 0;
 }
 
-.dados__larga {
-  grid-column: 1 / -1;
-}
-
-.dados dt {
+.linha__dados dt {
   font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
 
-.dados dd {
+.linha__dados dd {
   display: flex;
   flex-direction: column;
-  margin: 0.1rem 0 0;
+  align-items: flex-start;
+  margin: var(--espaco-1) 0 0;
   font-size: var(--tipo-compacto);
 }
 
-.rodape {
-  margin: auto 0 0;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--cinza-100);
+.linha__rodape {
   font-size: var(--tipo-rotulo);
-}
-
-.lote {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 1.1rem 1.25rem;
-  border-radius: var(--raio);
-  background: var(--verde-100);
-  border: 1px solid #c4e2d0;
-}
-
-.lote__codigo {
-  font-size: var(--tipo-grande);
-  font-weight: 700;
-  color: var(--verde-900);
-  text-decoration: none;
-}
-
-.lote__codigo:hover {
-  text-decoration: underline;
-}
-
-.lote__produto {
-  font-weight: 600;
-}
-
-.vazio {
-  padding: 1rem 1.1rem;
-  border: 1px dashed var(--cinza-300);
-  border-radius: var(--raio);
   color: var(--cinza-700);
 }
 
-.saldo {
-  align-self: flex-start;
-  padding: 0.5rem 0.85rem;
-  border-radius: var(--raio-sm);
-  background: var(--laranja-100);
-  color: var(--cinza-900);
+.entregas {
+  width: 100%;
+  max-width: 34rem;
+  border-collapse: collapse;
   font-size: var(--tipo-compacto);
 }
 
-.saldo--zerado {
-  background: var(--cinza-100);
+.entregas th {
+  padding: var(--espaco-1) var(--espaco-3) var(--espaco-1) 0;
+  font-size: var(--tipo-meta);
+  font-weight: 600;
+  color: var(--cinza-500);
+  text-align: left;
 }
 
-.etiqueta {
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  font-size: var(--tipo-mini);
-  font-weight: 700;
-  background: var(--verde-100);
-  color: var(--verde-900);
+.entregas td {
+  padding: var(--espaco-1) var(--espaco-3) var(--espaco-1) 0;
+  border-top: 1px solid var(--cinza-100);
+}
+
+.entregas .direita {
+  text-align: right;
+}
+
+.vazio {
+  padding: var(--espaco-4);
+  border: 1px dashed var(--cinza-300);
+  border-radius: var(--raio-sm);
+  color: var(--cinza-700);
+}
+
+@media (max-width: 900px) {
+  .linha__dados {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .linha__larga {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 520px) {
-  .dados {
-    grid-template-columns: 1fr;
+  .marco {
+    padding-left: var(--espaco-5);
+  }
+
+  .marco::before {
+    left: 0.1rem;
+  }
+
+  .marco::after {
+    left: calc(0.55rem - 1px);
   }
 }
 </style>

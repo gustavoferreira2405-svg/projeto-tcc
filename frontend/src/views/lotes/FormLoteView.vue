@@ -6,6 +6,7 @@ import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { useDerivacao } from '@/composables/useDerivacao'
 import {
@@ -267,7 +268,7 @@ onMounted(async () => {
               <span class="codigo__rotulo">
                 {{ editandoId ? 'Código do lote' : 'Código previsto' }}
               </span>
-              <strong class="codigo__valor numero">{{ codigoPrevisto }}</strong>
+              <span><EtiquetaLote :codigo="codigoPrevisto" /></span>
               <span v-if="!editandoId" class="campo__ajuda">
                 Gerado pelo sistema ao salvar. Pode mudar se outro lote do mesmo produto for
                 registrado antes.
@@ -565,11 +566,6 @@ onMounted(async () => {
   font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
-}
-
-.codigo__valor {
-  font-size: var(--tipo-subtitulo);
-  letter-spacing: 0.02em;
 }
 
 .indicadores {

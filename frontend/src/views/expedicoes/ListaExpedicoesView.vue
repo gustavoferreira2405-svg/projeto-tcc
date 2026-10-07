@@ -6,6 +6,7 @@ import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
@@ -161,7 +162,7 @@ onMounted(async () => {
           <template #celula-itens="{ linha }">
             <ul class="itens">
               <li v-for="item in linha.itens" :key="item.id">
-                <span class="numero">{{ item.lote?.codigo_lote }}</span>
+                <EtiquetaLote v-if="item.lote?.codigo_lote" :codigo="item.lote.codigo_lote" />
                 <span class="texto-secundario">
                   {{ formatarQuantidade(item.quantidade, item.lote?.unidade_medida) }}
                 </span>

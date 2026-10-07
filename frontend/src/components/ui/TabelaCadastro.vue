@@ -64,6 +64,7 @@ defineProps({
   width: 100%;
   border-collapse: collapse;
   font-size: var(--tipo-compacto);
+  font-stretch: var(--largura-tabela);
 }
 
 .tabela th {
@@ -77,7 +78,7 @@ defineProps({
 }
 
 .tabela td {
-  padding: 0.85rem;
+  padding: var(--espaco-3) var(--espaco-3);
   border-bottom: 1px solid var(--cinza-100);
   vertical-align: middle;
 }

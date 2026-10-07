@@ -152,3 +152,12 @@ O que mudou e por quê:
 - **Login.** Sem gradiente; verde chapado. Os três registros do diagrama viraram etiquetas brancas. "Agroindústria" sem caixa alta.
 
 Verificado: build sem erro; 295 testes do backend passando (backend não foi alterado); axe sem violações em 8 telas, no computador e no celular; nenhuma rolagem lateral.
+
+### Lote 2: o movimento próprio, etiqueta do lote e cadeia (`layout`, `harden`)
+
+- **Etiqueta do lote** (`components/ui/EtiquetaLote.vue`). O código do lote virou um objeto único, com borda de etiqueta e o "furo" à esquerda, letra estreita, números alinhados e sem quebra de linha. Duas variantes: lote de produção, com traço forte e link para a ficha; lote do fornecedor, com traço leve. Aplicada em 12 telas e componentes: alertas, lotes, recebimentos, estoque (as duas abas), expedições (lista e detalhe), custos, detalhe do lote (onde é o próprio título), código previsto no formulário de lote e as três consultas de rastreabilidade. Resolve o problema 4 para os códigos e dá ao usuário uma forma única para reconhecer um lote em qualquer tela (Nielsen 4 e 6).
+- **Rastreabilidade por lote como ficha** (`CadeiaMontante.vue`). A grade de cartões iguais virou a ficha do lote: etiqueta grande, produto, datas e o que ainda está na agroindústria; abaixo, a cadeia como uma linha vertical com três marcos (origem, produção, destino), numa lista ordenada. Origem em linhas, com o lote do fornecedor em etiqueta. Destino agrupado por cliente: quem recebeu duas entregas aparece uma vez, com as duas na tabela. A faixa lateral verde e as setas "↓" saíram. Resolve os problemas 10 e 13.
+- **Números sem quebra.** Toda quantidade com unidade (`.numero`) fica numa linha só, e as tabelas usam a largura estreita da Archivo (88%), o que devolveu à lista de recebimentos a altura original (1.630 px) sem quebrar código nem quantidade.
+- Selos de alerta com canto de etiqueta (3 px) em vez de pílula.
+
+Verificado: build sem erro; axe sem violações em 12 telas, no computador e no celular; nenhuma rolagem lateral.

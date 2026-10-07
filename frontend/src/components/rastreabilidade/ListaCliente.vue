@@ -1,4 +1,5 @@
 <script setup>
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 
 defineProps({
@@ -62,7 +63,7 @@ const emit = defineEmits(['ver-lote'])
                 {{ entrega.documento_fiscal || `Expedição ${entrega.expedicao_id}` }}
               </RouterLink>
             </td>
-            <td data-rotulo="Lote" class="numero">{{ entrega.lote.codigo_lote }}</td>
+            <td data-rotulo="Lote"><EtiquetaLote :codigo="entrega.lote.codigo_lote" :lote-id="entrega.lote.id" /></td>
             <td data-rotulo="Produto">{{ entrega.lote.produto }}</td>
             <td data-rotulo="Validade" class="numero">{{ formatarData(entrega.lote.data_validade) }}</td>
             <td data-rotulo="Quantidade" class="direita numero">

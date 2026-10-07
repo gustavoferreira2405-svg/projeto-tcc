@@ -4,6 +4,7 @@ import { computed, onMounted } from 'vue'
 import { recebimentosApi } from '@/api/estoque'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
@@ -124,7 +125,7 @@ onMounted(() => {
           "
         >
           <template #celula-numero_lote="{ linha }">
-            <strong class="numero">{{ linha.numero_lote }}</strong>
+            <EtiquetaLote :codigo="linha.numero_lote" origem />
           </template>
           <template #celula-materia_prima="{ linha }">
             {{ linha.materia_prima?.nome ?? '—' }}

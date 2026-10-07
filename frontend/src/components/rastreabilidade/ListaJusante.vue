@@ -1,4 +1,5 @@
 <script setup>
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 
 defineProps({
@@ -10,7 +11,7 @@ defineProps({
     <div class="origem">
       <span class="origem__etiqueta">Lote de matéria-prima</span>
       <div class="origem__conteudo">
-        <strong class="origem__codigo numero">{{ percurso.lote_mp }}</strong>
+        <span><EtiquetaLote :codigo="percurso.lote_mp" origem grande /></span>
         <p>{{ percurso.materia_prima.nome }}</p>
         <p v-if="percurso.fornecedores.length" class="texto-secundario">
           Fornecedor:
@@ -65,12 +66,7 @@ defineProps({
           <tbody>
             <tr v-for="lote in percurso.lotes" :key="lote.id">
               <td data-rotulo="Lote de produção">
-                <RouterLink
-                  class="codigo"
-                  :to="{ name: 'lotes.detalhe', params: { id: lote.id } }"
-                >
-                  {{ lote.codigo_lote }}
-                </RouterLink>
+                <EtiquetaLote :codigo="lote.codigo_lote" :lote-id="lote.id" />
                 <span v-if="lote.principal" class="etiqueta">como principal</span>
               </td>
               <td data-rotulo="Produto">{{ lote.produto.nome }}</td>
@@ -106,7 +102,7 @@ defineProps({
           <p class="cliente__lotes">
             Recebeu
             <template v-for="(codigo, i) in linha.lotes" :key="codigo"
-              >{{ i > 0 ? ', ' : '' }}<span class="numero">{{ codigo }}</span></template
+              >{{ i > 0 ? ', ' : ' ' }}<EtiquetaLote :codigo="codigo" /></template
             ><span class="texto-secundario"
               >, em {{ linha.entregas }} {{ linha.entregas === 1 ? 'entrega' : 'entregas' }}, a última em
               {{ formatarData(linha.ultima_entrega) }}.</span
@@ -136,12 +132,6 @@ defineProps({
   flex-direction: column;
   gap: 0.2rem;
   margin-top: 0.35rem;
-}
-
-.origem__codigo {
-  font-size: var(--tipo-grande);
-  letter-spacing: 0.02em;
-  color: #7a3c06;
 }
 
 .alcance {
@@ -253,16 +243,6 @@ defineProps({
 
 .direita {
   text-align: right;
-}
-
-.codigo {
-  font-family: var(--fonte-num);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.codigo:hover {
-  text-decoration: underline;
 }
 
 .etiqueta {

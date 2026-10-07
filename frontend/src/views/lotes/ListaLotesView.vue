@@ -5,6 +5,7 @@ import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import {
@@ -154,9 +155,7 @@ onMounted(() => {
           mensagem-vazia="Nenhum lote encontrado para este filtro."
         >
           <template #celula-codigo_lote="{ linha }">
-            <RouterLink class="codigo" :to="{ name: 'lotes.detalhe', params: { id: linha.id } }">
-              {{ linha.codigo_lote }}
-            </RouterLink>
+            <EtiquetaLote :codigo="linha.codigo_lote" :lote-id="linha.id" />
           </template>
 
           <template #celula-produto="{ linha }">
@@ -228,17 +227,6 @@ onMounted(() => {
 
 .filtros__limpar {
   min-height: var(--alvo);
-}
-
-.codigo {
-  font-family: var(--fonte-num);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-}
-
-.codigo:hover {
-  text-decoration: underline;
 }
 
 @media (max-width: 900px) {
