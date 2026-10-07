@@ -79,7 +79,7 @@ const icone = { sucesso: '✓', info: 'i', erro: '!' }
   flex-shrink: 0;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.18);
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 700;
 }
 
@@ -89,7 +89,7 @@ const icone = { sucesso: '✓', info: 'i', erro: '!' }
 
 .aviso__texto {
   flex: 1;
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
   line-height: 1.4;
 }
 
@@ -103,7 +103,7 @@ const icone = { sucesso: '✓', info: 'i', erro: '!' }
   border-radius: var(--raio-sm);
   background: none;
   color: inherit;
-  font-size: 1.2rem;
+  font-size: var(--tipo-secao);
   line-height: 1;
   cursor: pointer;
   opacity: 0.8;

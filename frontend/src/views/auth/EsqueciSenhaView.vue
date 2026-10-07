@@ -96,12 +96,12 @@ async function enviar() {
 .confirmacao__local {
   padding-top: 0.6rem;
   border-top: 1px solid #c4e2d0;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   color: var(--cinza-700);
 }
 
 .confirmacao__local code {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   overflow-wrap: anywhere;
 }
 </style>

@@ -249,7 +249,7 @@ async function alternarSituacao(materiaPrima) {
   align-items: center;
   gap: 0.6rem;
   min-height: var(--alvo);
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
   cursor: pointer;
 }
 

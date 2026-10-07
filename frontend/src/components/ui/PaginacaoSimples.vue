@@ -48,7 +48,7 @@ defineProps({
 }
 
 .paginacao__situacao {
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
   color: var(--cinza-700);
 }
 
@@ -58,7 +58,7 @@ defineProps({
 
 .paginacao__resumo {
   padding-top: 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   color: var(--cinza-500);
 }
 </style>

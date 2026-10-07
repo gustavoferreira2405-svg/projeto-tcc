@@ -25,9 +25,9 @@ defineProps({
           </title>
 
           <g class="fluxo__caixa">
-            <rect x="1" y="8" width="150" height="42" rx="8" />
-            <rect x="1" y="72" width="150" height="42" rx="8" />
-            <rect x="1" y="136" width="150" height="42" rx="8" />
+            <rect x="1" y="8" width="150" height="42" rx="3" />
+            <rect x="1" y="72" width="150" height="42" rx="3" />
+            <rect x="1" y="136" width="150" height="42" rx="3" />
           </g>
 
           <g class="fluxo__rotulo">
@@ -87,9 +87,7 @@ defineProps({
   overflow: hidden;
   padding: clamp(2rem, 4vw, 3.5rem);
   color: var(--branco);
-  background:
-    radial-gradient(120% 90% at 15% 0%, #21723f 0%, transparent 55%),
-    linear-gradient(155deg, var(--verde-900) 0%, #0d3520 100%);
+  background: var(--casco);
 }
 
 .marca__conteudo {
@@ -116,16 +114,13 @@ defineProps({
 }
 
 .marca__nome {
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-size: var(--tipo-subtitulo);
+  font-weight: 700;
 }
 
 .marca__setor {
-  font-size: 0.8125rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--tipo-rotulo);
+  color: var(--casco-texto);
 }
 
 .fluxo {
@@ -134,37 +129,35 @@ defineProps({
 }
 
 .fluxo__caixa rect {
-  fill: rgba(255, 255, 255, 0.09);
-  stroke: rgba(255, 255, 255, 0.28);
-  stroke-width: 1;
+  fill: var(--branco);
 }
 
 .fluxo__rotulo text {
-  fill: var(--branco);
-  font-size: 14px;
-  font-weight: 600;
+  fill: var(--verde-900);
+  font-size: var(--tipo-rotulo);
+  font-weight: 700;
   text-anchor: middle;
 }
 
 .fluxo__linha path {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.28);
+  stroke: rgba(255, 255, 255, 0.55);
   stroke-width: 1.25;
 }
 
 .fluxo__no {
-  fill: var(--verde-500);
+  fill: var(--branco);
 }
 
 .fluxo__derivado text {
-  fill: rgba(255, 255, 255, 0.82);
-  font-size: 14px;
+  fill: var(--casco-texto);
+  font-size: var(--tipo-rotulo);
 }
 
 .marca__legenda {
   margin: 0;
-  font-size: 0.875rem;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--tipo-rotulo);
+  color: var(--casco-texto);
 }
 
 .acesso {

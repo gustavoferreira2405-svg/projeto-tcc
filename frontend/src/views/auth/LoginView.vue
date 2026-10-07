@@ -88,7 +88,7 @@ async function entrar() {
 
 .link-discreto {
   align-self: flex-end;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   font-weight: 600;
 }
 

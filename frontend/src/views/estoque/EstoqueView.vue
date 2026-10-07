@@ -419,7 +419,7 @@ onMounted(async () => {
   margin-left: 0.35rem;
   padding: 0.05rem 0.45rem;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: var(--tipo-mini);
   font-weight: 700;
 }
 

@@ -232,7 +232,7 @@ watch(
 .grupo__titulo {
   margin-bottom: 0.9rem;
   padding: 0;
-  font-size: 1rem;
+  font-size: var(--tipo-corpo);
   font-weight: 700;
   color: var(--cinza-900);
 }
@@ -251,7 +251,7 @@ watch(
   align-self: end;
   min-height: 1.5rem;
   margin: 0 0 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   color: var(--verde-700);
 }
 

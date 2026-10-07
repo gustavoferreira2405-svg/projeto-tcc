@@ -176,7 +176,7 @@ const saldo = computed(() => Number(props.percurso.resumo?.saldo_produto ?? 0))
   align-items: baseline;
   flex-wrap: wrap;
   gap: 0.5rem;
-  font-size: 1.05rem;
+  font-size: var(--tipo-subtitulo);
 }
 
 .etapa__marca {
@@ -187,12 +187,12 @@ const saldo = computed(() => Number(props.percurso.resumo?.saldo_produto ?? 0))
   border-radius: 50%;
   background: var(--verde-700);
   color: var(--branco);
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   align-self: center;
 }
 
 .etapa__apoio {
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   font-weight: 400;
   color: var(--cinza-500);
 }
@@ -200,7 +200,7 @@ const saldo = computed(() => Number(props.percurso.resumo?.saldo_produto ?? 0))
 .seta {
   margin: 0;
   padding-left: 0.45rem;
-  font-size: 1.25rem;
+  font-size: var(--tipo-secao);
   line-height: 1;
   color: var(--cinza-300);
 }
@@ -238,7 +238,7 @@ const saldo = computed(() => Number(props.percurso.resumo?.saldo_produto ?? 0))
 
 .cartao-cadeia__topo h4 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--tipo-corpo);
 }
 
 .dados {
@@ -253,7 +253,7 @@ const saldo = computed(() => Number(props.percurso.resumo?.saldo_produto ?? 0))
 }
 
 .dados dt {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
@@ -262,14 +262,14 @@ const saldo = computed(() => Number(props.percurso.resumo?.saldo_produto ?? 0))
   display: flex;
   flex-direction: column;
   margin: 0.1rem 0 0;
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .rodape {
   margin: auto 0 0;
   padding-top: 0.6rem;
   border-top: 1px solid var(--cinza-100);
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
 }
 
 .lote {
@@ -283,7 +283,7 @@ const saldo = computed(() => Number(props.percurso.resumo?.saldo_produto ?? 0))
 }
 
 .lote__codigo {
-  font-size: 1.4rem;
+  font-size: var(--tipo-grande);
   font-weight: 700;
   color: var(--verde-900);
   text-decoration: none;
@@ -310,7 +310,7 @@ const saldo = computed(() => Number(props.percurso.resumo?.saldo_produto ?? 0))
   border-radius: var(--raio-sm);
   background: var(--laranja-100);
   color: var(--cinza-900);
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .saldo--zerado {
@@ -320,7 +320,7 @@ const saldo = computed(() => Number(props.percurso.resumo?.saldo_produto ?? 0))
 .etiqueta {
   padding: 0.1rem 0.55rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: var(--tipo-mini);
   font-weight: 700;
   background: var(--verde-100);
   color: var(--verde-900);

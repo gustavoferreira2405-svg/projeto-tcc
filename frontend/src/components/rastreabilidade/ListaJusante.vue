@@ -126,7 +126,7 @@ defineProps({
 }
 
 .origem__etiqueta {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--laranja-600);
 }
@@ -139,7 +139,7 @@ defineProps({
 }
 
 .origem__codigo {
-  font-size: 1.4rem;
+  font-size: var(--tipo-grande);
   letter-spacing: 0.02em;
   color: #7a3c06;
 }
@@ -161,13 +161,13 @@ defineProps({
 }
 
 .alcance__rotulo {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
 
 .alcance__metrica strong {
-  font-size: 1.4rem;
+  font-size: var(--tipo-grande);
   color: var(--verde-900);
 }
 
@@ -210,12 +210,12 @@ defineProps({
 }
 
 .cliente__lotes {
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .seta {
   text-align: center;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   font-weight: 600;
   color: var(--cinza-500);
 }
@@ -233,13 +233,13 @@ defineProps({
 .tabela {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .tabela th {
   padding: 0.6rem 0.75rem;
   text-align: left;
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
   border-bottom: 1px solid var(--cinza-300);
@@ -270,7 +270,7 @@ defineProps({
   margin-left: 0.4rem;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: var(--tipo-mini);
   font-weight: 700;
   background: var(--verde-100);
   color: var(--verde-900);
@@ -308,7 +308,7 @@ defineProps({
 
   .tabela td::before {
     content: attr(data-rotulo);
-    font-size: 0.8125rem;
+    font-size: var(--tipo-meta);
     font-weight: 600;
     color: var(--cinza-500);
     text-align: left;

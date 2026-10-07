@@ -251,7 +251,7 @@ onMounted(carregar)
 }
 
 .evento__acao {
-  font-size: 1rem;
+  font-size: var(--tipo-corpo);
 }
 
 .evento__entidade {
@@ -263,7 +263,7 @@ onMounted(carregar)
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   color: var(--cinza-700);
 }
 
@@ -277,7 +277,7 @@ onMounted(carregar)
 }
 
 .valores dt {
-  font-size: 0.75rem;
+  font-size: var(--tipo-mini);
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--cinza-500);
@@ -285,7 +285,7 @@ onMounted(carregar)
 
 .valores dd {
   margin: 0.1rem 0 0;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   word-break: break-word;
 }
 
@@ -293,13 +293,13 @@ onMounted(carregar)
   width: 100%;
   margin-top: 0.85rem;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
 }
 
 .alteracoes th {
   padding: 0.4rem 0.6rem;
   text-align: left;
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
   border-bottom: 1px solid var(--cinza-300);

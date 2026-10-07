@@ -15,7 +15,7 @@ defineProps({
   display: inline-block;
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   border: 1px solid transparent;
 }

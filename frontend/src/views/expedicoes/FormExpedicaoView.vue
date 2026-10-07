@@ -342,7 +342,7 @@ onMounted(carregar)
 
 <style scoped>
 .voltar {
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
   font-weight: 600;
 }
 
@@ -383,7 +383,7 @@ onMounted(carregar)
 .linha__aviso {
   grid-column: 1 / -1;
   margin: -0.5rem 0 0;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   color: var(--laranja-600);
 }
 

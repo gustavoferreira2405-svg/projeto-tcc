@@ -50,7 +50,7 @@ async function baixar() {
 }
 
 .pdf__erro {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   color: var(--vermelho-600);
 }
 </style>

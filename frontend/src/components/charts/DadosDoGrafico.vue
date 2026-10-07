@@ -43,7 +43,7 @@ const linhas = computed(() =>
 <style scoped>
 .dados-do-grafico {
   margin-top: 0.75rem;
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .dados-do-grafico summary {
@@ -85,7 +85,7 @@ thead th {
   position: sticky;
   top: 0;
   background: var(--cinza-50);
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }

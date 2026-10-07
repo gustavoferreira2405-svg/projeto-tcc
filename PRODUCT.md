@@ -51,6 +51,7 @@ Restrições:
 
 - Nome atual: "Gestão da Produção". É provisório; o nome final e o logo ainda serão escolhidos pelo autor.
 - Existe um símbolo próprio (componente `SimboloMarca`), usado no cabeçalho e na tela de login.
+- Verde é a cor da marca, por decisão do autor em 06/10/2026, os mesmos tons da versão anterior (`#123F24` e `#1F6B3B`). Ele combina com a ideia do produto, mas não deve tingir tudo: fica com o casco da interface, a ação principal e a seleção.
 - Voz: direta, simples, explicando o que aconteceu e o que fazer, sem jargão técnico.
 
 ## Evidence on Hand

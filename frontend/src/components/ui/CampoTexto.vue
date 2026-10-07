@@ -141,7 +141,7 @@ function aoColar(evento) {
 }
 
 .campo__contador {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   color: var(--cinza-500);
 }
 

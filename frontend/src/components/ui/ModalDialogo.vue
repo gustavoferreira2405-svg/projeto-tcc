@@ -128,13 +128,13 @@ function aoTeclar(evento) {
 
 .painel__topo h2 {
   flex: 1;
-  font-size: 1.1rem;
+  font-size: var(--tipo-subtitulo);
 }
 
 .painel__fechar {
   min-width: var(--alvo);
   min-height: var(--alvo);
-  font-size: 1.5rem;
+  font-size: var(--tipo-grande);
   line-height: 1;
   background: transparent;
   border: none;

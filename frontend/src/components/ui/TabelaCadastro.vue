@@ -63,13 +63,13 @@ defineProps({
 .tabela {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .tabela th {
   padding: 0.5rem 0.85rem 0.7rem;
   text-align: left;
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
   border-bottom: 1px solid var(--borda);
@@ -141,7 +141,7 @@ defineProps({
 
   .tabela td::before {
     content: attr(data-rotulo);
-    font-size: 0.8125rem;
+    font-size: var(--tipo-meta);
     font-weight: 600;
     color: var(--cinza-500);
     text-align: left;

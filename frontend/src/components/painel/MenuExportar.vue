@@ -122,7 +122,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', aoClicarFora))
 
 .exportar__nota {
   padding: 0.35rem 0.6rem 0.5rem;
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   color: var(--cinza-500);
 }
 
@@ -171,13 +171,13 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', aoClicarFora))
   padding: 0.05rem 0.45rem;
   border-radius: 999px;
   background: var(--cinza-100);
-  font-size: 0.75rem;
+  font-size: var(--tipo-mini);
   font-weight: 700;
   color: var(--cinza-700);
 }
 
 .exportar__descricao {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   color: var(--cinza-500);
 }
 

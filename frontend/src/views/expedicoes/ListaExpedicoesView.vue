@@ -212,7 +212,7 @@ onMounted(async () => {
 }
 
 .cliente .texto-secundario {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
 }
 
 .itens {

@@ -146,7 +146,7 @@ onMounted(carregar)
 }
 
 .ficha dt {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }

@@ -505,7 +505,7 @@ onMounted(async () => {
   align-items: center;
   gap: 0.5rem;
   min-height: 32px;
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
   font-weight: 600;
   cursor: pointer;
 }
@@ -528,14 +528,14 @@ onMounted(async () => {
 }
 
 .origem dt {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
 
 .origem dd {
   margin: 0.1rem 0 0;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
 }
 
 .calculado {
@@ -546,7 +546,7 @@ onMounted(async () => {
 }
 
 .calculado strong {
-  font-size: 1.05rem;
+  font-size: var(--tipo-subtitulo);
   min-height: var(--alvo);
   display: flex;
   align-items: center;
@@ -562,13 +562,13 @@ onMounted(async () => {
 }
 
 .codigo__rotulo {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
 
 .codigo__valor {
-  font-size: 1.15rem;
+  font-size: var(--tipo-subtitulo);
   letter-spacing: 0.02em;
 }
 
@@ -594,19 +594,19 @@ onMounted(async () => {
 }
 
 .indicador dt {
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
   color: var(--cinza-700);
 }
 
 .indicador dd {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: var(--tipo-subtitulo);
   font-weight: 700;
   color: var(--verde-900);
 }
 
 .composicao {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
 }
 
 .resumo__acoes {

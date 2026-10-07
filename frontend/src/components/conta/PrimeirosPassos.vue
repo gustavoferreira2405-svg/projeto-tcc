@@ -159,7 +159,7 @@ onMounted(async () => {
   flex-shrink: 0;
   border-radius: 50%;
   background: var(--cinza-100);
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 700;
   color: var(--cinza-700);
 }
@@ -184,7 +184,7 @@ onMounted(async () => {
 }
 
 .passo__apoio {
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   color: var(--cinza-500);
 }
 </style>

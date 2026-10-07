@@ -429,7 +429,7 @@ onMounted(() => cadastros.carregar())
 
 <style scoped>
 .voltar {
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
   font-weight: 600;
 }
 
@@ -479,7 +479,7 @@ onMounted(() => cadastros.carregar())
 }
 
 .arquivo__apoio {
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   color: var(--cinza-500);
 }
 
@@ -503,7 +503,7 @@ onMounted(() => cadastros.carregar())
 }
 
 .nota dt {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   color: var(--cinza-500);
 }
 
@@ -516,7 +516,7 @@ onMounted(() => cadastros.carregar())
 
 .nota dd .texto-secundario {
   font-weight: 400;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
 }
 
 .marcar {
@@ -575,7 +575,7 @@ onMounted(() => cadastros.carregar())
 }
 
 .item__nota {
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
 }
 
 .item__campos {
@@ -591,7 +591,7 @@ onMounted(() => cadastros.carregar())
   border-radius: var(--raio-sm);
   background: var(--verde-100);
   color: var(--verde-900);
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .acoes {

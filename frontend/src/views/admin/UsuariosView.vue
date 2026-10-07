@@ -256,7 +256,7 @@ onMounted(() => {
   align-items: center;
   gap: 0.6rem;
   min-height: var(--alvo);
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
   cursor: pointer;
 }
 
@@ -271,7 +271,7 @@ onMounted(() => {
   margin-left: 0.4rem;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: var(--tipo-mini);
   font-weight: 700;
   background: var(--verde-100);
   color: var(--verde-900);

@@ -63,7 +63,7 @@ function prazo(dias) {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .alertas__item {
@@ -82,7 +82,7 @@ function prazo(dias) {
   padding: 0.05rem 0.5rem;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: var(--tipo-mini);
   font-weight: 700;
   text-align: center;
   white-space: nowrap;

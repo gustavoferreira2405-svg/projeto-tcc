@@ -92,13 +92,13 @@ const emit = defineEmits(['ver-lote'])
 }
 
 .cliente__etiqueta {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--azul-600);
 }
 
 .cliente__nome {
-  font-size: 1.3rem;
+  font-size: var(--tipo-secao);
   color: var(--cinza-900);
 }
 
@@ -117,14 +117,14 @@ const emit = defineEmits(['ver-lote'])
 }
 
 .resumo dt {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
 
 .resumo dd {
   margin: 0.15rem 0 0;
-  font-size: 1.2rem;
+  font-size: var(--tipo-secao);
   font-weight: 700;
   color: var(--verde-900);
 }
@@ -142,13 +142,13 @@ const emit = defineEmits(['ver-lote'])
 .tabela {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .tabela th {
   padding: 0.5rem 0.85rem 0.7rem;
   text-align: left;
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
   border-bottom: 1px solid var(--borda);
@@ -204,7 +204,7 @@ const emit = defineEmits(['ver-lote'])
 
   .tabela td[data-rotulo]::before {
     content: attr(data-rotulo);
-    font-size: 0.8125rem;
+    font-size: var(--tipo-meta);
     font-weight: 600;
     color: var(--cinza-500);
     text-align: left;

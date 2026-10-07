@@ -115,8 +115,40 @@ Contagem: nenhum P0, 4 P1, 7 P2, 4 P3.
 
 ## Direção visual
 
-Pendente de escolha do autor.
+### Como foi derivada
+
+As opções de direção foram montadas à mão e mostradas num quadro visual. Sem geração de imagem, o caminho é sem comp: a ambição fica registrada no contrato abaixo.
+
+- Mecanismo do produto: três registros geram tudo, e cada número mostra de onde veio.
+- Cena real: escritório de uma fábrica pequena, sob luz fria, e sala de produção com celular na mão. Força tema claro.
+- Lugar-comum do setor, evitado: verde, folha e cartões arredondados com sombra (o visual anterior). Oposto previsível, também evitado: painel escuro de "sala de controle".
+- Candidatos do mundo da agroindústria, em ordem de ressonância: etiqueta de lote impressa na caixa; nota fiscal e ficha de inspeção; mapa rodoviário e o caminho da fazenda ao cliente; caixas plásticas de colheita e suas cores; câmara fria e aço inox; embalagens de polpa com cor por sabor; caderno de produção da fábrica.
+- Opções apresentadas: A. Etiqueta do lote; B. Rota da produção; C. padrão de mercado como saída.
+
+Escolha do autor em 06/10/2026: **A. Etiqueta do lote, com o verde da identidade anterior** no lugar do azul de carimbo proposto. A fonte é baixada para dentro do projeto.
+
+### Contrato da direção
+
+- **Tese.** Cada lote é uma etiqueta que prova de onde veio. O código do lote é o objeto central da interface, e cada tela é a ficha que acompanha essa etiqueta. Recusa o painel de cartões iguais com sombra, intercambiável com qualquer sistema.
+- **Mundo próprio.** Etiqueta térmica e ficha do lote. Fundo claro neutro, superfícies brancas separadas por linha fina e sem sombra, cantos quase retos. O verde-escuro é o casco: o menu lateral inteiro. O verde médio é a ação principal e a seleção. Tinta escura para o texto, vermelho e âmbar só para estado. Letra Archivo, uma família só, mais estreita nas tabelas, com números alinhados em coluna.
+- **História.** O operador encontra o lote e lança rápido, no computador e no celular. O gestor vê primeiro o que precisa de atenção. Na banca, a etiqueta e a cadeia mostram a rastreabilidade de relance.
+- **Primeira tela (painel).** Menu lateral verde-escuro com o símbolo no topo; área de trabalho clara. Título, uma frase e "Como funciona". Logo abaixo, "Precisa de atenção" como lista, com o código de cada lote em etiqueta e a ação escrita. Depois os filtros com Exportar, uma régua de números sem cartões (volume, rendimento, custo por unidade) e o gráfico numa superfície plana.
+- **Movimento próprio.** O código do lote sempre como etiqueta, igual em tabelas, alertas, rastreabilidade e detalhe; clicar abre a ficha. Na rastreabilidade, a cadeia é uma linha na margem da ficha com três marcos: origem, produção e destino.
+- **Forma.** Etiqueta do lote, primeira da lista de candidatos. Sem chave de sorteio, porque o `concept-seed` não rodou.
+- **Fechamento.** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
 
 ## Lotes de aplicação
 
-Nenhum ainda.
+### Lote 1: base visual (`typeset`, `colorize`, `quieter`)
+
+O que mudou e por quê:
+
+- **Fonte.** Archivo, variável de 400 a 700 e de 75% a 100% de largura, servida do próprio projeto (`frontend/public/fonts/archivo-latin.woff2`, 88 KB, com a licença OFL ao lado). Funciona sem internet. Conferido no navegador: carrega do projeto, tem números tabulares (1111 e 0000 com a mesma largura) e a largura de 88% encurta o código `PMA-20260703-001` de 147 para 132 px.
+- **Escala de tipo.** Dez papéis com nome (`--tipo-mini` 12 px até `--tipo-destaque` 36 px) no lugar de 21 valores soltos. Um script trocou 134 declarações em 37 componentes, sem nenhum valor fora do mapa. Nenhum texto fica abaixo de 12 px (antes havia 11 e 11,2 px). Todo controle herda a fonte, o que eliminou o 13,33 px padrão do navegador. Critério: integridade e legibilidade (Nielsen 8; WCAG 1.4.4).
+- **Cores.** Verde da marca mantido (`#123F24` e `#1F6B3B`) com papéis definidos: casco, ação e seleção. Neutros sem o tom esverdeado de antes, para o verde não tingir tudo. Seleção de texto e cursor de digitação com a cor da marca.
+- **Forma.** Raios de 10 e 6 px viraram 6 e 4 px (cantos de etiqueta). A sombra dos cartões saiu; a separação é feita por linha fina. Sombra só para o que flutua (menus, janelas, avisos).
+- **Espaçamento.** Escala de 4 em 4 px (`--espaco-1` a `--espaco-7`).
+- **Casco.** O menu lateral virou a coluna verde-escura, contínua da marca até o fim, e a barra de cima ficou clara. Item atual em branco com negrito, para não depender só da cor (WCAG 1.4.1). Foco branco dentro do menu. No celular, a marca fica num bloco verde no canto, porque o símbolo é branco e sumia no fundo claro.
+- **Login.** Sem gradiente; verde chapado. Os três registros do diagrama viraram etiquetas brancas. "Agroindústria" sem caixa alta.
+
+Verificado: build sem erro; 295 testes do backend passando (backend não foi alterado); axe sem violações em 8 telas, no computador e no celular; nenhuma rolagem lateral.

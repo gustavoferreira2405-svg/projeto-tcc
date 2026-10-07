@@ -315,26 +315,26 @@ onMounted(() => {
 }
 
 .metrica__rotulo {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
 
 .metrica__valor {
-  font-size: 1.75rem;
+  font-size: var(--tipo-titulo);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--verde-900);
 }
 
 .metrica__nota {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   color: var(--cinza-500);
 }
 
 .recorte__alternar {
   align-self: flex-start;
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .codigo {

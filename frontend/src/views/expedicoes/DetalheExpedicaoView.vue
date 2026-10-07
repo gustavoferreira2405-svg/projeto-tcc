@@ -177,7 +177,7 @@ onMounted(carregar)
 
 <style scoped>
 .voltar {
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
   font-weight: 600;
 }
 
@@ -212,7 +212,7 @@ onMounted(carregar)
 }
 
 .ficha dt {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
@@ -224,7 +224,7 @@ onMounted(carregar)
 .ficha__link {
   display: block;
   margin-top: 0.2rem;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
 }
 
 .tabela-area {
@@ -234,13 +234,13 @@ onMounted(carregar)
 .tabela {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .tabela th {
   padding: 0.5rem 0.85rem 0.7rem;
   text-align: left;
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
   border-bottom: 1px solid var(--borda);

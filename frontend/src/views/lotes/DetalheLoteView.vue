@@ -331,7 +331,7 @@ onMounted(carregar)
 }
 
 .cabecalho h1 {
-  font-size: 1.6rem;
+  font-size: var(--tipo-grande);
   letter-spacing: 0.02em;
 }
 
@@ -347,7 +347,7 @@ onMounted(carregar)
 }
 
 .voltar {
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   font-weight: 600;
   text-decoration: none;
 }
@@ -373,20 +373,20 @@ onMounted(carregar)
 }
 
 .metrica__rotulo {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
 
 .metrica__valor {
-  font-size: 1.75rem;
+  font-size: var(--tipo-titulo);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--verde-900);
 }
 
 .metrica__nota {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   color: var(--cinza-500);
 }
 
@@ -408,7 +408,7 @@ onMounted(carregar)
   padding: 0.45rem 0.8rem;
   border-radius: var(--raio-sm);
   background: var(--laranja-100);
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .destino__saldo--zerado {
@@ -417,7 +417,7 @@ onMounted(carregar)
 }
 
 .origem__procedencia {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   color: var(--cinza-500);
 }
 
@@ -434,13 +434,13 @@ onMounted(carregar)
 .tabela {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: var(--tipo-compacto);
 }
 
 .tabela th {
   padding: 0.6rem 0.75rem;
   text-align: left;
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
   border-bottom: 1px solid var(--cinza-300);
@@ -461,7 +461,7 @@ onMounted(carregar)
   margin-left: 0.4rem;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: var(--tipo-mini);
   font-weight: 700;
   background: var(--verde-100);
   color: var(--verde-900);
@@ -475,7 +475,7 @@ onMounted(carregar)
 }
 
 .ficha dt {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
@@ -519,7 +519,7 @@ onMounted(carregar)
 
   .tabela td::before {
     content: attr(data-rotulo);
-    font-size: 0.8125rem;
+    font-size: var(--tipo-meta);
     font-weight: 600;
     color: var(--cinza-500);
     text-align: left;

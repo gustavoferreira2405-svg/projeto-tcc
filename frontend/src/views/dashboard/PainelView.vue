@@ -506,13 +506,13 @@ onMounted(() => {
 }
 
 .cartao-indicador__rotulo {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
 
 .cartao-indicador__valor {
-  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  font-size: var(--tipo-destaque);
   font-weight: 700;
   color: var(--verde-900);
   line-height: 1.1;
@@ -520,7 +520,7 @@ onMounted(() => {
 }
 
 .cartao-indicador__nota {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   color: var(--cinza-500);
 }
 
@@ -538,20 +538,20 @@ onMounted(() => {
 }
 
 .secundarios dt {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   color: var(--cinza-500);
 }
 
 .secundarios dd {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: var(--tipo-subtitulo);
   font-weight: 600;
   color: var(--cinza-900);
 }
 
 .secundarios__alternar {
   margin-top: 1.1rem;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
 }
 
 .explicacoes {
@@ -562,7 +562,7 @@ onMounted(() => {
   padding: 0.9rem 0 0;
   border-top: 1px solid var(--cinza-100);
   list-style: none;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   color: var(--cinza-700);
 }
 

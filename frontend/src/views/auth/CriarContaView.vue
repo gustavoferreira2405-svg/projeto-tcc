@@ -340,7 +340,7 @@ onMounted(async () => {
   border: 0;
   background: none;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--tipo-rotulo);
   font-weight: 600;
   color: var(--cinza-500);
   text-align: left;
@@ -367,7 +367,7 @@ button.etapas__botao:hover span:last-of-type {
   flex-shrink: 0;
   border-radius: 50%;
   background: var(--cinza-100);
-  font-size: 0.75rem;
+  font-size: var(--tipo-mini);
 }
 
 .etapas__item--atual .etapas__numero {
@@ -387,7 +387,7 @@ button.etapas__botao:hover span:last-of-type {
 }
 
 .passo__titulo {
-  font-size: 1.25rem;
+  font-size: var(--tipo-secao);
 }
 
 .passo__titulo:focus {
@@ -406,7 +406,7 @@ button.etapas__botao:hover span:last-of-type {
 }
 
 .resumo-empresa__rotulo {
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
 }
@@ -428,7 +428,7 @@ button.etapas__botao:hover span:last-of-type {
 
 @media (max-width: 520px) {
   .etapas__botao span:last-of-type:not(.apenas-leitor) {
-    font-size: 0.8125rem;
+    font-size: var(--tipo-meta);
   }
 }
 </style>

@@ -95,7 +95,7 @@ const descrito = computed(() => {
   border-radius: var(--raio-sm);
   background: none;
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--verde-700);
   cursor: pointer;
@@ -112,7 +112,7 @@ const descrito = computed(() => {
   margin: 0.15rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.8125rem;
+  font-size: var(--tipo-meta);
   color: var(--cinza-500);
 }
 
