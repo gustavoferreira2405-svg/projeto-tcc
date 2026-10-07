@@ -263,41 +263,37 @@ onMounted(() => {
         <ListaDeAlertas :itens="alertas.itens" :limite="LIMITE_DE_ALERTAS" />
       </div>
     </section>
-    <div class="cartao">
-      <div class="cartao__corpo">
-        <div class="filtros">
-          <CampoTexto
-            v-model="filtros.data_inicio"
-            rotulo="De"
-            tipo="date"
-            :minimo="LIMITES.DATA_MINIMA"
-            :maximo="LIMITES.HOJE"
-          />
-          <CampoTexto
-            v-model="filtros.data_fim"
-            rotulo="Até"
-            tipo="date"
-            :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
-            :maximo="LIMITES.HOJE"
-          />
-          <CampoSelecao
-            v-model="filtros.produto_id"
-            class="filtros__produto"
-            rotulo="Produto"
-            placeholder="Todos"
-            :opcoes="cadastros.produtosParaSelecao"
-          />
-          <button class="botao botao--secundario filtros__limpar" type="button" @click="limparFiltros">
-            Limpar
-          </button>
-          <MenuExportar
-            class="filtros__exportar"
-            :opcoes="exportacoes"
-            :ocupado="exportando"
-            @escolher="exportar"
-          />
-        </div>
-      </div>
+    <div class="filtros">
+      <CampoTexto
+        v-model="filtros.data_inicio"
+        rotulo="De"
+        tipo="date"
+        :minimo="LIMITES.DATA_MINIMA"
+        :maximo="LIMITES.HOJE"
+      />
+      <CampoTexto
+        v-model="filtros.data_fim"
+        rotulo="Até"
+        tipo="date"
+        :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
+        :maximo="LIMITES.HOJE"
+      />
+      <CampoSelecao
+        v-model="filtros.produto_id"
+        class="filtros__produto"
+        rotulo="Produto"
+        placeholder="Todos"
+        :opcoes="cadastros.produtosParaSelecao"
+      />
+      <button class="botao botao--secundario filtros__limpar" type="button" @click="limparFiltros">
+        Limpar
+      </button>
+      <MenuExportar
+        class="filtros__exportar"
+        :opcoes="exportacoes"
+        :ocupado="exportando"
+        @escolher="exportar"
+      />
     </div>
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
     <p v-if="carregando && !indicadores" class="texto-secundario">Carregando indicadores…</p>
@@ -307,59 +303,51 @@ onMounted(() => {
         ({{ indicadores.unidades_distintas }} unidades). O volume somado e o rendimento perdem
         significado físico assim. Filtre por um produto para uma leitura confiável.
       </p>
-      <div class="indicadores">
-        <article class="cartao-indicador">
-          <span class="cartao-indicador__rotulo">Volume produzido</span>
-          <strong class="cartao-indicador__valor numero">
-            {{ formatarQuantidade(indicadores.volume_produzido, unidade) }}
-          </strong>
-          <span class="cartao-indicador__nota">
-            em {{ indicadores.quantidade_lotes }} lote(s)
-          </span>
-        </article>
-
-        <article class="cartao-indicador">
-          <span class="cartao-indicador__rotulo">Rendimento</span>
-          <strong class="cartao-indicador__valor numero">
-            {{ formatarPercentual(indicadores.rendimento_pct) }}
-          </strong>
-          <div v-if="indicadores.rendimento_pct !== null" class="barra" role="presentation">
-            <span class="barra__preenchida" :style="{ width: larguraDoRendimento }" />
+      <section class="regua" aria-label="Indicadores do período">
+        <dl class="regua__linha regua__linha--principal">
+          <div class="regua__item">
+            <dt>Volume produzido</dt>
+            <dd class="regua__valor regua__valor--destaque numero">
+              {{ formatarQuantidade(indicadores.volume_produzido, unidade) }}
+            </dd>
+            <dd class="regua__nota">
+              em {{ indicadores.quantidade_lotes }}
+              {{ Number(indicadores.quantidade_lotes) === 1 ? 'lote' : 'lotes' }}
+            </dd>
           </div>
-          <span class="cartao-indicador__nota">
-            {{ formatarPercentual(indicadores.desperdicio_pct) }} de perda no processo
-          </span>
-        </article>
-
-        <article class="cartao-indicador">
-          <span class="cartao-indicador__rotulo">
-            Custo de MP{{ unidade ? ` por ${unidade}` : ' por unidade' }}
-          </span>
-          <strong class="cartao-indicador__valor numero">
-            {{ formatarMoeda(indicadores.custo_unitario_medio) }}
-          </strong>
-          <span class="cartao-indicador__nota">ponderado pela produção de cada lote</span>
-        </article>
-      </div>
-
-      <div class="cartao">
-        <div class="cartao__corpo">
-          <dl class="secundarios">
-            <div class="secundarios__item">
-              <dt>Consumo de matéria-prima</dt>
-              <dd class="numero">{{ formatarQuantidade(indicadores.consumo_materia_prima) }}</dd>
-            </div>
-            <div class="secundarios__item">
-              <dt>Desperdício</dt>
-              <dd class="numero">{{ formatarPercentual(indicadores.desperdicio_pct) }}</dd>
-            </div>
-            <div class="secundarios__item">
-              <dt>Custo de matéria-prima</dt>
-              <dd class="numero">{{ formatarMoeda(indicadores.custo_materia_prima) }}</dd>
-            </div>
-          </dl>
+          <div class="regua__item">
+            <dt>Rendimento</dt>
+            <dd class="regua__valor regua__valor--destaque numero">{{ formatarPercentual(indicadores.rendimento_pct) }}</dd>
+            <dd v-if="indicadores.rendimento_pct !== null" class="barra" aria-hidden="true">
+              <span class="barra__preenchida" :style="{ width: larguraDoRendimento }" />
+            </dd>
+            <dd class="regua__nota">
+              {{ formatarPercentual(indicadores.desperdicio_pct) }} de perda no processo
+            </dd>
+          </div>
+          <div class="regua__item">
+            <dt>Custo de matéria-prima {{ unidade ? `por ${unidade}` : 'por unidade' }}</dt>
+            <dd class="regua__valor regua__valor--destaque numero">{{ formatarMoeda(indicadores.custo_unitario_medio) }}</dd>
+            <dd class="regua__nota">ponderado pela produção de cada lote</dd>
+          </div>
+        </dl>
+        <dl class="regua__linha regua__linha--secundaria">
+          <div class="regua__item">
+            <dt>Consumo de matéria-prima</dt>
+            <dd class="regua__secundario numero">{{ formatarQuantidade(indicadores.consumo_materia_prima) }}</dd>
+          </div>
+          <div class="regua__item">
+            <dt>Desperdício</dt>
+            <dd class="regua__secundario numero">{{ formatarPercentual(indicadores.desperdicio_pct) }}</dd>
+          </div>
+          <div class="regua__item">
+            <dt>Custo de matéria-prima</dt>
+            <dd class="regua__secundario numero">{{ formatarMoeda(indicadores.custo_materia_prima) }}</dd>
+          </div>
+        </dl>
+        <div class="regua__rodape">
           <button
-            class="botao-link secundarios__alternar"
+            class="botao-link"
             type="button"
             :aria-expanded="mostrarComoCalcula"
             @click="mostrarComoCalcula = !mostrarComoCalcula"
@@ -391,7 +379,7 @@ onMounted(() => {
             </li>
           </ul>
         </div>
-      </div>
+      </section>
       <div class="cartao">
         <div class="cartao__corpo">
           <SeletorDeAbas v-model="grafico" :abas="abasDeGrafico" rotulo="Tipo de gráfico">
@@ -476,7 +464,7 @@ onMounted(() => {
 }
 
 .atencao {
-  border: 2px solid var(--laranja-600);
+  border-color: #efc88f;
   background: var(--laranja-100);
 }
 
@@ -488,78 +476,25 @@ onMounted(() => {
   gap: 0.5rem 1rem;
 }
 
-.indicadores {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+.regua__linha--principal .regua__item {
+  padding-block: var(--espaco-5);
 }
 
-.cartao-indicador {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 1.6rem 1.5rem;
-  background: var(--branco);
-  border: 1px solid var(--cinza-300);
-  border-radius: var(--raio);
-  box-shadow: var(--sombra);
-}
-
-.cartao-indicador__rotulo {
-  font-size: var(--tipo-meta);
-  font-weight: 600;
-  color: var(--cinza-500);
-}
-
-.cartao-indicador__valor {
-  font-size: var(--tipo-destaque);
-  font-weight: 700;
-  color: var(--verde-900);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.cartao-indicador__nota {
-  font-size: var(--tipo-meta);
-  color: var(--cinza-500);
-}
-
-.secundarios {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem 1.5rem;
-  margin: 0;
-}
-
-.secundarios__item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.secundarios dt {
-  font-size: var(--tipo-meta);
-  color: var(--cinza-500);
-}
-
-.secundarios dd {
-  margin: 0;
+.regua__secundario {
   font-size: var(--tipo-subtitulo);
   font-weight: 600;
-  color: var(--cinza-900);
 }
 
-.secundarios__alternar {
-  margin-top: 1.1rem;
-  font-size: var(--tipo-rotulo);
+.regua__rodape {
+  padding: 0 var(--espaco-4) var(--espaco-4);
 }
 
 .explicacoes {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  margin: 0.9rem 0 0;
-  padding: 0.9rem 0 0;
+  margin: var(--espaco-2) var(--espaco-2) 0;
+  padding: var(--espaco-3) 0 0;
   border-top: 1px solid var(--cinza-100);
   list-style: none;
   font-size: var(--tipo-rotulo);
@@ -604,21 +539,13 @@ onMounted(() => {
     width: 100%;
   }
 
-  .indicadores {
-    grid-template-columns: 1fr;
-  }
-
-  .secundarios {
-    grid-template-columns: 1fr 1fr;
+  .regua__linha--principal .regua__item {
+    padding-block: var(--espaco-4);
   }
 }
 
 @media (max-width: 560px) {
   .filtros {
-    grid-template-columns: 1fr;
-  }
-
-  .secundarios {
     grid-template-columns: 1fr;
   }
 }

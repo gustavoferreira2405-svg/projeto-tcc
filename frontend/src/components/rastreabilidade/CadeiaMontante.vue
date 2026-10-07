@@ -159,132 +159,6 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 </template>
 
 <style scoped>
-.ficha {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-5);
-}
-
-.ficha__lote {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--espaco-2);
-}
-
-.ficha__produto {
-  font-size: var(--tipo-subtitulo);
-  font-weight: 600;
-}
-
-.ficha__saldo {
-  padding: var(--espaco-1) var(--espaco-3);
-  border: 1px solid #efc88f;
-  border-radius: 3px;
-  background: var(--laranja-100);
-  font-size: var(--tipo-compacto);
-}
-
-.ficha__saldo--zerado {
-  border-color: var(--cinza-300);
-  background: var(--cinza-100);
-}
-
-.cadeia {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.marco {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-3);
-  padding: 0 0 var(--espaco-6) var(--espaco-6);
-}
-
-.marco::before {
-  content: '';
-  position: absolute;
-  top: 0.3rem;
-  left: 0.3rem;
-  width: 0.9rem;
-  height: 0.9rem;
-  border: 3px solid var(--verde-700);
-  border-radius: 50%;
-  background: var(--branco);
-  z-index: 1;
-}
-
-.marco::after {
-  content: '';
-  position: absolute;
-  top: 1.2rem;
-  bottom: 0;
-  left: calc(0.75rem - 1px);
-  width: 2px;
-  background: var(--verde-700);
-  opacity: 0.4;
-}
-
-.marco:last-child {
-  padding-bottom: 0;
-}
-
-.marco:last-child::after {
-  display: none;
-}
-
-.marco__titulo {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: var(--espaco-2);
-  font-size: var(--tipo-subtitulo);
-}
-
-.marco__apoio {
-  font-size: var(--tipo-rotulo);
-  font-weight: 400;
-  color: var(--cinza-500);
-}
-
-.linhas {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--borda);
-}
-
-.linha {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-2);
-  padding: var(--espaco-4) 0;
-  border-bottom: 1px solid var(--borda);
-}
-
-.linha__principal {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: var(--espaco-2) var(--espaco-3);
-}
-
-.marca-principal {
-  padding: 0 var(--espaco-2);
-  border: 1px solid var(--verde-700);
-  border-radius: 3px;
-  font-size: var(--tipo-mini);
-  font-weight: 700;
-  color: var(--verde-900);
-}
-
 .linha__dados {
   display: grid;
   grid-template-columns: minmax(10rem, auto) minmax(8rem, auto) minmax(0, 2fr) minmax(0, 2fr);
@@ -304,11 +178,6 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
   align-items: flex-start;
   margin: var(--espaco-1) 0 0;
   font-size: var(--tipo-compacto);
-}
-
-.linha__rodape {
-  font-size: var(--tipo-rotulo);
-  color: var(--cinza-700);
 }
 
 .entregas {
@@ -352,17 +221,4 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
   }
 }
 
-@media (max-width: 520px) {
-  .marco {
-    padding-left: var(--espaco-5);
-  }
-
-  .marco::before {
-    left: 0.1rem;
-  }
-
-  .marco::after {
-    left: calc(0.55rem - 1px);
-  }
-}
 </style>

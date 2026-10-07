@@ -7,213 +7,149 @@ defineProps({
 })
 </script>
 <template>
-  <div class="pilha pilha--md">
-    <div class="origem">
-      <span class="origem__etiqueta">Lote de matéria-prima</span>
-      <div class="origem__conteudo">
-        <span><EtiquetaLote :codigo="percurso.lote_mp" origem grande /></span>
-        <p>{{ percurso.materia_prima.nome }}</p>
-        <p v-if="percurso.fornecedores.length" class="texto-secundario">
-          Fornecedor:
-          <template v-for="(f, i) in percurso.fornecedores" :key="f.id">
-            {{ i > 0 ? ' · ' : '' }}{{ f.nome }}<span v-if="f.contato"> ({{ f.contato }})</span>
-          </template>
-        </p>
-        <p v-if="percurso.procedencias.length" class="texto-secundario">
-          Procedência: {{ percurso.procedencias.join(' · ') }}
-        </p>
-      </div>
-    </div>
-    <div class="alcance">
-      <div class="alcance__metrica">
-        <span class="alcance__rotulo">Lotes atingidos</span>
-        <strong class="numero">{{ percurso.resumo.lotes_afetados }}</strong>
-      </div>
-      <div class="alcance__metrica">
-        <span class="alcance__rotulo">Matéria-prima consumida</span>
-        <strong class="numero">
-          {{ formatarQuantidade(percurso.resumo.quantidade_total_consumida, percurso.materia_prima.unidade_medida) }}
-        </strong>
-      </div>
-      <div class="alcance__metrica">
-        <span class="alcance__rotulo">Produto acabado envolvido</span>
-        <strong class="numero">
-          {{ formatarQuantidade(percurso.resumo.volume_total_produzido) }}
-        </strong>
-      </div>
-      <div class="alcance__metrica alcance__metrica--clientes">
-        <span class="alcance__rotulo">Clientes a avisar</span>
-        <strong class="numero">{{ percurso.resumo.clientes_atingidos ?? 0 }}</strong>
-      </div>
-    </div>
-    <p v-if="!percurso.lotes.length" class="estado">
-      Nenhum lote de produção usou esta matéria-prima com este lote de origem.
-    </p>
-    <template v-else>
-      <p class="seta" aria-hidden="true">↓ foi para</p>
-      <div class="tabela-area">
-        <table class="tabela">
-          <thead>
-            <tr>
-              <th scope="col">Lote de produção</th>
-              <th scope="col">Produto</th>
-              <th scope="col">Fabricação</th>
-              <th scope="col">Validade</th>
-              <th scope="col" class="direita">Consumiu</th>
-              <th scope="col" class="direita">Produziu</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="lote in percurso.lotes" :key="lote.id">
-              <td data-rotulo="Lote de produção">
-                <EtiquetaLote :codigo="lote.codigo_lote" :lote-id="lote.id" />
-                <span v-if="lote.principal" class="etiqueta">como principal</span>
-              </td>
-              <td data-rotulo="Produto">{{ lote.produto.nome }}</td>
-              <td data-rotulo="Fabricação">{{ formatarData(lote.data_fabricacao) }}</td>
-              <td data-rotulo="Validade">{{ formatarData(lote.data_validade) }}</td>
-              <td data-rotulo="Consumiu" class="direita numero">
-                {{ formatarQuantidade(lote.quantidade_utilizada, percurso.materia_prima.unidade_medida) }}
-              </td>
-              <td data-rotulo="Produziu" class="direita numero">
-                {{ formatarQuantidade(lote.quantidade_produzida, lote.unidade_medida) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p class="seta" aria-hidden="true">↓ chegou a</p>
-
-      <p v-if="!percurso.clientes?.length" class="estado">
-        Nenhum destes lotes saiu para clientes. O recall fica restrito ao estoque da agroindústria.
+  <div class="ficha">
+    <div class="ficha__lote">
+      <EtiquetaLote :codigo="percurso.lote_mp" origem grande />
+      <p class="ficha__produto">{{ percurso.materia_prima.nome }}</p>
+      <p v-if="percurso.fornecedores.length" class="texto-secundario">
+        Fornecedor:
+        <template v-for="(f, i) in percurso.fornecedores" :key="f.id">
+          {{ i > 0 ? ' · ' : '' }}{{ f.nome }}<span v-if="f.contato"> ({{ f.contato }})</span>
+        </template>
       </p>
+      <p v-if="percurso.procedencias.length" class="texto-secundario">
+        Procedência: {{ percurso.procedencias.join(' · ') }}
+      </p>
+    </div>
 
-      <ul v-else class="clientes">
-        <li v-for="linha in percurso.clientes" :key="linha.cliente.id" class="cliente">
-          <div class="cliente__topo">
-            <strong>{{ linha.cliente.nome }}</strong>
-            <span v-if="linha.cliente.localidade" class="texto-secundario">{{ linha.cliente.localidade }}</span>
-          </div>
-          <p class="cliente__contato">
-            {{ linha.cliente.contato || 'Sem contato cadastrado' }}
-            <span v-if="linha.cliente.documento" class="texto-secundario numero">· {{ linha.cliente.documento }}</span>
-          </p>
-          <p class="cliente__lotes">
-            Recebeu
-            <template v-for="(codigo, i) in linha.lotes" :key="codigo"
-              >{{ i > 0 ? ', ' : ' ' }}<EtiquetaLote :codigo="codigo" /></template
-            ><span class="texto-secundario"
-              >, em {{ linha.entregas }} {{ linha.entregas === 1 ? 'entrega' : 'entregas' }}, a última em
-              {{ formatarData(linha.ultima_entrega) }}.</span
-            >
-          </p>
-        </li>
-      </ul>
-    </template>
+    <div class="regua">
+      <dl class="regua__linha">
+        <div class="regua__item">
+          <dt>Lotes atingidos</dt>
+          <dd class="regua__valor numero">{{ percurso.resumo.lotes_afetados }}</dd>
+        </div>
+        <div class="regua__item">
+          <dt>Matéria-prima consumida</dt>
+          <dd class="regua__valor numero">
+            {{ formatarQuantidade(percurso.resumo.quantidade_total_consumida, percurso.materia_prima.unidade_medida) }}
+          </dd>
+        </div>
+        <div class="regua__item">
+          <dt>Produto acabado envolvido</dt>
+          <dd class="regua__valor numero">{{ formatarQuantidade(percurso.resumo.volume_total_produzido) }}</dd>
+        </div>
+        <div class="regua__item">
+          <dt>Clientes a avisar</dt>
+          <dd class="regua__valor regua__valor--atencao numero">{{ percurso.resumo.clientes_atingidos ?? 0 }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <ol class="cadeia">
+      <li class="marco" aria-labelledby="marco-lotes">
+        <h3 id="marco-lotes" class="marco__titulo">
+          Lotes de produção <span class="marco__apoio">onde esta matéria-prima foi usada</span>
+        </h3>
+        <p v-if="!percurso.lotes.length" class="vazio">
+          Nenhum lote de produção usou esta matéria-prima com este lote de origem.
+        </p>
+        <div v-else class="tabela-area">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th scope="col">Lote de produção</th>
+                <th scope="col">Produto</th>
+                <th scope="col">Fabricação</th>
+                <th scope="col">Validade</th>
+                <th scope="col" class="direita">Consumiu</th>
+                <th scope="col" class="direita">Produziu</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="lote in percurso.lotes" :key="lote.id">
+                <td data-rotulo="Lote de produção">
+                  <span class="lote">
+                    <EtiquetaLote :codigo="lote.codigo_lote" :lote-id="lote.id" />
+                    <span v-if="lote.principal" class="marca-principal">como principal</span>
+                  </span>
+                </td>
+                <td data-rotulo="Produto">{{ lote.produto.nome }}</td>
+                <td data-rotulo="Fabricação" class="numero">{{ formatarData(lote.data_fabricacao) }}</td>
+                <td data-rotulo="Validade" class="numero">{{ formatarData(lote.data_validade) }}</td>
+                <td data-rotulo="Consumiu" class="direita numero">
+                  {{ formatarQuantidade(lote.quantidade_utilizada, percurso.materia_prima.unidade_medida) }}
+                </td>
+                <td data-rotulo="Produziu" class="direita numero">
+                  {{ formatarQuantidade(lote.quantidade_produzida, lote.unidade_medida) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </li>
+
+      <li class="marco" aria-labelledby="marco-clientes">
+        <h3 id="marco-clientes" class="marco__titulo">
+          Clientes a avisar <span class="marco__apoio">quem recebeu esses lotes</span>
+        </h3>
+        <p v-if="!percurso.clientes?.length" class="vazio">
+          Nenhum destes lotes saiu para clientes. O recall fica restrito ao estoque da agroindústria.
+        </p>
+        <ul v-else class="linhas">
+          <li v-for="linha in percurso.clientes" :key="linha.cliente.id" class="linha">
+            <div class="linha__principal">
+              <strong>{{ linha.cliente.nome }}</strong>
+              <span v-if="linha.cliente.localidade" class="texto-secundario">{{ linha.cliente.localidade }}</span>
+            </div>
+            <p class="contato">
+              {{ linha.cliente.contato || 'Sem contato cadastrado' }}
+              <span v-if="linha.cliente.documento" class="texto-secundario numero">{{ linha.cliente.documento }}</span>
+            </p>
+            <p class="recebidos">
+              Recebeu
+              <span v-for="codigo in linha.lotes" :key="codigo" class="recebidos__lote">
+                <EtiquetaLote :codigo="codigo" />
+              </span>
+              <span class="texto-secundario">
+                em {{ linha.entregas }} {{ linha.entregas === 1 ? 'entrega' : 'entregas' }}, a última em
+                <span class="numero">{{ formatarData(linha.ultima_entrega) }}</span>.
+              </span>
+            </p>
+          </li>
+        </ul>
+      </li>
+    </ol>
   </div>
 </template>
 <style scoped>
-.origem {
-  border: 2px solid var(--laranja-600);
-  border-radius: var(--raio);
-  background: var(--laranja-100);
-  padding: 1rem 1.25rem;
+.regua__valor--atencao {
+  color: #8a3d06;
 }
 
-.origem__etiqueta {
-  font-size: var(--tipo-meta);
-  font-weight: 600;
-  color: var(--laranja-600);
+.lote {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
 }
 
-.origem__conteudo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin-top: 0.35rem;
-}
-
-.alcance {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
-}
-
-.alcance__metrica {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.9rem 1rem;
-  background: var(--cinza-50);
-  border: 1px solid var(--cinza-300);
-  border-radius: var(--raio);
-}
-
-.alcance__rotulo {
-  font-size: var(--tipo-meta);
-  font-weight: 600;
-  color: var(--cinza-500);
-}
-
-.alcance__metrica strong {
-  font-size: var(--tipo-grande);
-  color: var(--verde-900);
-}
-
-.alcance__metrica--clientes {
-  background: var(--laranja-100);
-  border-color: #f5c99a;
-}
-
-.alcance__metrica--clientes strong {
-  color: #7a3c06;
-}
-
-.clientes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cliente {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--borda);
-  border-left: 3px solid var(--laranja-600);
-  border-radius: var(--raio);
-  background: var(--branco);
-}
-
-.cliente__topo {
-  display: flex;
-  flex-direction: column;
-}
-
-.cliente__contato {
+.contato {
   font-weight: 600;
 }
 
-.cliente__lotes {
+.recebidos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-2);
   font-size: var(--tipo-compacto);
 }
 
-.seta {
-  text-align: center;
-  font-size: var(--tipo-rotulo);
-  font-weight: 600;
-  color: var(--cinza-500);
-}
-
-.estado {
-  padding: 2rem 1rem;
-  text-align: center;
-  color: var(--cinza-500);
+.vazio {
+  padding: var(--espaco-4);
+  border: 1px dashed var(--cinza-300);
+  border-radius: var(--raio-sm);
+  color: var(--cinza-700);
 }
 
 .tabela-area {
@@ -224,36 +160,26 @@ defineProps({
   width: 100%;
   border-collapse: collapse;
   font-size: var(--tipo-compacto);
+  font-stretch: var(--largura-tabela);
 }
 
 .tabela th {
-  padding: 0.6rem 0.75rem;
+  padding: var(--espaco-2) var(--espaco-3);
   text-align: left;
   font-size: var(--tipo-meta);
   font-weight: 600;
   color: var(--cinza-500);
-  border-bottom: 1px solid var(--cinza-300);
+  border-bottom: 1px solid var(--borda);
   white-space: nowrap;
 }
 
 .tabela td {
-  padding: 0.75rem;
+  padding: var(--espaco-3);
   border-bottom: 1px solid var(--cinza-100);
 }
 
 .direita {
   text-align: right;
-}
-
-.etiqueta {
-  display: inline-block;
-  margin-left: 0.4rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-size: var(--tipo-mini);
-  font-weight: 700;
-  background: var(--verde-100);
-  color: var(--verde-900);
 }
 
 @media (max-width: 760px) {
@@ -270,20 +196,20 @@ defineProps({
   }
 
   .tabela tr {
-    border: 1px solid var(--cinza-300);
-    border-radius: var(--raio);
-    margin-bottom: 0.75rem;
-    padding: 0.35rem 0.25rem;
+    margin-bottom: var(--espaco-3);
+    padding: var(--espaco-1) 0;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-sm);
     background: var(--branco);
   }
 
   .tabela td {
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--espaco-4);
+    padding: var(--espaco-2) var(--espaco-3);
     border-bottom: none;
     text-align: right;
-    padding: 0.5rem 0.75rem;
   }
 
   .tabela td::before {

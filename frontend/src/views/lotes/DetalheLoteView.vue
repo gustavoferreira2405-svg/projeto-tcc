@@ -141,7 +141,7 @@ onMounted(carregar)
               </span>
             </div>
             <div class="metrica">
-              <span class="metrica__rotulo">Custo de MP por {{ lote.unidade_medida }}</span>
+              <span class="metrica__rotulo">Custo de matéria-prima por {{ lote.unidade_medida }}</span>
               <strong class="metrica__valor numero">
                 {{ formatarMoeda(lote.custos_calculados?.custo_unitario) }}
               </strong>
@@ -360,31 +360,34 @@ onMounted(carregar)
 
 .cartoes {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--borda);
 }
 
 .metrica {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 1.25rem;
-  background: var(--cinza-50);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
+  gap: var(--espaco-1);
+  min-width: 0;
+  padding: var(--espaco-4) var(--espaco-5) 0 0;
+}
+
+.metrica + .metrica {
+  padding-left: var(--espaco-5);
+  border-left: 1px solid var(--borda);
 }
 
 .metrica__rotulo {
-  font-size: var(--tipo-meta);
+  font-size: var(--tipo-rotulo);
   font-weight: 600;
-  color: var(--cinza-500);
+  color: var(--cinza-700);
 }
 
 .metrica__valor {
   font-size: var(--tipo-titulo);
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--verde-900);
+  color: var(--cinza-900);
 }
 
 .metrica__nota {
@@ -426,6 +429,16 @@ onMounted(carregar)
 @media (max-width: 860px) {
   .cartoes {
     grid-template-columns: 1fr;
+  }
+
+  .metrica,
+  .metrica + .metrica {
+    padding: var(--espaco-3) 0;
+    border-left: 0;
+  }
+
+  .metrica + .metrica {
+    border-top: 1px solid var(--borda);
   }
 }
 

@@ -10,9 +10,9 @@ const emit = defineEmits(['ver-lote'])
 </script>
 
 <template>
-  <div class="pilha pilha--md">
-    <div class="cliente">
-      <span class="cliente__etiqueta">Cliente</span>
+  <div class="ficha">
+    <div class="ficha__lote">
+      <span class="texto-secundario">Cliente</span>
       <strong class="cliente__nome">{{ percurso.cliente.nome }}</strong>
       <p class="texto-secundario">
         <span v-if="percurso.cliente.documento" class="numero">{{ percurso.cliente.documento }}</span>
@@ -21,24 +21,26 @@ const emit = defineEmits(['ver-lote'])
       </p>
     </div>
 
-    <dl class="resumo">
-      <div>
-        <dt>Expedições</dt>
-        <dd class="numero">{{ percurso.resumo.expedicoes }}</dd>
-      </div>
-      <div>
-        <dt>Lotes recebidos</dt>
-        <dd class="numero">{{ percurso.resumo.lotes_recebidos }}</dd>
-      </div>
-      <div>
-        <dt>Primeira entrega</dt>
-        <dd class="numero">{{ formatarData(percurso.resumo.primeira_entrega) }}</dd>
-      </div>
-      <div>
-        <dt>Última entrega</dt>
-        <dd class="numero">{{ formatarData(percurso.resumo.ultima_entrega) }}</dd>
-      </div>
-    </dl>
+    <div class="regua">
+      <dl class="regua__linha">
+        <div class="regua__item">
+          <dt>Expedições</dt>
+          <dd class="regua__valor numero">{{ percurso.resumo.expedicoes }}</dd>
+        </div>
+        <div class="regua__item">
+          <dt>Lotes recebidos</dt>
+          <dd class="regua__valor numero">{{ percurso.resumo.lotes_recebidos }}</dd>
+        </div>
+        <div class="regua__item">
+          <dt>Primeira entrega</dt>
+          <dd class="regua__valor numero">{{ formatarData(percurso.resumo.primeira_entrega) }}</dd>
+        </div>
+        <div class="regua__item">
+          <dt>Última entrega</dt>
+          <dd class="regua__valor numero">{{ formatarData(percurso.resumo.ultima_entrega) }}</dd>
+        </div>
+      </dl>
+    </div>
 
     <p v-if="!percurso.entregas.length" class="estado">Este cliente ainda não recebeu nenhum lote.</p>
 
@@ -82,52 +84,9 @@ const emit = defineEmits(['ver-lote'])
 </template>
 
 <style scoped>
-.cliente {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 1rem 1.25rem;
-  border-radius: var(--raio);
-  background: var(--azul-100);
-  border: 1px solid #c7d7fe;
-}
-
-.cliente__etiqueta {
-  font-size: var(--tipo-meta);
-  font-weight: 600;
-  color: var(--azul-600);
-}
-
 .cliente__nome {
   font-size: var(--tipo-secao);
   color: var(--cinza-900);
-}
-
-.resumo {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 0;
-}
-
-.resumo div {
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  background: var(--cinza-50);
-}
-
-.resumo dt {
-  font-size: var(--tipo-meta);
-  font-weight: 600;
-  color: var(--cinza-500);
-}
-
-.resumo dd {
-  margin: 0.15rem 0 0;
-  font-size: var(--tipo-secao);
-  font-weight: 700;
-  color: var(--verde-900);
 }
 
 .estado {
@@ -171,10 +130,6 @@ const emit = defineEmits(['ver-lote'])
 }
 
 @media (max-width: 760px) {
-  .resumo {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .tabela,
   .tabela tbody,
   .tabela tr,

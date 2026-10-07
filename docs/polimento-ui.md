@@ -161,3 +161,13 @@ Verificado: build sem erro; 295 testes do backend passando (backend não foi alt
 - Selos de alerta com canto de etiqueta (3 px) em vez de pílula.
 
 Verificado: build sem erro; axe sem violações em 12 telas, no computador e no celular; nenhuma rolagem lateral.
+
+### Lote 3: menos cartões, uma régua de números (`quieter`, `distill`, `layout`)
+
+- **Régua de números** (estilo compartilhado em `base.css`). Os três cartões de indicador com número grande, o padrão mais típico de painel gerado, viraram uma superfície única: números principais lado a lado, separados por linhas finas, e os secundários numa segunda linha. Números em tinta escura, não em verde. Aplicada no painel, no detalhe do lote (que tinha caixas cinza dentro do cartão), no recall e na consulta por cliente.
+- **Painel.** Filtros fora do cartão, como barra de ferramentas. De 7 superfícies empilhadas para 2 (números e gráfico), mais o aviso de atenção. "em 42 lote(s)" virou "em 42 lotes"; "Custo de MP" virou "Custo de matéria-prima" (Nielsen 2).
+- **Recall e consulta por cliente** na mesma linguagem da ficha do lote: etiqueta no topo, régua com o alcance e a cadeia com marcos. Os cartões de cliente com faixa lateral laranja viraram linhas; os códigos recebidos aparecem como etiquetas. A caixa laranja de borda grossa e a caixa azul do cliente saíram.
+- Avisos de atenção com borda fina (1 px) em vez de 2 px.
+- A cadeia, a ficha e a régua passaram a ser estilos compartilhados, usados pelas três consultas de rastreabilidade.
+
+Verificado: build sem erro; axe sem violações em 6 telas, no computador e no celular; 2 a 4 cartões por tela, contra 4 a 7 antes.
