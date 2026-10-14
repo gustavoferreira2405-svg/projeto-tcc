@@ -20,6 +20,14 @@ defineProps({
       <p v-if="percurso.procedencias.length" class="texto-secundario">
         Procedência: {{ percurso.procedencias.join(' · ') }}
       </p>
+      <p class="texto-secundario">
+        <template v-if="percurso.data_recebimento">
+          Recebido em <span class="numero">{{ formatarData(percurso.data_recebimento) }}</span> ·
+        </template>
+        Nota de compra:
+        <span v-if="percurso.documento_fiscal" class="numero">{{ percurso.documento_fiscal }}</span>
+        <template v-else>não informada</template>
+      </p>
     </div>
 
     <div class="regua">

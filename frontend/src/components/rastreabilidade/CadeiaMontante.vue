@@ -83,6 +83,11 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
                 <dt>Procedência</dt>
                 <dd>{{ origem.procedencia }}</dd>
               </div>
+              <div>
+                <dt>Nota de compra</dt>
+                <dd v-if="origem.documento_fiscal" class="numero">{{ origem.documento_fiscal }}</dd>
+                <dd v-else class="texto-secundario">Não informada</dd>
+              </div>
             </dl>
             <p v-if="origem.outros_lotes_afetados > 0" class="linha__rodape">
               Também usado em {{ plural(origem.outros_lotes_afetados, 'outro lote', 'outros lotes') }}.

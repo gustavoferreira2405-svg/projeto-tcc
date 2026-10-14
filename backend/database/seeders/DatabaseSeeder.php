@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             UsuarioSeeder::class,
             CadastroSeeder::class,
             LoteSeeder::class,
+            NotaDeCompraSeeder::class,
             ExpedicaoSeeder::class,
         ]));
     }

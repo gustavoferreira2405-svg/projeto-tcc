@@ -248,6 +248,40 @@ class RastreabilidadeApiTest extends TestCase
             ->assertJsonPath('data.resumo.lotes_afetados', 1);
     }
 
+    public function test_origem_traz_a_nota_de_compra_no_lote_no_recall_e_no_detalhe(): void
+    {
+        $lote = $this->loteCom('PMA-20260301-001', 'MA-2026-0001');
+        $recebimento = Recebimento::where('numero_lote', 'MA-2026-0001')->firstOrFail();
+        $recebimento->update(['documento_fiscal' => 'NF-e 4521']);
+        $gestor = User::factory()->gestor()->create();
+
+        $this->actingAs($gestor, 'sanctum')
+            ->getJson('/api/rastreabilidade/lote/PMA-20260301-001')
+            ->assertOk()
+            ->assertJsonPath('data.origens.0.documento_fiscal', 'NF-e 4521');
+
+        $this->actingAs($gestor, 'sanctum')
+            ->getJson("/api/rastreabilidade/jusante?recebimento_id={$recebimento->id}")
+            ->assertOk()
+            ->assertJsonPath('data.documento_fiscal', 'NF-e 4521')
+            ->assertJsonPath('data.data_recebimento', $recebimento->data_recebimento->toDateString());
+
+        $this->actingAs($gestor, 'sanctum')
+            ->getJson("/api/lotes/{$lote->id}")
+            ->assertOk()
+            ->assertJsonPath('data.materias_primas.0.documento_fiscal', 'NF-e 4521');
+    }
+
+    public function test_origem_sem_nota_de_compra_devolve_nulo(): void
+    {
+        $this->loteCom('PMA-20260301-001', 'MA-2026-0001');
+
+        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+            ->getJson('/api/rastreabilidade/lote/PMA-20260301-001')
+            ->assertOk()
+            ->assertJsonPath('data.origens.0.documento_fiscal', null);
+    }
+
     public function test_busca_encontra_por_lote_de_origem_e_por_procedencia(): void
     {
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001', 'EMB-202603');

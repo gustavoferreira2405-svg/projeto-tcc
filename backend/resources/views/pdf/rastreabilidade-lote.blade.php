@@ -75,7 +75,7 @@
 </table>
 
 <h2><span class="num">2</span>Origem</h2>
-<div class="apoio">Matérias-primas consumidas neste lote, com o lote do fornecedor e a procedência.</div>
+<div class="apoio">Matérias-primas consumidas neste lote, com o lote do fornecedor, a procedência e a nota de compra.</div>
 <table class="grade" style="margin-top: 4pt;">
     <thead>
         <tr>
@@ -83,7 +83,7 @@
             <th style="width: 16%;">Lote de origem</th>
             <th style="width: 23%;">Fornecedor</th>
             <th style="width: 20%;">Procedência</th>
-            <th style="width: 12%;">Recebido em</th>
+            <th style="width: 12%;">Recebimento</th>
             <th class="direita" style="width: 12%;">Quantidade</th>
         </tr>
     </thead>
@@ -102,6 +102,7 @@
                 <td>{{ $origem['procedencia'] }}</td>
                 <td>
                     {{ Formato::data($origem['data_recebimento']) ?: '—' }}
+                    @if (! empty($origem['documento_fiscal']))<br><span class="secundario">{{ $origem['documento_fiscal'] }}</span>@endif
                     @if ($origem['data_validade_mp'])<br><span class="secundario">val. {{ Formato::data($origem['data_validade_mp']) }}</span>@endif
                 </td>
                 <td class="direita">{{ Formato::quantidade($origem['quantidade_utilizada'], $origem['materia_prima']['unidade_medida']) }}</td>

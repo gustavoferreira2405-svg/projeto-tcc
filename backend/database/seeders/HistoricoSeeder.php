@@ -90,6 +90,8 @@ class HistoricoSeeder extends Seeder
             $this->criarLote($plano, $recebimentos, $produtos, $registrante);
         }
 
+        $this->call(NotaDeCompraSeeder::class);
+
         $this->command?->info(count($planejados).' lote(s) acrescentado(s).');
     }
 

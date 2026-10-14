@@ -44,6 +44,7 @@ class DocumentoRastreabilidadeTest extends TestCase
             'fornecedor_id' => $fornecedor->id,
             'numero_lote' => 'MA-202607-805',
             'procedencia' => 'Fazenda Santa Rita - Barras/PI',
+            'documento_fiscal' => 'NF-e 7788',
             'quantidade_recebida' => 1000,
         ]);
 
@@ -100,6 +101,7 @@ class DocumentoRastreabilidadeTest extends TestCase
             'Fazenda Santa Rita',
             'Sorveteria do Parque',
             'NF 004521',
+            'NF-e 7788',
             '40 kg',
             'por Gustavo',
         ] as $esperado) {

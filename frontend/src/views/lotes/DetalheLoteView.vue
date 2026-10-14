@@ -207,6 +207,9 @@ onMounted(carregar)
                     <span v-if="procedenciaCurta(mp)" class="origem__procedencia">
                       {{ procedenciaCurta(mp) }}
                     </span>
+                    <span v-if="mp.documento_fiscal" class="origem__procedencia">
+                      Nota de compra: <span class="numero">{{ mp.documento_fiscal }}</span>
+                    </span>
                   </td>
                   <td data-rotulo="Quantidade" class="direita numero">
                     {{ formatarQuantidade(mp.quantidade_utilizada, mp.materia_prima?.unidade_medida) }}

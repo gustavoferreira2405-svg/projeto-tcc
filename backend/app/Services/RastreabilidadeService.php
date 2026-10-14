@@ -41,6 +41,7 @@ class RastreabilidadeService
                 ],
                 'lote_mp' => $recebimento->numero_lote,
                 'procedencia' => $recebimento->procedencia,
+                'documento_fiscal' => $recebimento->documento_fiscal,
                 'principal' => $linha->principal,
                 'quantidade_utilizada' => $linha->quantidade_utilizada,
                 'data_recebimento' => $recebimento->data_recebimento?->toDateString(),
@@ -230,6 +231,8 @@ class RastreabilidadeService
             ],
             'recebimento_id' => $recebimento->id,
             'lote_mp' => $recebimento->numero_lote,
+            'documento_fiscal' => $recebimento->documento_fiscal,
+            'data_recebimento' => $recebimento->data_recebimento?->toDateString(),
             'fornecedores' => collect([$recebimento->fornecedor])->filter()
                 ->map(fn ($f) => [
                     'id' => $f->id,
