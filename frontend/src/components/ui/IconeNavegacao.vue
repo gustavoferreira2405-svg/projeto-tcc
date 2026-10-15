@@ -43,6 +43,36 @@ defineProps({
         <path d="M4 5v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5" />
         <path d="M4 10v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5" />
       </template>
+      <template v-else-if="nome === 'produtos'">
+        <path d="M10 2.5 17 6v8l-7 3.5L3 14V6z" />
+        <path d="m3 6 7 3.5L17 6" />
+        <path d="M10 9.5v8" />
+      </template>
+      <template v-else-if="nome === 'materias-primas'">
+        <path d="M4 16.5c0-7.2 4.4-11.7 12.5-12.2-.3 8-4.9 12.4-12.5 12.2Z" />
+        <path d="m4 16.5 7-7" />
+      </template>
+      <template v-else-if="nome === 'fornecedores'">
+        <path d="M3 17.5V6l7-3.5L17 6v11.5" />
+        <path d="M7.5 17.5v-5h5v5" />
+        <path d="M2 17.5h16" />
+      </template>
+      <template v-else-if="nome === 'clientes'">
+        <path d="M3.5 9.5v8h13v-8" />
+        <path d="M2.5 9.5h15L16 3.5H4z" />
+        <path d="M8 17.5v-4h4v4" />
+      </template>
+      <template v-else-if="nome === 'lancar'">
+        <path d="M10 4v12M4 10h12" stroke-width="2.2" />
+      </template>
+      <template v-else-if="nome === 'mais'">
+        <circle cx="4.5" cy="10" r="1.4" fill="currentColor" />
+        <circle cx="10" cy="10" r="1.4" fill="currentColor" />
+        <circle cx="15.5" cy="10" r="1.4" fill="currentColor" />
+      </template>
+      <template v-else-if="nome === 'seta-baixo'">
+        <path d="m6 8 4 4 4-4" />
+      </template>
     </g>
   </svg>
 </template>

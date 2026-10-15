@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import { recebimentosApi } from '@/api/estoque'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
@@ -15,6 +16,8 @@ import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const cadastros = useCadastrosStore()
+const route = useRoute()
+const router = useRouter()
 
 const crud = useCrud({
   api: recebimentosApi,
@@ -67,9 +70,18 @@ function diasParaVencer(recebimento) {
   return Math.round((validade - hoje) / 86400000)
 }
 
+function abrirPedidoDeRegistro() {
+  if (route.query.novo !== '1') return
+  crud.abrirCriacao()
+  router.replace({ query: { ...route.query, novo: undefined } })
+}
+
+watch(() => route.query.novo, abrirPedidoDeRegistro)
+
 onMounted(() => {
   cadastros.carregar()
   crud.carregar()
+  abrirPedidoDeRegistro()
 })
 </script>
 <template>
