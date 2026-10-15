@@ -73,4 +73,16 @@ defineProps({
   background: var(--verde-100);
   color: var(--verde-900);
 }
+
+@media (max-width: 720px) {
+  .etiqueta-lote--link {
+    position: relative;
+  }
+
+  .etiqueta-lote--link::after {
+    content: '';
+    position: absolute;
+    inset: -10px -4px;
+  }
+}
 </style>

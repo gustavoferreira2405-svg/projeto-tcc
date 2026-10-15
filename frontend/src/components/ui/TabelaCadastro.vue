@@ -97,7 +97,7 @@ defineProps({
 }
 
 .tabela th {
-  padding: 0.5rem 0.85rem 0.7rem;
+  padding: var(--espaco-2) var(--espaco-3);
   text-align: left;
   font-size: var(--tipo-meta);
   font-weight: 600;
@@ -107,9 +107,20 @@ defineProps({
 }
 
 .tabela td {
-  padding: var(--espaco-3) var(--espaco-3);
+  height: 46px;
+  padding: var(--espaco-2) var(--espaco-3);
   border-bottom: 1px solid var(--cinza-100);
   vertical-align: middle;
+}
+
+.tabela th:first-child,
+.tabela td:first-child {
+  padding-left: 0;
+}
+
+.tabela th:last-child,
+.tabela td:last-child {
+  padding-right: 0;
 }
 
 .tabela tbody tr:last-child td {
@@ -120,12 +131,12 @@ defineProps({
   background: var(--cinza-50);
 }
 
-.tabela__celula--direita {
+.tabela .tabela__celula--direita {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-.tabela__celula--centro {
+.tabela .tabela__celula--centro {
   text-align: center;
 }
 
@@ -140,9 +151,7 @@ defineProps({
   }
 
   .tabela,
-  .tabela tbody,
-  .tabela tr,
-  .tabela td {
+  .tabela tbody {
     display: block;
     width: 100%;
   }
@@ -152,21 +161,30 @@ defineProps({
   }
 
   .tabela tr {
-    border: 1px solid var(--cinza-300);
-    border-radius: var(--raio);
-    margin-bottom: 0.75rem;
-    padding: 0.35rem 0.25rem;
-    background: var(--branco);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaco-3) var(--espaco-4);
+    padding: var(--espaco-4) 0;
+    border-bottom: 1px solid var(--borda);
   }
 
-  .tabela td {
+  .tabela tbody tr:hover {
+    background: none;
+  }
+
+  .tabela td,
+  .tabela th:first-child,
+  .tabela td:first-child,
+  .tabela td:last-child {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.5rem 0.75rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    height: auto;
+    min-width: 0;
+    padding: 0;
     border-bottom: none;
-    text-align: right;
+    text-align: left;
   }
 
   .tabela td::before {
@@ -174,18 +192,35 @@ defineProps({
     font-size: var(--tipo-meta);
     font-weight: 600;
     color: var(--cinza-500);
+  }
+
+  .tabela td:first-child {
+    grid-column: 1 / -1;
+    font-size: var(--tipo-corpo);
+    font-weight: 650;
+  }
+
+  .tabela td:first-child::before {
+    content: none;
+  }
+
+  .tabela .tabela__celula--direita {
     text-align: left;
   }
 
-  .tabela__acoes {
-    justify-content: flex-end;
-    border-top: 1px solid var(--cinza-100);
-    margin-top: 0.25rem;
-    padding-top: 0.6rem;
+  .tabela td.tabela__acoes {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
   }
 
-  .tabela__acoes::before {
+  .tabela td.tabela__acoes::before {
     content: none;
+  }
+
+  .tabela td.tabela__acoes:empty {
+    display: none;
   }
 }
 </style>
