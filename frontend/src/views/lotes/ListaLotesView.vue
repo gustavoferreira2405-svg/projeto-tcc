@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
+import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
@@ -10,10 +11,12 @@ import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import {
+  descreverPeriodo,
   formatarData,
   formatarMoeda,
   formatarPercentual,
   formatarQuantidade,
+  plural,
 } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
@@ -86,6 +89,16 @@ const temFiltro = computed(() =>
   Boolean(filtros.codigo_lote || filtros.produto_id || filtros.data_inicio || filtros.data_fim),
 )
 
+const periodo = computed(() =>
+  filtros.data_inicio || filtros.data_fim
+    ? `fabricados ${descreverPeriodo(filtros.data_inicio, filtros.data_fim)}`
+    : 'todo o histórico',
+)
+
+const filtrosExtras = computed(
+  () => [filtros.produto_id, filtros.data_inicio, filtros.data_fim].filter(Boolean).length,
+)
+
 function limparFiltros() {
   Object.assign(filtros, {
     codigo_lote: '',
@@ -120,99 +133,92 @@ onMounted(() => {
       </RouterLink>
     </header>
 
-    <div class="cartao">
-      <div class="cartao__corpo pilha pilha--sm">
-        <div class="filtros">
-          <CampoTexto
-            v-model="filtros.codigo_lote"
-            rotulo="Código do lote"
-            tipo="search"
-            :limite-caracteres="LIMITES.BUSCA"
-          />
-          <CampoSelecao
-            v-model="filtros.produto_id"
-            rotulo="Produto"
-            placeholder="Todos"
-            :opcoes="cadastros.produtosParaSelecao"
-          />
-          <CampoTexto
-            v-model="filtros.data_inicio"
-            rotulo="De"
-            tipo="date"
-            :minimo="LIMITES.DATA_MINIMA"
-            :maximo="LIMITES.HOJE"
-          />
-          <CampoTexto
-            v-model="filtros.data_fim"
-            rotulo="Até"
-            tipo="date"
-            :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
-            :maximo="LIMITES.HOJE"
-          />
-          <button class="botao botao--secundario filtros__limpar" type="button" @click="limparFiltros">
-            Limpar
-          </button>
-        </div>
-
-        <TabelaCadastro
-          :colunas="colunas"
-          :linhas="lotes"
-          :carregando="carregando"
-          :erro="erro"
-          :recarregar="carregar"
-          tem-acoes
-          :mensagem-vazia="temFiltro ? 'Nenhum lote para os filtros aplicados.' : 'Nenhum lote de produção registrado ainda.'"
-        >
-          <template #vazio>
-            <button v-if="temFiltro" class="botao botao--secundario" type="button" @click="limparFiltros">
-              Limpar filtros
-            </button>
-            <RouterLink v-else class="botao botao--primario" :to="{ name: 'lotes.novo' }">
-              Registrar o primeiro lote
-            </RouterLink>
-          </template>
-          <template #celula-codigo_lote="{ linha }">
-            <EtiquetaLote :codigo="linha.codigo_lote" :lote-id="linha.id" />
-          </template>
-
-          <template #celula-produto="{ linha }">
-            {{ linha.produto?.nome ?? '—' }}
-          </template>
-
-          <template #celula-data_fabricacao="{ linha }">
-            {{ formatarData(linha.data_fabricacao) }}
-          </template>
-
-          <template #celula-quantidade_produzida="{ linha }">
-            <span class="numero">
-              {{ formatarQuantidade(linha.quantidade_produzida, linha.unidade_medida) }}
-            </span>
-          </template>
-
-          <template #celula-rendimento="{ linha }">
-            <span class="numero">{{ formatarPercentual(linha.indicadores?.rendimento_pct) }}</span>
-          </template>
-
-          <template #celula-custo_unitario="{ linha }">
-            <span class="numero">{{ formatarMoeda(linha.custos_calculados?.custo_unitario) }}</span>
-          </template>
-
-          <template #acoes="{ linha }">
-            <RouterLink
-              class="botao-link"
-              :to="{ name: 'lotes.detalhe', params: { id: linha.id } }"
-            >
-              Ver detalhe
-            </RouterLink>
-          </template>
-        </TabelaCadastro>
-
-        <PaginacaoSimples
-          v-model="filtros.pagina"
-          :ultima-pagina="paginacao.ultimaPagina"
-          :total="paginacao.total"
+    <BarraFiltros :ativos="filtrosExtras" :pode-limpar="temFiltro" @limpar="limparFiltros">
+      <template #principal>
+        <CampoTexto
+          v-model="filtros.codigo_lote"
+          rotulo="Código do lote"
+          tipo="search"
+          :limite-caracteres="LIMITES.BUSCA"
         />
+      </template>
+      <CampoSelecao
+        v-model="filtros.produto_id"
+        rotulo="Produto"
+        placeholder="Todos"
+        :opcoes="cadastros.produtosParaSelecao"
+      />
+      <CampoTexto
+        v-model="filtros.data_inicio"
+        rotulo="Fabricados de"
+        tipo="date"
+        :minimo="LIMITES.DATA_MINIMA"
+        :maximo="LIMITES.HOJE"
+      />
+      <CampoTexto
+        v-model="filtros.data_fim"
+        rotulo="Até"
+        tipo="date"
+        :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
+        :maximo="LIMITES.HOJE"
+      />
+    </BarraFiltros>
+
+    <div class="pilha pilha--sm">
+      <div class="secao-cab">
+        <h2>{{ plural(paginacao.total, 'lote', 'lotes') }}</h2>
+        <span class="secao-cab__meta">{{ periodo }}</span>
       </div>
+
+      <TabelaCadastro
+        :colunas="colunas"
+        :linhas="lotes"
+        :carregando="carregando"
+        :erro="erro"
+        :recarregar="carregar"
+        :colunas-celular="3"
+        :mensagem-vazia="temFiltro ? 'Nenhum lote para os filtros aplicados.' : 'Nenhum lote de produção registrado ainda.'"
+      >
+        <template #vazio>
+          <button v-if="temFiltro" class="botao botao--secundario" type="button" @click="limparFiltros">
+            Limpar filtros
+          </button>
+          <RouterLink v-else class="botao botao--primario" :to="{ name: 'lotes.novo' }">
+            Registrar o primeiro lote
+          </RouterLink>
+        </template>
+        <template #celula-codigo_lote="{ linha }">
+          <EtiquetaLote :codigo="linha.codigo_lote" :lote-id="linha.id" />
+        </template>
+
+        <template #celula-produto="{ linha }">
+          {{ linha.produto?.nome ?? '—' }}
+        </template>
+
+        <template #celula-data_fabricacao="{ linha }">
+          <span class="numero">{{ formatarData(linha.data_fabricacao) }}</span>
+        </template>
+
+        <template #celula-quantidade_produzida="{ linha }">
+          <span class="numero">
+            {{ formatarQuantidade(linha.quantidade_produzida, linha.unidade_medida) }}
+          </span>
+        </template>
+
+        <template #celula-rendimento="{ linha }">
+          <span class="numero">{{ formatarPercentual(linha.indicadores?.rendimento_pct) }}</span>
+        </template>
+
+        <template #celula-custo_unitario="{ linha }">
+          <span class="numero">{{ formatarMoeda(linha.custos_calculados?.custo_unitario) }}</span>
+        </template>
+      </TabelaCadastro>
+
+      <PaginacaoSimples
+        v-model="filtros.pagina"
+        :ultima-pagina="paginacao.ultimaPagina"
+        :total="paginacao.total"
+      />
     </div>
   </section>
 </template>
@@ -234,33 +240,7 @@ onMounted(() => {
   text-decoration: none;
 }
 
-.filtros {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) 150px 150px auto;
-  gap: 1rem;
-  align-items: end;
-  padding-bottom: 0.5rem;
-}
-
-.filtros__limpar {
-  min-height: var(--alvo);
-}
-
-@media (max-width: 900px) {
-  .filtros {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .filtros__limpar {
-    grid-column: 1 / -1;
-  }
-}
-
 @media (max-width: 620px) {
-  .filtros {
-    grid-template-columns: 1fr;
-  }
-
   .cabecalho .botao {
     width: 100%;
   }

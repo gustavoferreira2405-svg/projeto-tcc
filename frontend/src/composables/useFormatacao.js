@@ -68,6 +68,21 @@ export function formatarPrazo(dias, curto = false) {
   return `vence em ${dias} dias`
 }
 
+export function descreverPeriodo(inicio, fim) {
+  if (inicio && fim) return `de ${formatarData(inicio)} a ${formatarData(fim)}`
+  if (inicio) return `a partir de ${formatarData(inicio)}`
+  if (fim) return `até ${formatarData(fim)}`
+  return 'todo o histórico'
+}
+
 export function useFormatacao() {
-  return { formatarMoeda, formatarQuantidade, formatarPercentual, formatarData, formatarPrazo, plural }
+  return {
+    formatarMoeda,
+    formatarQuantidade,
+    formatarPercentual,
+    formatarData,
+    formatarPrazo,
+    plural,
+    descreverPeriodo,
+  }
 }

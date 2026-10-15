@@ -9,6 +9,7 @@ defineProps({
   mensagemVazia: { type: String, default: 'Nenhum registro encontrado.' },
   temAcoes: { type: Boolean, default: false },
   recarregar: { type: Function, default: null },
+  colunasCelular: { type: Number, default: 2 },
 })
 </script>
 <template>
@@ -26,7 +27,13 @@ defineProps({
         <slot name="vazio" />
       </div>
     </div>
-    <table v-else class="tabela" :class="{ 'tabela--atualizando': carregando }" :aria-busy="carregando">
+    <table
+      v-else
+      class="tabela"
+      :class="{ 'tabela--atualizando': carregando }"
+      :style="{ '--colunas-celular': colunasCelular }"
+      :aria-busy="carregando"
+    >
       <thead>
         <tr>
           <th
@@ -162,9 +169,9 @@ defineProps({
 
   .tabela tr {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--espaco-3) var(--espaco-4);
-    padding: var(--espaco-4) 0;
+    grid-template-columns: repeat(var(--colunas-celular, 2), minmax(0, 1fr));
+    gap: var(--espaco-2) var(--espaco-3);
+    padding: var(--espaco-3) 0;
     border-bottom: 1px solid var(--borda);
   }
 

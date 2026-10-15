@@ -292,6 +292,25 @@ a {
   padding: var(--espaco-4) 0 0;
 }
 
+.secao-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-1) var(--espaco-4);
+  padding-top: var(--espaco-3);
+  border-top: var(--traco-secao);
+}
+
+.secao-cab h2 {
+  font-size: var(--tipo-subtitulo);
+}
+
+.secao-cab__meta {
+  font-size: var(--tipo-rotulo);
+  color: var(--cinza-500);
+}
+
 /* ---------------------------------------------------------------- Alertas */
 .alerta {
   display: flex;
