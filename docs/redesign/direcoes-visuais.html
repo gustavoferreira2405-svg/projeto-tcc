@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direções do redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Big+Shoulders:opsz,wght@10..72,600..900&family=Public+Sans:wght@400..700&display=swap">
+<style>
+:root {
+  --doc-fundo: #f4f5f3;
+  --doc-papel: #ffffff;
+  --doc-tinta: #161a18;
+  --doc-tinta-2: #3d4440;
+  --doc-tinta-3: #5b625e;
+  --doc-linha: #d8dcd8;
+  --doc-verde: #1f6b3b;
+  --doc-fonte: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--doc-fundo);
+  color: var(--doc-tinta);
+  font-family: var(--doc-fonte);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.doc {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+  display: grid;
+  gap: 72px;
+}
+
+.doc h1, .doc h2, .doc h3 { margin: 0; line-height: 1.15; text-wrap: balance; }
+
+.abertura { display: grid; gap: 16px; max-width: 760px; }
+.abertura h1 { font-size: 2.5rem; font-stretch: 112%; font-weight: 760; letter-spacing: -0.015em; }
+.abertura p { margin: 0; color: var(--doc-tinta-2); font-size: 1.0625rem; }
+
+.comum { display: grid; gap: 16px; }
+.comum h2 { font-size: 1.375rem; font-weight: 700; }
+.comum > p { margin: 0; color: var(--doc-tinta-2); max-width: 68ch; }
+.comum ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 32px;
+}
+.comum li {
+  padding: 10px 0 0;
+  border-top: 1px solid var(--doc-linha);
+  font-size: 0.9375rem;
+  color: var(--doc-tinta-2);
+}
+.comum li strong { color: var(--doc-tinta); display: block; font-size: 1rem; }
+
+.direcao { display: grid; gap: 32px; }
+.direcao-cab { display: grid; gap: 12px; max-width: 820px; }
+.direcao-cab .letra {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--doc-tinta-3);
+}
+.direcao-cab h2 { font-size: 2.25rem; font-weight: 760; letter-spacing: -0.015em; }
+.direcao-cab p { margin: 0; font-size: 1.0625rem; color: var(--doc-tinta-2); }
+
+.mantem-muda { display: grid; grid-template-columns: 1fr 1.4fr; gap: 32px; }
+.mantem-muda h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+.mantem-muda ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--doc-tinta-2); font-size: 0.9375rem; }
+
+.bloco { display: grid; gap: 14px; }
+.bloco > h3 { font-size: 1.125rem; font-weight: 700; }
+.bloco > p { margin: 0; color: var(--doc-tinta-2); font-size: 0.9375rem; max-width: 72ch; }
+
+.paleta { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.amostra { background: var(--doc-papel); border: 1px solid var(--doc-linha); border-radius: 6px; overflow: hidden; }
+.amostra .cor { height: 64px; border-bottom: 1px solid var(--doc-linha); }
+.amostra div:last-child { padding: 8px 10px 10px; display: grid; gap: 2px; }
+.amostra strong { font-size: 0.875rem; }
+.amostra code { font-family: inherit; font-size: 0.8125rem; color: var(--doc-tinta-3); font-variant-numeric: tabular-nums; }
+.amostra span { font-size: 0.8125rem; color: var(--doc-tinta-2); line-height: 1.35; }
+
+.tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tipo { background: var(--doc-papel); border: 1px solid var(--doc-linha); border-radius: 6px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.tipo small { font-size: 0.8125rem; color: var(--doc-tinta-3); }
+
+.rolagem { overflow-x: auto; padding-bottom: 4px; }
+
+.lado-a-lado { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+.lado-a-lado figure { margin: 0; display: grid; gap: 10px; }
+.lado-a-lado figcaption { font-size: 0.875rem; color: var(--doc-tinta-3); max-width: 360px; }
+
+.componentes { background: var(--doc-papel); border: 1px solid var(--doc-linha); border-radius: 6px; padding: 24px; display: grid; gap: 24px; }
+.componentes .linha { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.componentes .linha > small { width: 100%; font-size: 0.8125rem; color: var(--doc-tinta-3); font-weight: 600; }
+
+.comparar { display: grid; gap: 20px; }
+.comparar h2 { font-size: 1.75rem; font-weight: 760; }
+.comparar table { width: 100%; border-collapse: collapse; background: var(--doc-papel); border: 1px solid var(--doc-linha); font-size: 0.9375rem; }
+.comparar th, .comparar td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--doc-linha); }
+.comparar thead th { font-size: 0.875rem; color: var(--doc-tinta-3); }
+.comparar tbody th { width: 22%; font-weight: 650; }
+.recomendacao { background: var(--doc-papel); border: 1px solid var(--doc-linha); border-radius: 6px; padding: 20px 24px; display: grid; gap: 8px; max-width: 820px; }
+.recomendacao h3 { font-size: 1.125rem; }
+.recomendacao p { margin: 0; color: var(--doc-tinta-2); }
+
+.icone { width: 20px; height: 20px; flex: none; }
+
+/* Direção A: Ficha de produção */
+.dir-a {
+  --casco: #123f24;
+  --casco-texto: #d9e6dd;
+  --casco-apagado: #a9c2b1;
+  --acao: #1f6b3b;
+  --acao-hover: #123f24;
+  --foco: #2e8b4f;
+  --selecao: #e4f0e8;
+  --papel: #ffffff;
+  --mesa: #f3f4f2;
+  --tinta: #161a18;
+  --tinta-2: #3d4440;
+  --tinta-3: #5b625e;
+  --linha: #dcdfdc;
+  --linha-fraca: #eceeed;
+  --atencao-fundo: #fdf1df;
+  --atencao-borda: #efc88f;
+  --atencao-texto: #7a3c06;
+  --erro: #b42318;
+  --erro-fundo: #fdecea;
+  --erro-borda: #f2b8b1;
+  --erro-texto: #7a1d14;
+  --fonte: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--fonte);
+  color: var(--tinta);
+}
+
+.dir-a .larga { font-stretch: 118%; }
+.dir-a .estreita { font-stretch: 88%; }
+.dir-a .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.a-shell {
+  width: 1080px;
+  display: grid;
+  grid-template-columns: 216px 1fr;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--papel);
+}
+
+.a-menu { background: var(--casco); color: var(--casco-texto); padding: 16px 12px 24px; display: grid; gap: 4px; align-content: start; }
+.a-marca { display: flex; align-items: center; gap: 10px; padding: 4px 6px 16px; }
+.a-marca strong { display: block; color: #fff; font-size: 0.9375rem; font-stretch: 112%; }
+.a-marca span { display: block; color: var(--casco-apagado); font-size: 0.8125rem; }
+.a-lancar {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; border-radius: 4px; background: #fff; color: var(--casco);
+  font-weight: 700; font-size: 0.9375rem; margin-bottom: 8px;
+}
+.a-grupo { margin: 14px 10px 4px; font-size: 0.8125rem; font-weight: 600; color: var(--casco-apagado); }
+.a-item { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 4px; font-size: 0.9375rem; }
+.a-item.ativo { background: #fff; color: var(--casco); font-weight: 700; }
+
+.a-area { display: flex; flex-direction: column; min-width: 0; }
+.a-topo { height: 52px; border-bottom: 1px solid var(--linha); display: flex; align-items: center; justify-content: flex-end; gap: 20px; padding: 0 24px; color: var(--tinta-2); }
+.a-usuario { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; }
+.a-usuario div b { display: block; color: var(--tinta); font-size: 0.875rem; }
+.a-usuario div span { display: block; font-size: 0.8125rem; color: var(--tinta-3); line-height: 1.2; }
+.a-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--selecao); color: var(--casco); display: grid; place-items: center; font-weight: 700; font-size: 0.8125rem; }
+
+.a-folha { padding: 28px 32px 36px; display: grid; gap: 22px; }
+.a-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.a-cab h1 { font-size: 2.25rem; font-stretch: 118%; font-weight: 760; letter-spacing: -0.015em; line-height: 1.05; }
+.a-cab p { margin: 6px 0 0; color: var(--tinta-2); font-size: 0.9375rem; }
+
+.a-filtros { display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: 12px; align-items: end; }
+.a-campo { display: grid; gap: 6px; }
+.a-campo label, .a-campo .rotulo { font-size: 0.875rem; font-weight: 600; color: var(--tinta); }
+.a-entrada {
+  height: 44px; border: 1px solid #d2d6d3; border-radius: 4px; background: var(--papel);
+  display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--tinta); font-size: 0.9375rem;
+}
+.a-entrada.vazia { color: var(--tinta-3); }
+.a-entrada .seta { margin-left: auto; color: var(--tinta-3); }
+.a-entrada.erro { border-color: var(--erro); box-shadow: inset 0 0 0 1px var(--erro); }
+
+.a-secao-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-top: 2px solid var(--tinta); padding-top: 10px; }
+.a-secao-cab h2 { font-size: 1.125rem; font-stretch: 118%; font-weight: 720; }
+.a-secao-cab span { font-size: 0.875rem; color: var(--tinta-3); }
+
+.a-tabela { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.a-tabela th { font-size: 0.8125rem; font-weight: 600; color: var(--tinta-3); text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linha); }
+.a-tabela td { padding: 0 12px; height: 46px; border-bottom: 1px solid var(--linha-fraca); font-stretch: 92%; }
+.a-tabela .d { text-align: right; }
+.a-tabela tr:hover td { background: #f7f8f6; }
+
+.a-etq {
+  display: inline-flex; align-items: center; gap: 0.4em;
+  padding: 0.14em 0.55em 0.14em 0.42em;
+  border: 1.5px solid var(--tinta); border-radius: 3px; background: var(--papel); color: var(--tinta);
+  font-stretch: 88%; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; letter-spacing: 0.01em;
+}
+.a-etq::before { content: ''; width: 0.42em; height: 0.42em; border: 1.5px solid currentColor; border-radius: 50%; }
+.a-etq.origem { border-width: 1px; border-color: var(--tinta-3); color: var(--tinta-2); font-weight: 600; }
+.a-etq.grande { font-size: 1.5rem; border-width: 2px; }
+
+.a-botao { height: 44px; padding: 0 18px; border-radius: 4px; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9375rem; border: 1px solid transparent; white-space: nowrap; }
+.a-botao.principal { background: var(--acao); color: #fff; }
+.a-botao.secundario { background: var(--papel); color: var(--tinta); border-color: #d2d6d3; }
+.a-botao.perigo { background: var(--erro); color: #fff; }
+.a-botao.texto { height: 36px; padding: 0 8px; color: var(--acao); font-weight: 600; }
+
+.a-chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 6px; border-radius: 3px; border: 1px solid; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.a-chip .icone { width: 14px; height: 14px; }
+.a-chip.erro { background: var(--erro-fundo); border-color: var(--erro-borda); color: var(--erro-texto); }
+.a-chip.atencao { background: var(--atencao-fundo); border-color: var(--atencao-borda); color: var(--atencao-texto); }
+.a-chip.neutro { background: var(--selecao); border-color: #c4e2d0; color: var(--casco); }
+
+.a-regua { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--tinta); }
+.a-regua > div { padding: 14px 20px 16px 0; display: grid; gap: 2px; }
+.a-regua > div + div { padding-left: 20px; border-left: 1px solid var(--linha); }
+.a-regua .r { font-size: 0.875rem; font-weight: 600; color: var(--tinta-2); }
+.a-regua .v { font-size: 2.25rem; font-stretch: 118%; font-weight: 760; letter-spacing: -0.01em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.a-regua .n { font-size: 0.8125rem; color: var(--tinta-3); }
+.a-regua.menor { border-top: 1px solid var(--linha); }
+.a-regua.menor .v { font-size: 1.25rem; font-stretch: 100%; }
+
+.a-alerta { display: grid; grid-template-columns: auto auto 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linha-fraca); font-size: 0.9375rem; }
+.a-alerta .detalhe { color: var(--tinta-2); }
+.a-alerta .detalhe b { color: var(--tinta); }
+
+.a-erros { border: 1px solid var(--erro-borda); background: var(--erro-fundo); color: var(--erro-texto); border-radius: 4px; padding: 12px 16px; font-size: 0.9375rem; display: grid; gap: 4px; }
+.a-erros a { color: var(--erro-texto); font-weight: 600; }
+.a-ajuda { font-size: 0.8125rem; color: var(--tinta-3); }
+.a-msg-erro { font-size: 0.8125rem; color: var(--erro); font-weight: 600; display: flex; gap: 6px; align-items: center; }
+
+/* Celular */
+.fone {
+  position: relative;
+  width: 360px;
+  height: 720px;
+  border-radius: 28px;
+  border: 8px solid #1d2220;
+  overflow: hidden;
+  flex: none;
+}
+.dir-a .fone { background: var(--papel); }
+.fa-topo { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--linha); }
+.fa-topo h1 { font-size: 1.1875rem; font-stretch: 116%; font-weight: 740; flex: 1; }
+.fa-simbolo { width: 32px; height: 32px; border-radius: 8px; background: var(--casco); display: grid; place-items: center; }
+.fa-busca { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 14px 16px 6px; }
+.fa-meta { padding: 4px 16px 10px; font-size: 0.8125rem; color: var(--tinta-3); border-bottom: 2px solid var(--tinta); margin: 0 16px; padding-left: 0; padding-right: 0; }
+.fa-cartao { display: grid; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--linha); }
+.fa-cartao .l1 { display: flex; justify-content: space-between; align-items: center; }
+.fa-cartao .l1 span { font-size: 0.875rem; color: var(--tinta-3); }
+.fa-cartao .produto { font-size: 1rem; font-weight: 650; }
+.fa-cartao .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fa-cartao .nums small { display: block; font-size: 0.75rem; color: var(--tinta-3); }
+.fa-cartao .nums b { font-size: 0.9375rem; font-stretch: 92%; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fa-barra {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 68px;
+  background: var(--papel); border-top: 1px solid var(--linha);
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+}
+.fa-barra a { display: grid; justify-items: center; gap: 2px; font-size: 0.75rem; color: var(--tinta-3); font-weight: 600; }
+.fa-barra a.ativo { color: var(--casco); }
+.fa-barra .lancar { width: 52px; height: 52px; border-radius: 8px; background: var(--acao); color: #fff; display: grid; place-items: center; justify-self: center; }
+.fa-veu { position: absolute; inset: 0; background: rgba(22, 26, 24, 0.5); }
+.fa-folha {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: var(--papel); border-radius: 12px 12px 0 0; padding: 20px 16px 24px; display: grid; gap: 10px;
+}
+.fa-folha h2 { font-size: 1.25rem; font-stretch: 116%; font-weight: 740; }
+.fa-folha p { margin: 0; font-size: 0.875rem; color: var(--tinta-2); }
+.fa-opcao { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; min-height: 64px; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 6px; }
+.fa-opcao .ordem { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--tinta); display: grid; place-items: center; font-weight: 700; font-stretch: 116%; }
+.fa-opcao b { display: block; font-size: 1rem; }
+.fa-opcao span { display: block; font-size: 0.8125rem; color: var(--tinta-3); }
+
+/* Direção B: Linha de processo */
+.dir-b {
+  --inox: #e7eaeb;
+  --rotulo: #ffffff;
+  --tinta: #15191b;
+  --tinta-2: #3f4649;
+  --tinta-3: #5d6569;
+  --linha: #d3d8da;
+  --linha-fraca: #e8ebec;
+  --entrada: #1d5a73;
+  --entrada-fundo: #e2edf1;
+  --producao: #1f6b3b;
+  --producao-fundo: #e4f0e8;
+  --saida: #5d3a74;
+  --saida-fundo: #eee7f2;
+  --atencao-fundo: #fdf1df;
+  --atencao-borda: #efc88f;
+  --atencao-texto: #7a3c06;
+  --erro: #b42318;
+  --erro-fundo: #fdecea;
+  --erro-borda: #f2b8b1;
+  --erro-texto: #7a1d14;
+  --fonte: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
+  --titulo: 'Big Shoulders', 'Archivo Narrow', 'Arial Narrow', sans-serif;
+  font-family: var(--fonte);
+  color: var(--tinta);
+}
+.dir-b .tit { font-family: var(--titulo); }
+.dir-b .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.b-shell { width: 1080px; border: 1px solid var(--linha); border-radius: 6px; overflow: hidden; background: var(--inox); }
+.b-topo { height: 56px; background: var(--rotulo); display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid var(--linha); }
+.b-marca { display: flex; align-items: center; gap: 10px; font-family: var(--titulo); font-weight: 800; font-size: 1.375rem; letter-spacing: 0.005em; }
+.b-simbolo { width: 32px; height: 32px; border-radius: 8px; background: var(--producao); display: grid; place-items: center; }
+.b-rastrear { margin-left: auto; width: 260px; height: 36px; border: 1px solid var(--linha); border-radius: 4px; display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--tinta-3); font-size: 0.875rem; }
+.b-topo .usuario { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--tinta-2); }
+.b-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--inox); display: grid; place-items: center; font-weight: 700; font-size: 0.8125rem; color: var(--tinta); }
+
+.b-processo { background: var(--rotulo); border-bottom: 1px solid var(--linha); display: flex; align-items: center; gap: 4px; padding: 8px 24px; }
+.b-etapa { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 4px; color: var(--tinta); }
+.b-etapa .marcador { width: 12px; height: 12px; border-radius: 3px; }
+.b-etapa small { display: block; font-size: 0.75rem; font-weight: 700; line-height: 1.1; }
+.b-etapa span { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.2; }
+.b-etapa.entrada .marcador { background: var(--entrada); }
+.b-etapa.entrada small { color: var(--entrada); }
+.b-etapa.producao .marcador { background: var(--producao); }
+.b-etapa.producao small { color: var(--producao); }
+.b-etapa.saida .marcador { background: var(--saida); }
+.b-etapa.saida small { color: var(--saida); }
+.b-etapa.ativo.producao { background: var(--producao); color: #fff; }
+.b-etapa.ativo.producao small { color: #d9ecdf; }
+.b-etapa.ativo.producao .marcador { background: #fff; }
+.b-seta { color: var(--tinta-3); }
+.b-divisor { width: 1px; height: 28px; background: var(--linha); margin: 0 12px; }
+.b-consulta { height: 48px; display: flex; align-items: center; padding: 0 10px; font-size: 0.9375rem; color: var(--tinta-2); }
+.b-consulta.menu { margin-left: auto; gap: 6px; }
+
+.b-area { padding: 28px 32px 36px; display: grid; gap: 20px; }
+.b-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.b-etapa-rotulo { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 700; color: var(--producao); margin-bottom: 4px; }
+.b-etapa-rotulo i { width: 10px; height: 10px; border-radius: 2px; background: var(--producao); }
+.b-cab h1 { font-family: var(--titulo); font-size: 3rem; font-weight: 800; line-height: 0.95; letter-spacing: 0.005em; }
+.b-cab p { margin: 8px 0 0; color: var(--tinta-2); font-size: 0.9375rem; }
+
+.b-filtros { display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: 12px; align-items: end; }
+.b-campo { display: grid; gap: 6px; }
+.b-campo .rotulo { font-size: 0.875rem; font-weight: 600; }
+.b-entrada { height: 44px; border: 1px solid #c3c9cc; border-radius: 4px; background: var(--rotulo); display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 0.9375rem; }
+.b-entrada.vazia { color: var(--tinta-3); }
+.b-entrada .seta { margin-left: auto; color: var(--tinta-3); }
+.b-entrada.erro { border-color: var(--erro); box-shadow: inset 0 0 0 1px var(--erro); }
+
+.b-superficie { background: var(--rotulo); border: 1px solid var(--linha); border-radius: 6px; }
+.b-superficie-cab { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 20px 12px; }
+.b-superficie-cab h2 { font-family: var(--titulo); font-size: 1.5rem; font-weight: 800; }
+.b-superficie-cab span { font-size: 0.875rem; color: var(--tinta-3); }
+
+.b-tabela { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.b-tabela th { font-size: 0.8125rem; font-weight: 600; color: var(--tinta-3); text-align: left; padding: 10px 20px; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); background: #f6f7f8; }
+.b-tabela td { padding: 0 20px; height: 46px; border-bottom: 1px solid var(--linha-fraca); }
+.b-tabela tr:last-child td { border-bottom: 0; }
+.b-tabela .d { text-align: right; }
+
+.b-etq {
+  display: inline-flex; align-items: center; gap: 0.45em;
+  padding: 0.05em 0.6em 0.05em 0.45em;
+  border: 1.5px solid var(--tinta); border-radius: 3px; background: var(--rotulo); color: var(--tinta);
+  font-family: var(--titulo); font-weight: 800; font-size: 1.0625rem; letter-spacing: 0.02em; line-height: 1.35; white-space: nowrap;
+}
+.b-etq::before { content: ''; width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--producao); }
+.b-etq.origem { border-width: 1px; border-color: var(--tinta-3); font-weight: 700; }
+.b-etq.origem::before { background: var(--entrada); }
+.b-etq.grande { font-size: 1.875rem; border-width: 2px; }
+
+.b-botao { height: 44px; padding: 0 18px; border-radius: 4px; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9375rem; border: 1px solid transparent; white-space: nowrap; }
+.b-botao.principal { background: var(--tinta); color: #fff; }
+.b-botao.secundario { background: var(--rotulo); color: var(--tinta); border-color: #c3c9cc; }
+.b-botao.perigo { background: var(--erro); color: #fff; }
+.b-botao.texto { height: 36px; padding: 0 8px; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+
+.b-chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 6px; border-radius: 3px; border: 1px solid; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.b-chip .icone { width: 14px; height: 14px; }
+.b-chip.erro { background: var(--erro-fundo); border-color: var(--erro-borda); color: var(--erro-texto); }
+.b-chip.atencao { background: var(--atencao-fundo); border-color: var(--atencao-borda); color: var(--atencao-texto); }
+.b-chip.entrada { background: var(--entrada-fundo); border-color: #b6d0da; color: var(--entrada); }
+.b-chip.producao { background: var(--producao-fundo); border-color: #c4e2d0; color: var(--producao); }
+.b-chip.saida { background: var(--saida-fundo); border-color: #d6c6df; color: var(--saida); }
+
+.b-msg-erro { font-size: 0.8125rem; color: var(--erro); font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.b-ajuda { font-size: 0.8125rem; color: var(--tinta-3); }
+
+.dir-b .fone { background: var(--inox); }
+.fb-topo { height: 56px; background: var(--rotulo); display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--linha); }
+.fb-topo h1 { font-family: var(--titulo); font-size: 1.625rem; font-weight: 800; flex: 1; line-height: 1; }
+.fb-busca { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 12px 12px 6px; }
+.fb-meta { padding: 2px 14px 8px; font-size: 0.8125rem; color: var(--tinta-3); }
+.fb-cartao { margin: 0 12px 8px; background: var(--rotulo); border: 1px solid var(--linha); border-radius: 6px; padding: 12px 14px; display: grid; gap: 8px; }
+.fb-cartao .l1 { display: flex; justify-content: space-between; align-items: center; }
+.fb-cartao .l1 span { font-size: 0.875rem; color: var(--tinta-3); }
+.fb-cartao .produto { font-size: 1rem; font-weight: 650; }
+.fb-cartao .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fb-cartao .nums small { display: block; font-size: 0.75rem; color: var(--tinta-3); }
+.fb-cartao .nums b { font-size: 0.9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fb-acao { position: absolute; left: 0; right: 0; bottom: 68px; padding: 10px 12px; background: linear-gradient(to top, var(--inox) 70%, rgba(231, 234, 235, 0)); }
+.fb-acao .b-botao { width: 100%; justify-content: center; }
+.fb-barra { position: absolute; left: 0; right: 0; bottom: 0; height: 68px; background: var(--rotulo); border-top: 1px solid var(--linha); display: grid; grid-template-columns: repeat(4, 1fr); }
+.fb-barra a { display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 0.75rem; font-weight: 600; color: var(--tinta-3); border-top: 3px solid transparent; }
+.fb-barra a.entrada .icone { color: var(--entrada); }
+.fb-barra a.saida .icone { color: var(--saida); }
+.fb-barra a.ativo { color: var(--producao); border-top-color: var(--producao); }
+
+.fb-painel { padding: 12px 12px 90px; display: grid; gap: 10px; }
+.fb-periodo { display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; color: var(--tinta-2); padding: 0 2px; }
+.fb-grupo { background: var(--rotulo); border: 1px solid var(--linha); border-radius: 6px; padding: 12px 14px; display: grid; gap: 10px; }
+.fb-grupo h2 { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 700; }
+.fb-grupo h2 i { width: 10px; height: 10px; border-radius: 2px; }
+.fb-grupo.entrada h2 { color: var(--entrada); }
+.fb-grupo.entrada h2 i { background: var(--entrada); }
+.fb-grupo.producao h2 { color: var(--producao); }
+.fb-grupo.producao h2 i { background: var(--producao); }
+.fb-grupo .par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fb-grupo small { display: block; font-size: 0.8125rem; color: var(--tinta-2); font-weight: 600; }
+.fb-grupo .v { font-family: var(--titulo); font-size: 2rem; font-weight: 800; line-height: 1.05; }
+.fb-grupo .v.menor { font-size: 1.5rem; }
+
+.b-regua { display: grid; grid-template-columns: 1fr 1.6fr 0.8fr; gap: 12px; }
+.b-regua .grupo { background: var(--rotulo); border: 1px solid var(--linha); border-radius: 6px; padding: 14px 18px 16px; display: grid; gap: 10px; align-content: start; }
+.b-regua .grupo h3 { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 700; }
+.b-regua .grupo h3 i { width: 10px; height: 10px; border-radius: 2px; }
+.b-regua .entrada h3 { color: var(--entrada); }
+.b-regua .entrada h3 i { background: var(--entrada); }
+.b-regua .producao h3 { color: var(--producao); }
+.b-regua .producao h3 i { background: var(--producao); }
+.b-regua .resultado h3 { color: var(--tinta-2); }
+.b-regua .resultado h3 i { background: var(--tinta-2); }
+.b-regua .vals { display: flex; gap: 28px; }
+.b-regua small { display: block; font-size: 0.8125rem; color: var(--tinta-2); font-weight: 600; }
+.b-regua .v { font-family: var(--titulo); font-size: 2.5rem; font-weight: 800; line-height: 1; }
+.b-regua .n { display: block; font-size: 0.8125rem; color: var(--tinta-3); margin-top: 2px; }
+
+.b-alerta { display: grid; grid-template-columns: auto auto 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linha-fraca); font-size: 0.9375rem; }
+.b-alerta .detalhe { color: var(--tinta-2); }
+.b-alerta .detalhe b { color: var(--tinta); }
+
+@media (max-width: 760px) {
+  .comum ul, .mantem-muda, .tipos { grid-template-columns: 1fr; }
+  .abertura h1 { font-size: 2rem; }
+  .direcao-cab h2 { font-size: 1.75rem; }
+  .fone { width: 320px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-painel" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></g></symbol>
+    <symbol id="i-receb" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5v8"/><path d="M6.5 7 10 10.5 13.5 7"/><path d="M3 11.5v4.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4.5"/></g></symbol>
+    <symbol id="i-lotes" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5 2.5 6.5 10 10.5l7.5-4z"/><path d="m2.5 10.25 7.5 4 7.5-4"/><path d="m2.5 14 7.5 4 7.5-4"/></g></symbol>
+    <symbol id="i-exped" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5h9.5v8.5H2.5z"/><path d="M12 8h3.2l2.3 2.6v2.9H12"/><circle cx="5.5" cy="15" r="1.6"/><circle cx="14.5" cy="15" r="1.6"/></g></symbol>
+    <symbol id="i-estoque" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5v15M17 2.5v15"/><path d="M3 6.5h14M3 11.5h14M3 16.5h14"/></g></symbol>
+    <symbol id="i-rastro" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="4.5" r="2"/><circle cx="15.5" cy="15.5" r="2"/><path d="M6.5 4.5h5.5a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h5.5"/></g></symbol>
+    <symbol id="i-custos" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="5" rx="6" ry="2.5"/><path d="M4 5v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5"/><path d="M4 10v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5"/></g></symbol>
+    <symbol id="i-cadastro" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="2.5" width="13" height="15" rx="1.5"/><path d="M7 7h6M7 10.5h6M7 14h3.5"/></g></symbol>
+    <symbol id="i-mais" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></g></symbol>
+    <symbol id="i-busca" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5"/><path d="m12.5 12.5 4.5 4.5"/></g></symbol>
+    <symbol id="i-filtro" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5.5h14M5.5 10h9M8 14.5h4"/></g></symbol>
+    <symbol id="i-sino" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13.5V9a5 5 0 0 1 10 0v4.5l1.5 2h-13z"/><path d="M8.5 17.5a1.6 1.6 0 0 0 3 0"/></g></symbol>
+    <symbol id="i-seta" viewBox="0 0 20 20"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-avanca" viewBox="0 0 24 20"><path d="M2 10h18m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 18 17H2z"/><path d="M10 8.5v3.5"/><path d="M10 14.6v.1"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="m7.2 7.2 5.6 5.6M12.8 7.2l-5.6 5.6"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 20 20"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pontos" viewBox="0 0 20 20"><g fill="currentColor"><circle cx="4.5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15.5" cy="10" r="1.6"/></g></symbol>
+    <symbol id="i-marca" viewBox="0 0 48 48"><path d="M24 16 L24 34" stroke="rgba(255,255,255,.55)" stroke-width="2"/><rect x="11" y="13" width="26" height="5" rx="2.5" fill="#fff"/><rect x="16" y="22" width="16" height="4" rx="2" fill="rgba(255,255,255,.65)"/><circle cx="24" cy="34" r="4.5" fill="#fff"/></symbol>
+  </defs>
+</svg>
+
+<div class="doc">
+
+  <header class="abertura">
+    <h1>Duas direções para a interface</h1>
+    <p>Gestão da Produção, redesign de outubro de 2026. As maquetes usam os dados reais do banco de demonstração da Polpa do Vale. Escolha uma direção para eu aplicar tela por tela.</p>
+    <p>As duas resolvem os mesmos problemas do diagnóstico. O que muda entre elas é a identidade visual e o quanto se afastam da versão que a banca já viu.</p>
+  </header>
+
+  <section class="comum" aria-labelledby="comum-titulo">
+    <h2 id="comum-titulo">O que vale para as duas</h2>
+    <p>Estas correções saem do diagnóstico e entram em qualquer uma das direções.</p>
+    <ul>
+      <li><strong>Filtros recolhidos no celular</strong>Busca sempre visível e um botão Filtrar que diz quantos filtros estão ligados. A lista aparece na primeira tela.</li>
+      <li><strong>Lançar em um toque</strong>Barra inferior no celular com acesso direto a recebimento, lote e expedição.</li>
+      <li><strong>Cartões com hierarquia</strong>Etiqueta e produto em cima, três números embaixo. O cartão inteiro é o link, com alvo de toque folgado.</li>
+      <li><strong>Colunas alinhadas</strong>Título de coluna de número alinhado à direita, junto do número. Linhas de 46 px no computador.</li>
+      <li><strong>Um link por linha</strong>A etiqueta leva à ficha e o "Ver detalhe" repetido sai. Excluir vai para um menu de mais ações, longe de Editar.</li>
+      <li><strong>Período sempre escrito</strong>"Todo o histórico" quando não há filtro de data. No Painel, com os meses que o gráfico já recebe da API.</li>
+      <li><strong>Estado com forma</strong>Âmbar e vermelho só para estado, sempre com ícone e texto, inclusive em "abaixo do mínimo". Informação neutra deixa de usar âmbar.</li>
+      <li><strong>Erros que levam ao campo</strong>O aviso do formulário diz quantos campos faltam e cada item leva ao campo certo.</li>
+    </ul>
+  </section>
+
+  <!-- Direção A -->
+  <section class="direcao dir-a" aria-labelledby="a-titulo">
+    <div class="direcao-cab">
+      <span class="letra">Direção A</span>
+      <h2 id="a-titulo" class="larga">Ficha de produção</h2>
+      <p>Cada tela vira uma ficha de controle de produção: uma folha branca única, com seções marcadas por um traço de tinta, como no caderno da fábrica. A identidade vem da tipografia. A mesma Archivo aparece larga nos títulos, como a impressão das caixas de papelão, e estreita nas tabelas e na etiqueta, como a impressora térmica.</p>
+    </div>
+
+    <div class="mantem-muda">
+      <div>
+        <h3>Mantém</h3>
+        <ul>
+          <li>Verde da marca nos mesmos papéis: menu, ação e seleção.</li>
+          <li>Menu verde à esquerda, agora reorganizado.</li>
+          <li>Archivo como família única.</li>
+          <li>Etiqueta do lote, régua, cadeia e "Como funciona".</li>
+          <li>Tema claro, sem sombra no que está parado, cantos de 4 e 6 px.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Muda</h3>
+        <ul>
+          <li>As caixas brancas empilhadas dão lugar a uma folha só. As seções se separam por um traço de tinta de 2 px com o título em cima.</li>
+          <li>Títulos em Archivo larga (118%), que dá voz própria às telas. Corpo continua normal; tabelas e etiqueta continuam estreitas.</li>
+          <li>O menu ganha o botão Lançar no topo e se organiza em Consultar, Registros e Cadastros, todos com ícone. A conta e o Sair vão para o menu do usuário.</li>
+          <li>No celular, barra inferior com Lançar no centro, que abre os três registros em ordem.</li>
+          <li>O arquivo da fonte passa a ter a faixa de largura até 125% (hoje vai até 100%).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Paleta</h3>
+      <div class="paleta">
+        <div class="amostra"><div class="cor" style="background:#123f24"></div><div><strong>Casco</strong><code>#123f24</code><span>Menu e marca, mantido</span></div></div>
+        <div class="amostra"><div class="cor" style="background:#1f6b3b"></div><div><strong>Ação</strong><code>#1f6b3b</code><span>Botão principal e links, mantido</span></div></div>
+        <div class="amostra"><div class="cor" style="background:#e4f0e8"></div><div><strong>Seleção</strong><code>#e4f0e8</code><span>Hover, seleção, selo neutro</span></div></div>
+        <div class="amostra"><div class="cor" style="background:#ffffff"></div><div><strong>Folha</strong><code>#ffffff</code><span>Toda a área de trabalho</span></div></div>
+        <div class="amostra"><div class="cor" style="background:#161a18"></div><div><strong>Tinta</strong><code>#161a18</code><span>Texto, números e traço de seção</span></div></div>
+        <div class="amostra"><div class="cor" style="background:#dcdfdc"></div><div><strong>Linha</strong><code>#dcdfdc</code><span>Divisões de tabela e campos</span></div></div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Tipografia: uma família, três larguras</h3>
+      <div class="tipos">
+        <div class="tipo"><small>Títulos e números grandes, largura 118%, peso 760</small><span class="larga" style="font-size:2.25rem;font-weight:760;letter-spacing:-.015em;line-height:1.05">Lotes de produção</span><span class="larga num" style="font-size:2.25rem;font-weight:760;line-height:1.05">60,71%</span></div>
+        <div class="tipo"><small>Texto e formulários, largura 100%, peso 400 a 700</small><span style="font-size:1rem">Informe o produto, a quantidade produzida e as matérias-primas usadas.</span><span style="font-size:.875rem;font-weight:600">Quantidade produzida</span></div>
+        <div class="tipo"><small>Tabelas e etiqueta, largura 88% a 92%, números alinhados</small><span><span class="a-etq">PAC-20260912-001</span></span><span class="estreita num" style="font-size:.9375rem">383,677 kg&nbsp;&nbsp;&nbsp;R$ 2.114,35&nbsp;&nbsp;&nbsp;59,00%</span></div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Computador: lista de lotes</h3>
+      <div class="rolagem">
+        <div class="a-shell">
+          <aside class="a-menu">
+            <div class="a-marca"><svg width="34" height="34" viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="12" fill="rgba(255,255,255,.12)"/><use href="#i-marca"/></svg><div><strong>Gestão da Produção</strong><span>Polpa do Vale</span></div></div>
+            <div class="a-lancar"><svg class="icone"><use href="#i-mais"/></svg>Lançar</div>
+            <div class="a-grupo">Consultar</div>
+            <div class="a-item"><svg class="icone"><use href="#i-painel"/></svg>Painel</div>
+            <div class="a-item"><svg class="icone"><use href="#i-estoque"/></svg>Estoque</div>
+            <div class="a-item"><svg class="icone"><use href="#i-rastro"/></svg>Rastreabilidade</div>
+            <div class="a-item"><svg class="icone"><use href="#i-custos"/></svg>Custo de matéria-prima</div>
+            <div class="a-grupo">Registros</div>
+            <div class="a-item"><svg class="icone"><use href="#i-receb"/></svg>Recebimentos</div>
+            <div class="a-item ativo"><svg class="icone"><use href="#i-lotes"/></svg>Lotes de produção</div>
+            <div class="a-item"><svg class="icone"><use href="#i-exped"/></svg>Expedições</div>
+            <div class="a-grupo">Cadastros</div>
+            <div class="a-item"><svg class="icone"><use href="#i-cadastro"/></svg>Produtos e clientes</div>
+          </aside>
+          <div class="a-area">
+            <div class="a-topo">
+              <svg class="icone"><use href="#i-sino"/></svg>
+              <div class="a-usuario"><span class="a-avatar">G</span><div><b>Gustavo</b><span>Administrador</span></div><svg class="icone"><use href="#i-seta"/></svg></div>
+            </div>
+            <div class="a-folha">
+              <div class="a-cab">
+                <div><h1>Lotes de produção</h1><p>Todos os lotes produzidos, com rendimento e custo de cada um.</p></div>
+                <span class="a-botao principal"><svg class="icone"><use href="#i-mais"/></svg>Registrar lote</span>
+              </div>
+              <div class="a-filtros">
+                <div class="a-campo"><span class="rotulo">Código do lote</span><div class="a-entrada vazia"><svg class="icone"><use href="#i-busca"/></svg>Digite ou escolha</div></div>
+                <div class="a-campo"><span class="rotulo">Produto</span><div class="a-entrada">Todos<svg class="icone seta"><use href="#i-seta"/></svg></div></div>
+                <div class="a-campo"><span class="rotulo">Período</span><div class="a-entrada">Todo o histórico<svg class="icone seta"><use href="#i-seta"/></svg></div></div>
+                <span class="a-botao secundario">Limpar</span>
+              </div>
+              <div>
+                <div class="a-secao-cab"><h2>41 lotes</h2><span>todo o histórico</span></div>
+                <table class="a-tabela">
+                  <thead><tr><th>Lote</th><th>Produto</th><th>Fabricação</th><th class="d">Produzido</th><th class="d">Rendimento</th><th class="d">Custo por kg</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="a-etq">PAC-20260912-001</span></td><td>Polpa de Acerola</td><td class="num">12/09/2026</td><td class="d num">383,677 kg</td><td class="d num">59,00%</td><td class="d num">R$ 5,51</td></tr>
+                    <tr><td><span class="a-etq">PAC-20260911-001</span></td><td>Polpa de Acerola</td><td class="num">11/09/2026</td><td class="d num">415,890 kg</td><td class="d num">56,80%</td><td class="d num">R$ 5,71</td></tr>
+                    <tr><td><span class="a-etq">PMA-20260907-001</span></td><td>Polpa de Manga</td><td class="num">07/09/2026</td><td class="d num">481,063 kg</td><td class="d num">59,70%</td><td class="d num">R$ 5,16</td></tr>
+                    <tr><td><span class="a-etq">PGO-20260904-001</span></td><td>Polpa de Goiaba</td><td class="num">04/09/2026</td><td class="d num">160,420 kg</td><td class="d num">64,40%</td><td class="d num">R$ 3,44</td></tr>
+                    <tr><td><span class="a-etq">PCA-20260903-001</span></td><td>Polpa de Caju</td><td class="num">03/09/2026</td><td class="d num">456,277 kg</td><td class="d num">53,00%</td><td class="d num">R$ 4,69</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Painel: a régua e os alertas</h3>
+      <p>Os números ficam no alto da folha e os alertas viram uma lista curta, uma linha por lote, abaixo deles.</p>
+      <div class="rolagem">
+        <div class="a-shell" style="grid-template-columns:1fr">
+          <div class="a-folha">
+            <div class="a-cab"><div><h1>Painel gerencial</h1><p>Volume, rendimento e custo da produção. Todo o histórico, de abril a setembro de 2026.</p></div><span class="a-botao secundario">Exportar</span></div>
+            <div>
+              <div class="a-regua">
+                <div><span class="r">Volume produzido</span><span class="v">13.341,968 kg</span><span class="n">em 41 lotes</span></div>
+                <div><span class="r">Rendimento</span><span class="v">60,71%</span><span class="n">39,29% de perda no processo</span></div>
+                <div><span class="r">Custo de matéria-prima por kg</span><span class="v">R$ 4,93</span><span class="n">ponderado pela produção de cada lote</span></div>
+              </div>
+              <div class="a-regua menor">
+                <div><span class="r">Custo de matéria-prima</span><span class="v num">R$ 65.815,28</span></div>
+                <div><span class="r">Desperdício</span><span class="v num">39,29%</span></div>
+                
+              </div>
+            </div>
+            <div>
+              <div class="a-secao-cab"><h2>Precisa de atenção</h2><span>8 alertas</span></div>
+              <div class="a-alerta"><span class="a-chip erro"><svg class="icone"><use href="#i-x"/></svg>vencido</span><span class="a-etq origem">MA-202609-118</span><span class="detalhe">Manga Tommy in natura, <b>800 kg</b> em estoque, vencido há 25 dias</span><span class="a-botao texto">Ver no estoque</span></div>
+              <div class="a-alerta"><span class="a-chip erro"><svg class="icone"><use href="#i-x"/></svg>vencido</span><span class="a-etq origem">EM-202609-136</span><span class="detalhe">Embalagem plastica 1kg, <b>148,8 un</b> em estoque, vencido há 24 dias</span><span class="a-botao texto">Ver no estoque</span></div>
+              <div class="a-alerta"><span class="a-chip atencao"><svg class="icone"><use href="#i-alerta"/></svg>abaixo do mínimo</span><b>Acido citrico</b><span class="detalhe"><b>6,836 kg</b> em estoque, mínimo de 8 kg</span><span class="a-botao texto">Ver no estoque</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Celular: lista e Lançar</h3>
+      <div class="lado-a-lado">
+        <figure>
+          <div class="fone">
+            <div class="fa-topo"><span class="fa-simbolo"><svg width="22" height="22" viewBox="0 0 48 48"><use href="#i-marca"/></svg></span><h1>Lotes de produção</h1><svg class="icone"><use href="#i-sino"/></svg></div>
+            <div class="fa-busca"><div class="a-entrada vazia"><svg class="icone"><use href="#i-busca"/></svg>Código do lote</div><span class="a-botao secundario"><svg class="icone"><use href="#i-filtro"/></svg>Filtrar</span></div>
+            <div class="fa-meta">41 lotes, todo o histórico</div>
+            <div class="fa-cartao"><div class="l1"><span class="a-etq">PAC-20260912-001</span><span class="num">12/09/2026</span></div><div class="produto">Polpa de Acerola</div><div class="nums"><div><small>Produzido</small><b>383,677 kg</b></div><div><small>Rendimento</small><b>59,00%</b></div><div><small>Custo por kg</small><b>R$ 5,51</b></div></div></div>
+            <div class="fa-cartao"><div class="l1"><span class="a-etq">PAC-20260911-001</span><span class="num">11/09/2026</span></div><div class="produto">Polpa de Acerola</div><div class="nums"><div><small>Produzido</small><b>415,890 kg</b></div><div><small>Rendimento</small><b>56,80%</b></div><div><small>Custo por kg</small><b>R$ 5,71</b></div></div></div>
+            <div class="fa-cartao"><div class="l1"><span class="a-etq">PMA-20260907-001</span><span class="num">07/09/2026</span></div><div class="produto">Polpa de Manga</div><div class="nums"><div><small>Produzido</small><b>481,063 kg</b></div><div><small>Rendimento</small><b>59,70%</b></div><div><small>Custo por kg</small><b>R$ 5,16</b></div></div></div>
+            <div class="fa-cartao"><div class="l1"><span class="a-etq">PGO-20260904-001</span><span class="num">04/09/2026</span></div><div class="produto">Polpa de Goiaba</div><div class="nums"><div><small>Produzido</small><b>160,420 kg</b></div><div><small>Rendimento</small><b>64,40%</b></div><div><small>Custo por kg</small><b>R$ 3,44</b></div></div></div>
+            <nav class="fa-barra"><a><svg class="icone"><use href="#i-painel"/></svg>Painel</a><a class="ativo"><svg class="icone"><use href="#i-lotes"/></svg>Lotes</a><span class="lancar"><svg class="icone"><use href="#i-mais"/></svg></span><a><svg class="icone"><use href="#i-estoque"/></svg>Estoque</a><a><svg class="icone"><use href="#i-pontos"/></svg>Mais</a></nav>
+          </div>
+          <figcaption>A busca fica visível e os filtros abrem por baixo. Quatro lotes cabem na primeira tela, contra pouco mais de um hoje.</figcaption>
+        </figure>
+        <figure>
+          <div class="fone">
+            <div class="fa-topo"><span class="fa-simbolo"><svg width="22" height="22" viewBox="0 0 48 48"><use href="#i-marca"/></svg></span><h1>Lotes de produção</h1><svg class="icone"><use href="#i-sino"/></svg></div>
+            <div class="fa-veu"></div>
+            <div class="fa-folha">
+              <h2>O que você vai registrar?</h2>
+              <p>Os três registros seguem a ordem do produto na agroindústria.</p>
+              <div class="fa-opcao"><span class="ordem">1</span><div><b>Recebimento</b><span>Matéria-prima que chegou</span></div></div>
+              <div class="fa-opcao"><span class="ordem">2</span><div><b>Lote de produção</b><span>O que foi produzido e com o que</span></div></div>
+              <div class="fa-opcao"><span class="ordem">3</span><div><b>Expedição</b><span>Produto que saiu para o cliente</span></div></div>
+              <span class="a-botao secundario" style="justify-content:center">Fechar</span>
+            </div>
+          </div>
+          <figcaption>Lançar abre os três registros em ordem. Aqui a numeração é verdadeira: é a sequência real do produto.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Componentes</h3>
+      <div class="componentes">
+        <div class="linha"><small>Botões</small><span class="a-botao principal">Registrar lote</span><span class="a-botao secundario">Cancelar</span><span class="a-botao perigo">Excluir lote</span><span class="a-botao texto">Como funciona</span></div>
+        <div class="linha"><small>Etiquetas: lote de produção (link para a ficha) e lote do fornecedor</small><span class="a-etq">PAC-20260912-001</span><span class="a-etq origem">AC-202609-457</span><span class="a-etq grande">PAC-20260912-001</span></div>
+        <div class="linha"><small>Selos: sempre com ícone e texto</small><span class="a-chip erro"><svg class="icone"><use href="#i-x"/></svg>vencido</span><span class="a-chip atencao"><svg class="icone"><use href="#i-alerta"/></svg>vence em 8 dias</span><span class="a-chip atencao"><svg class="icone"><use href="#i-alerta"/></svg>abaixo do mínimo</span><span class="a-chip neutro"><svg class="icone"><use href="#i-check"/></svg>ativo</span></div>
+        <div class="linha" style="align-items:flex-start"><small>Formulário com erro</small>
+          <div style="display:grid;gap:12px;width:100%;max-width:560px">
+            <div class="a-erros"><b>Faltam 2 campos para registrar o lote.</b><span><a href="#">Quantidade produzida</a> e <a href="#">Lote de matéria-prima recebido</a>.</span></div>
+            <div class="a-campo"><span class="rotulo">Quantidade produzida</span><div class="a-entrada erro"></div><span class="a-ajuda">Quanto de produto acabado saiu deste lote, em kg</span><span class="a-msg-erro"><svg class="icone" style="width:14px;height:14px"><use href="#i-alerta"/></svg>Informe a quantidade produzida.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Direção B -->
+  <section class="direcao dir-b" aria-labelledby="b-titulo">
+    <div class="direcao-cab">
+      <span class="letra">Direção B</span>
+      <h2 id="b-titulo" class="tit" style="font-size:3rem;font-weight:800;line-height:1">Linha de processo</h2>
+      <p>O sistema segue o caminho físico do produto dentro da agroindústria: entrada, produção e saída. Cada etapa ganha uma cor fixa, presente no menu, na etiqueta e no painel, e quem usa aprende a se localizar pela cor e pelo nome. O fundo é cinza frio, como o inox das mesas e tanques. As superfícies são brancas como rótulo, e os títulos usam uma letra estreita e alta, de embalagem.</p>
+    </div>
+
+    <div class="mantem-muda">
+      <div>
+        <h3>Mantém</h3>
+        <ul>
+          <li>Verde da marca, agora como a cor da produção e do símbolo.</li>
+          <li>Etiqueta do lote, régua, cadeia e "Como funciona".</li>
+          <li>Tema claro, sem sombra no que está parado.</li>
+          <li>Âmbar e vermelho só para estado.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Muda</h3>
+        <ul>
+          <li>O menu verde lateral sai. A navegação vai para o topo, como uma linha: Recebimentos, Lotes e Expedições ligados por setas, e as consultas ao lado.</li>
+          <li>Três cores de etapa: petróleo para entrada, verde para produção e uva para saída. O azul de informação vira cinza, para não confundir com a entrada.</li>
+          <li>O botão principal passa a ser tinta preta, porque o verde agora significa produção. Isso muda a decisão de 06/10 sobre o verde como ação.</li>
+          <li>Duas fontes novas: Big Shoulders nos títulos, números grandes e etiqueta; Public Sans no texto e nos formulários. A Archivo sai.</li>
+          <li>O painel agrupa os números por etapa.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Paleta</h3>
+      <div class="paleta">
+        <div class="amostra"><div class="cor" style="background:#1d5a73"></div><div><strong>Entrada</strong><code>#1d5a73</code><span>Recebimento e lote do fornecedor</span></div></div>
+        <div class="amostra"><div class="cor" style="background:#1f6b3b"></div><div><strong>Produção</strong><code>#1f6b3b</code><span>Lote de produção e marca</span></div></div>
+        <div class="amostra"><div class="cor" style="background:#5d3a74"></div><div><strong>Saída</strong><code>#5d3a74</code><span>Expedição e cliente</span></div></div>
+        <div class="amostra"><div class="cor" style="background:#15191b"></div><div><strong>Tinta</strong><code>#15191b</code><span>Texto e botão principal</span></div></div>
+        <div class="amostra"><div class="cor" style="background:#e7eaeb"></div><div><strong>Inox</strong><code>#e7eaeb</code><span>Fundo da página</span></div></div>
+        <div class="amostra"><div class="cor" style="background:#ffffff"></div><div><strong>Rótulo</strong><code>#ffffff</code><span>Superfícies de trabalho</span></div></div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Tipografia: duas famílias</h3>
+      <div class="tipos">
+        <div class="tipo"><small>Big Shoulders, títulos e números grandes, peso 800</small><span class="tit" style="font-size:3rem;font-weight:800;line-height:.95">Lotes de produção</span><span class="tit" style="font-size:2.5rem;font-weight:800;line-height:1">60,71%</span></div>
+        <div class="tipo"><small>Public Sans, texto e formulários, peso 400 a 700</small><span style="font-size:1rem">Informe o produto, a quantidade produzida e as matérias-primas usadas.</span><span style="font-size:.875rem;font-weight:600">Quantidade produzida</span></div>
+        <div class="tipo"><small>Etiqueta em Big Shoulders, com o furo na cor da etapa</small><span style="display:flex;gap:8px;flex-wrap:wrap"><span class="b-etq">PAC-20260912-001</span><span class="b-etq origem">AC-202609-457</span></span><span class="num" style="font-size:.9375rem">383,677 kg&nbsp;&nbsp;&nbsp;R$ 2.114,35&nbsp;&nbsp;&nbsp;59,00%</span></div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Computador: lista de lotes</h3>
+      <div class="rolagem">
+        <div class="b-shell">
+          <div class="b-topo">
+            <div class="b-marca"><span class="b-simbolo"><svg width="22" height="22" viewBox="0 0 48 48"><use href="#i-marca"/></svg></span>Gestão da Produção</div>
+            <div class="b-rastrear"><svg class="icone"><use href="#i-busca"/></svg>Rastrear um lote pelo código</div>
+            <svg class="icone"><use href="#i-sino"/></svg>
+            <div class="usuario"><span class="b-avatar">G</span>Gustavo<svg class="icone"><use href="#i-seta"/></svg></div>
+          </div>
+          <nav class="b-processo">
+            <a class="b-etapa entrada"><i class="marcador"></i><div><small>Entrada</small><span>Recebimentos</span></div></a>
+            <svg class="b-seta" width="24" height="20"><use href="#i-avanca"/></svg>
+            <a class="b-etapa producao ativo"><i class="marcador"></i><div><small>Produção</small><span>Lotes</span></div></a>
+            <svg class="b-seta" width="24" height="20"><use href="#i-avanca"/></svg>
+            <a class="b-etapa saida"><i class="marcador"></i><div><small>Saída</small><span>Expedições</span></div></a>
+            <span class="b-divisor"></span>
+            <a class="b-consulta">Painel</a><a class="b-consulta">Estoque</a><a class="b-consulta">Rastreabilidade</a><a class="b-consulta">Custos</a>
+            <a class="b-consulta menu">Cadastros<svg class="icone"><use href="#i-seta"/></svg></a>
+          </nav>
+          <div class="b-area">
+            <div class="b-cab">
+              <div><div class="b-etapa-rotulo"><i></i>Produção</div><h1>Lotes de produção</h1><p>Todos os lotes produzidos, com rendimento e custo de cada um.</p></div>
+              <span class="b-botao principal"><svg class="icone"><use href="#i-mais"/></svg>Registrar lote</span>
+            </div>
+            <div class="b-filtros">
+              <div class="b-campo"><span class="rotulo">Código do lote</span><div class="b-entrada vazia"><svg class="icone"><use href="#i-busca"/></svg>Digite ou escolha</div></div>
+              <div class="b-campo"><span class="rotulo">Produto</span><div class="b-entrada">Todos<svg class="icone seta"><use href="#i-seta"/></svg></div></div>
+              <div class="b-campo"><span class="rotulo">Período</span><div class="b-entrada">Todo o histórico<svg class="icone seta"><use href="#i-seta"/></svg></div></div>
+              <span class="b-botao secundario">Limpar</span>
+            </div>
+            <div class="b-superficie">
+              <div class="b-superficie-cab"><h2>41 lotes</h2><span>todo o histórico</span></div>
+              <table class="b-tabela">
+                <thead><tr><th>Lote</th><th>Produto</th><th>Fabricação</th><th class="d">Produzido</th><th class="d">Rendimento</th><th class="d">Custo por kg</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="b-etq">PAC-20260912-001</span></td><td>Polpa de Acerola</td><td class="num">12/09/2026</td><td class="d num">383,677 kg</td><td class="d num">59,00%</td><td class="d num">R$ 5,51</td></tr>
+                  <tr><td><span class="b-etq">PAC-20260911-001</span></td><td>Polpa de Acerola</td><td class="num">11/09/2026</td><td class="d num">415,890 kg</td><td class="d num">56,80%</td><td class="d num">R$ 5,71</td></tr>
+                  <tr><td><span class="b-etq">PMA-20260907-001</span></td><td>Polpa de Manga</td><td class="num">07/09/2026</td><td class="d num">481,063 kg</td><td class="d num">59,70%</td><td class="d num">R$ 5,16</td></tr>
+                  <tr><td><span class="b-etq">PGO-20260904-001</span></td><td>Polpa de Goiaba</td><td class="num">04/09/2026</td><td class="d num">160,420 kg</td><td class="d num">64,40%</td><td class="d num">R$ 3,44</td></tr>
+                  <tr><td><span class="b-etq">PCA-20260903-001</span></td><td>Polpa de Caju</td><td class="num">03/09/2026</td><td class="d num">456,277 kg</td><td class="d num">53,00%</td><td class="d num">R$ 4,69</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Painel: números agrupados por etapa</h3>
+      <p>A régua se divide em grupos com a cor da etapa. Os alertas ficam numa superfície logo abaixo.</p>
+      <div class="rolagem">
+        <div class="b-shell" style="padding:28px 32px;display:grid;gap:20px">
+          <div class="b-cab"><div><h1 class="tit" style="font-size:3rem">Painel gerencial</h1><p>Volume, rendimento e custo da produção. Todo o histórico, de abril a setembro de 2026.</p></div><span class="b-botao secundario">Exportar</span></div>
+          <div class="b-regua">
+            <div class="grupo entrada"><h3><i></i>Matéria-prima</h3><div class="vals"><div><small>Custo de matéria-prima</small><span class="v">R$ 65.815,28</span></div></div></div>
+            <div class="grupo producao"><h3><i></i>Produção</h3><div class="vals"><div><small>Volume produzido</small><span class="v">13.341,968 kg</span><span class="n">em 41 lotes</span></div><div><small>Rendimento</small><span class="v">60,71%</span><span class="n">39,29% de perda</span></div></div></div>
+            <div class="grupo resultado"><h3><i></i>Resultado</h3><div class="vals"><div><small>Custo por kg</small><span class="v">R$ 4,93</span></div></div></div>
+          </div>
+          <div class="b-superficie" style="padding:6px 20px 8px">
+            <div class="b-alerta"><span class="b-chip erro"><svg class="icone"><use href="#i-x"/></svg>vencido</span><span class="b-etq origem">MA-202609-118</span><span class="detalhe">Manga Tommy in natura, <b>800 kg</b> em estoque, vencido há 25 dias</span><span class="b-botao texto">Ver no estoque</span></div>
+            <div class="b-alerta" style="border-bottom:0"><span class="b-chip atencao"><svg class="icone"><use href="#i-alerta"/></svg>abaixo do mínimo</span><b>Acido citrico</b><span class="detalhe"><b>6,836 kg</b> em estoque, mínimo de 8 kg</span><span class="b-botao texto">Ver no estoque</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Celular: lista e painel</h3>
+      <div class="lado-a-lado">
+        <figure>
+          <div class="fone">
+            <div class="fb-topo"><span class="b-simbolo"><svg width="22" height="22" viewBox="0 0 48 48"><use href="#i-marca"/></svg></span><h1>Lotes de produção</h1><svg class="icone"><use href="#i-sino"/></svg></div>
+            <div class="fb-busca"><div class="b-entrada vazia"><svg class="icone"><use href="#i-busca"/></svg>Código do lote</div><span class="b-botao secundario"><svg class="icone"><use href="#i-filtro"/></svg>Filtrar</span></div>
+            <div class="fb-meta">41 lotes, todo o histórico</div>
+            <div class="fb-cartao"><div class="l1"><span class="b-etq">PAC-20260912-001</span><span class="num">12/09/2026</span></div><div class="produto">Polpa de Acerola</div><div class="nums"><div><small>Produzido</small><b>383,677 kg</b></div><div><small>Rendimento</small><b>59,00%</b></div><div><small>Custo por kg</small><b>R$ 5,51</b></div></div></div>
+            <div class="fb-cartao"><div class="l1"><span class="b-etq">PAC-20260911-001</span><span class="num">11/09/2026</span></div><div class="produto">Polpa de Acerola</div><div class="nums"><div><small>Produzido</small><b>415,890 kg</b></div><div><small>Rendimento</small><b>56,80%</b></div><div><small>Custo por kg</small><b>R$ 5,71</b></div></div></div>
+            <div class="fb-cartao"><div class="l1"><span class="b-etq">PMA-20260907-001</span><span class="num">07/09/2026</span></div><div class="produto">Polpa de Manga</div><div class="nums"><div><small>Produzido</small><b>481,063 kg</b></div><div><small>Rendimento</small><b>59,70%</b></div><div><small>Custo por kg</small><b>R$ 5,16</b></div></div></div>
+            <div class="fb-acao"><span class="b-botao principal"><svg class="icone"><use href="#i-mais"/></svg>Registrar lote</span></div>
+            <nav class="fb-barra"><a class="entrada"><svg class="icone"><use href="#i-receb"/></svg>Entrada</a><a class="ativo"><svg class="icone"><use href="#i-lotes"/></svg>Produção</a><a class="saida"><svg class="icone"><use href="#i-exped"/></svg>Saída</a><a><svg class="icone"><use href="#i-painel"/></svg>Consultas</a></nav>
+          </div>
+          <figcaption>A barra inferior é a própria linha de processo. Cada etapa tem um botão fixo para registrar.</figcaption>
+        </figure>
+        <figure>
+          <div class="fone">
+            <div class="fb-topo"><span class="b-simbolo"><svg width="22" height="22" viewBox="0 0 48 48"><use href="#i-marca"/></svg></span><h1>Painel</h1><svg class="icone"><use href="#i-sino"/></svg></div>
+            <div class="fb-painel">
+              <div class="fb-periodo"><span>Todo o histórico, abr a set de 2026</span><span class="b-botao secundario" style="height:36px;padding:0 12px">Período</span></div>
+              <div class="fb-grupo entrada"><h2><i></i>Matéria-prima</h2><div><small>Custo de matéria-prima</small><span class="v">R$ 65.815,28</span></div></div>
+              <div class="fb-grupo producao"><h2><i></i>Produção</h2><div><small>Volume produzido</small><span class="v">13.341,968 kg</span></div><div class="par"><div><small>Rendimento</small><span class="v menor">60,71%</span></div><div><small>Desperdício</small><span class="v menor">39,29%</span></div></div></div>
+              <div class="fb-grupo"><h2>Custo por kg produzido</h2><span class="v">R$ 4,93</span></div>
+            </div>
+            <nav class="fb-barra"><a class="entrada"><svg class="icone"><use href="#i-receb"/></svg>Entrada</a><a><svg class="icone"><use href="#i-lotes"/></svg>Produção</a><a class="saida"><svg class="icone"><use href="#i-exped"/></svg>Saída</a><a class="ativo" style="color:var(--tinta);border-top-color:var(--tinta)"><svg class="icone"><use href="#i-painel"/></svg>Consultas</a></nav>
+          </div>
+          <figcaption>No celular os números aparecem logo no topo, sem os filtros na frente.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Componentes</h3>
+      <div class="componentes">
+        <div class="linha"><small>Botões</small><span class="b-botao principal">Registrar lote</span><span class="b-botao secundario">Cancelar</span><span class="b-botao perigo">Excluir lote</span><span class="b-botao texto">Como funciona</span></div>
+        <div class="linha"><small>Etiquetas: lote de produção (furo verde) e lote do fornecedor (furo petróleo)</small><span class="b-etq">PAC-20260912-001</span><span class="b-etq origem">AC-202609-457</span><span class="b-etq grande">PAC-20260912-001</span></div>
+        <div class="linha"><small>Selos de estado e de etapa</small><span class="b-chip erro"><svg class="icone"><use href="#i-x"/></svg>vencido</span><span class="b-chip atencao"><svg class="icone"><use href="#i-alerta"/></svg>vence em 8 dias</span><span class="b-chip entrada">entrada</span><span class="b-chip producao">produção</span><span class="b-chip saida">saída</span></div>
+        <div class="linha" style="align-items:flex-start"><small>Formulário com erro</small>
+          <div style="display:grid;gap:12px;width:100%;max-width:560px">
+            <div class="a-erros" style="font-family:var(--fonte)"><b>Faltam 2 campos para registrar o lote.</b><span><a href="#">Quantidade produzida</a> e <a href="#">Lote de matéria-prima recebido</a>.</span></div>
+            <div class="b-campo"><span class="rotulo">Quantidade produzida</span><div class="b-entrada erro"></div><span class="b-ajuda">Quanto de produto acabado saiu deste lote, em kg</span><span class="b-msg-erro"><svg class="icone" style="width:14px;height:14px"><use href="#i-alerta"/></svg>Informe a quantidade produzida.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="comparar" aria-labelledby="comparar-titulo">
+    <h2 id="comparar-titulo">Lado a lado</h2>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th></th><th>A. Ficha de produção</th><th>B. Linha de processo</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Ideia central</th><td>A tela como ficha de controle, com a voz na tipografia larga.</td><td>A tela como o caminho do produto, com uma cor para cada etapa.</td></tr>
+          <tr><th scope="row">Distância do que a banca já viu</th><td>Pequena. Mesmo verde, menu à esquerda e mesma fonte; a tela fica mais limpa e mais própria.</td><td>Grande. Menu no topo, fontes novas e três cores novas.</td></tr>
+          <tr><th scope="row">Decisões do DESIGN.md que mudam</th><td>Superfícies (folha única em vez de caixas) e largura dos títulos.</td><td>Verde deixa de ser a cor da ação, menu verde sai, Archivo sai, azul de informação vira cinza e entram as cores de etapa.</td></tr>
+          <tr><th scope="row">Fontes</th><td>Troca o arquivo da Archivo por um com largura até 125%. Continua servido pelo projeto, funciona sem internet.</td><td>Duas fontes novas servidas pelo projeto: Big Shoulders e Public Sans, ambas de licença aberta (OFL).</td></tr>
+          <tr><th scope="row">Para quem usa</th><td>Reconhece tudo e encontra as coisas no mesmo lugar, com menos rolagem e lançamento mais rápido.</td><td>Aprende a se guiar pela cor da etapa. A navegação muda de lugar e exige readaptação.</td></tr>
+          <tr><th scope="row">Esforço e risco</th><td>Menor. Mexe no layout geral, nos componentes de base e nas telas, sem trocar a estrutura de navegação.</td><td>Maior. Mexe também na navegação de todas as telas, e o roteiro da demonstração precisa ser revisto.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="recomendacao">
+      <h3>Minha recomendação: direção A</h3>
+      <p>Ela resolve todos os problemas do diagnóstico e dá identidade própria à interface sem desfazer o que a banca já viu e o que está registrado no DESIGN.md. A direção B é mais marcante e conta melhor a história dos três registros, mas troca fontes, cores e navegação na reta final do TCC, com mais risco de quebrar algo perto da defesa.</p>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,892 @@
+{
+  "01-login": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "Entrar"
+      ],
+      "alvosPequenos": 2,
+      "exemplosPequenos": [
+        "Esqueci minha senha",
+        "Criar conta"
+      ],
+      "menorFonte": 14,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 844,
+      "h1": [
+        "Entrar"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "Criar conta"
+      ],
+      "menorFonte": 14,
+      "errosConsole": []
+    }
+  },
+  "02-criar-conta": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 921,
+      "h1": [
+        "Criar conta da agroindústria"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "Entrar"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 1227,
+      "h1": [
+        "Criar conta da agroindústria"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "Entrar"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "03-esqueci-senha": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "Esqueci minha senha"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "Voltar para o login"
+      ],
+      "menorFonte": 14,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 844,
+      "h1": [
+        "Esqueci minha senha"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "Voltar para o login"
+      ],
+      "menorFonte": 14,
+      "errosConsole": []
+    }
+  },
+  "04-painel": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 1447,
+      "h1": [
+        "Painel gerencial"
+      ],
+      "alvosPequenos": 5,
+      "exemplosPequenos": [
+        "Como funciona",
+        "Ver todos os 8 no estoque",
+        "Como cada número é calculado",
+        "Evolução no tempo",
+        "Comparativo"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 2564,
+      "h1": [
+        "Painel gerencial"
+      ],
+      "alvosPequenos": 2,
+      "exemplosPequenos": [
+        "Evolução no tempo",
+        "Comparativo"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "05-recebimentos": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 1577,
+      "h1": [
+        "Recebimentos de matéria-prima"
+      ],
+      "alvosPequenos": 20,
+      "exemplosPequenos": [
+        "Como funciona",
+        "Editar",
+        "Excluir"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 6471,
+      "h1": [
+        "Recebimentos de matéria-prima"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "06-importar-nfe": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "Importar nota fiscal"
+      ],
+      "alvosPequenos": 2,
+      "exemplosPequenos": [
+        "Recebimentos",
+        "INPUT"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 844,
+      "h1": [
+        "Importar nota fiscal"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "INPUT"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "07-estoque-materia-prima": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 2559,
+      "h1": [
+        "Estoque"
+      ],
+      "alvosPequenos": 4,
+      "exemplosPequenos": [
+        "Como funciona",
+        "Ver os outros 4",
+        "Matéria-prima",
+        "Produto acabado"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 9945,
+      "h1": [
+        "Estoque"
+      ],
+      "alvosPequenos": 2,
+      "exemplosPequenos": [
+        "Matéria-prima",
+        "Produto acabado"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "08-estoque-produto-acabado": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 1624,
+      "h1": [
+        "Estoque"
+      ],
+      "alvosPequenos": 20,
+      "exemplosPequenos": [
+        "Como funciona",
+        "Ver os outros 4",
+        "Matéria-prima",
+        "Produto acabado",
+        "PAC-20260814-001",
+        "Expedir"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 4043,
+      "h1": [
+        "Estoque"
+      ],
+      "alvosPequenos": 10,
+      "exemplosPequenos": [
+        "Matéria-prima",
+        "Produto acabado",
+        "PAC-20260814-001",
+        "PMA-20260816-001",
+        "PMA-20260902-001",
+        "PCA-20260903-001"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "09-lotes-lista": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 1406,
+      "h1": [
+        "Lotes de produção"
+      ],
+      "alvosPequenos": 31,
+      "exemplosPequenos": [
+        "Como funciona",
+        "PAC-20260912-001",
+        "Ver detalhe",
+        "PAC-20260911-001",
+        "PMA-20260907-001",
+        "PGO-20260904-001"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 5762,
+      "h1": [
+        "Lotes de produção"
+      ],
+      "alvosPequenos": 15,
+      "exemplosPequenos": [
+        "PAC-20260912-001",
+        "PAC-20260911-001",
+        "PMA-20260907-001",
+        "PGO-20260904-001",
+        "PCA-20260903-001",
+        "PMA-20260902-001"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "10-lote-novo": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 1156,
+      "h1": [
+        "Registrar lote de produção"
+      ],
+      "alvosPequenos": 2,
+      "exemplosPequenos": [
+        "Como funciona",
+        "materia-prima-principal"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 2015,
+      "h1": [
+        "Registrar lote de produção"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "materia-prima-principal"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "11-lote-detalhe": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 1373,
+      "h1": [
+        "PAC-20260912-001"
+      ],
+      "alvosPequenos": 2,
+      "exemplosPequenos": [
+        "Lotes de produção",
+        "Registrar expedição"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 2969,
+      "h1": [
+        "PAC-20260912-001"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "Registrar expedição"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "12-expedicoes-lista": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 1673,
+      "h1": [
+        "Expedições"
+      ],
+      "alvosPequenos": 16,
+      "exemplosPequenos": [
+        "Como funciona",
+        "Ver detalhe"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 5218,
+      "h1": [
+        "Expedições"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "13-expedicao-nova": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 983,
+      "h1": [
+        "Registrar expedição"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "Expedições"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 1330,
+      "h1": [
+        "Registrar expedição"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "14-expedicao-detalhe": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "NF 012343"
+      ],
+      "alvosPequenos": 4,
+      "exemplosPequenos": [
+        "Expedições",
+        "Todos os lotes deste cliente",
+        "PAC-20260814-001",
+        "PMA-20260902-001"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 949,
+      "h1": [
+        "NF 012343"
+      ],
+      "alvosPequenos": 3,
+      "exemplosPequenos": [
+        "Todos os lotes deste cliente",
+        "PAC-20260814-001",
+        "PMA-20260902-001"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "15-rastreio-por-lote": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 1790,
+      "h1": [
+        "Rastreabilidade"
+      ],
+      "alvosPequenos": 5,
+      "exemplosPequenos": [
+        "Como funciona",
+        "PAC-20260912-001",
+        "Ver o recall desta origem"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 2580,
+      "h1": [
+        "Rastreabilidade"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "PAC-20260912-001"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "16-rastreio-recall": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "Rastreabilidade"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "Como funciona"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 844,
+      "h1": [
+        "Rastreabilidade"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "17-rastreio-por-cliente": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 2268,
+      "h1": [
+        "Rastreabilidade"
+      ],
+      "alvosPequenos": 70,
+      "exemplosPequenos": [
+        "Como funciona",
+        "NF 004560",
+        "PGO-20260804-001",
+        "Rastrear lote",
+        "PGO-20260807-001",
+        "NF 004558"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 8280,
+      "h1": [
+        "Rastreabilidade"
+      ],
+      "alvosPequenos": 46,
+      "exemplosPequenos": [
+        "NF 004560",
+        "PGO-20260804-001",
+        "PGO-20260807-001",
+        "NF 004558",
+        "PAC-20260804-001",
+        "NF 004556"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "18-rastreio-busca": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 1921,
+      "h1": [
+        "Rastreabilidade"
+      ],
+      "alvosPequenos": 31,
+      "exemplosPequenos": [
+        "Como funciona",
+        "PCA-20260903-001",
+        "Rastrear origem",
+        "PGO-20260904-001",
+        "PAC-20260912-001",
+        "PAC-20260911-001"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 6711,
+      "h1": [
+        "Rastreabilidade"
+      ],
+      "alvosPequenos": 15,
+      "exemplosPequenos": [
+        "PCA-20260903-001",
+        "PGO-20260904-001",
+        "PAC-20260912-001",
+        "PAC-20260911-001",
+        "PMA-20260907-001"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "19-custos": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 2031,
+      "h1": [
+        "Custo de matéria-prima"
+      ],
+      "alvosPequenos": 32,
+      "exemplosPequenos": [
+        "Como funciona",
+        "O que este custo inclui, e o que não inc",
+        "PAC-20260912-001",
+        "Ver lote",
+        "PAC-20260911-001",
+        "PMA-20260907-001"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 7226,
+      "h1": [
+        "Custo de matéria-prima"
+      ],
+      "alvosPequenos": 15,
+      "exemplosPequenos": [
+        "PAC-20260912-001",
+        "PAC-20260911-001",
+        "PMA-20260907-001",
+        "PGO-20260904-001",
+        "PCA-20260903-001",
+        "PMA-20260902-001"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "20-produtos": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "Produtos"
+      ],
+      "alvosPequenos": 12,
+      "exemplosPequenos": [
+        "Editar",
+        "Inativar",
+        "Excluir"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 1526,
+      "h1": [
+        "Produtos"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "21-materias-primas": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "Matérias-primas"
+      ],
+      "alvosPequenos": 18,
+      "exemplosPequenos": [
+        "Editar",
+        "Inativar",
+        "Excluir"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 2487,
+      "h1": [
+        "Matérias-primas"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "22-clientes": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "Clientes"
+      ],
+      "alvosPequenos": 19,
+      "exemplosPequenos": [
+        "Como funciona",
+        "Lotes recebidos",
+        "Editar",
+        "Excluir"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 2192,
+      "h1": [
+        "Clientes"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "23-fornecedores": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "Fornecedores"
+      ],
+      "alvosPequenos": 11,
+      "exemplosPequenos": [
+        "Como funciona",
+        "Editar",
+        "Excluir"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 1762,
+      "h1": [
+        "Fornecedores"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "24-minha-conta": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "Minha conta"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 991,
+      "h1": [
+        "Minha conta"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "25-empresa": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 1474,
+      "h1": [
+        "Empresa"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 2005,
+      "h1": [
+        "Empresa"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "26-usuarios": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "Usuários"
+      ],
+      "alvosPequenos": 2,
+      "exemplosPequenos": [
+        "Como funciona",
+        "Editar"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 955,
+      "h1": [
+        "Usuários"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "27-auditoria": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 3666,
+      "h1": [
+        "Registro de auditoria"
+      ],
+      "alvosPequenos": 1,
+      "exemplosPequenos": [
+        "Como funciona"
+      ],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 8704,
+      "h1": [
+        "Registro de auditoria"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  },
+  "28-nao-encontrada": {
+    "desktop": {
+      "rolagemLateral": false,
+      "larguraConteudo": 1440,
+      "alturaPagina": 900,
+      "h1": [
+        "Página não encontrada"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    },
+    "celular": {
+      "rolagemLateral": false,
+      "larguraConteudo": 390,
+      "alturaPagina": 844,
+      "h1": [
+        "Página não encontrada"
+      ],
+      "alvosPequenos": 0,
+      "exemplosPequenos": [],
+      "menorFonte": 12,
+      "errosConsole": []
+    }
+  }
+}
