@@ -16,12 +16,12 @@ const emit = defineEmits(['ver-lote'])
       <strong class="cliente__nome">{{ percurso.cliente.nome }}</strong>
       <p class="texto-secundario">
         <span v-if="percurso.cliente.documento" class="numero">{{ percurso.cliente.documento }}</span>
-        <template v-if="percurso.cliente.localidade"> · {{ percurso.cliente.localidade }}</template>
-        <template v-if="percurso.cliente.contato"> · {{ percurso.cliente.contato }}</template>
+        <template v-if="percurso.cliente.localidade">, {{ percurso.cliente.localidade }}</template>
+        <template v-if="percurso.cliente.contato">, {{ percurso.cliente.contato }}</template>
       </p>
     </div>
 
-    <div class="regua">
+    <div class="regua regua--compacta">
       <dl class="regua__linha">
         <div class="regua__item">
           <dt>Expedições</dt>
@@ -71,7 +71,7 @@ const emit = defineEmits(['ver-lote'])
             <td data-rotulo="Quantidade" class="direita numero">
               {{ formatarQuantidade(entrega.quantidade, entrega.lote.unidade_medida) }}
             </td>
-            <td class="acoes">
+            <td class="tabela__acoes">
               <button class="botao-link" type="button" @click="emit('ver-lote', entrega.lote.codigo_lote)">
                 Rastrear lote
               </button>
@@ -93,77 +93,5 @@ const emit = defineEmits(['ver-lote'])
   padding: 2rem 1rem;
   text-align: center;
   color: var(--cinza-500);
-}
-
-.tabela-area {
-  overflow-x: auto;
-}
-
-.tabela {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--tipo-compacto);
-}
-
-.tabela th {
-  padding: 0.5rem 0.85rem 0.7rem;
-  text-align: left;
-  font-size: var(--tipo-meta);
-  font-weight: 600;
-  color: var(--cinza-500);
-  border-bottom: 1px solid var(--borda);
-  white-space: nowrap;
-}
-
-.tabela td {
-  padding: 0.8rem 0.85rem;
-  border-bottom: 1px solid var(--cinza-100);
-}
-
-.direita {
-  text-align: right;
-}
-
-.acoes {
-  text-align: right;
-  white-space: nowrap;
-}
-
-@media (max-width: 760px) {
-  .tabela,
-  .tabela tbody,
-  .tabela tr,
-  .tabela td {
-    display: block;
-    width: 100%;
-  }
-
-  .tabela thead {
-    display: none;
-  }
-
-  .tabela tr {
-    margin-bottom: 0.75rem;
-    padding: 0.35rem 0.25rem;
-    border: 1px solid var(--borda);
-    border-radius: var(--raio);
-  }
-
-  .tabela td {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    border-bottom: none;
-    text-align: right;
-    padding: 0.45rem 0.75rem;
-  }
-
-  .tabela td[data-rotulo]::before {
-    content: attr(data-rotulo);
-    font-size: var(--tipo-meta);
-    font-weight: 600;
-    color: var(--cinza-500);
-    text-align: left;
-  }
 }
 </style>

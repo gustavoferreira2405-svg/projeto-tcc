@@ -10,6 +10,7 @@ import BotaoPdfDoLote from '@/components/rastreabilidade/BotaoPdfDoLote.vue'
 import CadeiaMontante from '@/components/rastreabilidade/CadeiaMontante.vue'
 import ListaCliente from '@/components/rastreabilidade/ListaCliente.vue'
 import ListaJusante from '@/components/rastreabilidade/ListaJusante.vue'
+import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
@@ -141,6 +142,16 @@ const filtrosBusca = reactive({
   pagina: 1,
 })
 const resultadosBusca = ref([])
+const filtrosBuscaExtras = computed(
+  () =>
+    [
+      filtrosBusca.procedencia,
+      filtrosBusca.fornecedor_id,
+      filtrosBusca.materia_prima_id,
+      filtrosBusca.data_inicio,
+      filtrosBusca.data_fim,
+    ].filter(Boolean).length,
+)
 const paginacaoBusca = ref({ ultimaPagina: 1, total: 0 })
 
 const colunasBusca = [
@@ -346,13 +357,15 @@ onMounted(async () => {
               completo.
             </p>
           </div>
-          <div class="filtros">
-            <CampoTexto
-              v-model="filtrosBusca.lote_mp"
-              rotulo="Lote de origem"
-              tipo="search"
-              :limite-caracteres="LIMITES.NUMERO_LOTE"
-            />
+          <BarraFiltros :ativos="filtrosBuscaExtras">
+            <template #principal>
+              <CampoTexto
+                v-model="filtrosBusca.lote_mp"
+                rotulo="Lote de origem"
+                tipo="search"
+                :limite-caracteres="LIMITES.NUMERO_LOTE"
+              />
+            </template>
             <CampoTexto
               v-model="filtrosBusca.procedencia"
               rotulo="Procedência"
@@ -385,7 +398,7 @@ onMounted(async () => {
               :minimo="filtrosBusca.data_inicio || LIMITES.DATA_MINIMA"
               :maximo="LIMITES.HOJE"
             />
-          </div>
+          </BarraFiltros>
         </template>
         <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
       </div>
@@ -393,10 +406,8 @@ onMounted(async () => {
     <div v-if="modo === 'montante' && percursoMontante" class="cartao">
       <div class="cartao__corpo pilha pilha--md">
         <div class="resultado__barra">
-          <p class="texto-secundario">
-            O relatório reúne origem, produção e destino com os dados da empresa no cabeçalho.
-          </p>
-          <BotaoPdfDoLote :codigo-lote="percursoMontante.lote.codigo_lote" />
+          <h2>Percurso do lote</h2>
+          <BotaoPdfDoLote :codigo-lote="percursoMontante.lote.codigo_lote" secundario />
         </div>
         <CadeiaMontante :percurso="percursoMontante" @ver-jusante="verJusante" @ver-cliente="verCliente" />
       </div>
@@ -461,12 +472,6 @@ onMounted(async () => {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--cinza-100);
-}
-
-.resultado__barra p {
-  max-width: 52ch;
 }
 
 .consulta {
@@ -484,12 +489,6 @@ onMounted(async () => {
 
 .consulta .botao {
   margin-top: 1.55rem;
-}
-
-.filtros {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
 }
 
 @media (max-width: 700px) {

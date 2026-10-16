@@ -24,6 +24,13 @@ const clientes = computed(() => {
 })
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+
+function procedenciaSemFornecedor(origem) {
+  const procedencia = (origem.procedencia ?? '').trim()
+  const fornecedor = (origem.fornecedor?.nome ?? '').trim()
+  if (!fornecedor || !procedencia.startsWith(fornecedor)) return procedencia
+  return procedencia.slice(fornecedor.length).replace(/^[\s\-–,]+/, '')
+}
 </script>
 
 <template>
@@ -79,9 +86,9 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
                   </span>
                 </dd>
               </div>
-              <div class="linha__larga">
+              <div v-if="procedenciaSemFornecedor(origem)" class="linha__larga">
                 <dt>Procedência</dt>
-                <dd>{{ origem.procedencia }}</dd>
+                <dd>{{ procedenciaSemFornecedor(origem) }}</dd>
               </div>
               <div>
                 <dt>Nota de compra</dt>
@@ -131,7 +138,7 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
               <span v-if="grupo.cliente?.localidade" class="texto-secundario">{{ grupo.cliente.localidade }}</span>
             </div>
             <p v-if="grupo.cliente?.contato || grupo.cliente?.documento" class="texto-secundario">
-              {{ grupo.cliente?.contato }}<template v-if="grupo.cliente?.contato && grupo.cliente?.documento"> · </template>
+              {{ grupo.cliente?.contato }}<template v-if="grupo.cliente?.contato && grupo.cliente?.documento">, </template>
               <span v-if="grupo.cliente?.documento" class="numero">{{ grupo.cliente.documento }}</span>
             </p>
             <table class="entregas">

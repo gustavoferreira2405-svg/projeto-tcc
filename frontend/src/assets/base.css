@@ -810,12 +810,14 @@ a.botao {
     border-top: 1px solid var(--borda);
   }
 
-  .regua__linha--secundaria {
+  .regua__linha--secundaria,
+  .regua--compacta .regua__linha {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--espaco-4);
   }
 
-  .regua__linha--secundaria .regua__item:nth-child(2) {
+  .regua__linha--secundaria .regua__item:nth-child(2),
+  .regua--compacta .regua__item:nth-child(2) {
     border-top: 0;
   }
 }
