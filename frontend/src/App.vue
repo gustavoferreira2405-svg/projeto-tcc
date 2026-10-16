@@ -22,7 +22,9 @@ watch(
       requestAnimationFrame(() => {
         anuncio.value = `Página: ${route.meta.titulo ?? document.title}`
       })
-      document.getElementById('conteudo')?.focus({ preventScroll: true })
+      if (!document.querySelector('[aria-modal="true"]')) {
+        document.getElementById('conteudo')?.focus({ preventScroll: true })
+      }
     }, 120)
   },
 )

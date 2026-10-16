@@ -26,7 +26,8 @@ watch(
       focavel?.focus()
     } else {
       document.body.style.overflow = ''
-      focoAnterior?.focus?.()
+      const visivel = focoAnterior?.isConnected && focoAnterior.offsetParent !== null
+      ;(visivel ? focoAnterior : document.getElementById('conteudo'))?.focus?.({ preventScroll: true })
       focoAnterior = null
     }
   },
