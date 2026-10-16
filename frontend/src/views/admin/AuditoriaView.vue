@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { auditoriaApi } from '@/api/administracao'
 import { mensagemDeErro } from '@/api/http'
+import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
@@ -134,28 +135,26 @@ onMounted(carregar)
         </p>
       </ComoFunciona>
     </header>
-    <div class="cartao">
-      <div class="cartao__corpo">
-        <div class="filtros">
-          <CampoSelecao v-model="filtros.acao" rotulo="Ação" :opcoes="opcoesAcao" />
-          <CampoSelecao v-model="filtros.entidade" rotulo="Registro" :opcoes="opcoesEntidade" />
-          <CampoTexto
-            v-model="filtros.data_inicio"
-            rotulo="De"
-            tipo="date"
-            :minimo="LIMITES.DATA_MINIMA"
-            :maximo="LIMITES.HOJE"
-          />
-          <CampoTexto
-            v-model="filtros.data_fim"
-            rotulo="Até"
-            tipo="date"
-            :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
-            :maximo="LIMITES.HOJE"
-          />
-        </div>
-      </div>
-    </div>
+    <BarraFiltros
+      :ativos="[filtros.acao, filtros.entidade, filtros.data_inicio, filtros.data_fim].filter(Boolean).length"
+    >
+      <CampoSelecao v-model="filtros.acao" rotulo="Ação" :opcoes="opcoesAcao" />
+      <CampoSelecao v-model="filtros.entidade" rotulo="Registro" :opcoes="opcoesEntidade" />
+      <CampoTexto
+        v-model="filtros.data_inicio"
+        rotulo="De"
+        tipo="date"
+        :minimo="LIMITES.DATA_MINIMA"
+        :maximo="LIMITES.HOJE"
+      />
+      <CampoTexto
+        v-model="filtros.data_fim"
+        rotulo="Até"
+        tipo="date"
+        :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
+        :maximo="LIMITES.HOJE"
+      />
+    </BarraFiltros>
     <div v-if="erro" class="alerta alerta--erro falha" role="alert">
       <p>{{ erro }}</p>
       <button class="botao botao--secundario" type="button" @click="carregar">Tentar de novo</button>
@@ -176,8 +175,8 @@ onMounted(carregar)
               </span>
             </strong>
             <span class="texto-secundario">
-              {{ registro.usuario?.nome ?? 'Usuário removido' }}
-              <template v-if="registro.usuario?.email"> · {{ registro.usuario.email }}</template>
+              {{ registro.usuario?.nome ?? 'Usuário removido'
+              }}<template v-if="registro.usuario?.email">, {{ registro.usuario.email }}</template>
             </span>
           </div>
           <div class="evento__meta">
@@ -220,12 +219,6 @@ onMounted(carregar)
   </section>
 </template>
 <style scoped>
-.filtros {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
-}
-
 .estado {
   padding: 2.5rem 1rem;
   text-align: center;
@@ -238,15 +231,12 @@ onMounted(carregar)
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  border-top: var(--traco-secao);
 }
 
 .evento {
-  padding: 1rem 1.25rem;
-  background: var(--branco);
-  border: 1px solid var(--cinza-300);
-  border-radius: var(--raio);
-  box-shadow: var(--sombra);
+  padding: var(--espaco-4) 0;
+  border-bottom: 1px solid var(--borda);
 }
 
 .evento__cabecalho {

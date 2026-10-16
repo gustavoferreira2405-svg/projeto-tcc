@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 
 import { usuariosApi } from '@/api/administracao'
+import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
@@ -10,6 +11,7 @@ import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
+import { plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useOpcoesStore } from '@/stores/opcoes'
@@ -77,63 +79,70 @@ onMounted(() => {
         Novo usuário
       </button>
     </header>
-    <div class="cartao">
-      <div class="cartao__corpo pilha pilha--sm">
-        <div class="filtros">
-          <CampoTexto
-            v-model="crud.filtros.busca"
-            rotulo="Buscar"
-            tipo="search"
-            :limite-caracteres="LIMITES.BUSCA"
-            ajuda="Nome ou e-mail"
-          />
-          <CampoSelecao v-model="crud.filtros.perfil" rotulo="Perfil" :opcoes="perfis" />
-          <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
-        </div>
-        <TabelaCadastro
-          :colunas="colunas"
-          :linhas="crud.itens"
-          :carregando="crud.carregando"
-          :erro="crud.erroLista"
-          :recarregar="crud.carregar"
-          tem-acoes
-          :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum usuário encontrado.'"
-        >
-          <template #vazio>
-            <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
-              Limpar filtros
-            </button>
-          </template>
-          <template #celula-nome="{ linha }">
-            {{ linha.nome }}
-            <span v-if="ehEuMesmo(linha)" class="etiqueta">você</span>
-          </template>
-          <template #celula-total_lotes="{ linha }">
-            <span class="numero">{{ linha.total_lotes }}</span>
-          </template>
-          <template #celula-ativo="{ linha }">
-            <DistintivoSituacao :ativo="linha.ativo" />
-          </template>
-          <template #acoes="{ linha }">
-            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
-              Editar
-            </button>
-            <button
-              v-if="!ehEuMesmo(linha) && linha.ativo"
-              class="botao-link botao-link--perigo"
-              type="button"
-              @click="crud.pedirExclusao(linha)"
-            >
-              Inativar
-            </button>
-          </template>
-        </TabelaCadastro>
-        <PaginacaoSimples
-          v-model="crud.filtros.pagina"
-          :ultima-pagina="crud.paginacao.ultimaPagina"
-          :total="crud.paginacao.total"
+    <BarraFiltros
+      :ativos="[crud.filtros.perfil, crud.filtros.ativo].filter(Boolean).length"
+      :pode-limpar="crud.temFiltro"
+      @limpar="crud.limparFiltros()"
+    >
+      <template #principal>
+        <CampoTexto
+          v-model="crud.filtros.busca"
+          rotulo="Buscar por nome ou e-mail"
+          tipo="search"
+          :limite-caracteres="LIMITES.BUSCA"
         />
+      </template>
+      <CampoSelecao v-model="crud.filtros.perfil" rotulo="Perfil" :opcoes="perfis" />
+      <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
+    </BarraFiltros>
+    <div class="pilha pilha--sm">
+      <div class="secao-cab">
+        <h2>{{ plural(crud.paginacao.total, 'usuário', 'usuários') }}</h2>
+        <span class="secao-cab__meta">{{ crud.temFiltro ? 'com os filtros aplicados' : 'todos com acesso à conta' }}</span>
       </div>
+      <TabelaCadastro
+        :colunas="colunas"
+        :linhas="crud.itens"
+        :carregando="crud.carregando"
+        :erro="crud.erroLista"
+        :recarregar="crud.carregar"
+        tem-acoes
+        :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum usuário encontrado.'"
+      >
+        <template #vazio>
+          <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
+            Limpar filtros
+          </button>
+        </template>
+        <template #celula-nome="{ linha }">
+          {{ linha.nome }}
+          <span v-if="ehEuMesmo(linha)" class="etiqueta">você</span>
+        </template>
+        <template #celula-total_lotes="{ linha }">
+          <span class="numero">{{ linha.total_lotes }}</span>
+        </template>
+        <template #celula-ativo="{ linha }">
+          <DistintivoSituacao :ativo="linha.ativo" />
+        </template>
+        <template #acoes="{ linha }">
+          <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
+            Editar
+          </button>
+          <button
+            v-if="!ehEuMesmo(linha) && linha.ativo"
+            class="botao-link botao-link--perigo"
+            type="button"
+            @click="crud.pedirExclusao(linha)"
+          >
+            Inativar
+          </button>
+        </template>
+      </TabelaCadastro>
+      <PaginacaoSimples
+        v-model="crud.filtros.pagina"
+        :ultima-pagina="crud.paginacao.ultimaPagina"
+        :total="crud.paginacao.total"
+      />
     </div>
     <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
       <form id="form-usuario" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
@@ -163,7 +172,7 @@ onMounted(() => {
           :ajuda="
             editandoASiMesmo
               ? 'Você não pode mudar o próprio perfil: perderia o acesso a esta tela.'
-              : 'Operador registra lotes · Gestor administra cadastros · Administrador faz tudo'
+              : 'Operador registra lotes; gestor administra cadastros; administrador faz tudo'
           "
         />
         <CampoTexto
@@ -254,12 +263,6 @@ onMounted(() => {
   max-width: 62ch;
 }
 
-.filtros {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem;
-  padding-bottom: 0.5rem;
-}
 
 .interruptor {
   display: flex;

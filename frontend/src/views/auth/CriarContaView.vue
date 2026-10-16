@@ -60,7 +60,7 @@ const ultimoPasso = computed(() => passoAtual.value === passos.length - 1)
 const resumoEmpresa = computed(() => {
   const e = empresa.value
   const local = [e.municipio, e.uf].filter(Boolean).join('/')
-  return [e.nome_fantasia || e.razao_social, e.cnpj, local].filter(Boolean).join(' · ')
+  return [e.nome_fantasia || e.razao_social, e.cnpj, local].filter(Boolean).join(', ')
 })
 
 const emailValido = (valor) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)

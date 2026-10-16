@@ -29,8 +29,8 @@ export const useCadastrosStore = defineStore('cadastros', () => {
   const recebimentosParaSelecao = computed(() =>
     recebimentos.value.map((r) => ({
       valor: r.id,
-      rotulo: `${r.materia_prima?.nome} · lote ${r.numero_lote}${
-        r.saldo !== null ? ` · saldo ${Number(r.saldo).toLocaleString('pt-BR')} ${r.materia_prima?.unidade_medida}` : ''
+      rotulo: `${r.materia_prima?.nome}, lote ${r.numero_lote}${
+        r.saldo !== null ? `, saldo ${Number(r.saldo).toLocaleString('pt-BR')} ${r.materia_prima?.unidade_medida}` : ''
       }`,
     })),
   )

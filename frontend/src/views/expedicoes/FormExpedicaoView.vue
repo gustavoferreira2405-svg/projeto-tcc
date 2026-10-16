@@ -66,7 +66,7 @@ function opcoesDoLote(indice) {
     .filter((l) => !usadosEmOutrasLinhas.has(l.id))
     .map((l) => ({
       valor: l.id,
-      rotulo: `${l.codigo_lote} · ${l.produto.nome} · ${formatarQuantidade(l.saldo, l.unidade_medida)} disponíveis`,
+      rotulo: `${l.codigo_lote}, ${l.produto.nome}, ${formatarQuantidade(l.saldo, l.unidade_medida)} disponíveis`,
     }))
 }
 
