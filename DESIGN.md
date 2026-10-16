@@ -11,11 +11,12 @@ colors:
   tinta: "#161a18"
   tinta-media: "#3d4440"
   tinta-apagada: "#5b625e"
+  borda-campo: "#858c88"
   linha-forte: "#d2d6d3"
   linha: "#dcdfdc"
   linha-fraca: "#eceeed"
-  fundo: "#f3f4f2"
-  superficie: "#ffffff"
+  fundo-cinza: "#f3f4f2"
+  folha: "#ffffff"
   casco-texto: "#d9e6dd"
   casco-apagado: "#a9c2b1"
   atencao-fundo: "#fdf1df"
@@ -32,22 +33,25 @@ colors:
 typography:
   titulo:
     fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-0.02em"
+    fontSize: "2rem"
+    fontWeight: 760
+    lineHeight: 1.08
+    letterSpacing: "-0.015em"
+    fontVariation: "'wdth' 118"
   destaque:
     fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
     fontSize: "2.25rem"
-    fontWeight: 700
+    fontWeight: 760
     lineHeight: 1.1
-    letterSpacing: "-0.02em"
+    letterSpacing: "-0.015em"
+    fontVariation: "'wdth' 118"
     fontFeature: "tnum"
   secao:
     fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
     fontSize: "1.25rem"
-    fontWeight: 650
+    fontWeight: 720
     lineHeight: 1.2
+    fontVariation: "'wdth' 118"
   corpo:
     fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
     fontSize: "1rem"
@@ -83,29 +87,35 @@ spacing:
 components:
   botao-primario:
     backgroundColor: "{colors.acao-verde}"
-    textColor: "{colors.superficie}"
+    textColor: "{colors.folha}"
     rounded: "{rounded.sm}"
     height: "44px"
     padding: "0 18px"
   botao-primario-hover:
     backgroundColor: "{colors.casco-verde}"
   botao-secundario:
-    backgroundColor: "{colors.superficie}"
+    backgroundColor: "{colors.folha}"
     textColor: "{colors.tinta}"
+    rounded: "{rounded.sm}"
+    height: "44px"
+  botao-lancar:
+    backgroundColor: "{colors.folha}"
+    textColor: "{colors.casco-verde}"
     rounded: "{rounded.sm}"
     height: "44px"
   campo:
-    backgroundColor: "{colors.superficie}"
+    backgroundColor: "{colors.folha}"
     textColor: "{colors.tinta}"
+    borderColor: "{colors.borda-campo}"
     rounded: "{rounded.sm}"
     height: "44px"
     padding: "0 12px"
-  superficie:
-    backgroundColor: "{colors.superficie}"
-    rounded: "{rounded.md}"
-    padding: "24px"
+  secao:
+    backgroundColor: "{colors.folha}"
+    borderTop: "2px solid {colors.tinta}"
+    padding: "16px 0 0"
   etiqueta-lote:
-    backgroundColor: "{colors.superficie}"
+    backgroundColor: "{colors.folha}"
     textColor: "{colors.tinta}"
     typography: "{typography.etiqueta}"
     rounded: "{rounded.etiqueta}"
@@ -113,29 +123,38 @@ components:
     backgroundColor: "{colors.atencao-fundo}"
     textColor: "{colors.atencao-texto}"
     rounded: "{rounded.etiqueta}"
+  selo-erro:
+    backgroundColor: "{colors.erro-fundo}"
+    textColor: "{colors.erro-texto}"
+    rounded: "{rounded.etiqueta}"
   menu-item-ativo:
-    backgroundColor: "{colors.superficie}"
+    backgroundColor: "{colors.folha}"
     textColor: "{colors.casco-verde}"
     rounded: "{rounded.sm}"
-    height: "44px"
+    height: "40px"
 ---
 
 # Design System: Gestão da Produção
 
-Fonte da verdade dos valores: `frontend/src/assets/base.css` (tokens em `:root`). Este arquivo descreve como usá-los. Os títulos das seções seguem o formato DESIGN.md; o conteúdo, como o resto do projeto, é em português. Histórico das decisões e medições: `docs/polimento-ui.md`.
+Fonte da verdade dos valores: `frontend/src/assets/base.css` (tokens em `:root`). Este arquivo descreve como usá-los. Os títulos das seções seguem o formato DESIGN.md; o conteúdo, como o resto do projeto, é em português. Histórico das decisões: `docs/polimento-ui.md` (outubro, primeira rodada) e `docs/redesign/` (redesign de 15/10/2026, com diagnóstico, direções e capturas de antes e depois).
 
 ## Overview
 
-**Estrela-guia: "A etiqueta do lote"**
+**Estrela-guia: "A etiqueta do lote", na direção "Ficha de produção"**
 
-Cada lote é uma etiqueta que prova de onde veio. O código do lote é o objeto central da interface e aparece sempre do mesmo jeito, como etiqueta impressa, em tabelas, alertas, rastreabilidade e detalhe. Cada tela é a ficha que acompanha essa etiqueta: fundo claro neutro, superfícies brancas separadas por linha fina, cantos quase retos, nenhuma sombra no que está parado. O verde-escuro é o casco da interface, o menu lateral inteiro; o verde médio é a ação principal e a seleção; a tinta é escura e neutra; âmbar e vermelho aparecem só para estado.
+Cada lote é uma etiqueta que prova de onde veio, e cada tela é a ficha de controle que acompanha essa etiqueta. A área de trabalho é uma folha branca única, sem caixas empilhadas: as seções se separam por um traço de tinta de 2 px com o título logo abaixo, como num caderno de produção. O código do lote aparece sempre do mesmo jeito, como etiqueta impressa. O verde-escuro é o casco da interface (menu lateral inteiro); o verde médio é a ação principal e a seleção; a tinta é escura e neutra; âmbar e vermelho aparecem só para estado.
 
-É uma ferramenta de operação, não uma vitrine: quem usa tem pouca prática com computador e alterna entre o escritório e o celular na produção. Densidade moderada, uma família tipográfica, números alinhados em coluna, texto que diz o que fazer. A identidade vem de um movimento só (a etiqueta e a cadeia de origem, produção e destino), e o resto fica quieto.
+A identidade vem da tipografia. A mesma Archivo aparece em três larguras: larga (118%) nos títulos e números grandes, como a impressão das caixas de papelão; normal no texto; estreita (88%) nas tabelas e na etiqueta, como a impressora térmica.
 
-Recusas confirmadas pelo autor: o visual de painel administrativo genérico (cartões brancos iguais com sombra suave, três indicadores de número grande, verde em todas as superfícies, gradiente) e o painel escuro de "sala de controle".
+É uma ferramenta de operação, não uma vitrine: quem usa tem pouca prática com computador e alterna entre o escritório e o celular na produção. Densidade moderada, uma família tipográfica, números alinhados em coluna, texto que diz o que fazer.
+
+Recusas confirmadas pelo autor: o visual de painel administrativo genérico (cartões brancos iguais com sombra suave, três indicadores de número grande, verde em todas as superfícies, gradiente), o painel escuro de "sala de controle" e a direção "Linha de processo" (cores por etapa, menu no topo e fontes novas), avaliada em 15/10/2026.
 
 **Características:**
+- Folha única com seções sobre traço de tinta; nenhuma superfície dentro de outra.
+- Títulos em Archivo larga; tabelas e etiqueta em Archivo estreita.
 - Código do lote sempre em etiqueta (`EtiquetaLote.vue`), clicável para a ficha.
+- Botão Lançar no menu e na barra do celular, com os três registros em ordem.
 - Números lado a lado numa régua com linhas finas, nunca em cartões de indicador.
 - Uma frase útil no topo de cada tela; a explicação longa fica em "Como funciona".
 - Tema claro apenas, por decisão de produto (luz fria de escritório e de fábrica).
@@ -145,80 +164,110 @@ Recusas confirmadas pelo autor: o visual de painel administrativo genérico (car
 Verde da marca contido em três papéis, neutros sem tingimento verde e cores de estado separadas da marca.
 
 ### Primary
-- **Verde casco** (#123f24): fundo do menu lateral inteiro e do painel de marca no login; hover do botão principal.
-- **Verde ação** (#1f6b3b): botão principal, links, aba ativa sublinhada, linha do gráfico, borda de campo em foco.
+- **Verde casco** (#123f24): fundo do menu lateral inteiro e do painel de marca no login; hover do botão principal; marca do item atual na barra do celular.
+- **Verde ação** (#1f6b3b): botão principal, links, aba ativa sublinhada, linha do gráfico, borda de campo em foco, ícone do Lançar no celular, contagem de filtros ligados.
 - **Verde foco** (#2e8b4f): contorno de foco (3 px) e marcadores de sucesso.
-- **Verde seleção** (#e4f0e8): seleção de texto, fundo de hover de links e botões de texto, selo neutro de marca.
+- **Verde seleção** (#e4f0e8): seleção de texto, fundo de hover de links, botões de texto e itens de menu, selo neutro de marca.
 
 ### Neutral
-- **Tinta** (#161a18): texto principal e números da régua.
+- **Tinta** (#161a18): texto principal, números da régua e o traço de 2 px que abre cada seção.
 - **Tinta média** (#3d4440): texto de apoio com peso, rótulos da régua.
 - **Tinta apagada** (#5b625e): texto secundário, cabeçalhos de tabela, notas.
-- **Linha** (#dcdfdc) e **linha forte** (#d2d6d3): bordas de superfície, divisões da régua, bordas de campo.
+- **Borda de campo** (#858c88): contorno de campos de formulário, com contraste de 3,4:1 sobre o branco (WCAG 1.4.11).
+- **Linha** (#dcdfdc) e **linha forte** (#d2d6d3): divisões da régua, bordas de botão secundário e de menus flutuantes.
 - **Linha fraca** (#eceeed): divisões entre linhas de tabela.
-- **Fundo** (#f3f4f2) e **superfície** (#ffffff): página e superfícies de trabalho.
+- **Folha** (#ffffff): fundo de toda a área de trabalho. **Fundo cinza** (#f3f4f2) só em hover de linha e no rodapé das janelas.
 
 ### Estado (não conta como acento)
-- **Atenção** (fundo #fdf1df, borda #efc88f, texto #7a3c06): "Precisa de atenção", selos de validade, clientes a avisar.
-- **Erro** (#b42318; fundo #fdecea, borda #f2b8b1, texto #7a1d14): mensagens de erro, ação de excluir, selo "descartar".
+- **Atenção** (fundo #fdf1df, borda #efc88f, texto #7a3c06): "vence em 8 dias", "abaixo do mínimo", "usar logo", "expedir logo".
+- **Erro** (#b42318; fundo #fdecea, borda #f2b8b1, texto #7a1d14): mensagens de erro, ação de excluir, selos "vencido" e "descartar".
 - **Informação** (fundo #e8eef8, borda #bccde9, texto #183f7a): avisos informativos, selo "repor".
 
 ### Named Rules
 **A regra dos três papéis do verde.** O verde é casco, ação ou seleção. Não colore números, títulos, cartões nem gráficos de mais de uma série.
 
-**A regra do estado com forma.** Estado nunca depende só de cor: o selo tem texto ("vencido", "vence em 8 dias"), a aba ativa tem borda ou sublinhado, o item de menu ativo tem fundo branco e negrito.
+**A regra do estado com forma.** Estado nunca depende só de cor: todo selo tem texto e ícone (triângulo para atenção, círculo com x para erro), a aba ativa tem borda ou sublinhado, o item de menu ativo tem fundo branco e negrito.
+
+**A regra do âmbar só para estado.** Informação neutra (saldo na agroindústria, lote totalmente expedido) usa fundo cinza, nunca o âmbar dos alertas.
 
 ## Typography
 
-**Fonte única:** Archivo, variável de 400 a 700 e de 75% a 100% de largura, servida do próprio projeto (`frontend/public/fonts/archivo-latin.woff2`, licença OFL ao lado), com reserva Segoe UI e system-ui.
+**Fonte única:** Archivo, variável de 400 a 800 e de 62% a 125% de largura, servida do próprio projeto (`frontend/public/fonts/archivo-latin.woff2`, licença OFL ao lado), com reserva Segoe UI e system-ui. Funciona sem internet.
 
-**Caráter:** uma grotesca de origem industrial, firme e legível em tamanho pequeno. A largura estreita (88%) dá às tabelas e à etiqueta o aspecto de impressão térmica sem trocar de família.
+**Caráter:** uma grotesca de origem industrial, firme e legível em tamanho pequeno. A variação de largura dá voz própria sem trocar de família.
+
+### Três larguras
+- **Larga, 118%** (`--largura-titulo`, peso 760 em `--peso-titulo`): `h1`, `h2`, números de destaque da régua, nome do sistema no menu e no login, título do Lançar.
+- **Normal, 100%:** texto corrido, rótulos, botões e formulários.
+- **Estreita, 88%** (`--largura-tabela`): tabelas e etiqueta do lote.
 
 ### Hierarchy
-- **Destaque** (700, 36 px, 1,1): números principais da régua.
-- **Título** (700, 28 px, 1,2, -0,02em): o `h1` de cada tela.
-- **Grande** (24 px): números secundários de destaque e etiqueta grande da ficha.
-- **Seção** (650, 20 px, 1,2): `h2`.
-- **Subtítulo** (18 px): `h3` e marcos da cadeia.
+- **Destaque** (760, 36 px, larga): números principais da régua. 30 px no celular.
+- **Título** (760, 32 px, larga, 1,08): o `h1` de cada tela. 26 px no celular.
+- **Grande** (24 px): etiqueta grande da ficha.
+- **Seção** (720, 20 px, larga): `h2`.
+- **Subtítulo** (18 px): `h3`, títulos de seção de lista e marcos da cadeia.
 - **Corpo** (400, 16 px, 1,5): texto corrido, até 68ch.
 - **Compacto** (15 px): texto de tabela e textos secundários.
 - **Rótulo** (600, 14 px): rótulos de campo e da régua, botões de texto.
 - **Meta** (13 px) e **mini** (12 px): cabeçalhos de tabela, notas e selos. Nada abaixo de 12 px.
 
 ### Named Rules
-**A regra da escala fechada.** Só os dez tamanhos acima (`--tipo-mini` a `--tipo-destaque`). Nenhum `font-size` solto.
+**A regra da escala fechada.** Só os dez tamanhos acima (`--tipo-mini` a `--tipo-destaque`). Nenhum `font-size` solto. No celular, `--tipo-titulo` e `--tipo-destaque` diminuem pelo próprio token.
 
-**A regra do número em coluna.** Todo número usa `tabular-nums` e não quebra linha (`.numero`); toda quantidade aparece com a unidade.
+**A regra do número em coluna.** Todo número usa `tabular-nums` e não quebra linha (`.numero`); toda quantidade aparece com a unidade, e o título da coluna de número fica alinhado à direita, junto do número.
 
 ## Layout
 
-Casco fixo à esquerda (menu verde de 252 px) e área de trabalho clara; no celular o menu vira gaveta e a marca fica num bloco verde no canto. Cada tela abre com título, uma frase e "Como funciona", seguidos da ação principal à direita (embaixo, em largura total, no celular). Filtros ficam numa barra fora das superfícies. Espaçamento em degraus de 4 px (`--espaco-1` a `--espaco-7`); seções separadas por 24 px. Tabelas viram cartões empilhados com rótulo por campo abaixo de 720 px; grades de formulário viram uma coluna abaixo de 700 px. Nenhuma rolagem lateral em 390 px.
+**Computador.** Menu verde de 252 px à esquerda e folha branca à direita. O menu abre com o botão Lançar e se divide em Consultar (Painel, Estoque, Rastreabilidade, Custo de matéria-prima), Registros (Recebimentos, Lotes, Expedições) e Cadastros, todos com ícone. Conta, empresa, usuários, auditoria e Sair ficam no menu do usuário, no topo à direita. O item atual fica marcado também nas telas internas (ficha, formulário).
+
+**Celular.** Topo com o símbolo, o nome da empresa e o sino. Barra fixa embaixo com Painel, Lotes, Lançar, Estoque e Mais; Mais abre o menu completo, com a conta e o Sair no fim.
+
+**Telas.** Cada tela abre com título, uma frase e "Como funciona", com a ação principal à direita (embaixo, em largura total, no celular). Em seguida, a barra de filtros, fora das seções. Listas abrem com um título de seção que traz a contagem e o período ("41 lotes", "todo o histórico"). Espaçamento em degraus de 4 px (`--espaco-1` a `--espaco-7`); seções separadas por 24 px. Tabelas viram cartões compactos abaixo de 720 px: a primeira coluna é o título do cartão e as demais ficam em duas ou três colunas de rótulo e valor. Grades de formulário viram uma coluna abaixo de 700 px. Nenhuma rolagem lateral em 390 px.
 
 ## Elevation & Depth
 
-Plano por padrão. Superfícies se separam por linha fina de 1 px, não por sombra. A única sombra (`--sombra-md`) é de quem flutua sobre a página: menu Exportar, janelas, avisos e o link "Pular para o conteúdo" quando recebe foco.
+Plano por padrão. Seções se separam por traço de tinta e linhas finas, não por sombra. A única sombra (`--sombra-md`) é de quem flutua sobre a página: Lançar, menu do usuário, Mais ações, Exportar, janelas, avisos e o link "Pular para o conteúdo" quando recebe foco.
 
 ### Shadow Vocabulary
 - **Flutuante** (`box-shadow: 0 8px 24px rgba(22, 26, 24, 0.14), 0 1px 3px rgba(22, 26, 24, 0.08)`): só para elementos sobrepostos.
-- **Véu** (`rgba(22, 26, 24, 0.5)`): fundo atrás das janelas.
+- **Véu** (`rgba(22, 26, 24, 0.5)`): fundo atrás das janelas e da folha do Lançar no celular.
 
 ### Named Rules
 **A regra do plano.** Nada que está parado na página tem sombra.
 
 ## Shapes
 
-Cantos de etiqueta: 3 px na etiqueta do lote e nos selos, 4 px em botões, campos e alertas da página, 6 px nas superfícies, na régua e nos avisos flutuantes. Pílulas não são usadas; círculos só no furo da etiqueta, nos marcos da cadeia e no avatar. Bordas de 1 px; a etiqueta do lote de produção tem traço de 1,5 px (2 px na versão grande).
+Cantos de etiqueta: 3 px na etiqueta do lote e nos selos, 4 px em botões, campos e alertas da página, 6 px nos menus flutuantes, janelas e blocos repetidos de formulário. Pílulas não são usadas; círculos só no furo da etiqueta, nos marcos da cadeia, na numeração do Lançar e no avatar. Bordas de 1 px; a etiqueta do lote de produção tem traço de 1,5 px (2 px na versão grande); o traço de seção tem 2 px.
 
 ## Components
 
 ### Etiqueta do lote (`components/ui/EtiquetaLote.vue`)
-A assinatura da interface. Borda de etiqueta, furo à esquerda, Archivo estreita em negrito, números alinhados e sem quebra. Duas variantes: lote de produção (traço forte em tinta, link para a ficha, hover verde) e lote do fornecedor (`origem`, traço leve em tinta apagada, sem link). Versão `grande` como título da ficha.
+A assinatura da interface. Borda de etiqueta, furo à esquerda, Archivo estreita em negrito, números alinhados e sem quebra. Duas variantes: lote de produção (traço forte em tinta, link para a ficha, hover verde) e lote do fornecedor (`origem`, traço leve em tinta apagada, sem link). Versão `grande` como título da ficha. No celular, a etiqueta que é link ganha área de toque invisível de 44 px de altura.
+
+### Seção (`.cartao` e `.secao-cab` em `base.css`)
+Uma seção é um trecho da folha que começa com o traço de tinta de 2 px e o título logo abaixo. `.secao-cab` é o cabeçalho de lista: título com a contagem à esquerda e o período ou contexto à direita. Dentro de uma seção, a régua usa linha fina em vez do traço.
 
 ### Régua de números (`.regua` em `base.css`)
-Uma superfície com números lado a lado separados por linhas finas; segunda linha para os secundários; rodapé com o botão "Como cada número é calculado". Empilha abaixo de 860 px. Substitui qualquer cartão de indicador.
+Números lado a lado separados por linhas finas, sobre o traço de seção; segunda linha (`.regua__linha--secundaria`) para os secundários; rodapé com "Como cada número é calculado". Empilha abaixo de 860 px, com a linha secundária e a variante `.regua--compacta` em duas colunas.
 
 ### Cadeia (`.cadeia`, `.marco` em `base.css`)
 Lista ordenada vertical com três marcos (origem, produção, destino), cada um com círculo verde sobre uma linha contínua na margem. Usada nas três consultas de rastreabilidade.
+
+### Tabela (`.tabela` em `base.css`, `TabelaCadastro.vue`)
+Linhas de 46 px, Archivo estreita, cabeçalho em 13 px. Coluna de número alinhada à direita, título incluído. Um link por destino: a etiqueta leva à ficha, sem "Ver detalhe" repetido. No celular, cartão compacto (`colunasCelular` define duas ou três colunas).
+
+### Barra de filtros (`components/ui/BarraFiltros.vue`)
+Busca principal sempre visível (slot `principal`) e os demais filtros ao lado. No celular, os demais filtros se recolhem atrás do botão Filtrar, que mostra quantos estão ligados. "Limpar filtros" só aparece quando há filtro.
+
+### Lançar (`components/navegacao/MenuLancar.vue`)
+Abre "O que você vai registrar?" com os três registros numerados na ordem real do produto: Recebimento, Lote de produção, Expedição. No computador é um menu flutuante sob o botão; no celular, uma folha que sobe da barra inferior.
+
+### Mais ações (`components/ui/MenuAcoes.vue`)
+Botão com três pontos ao lado de Editar. Guarda as ações de risco (Inativar, Excluir) longe de Editar e explica quando uma ação não é possível. Abre sobre a página, para não ser cortado pela tabela, e navega por setas e Esc.
+
+### Resumo de erros (`components/ui/ResumoErros.vue`)
+Aviso no topo do formulário que diz quantos campos precisam de correção e lista cada um como link que leva o foco ao campo. Cada mensagem de campo tem ícone de alerta.
 
 ### Buttons
 - **Shape:** 4 px, altura mínima de 44 px.
@@ -229,23 +278,16 @@ Lista ordenada vertical com três marcos (origem, produção, destino), cada um 
 - **Foco:** contorno de 3 px em verde foco, afastado 2 px; branco dentro do menu.
 
 ### Chips (`.etiqueta` em `base.css`)
-- **Estilo:** 12 px, 700, canto de 3 px, sem quebra. Padrão verde seleção com borda verde; `--alerta` em cores de atenção; `--aviso` em cinza.
-- **Texto:** sempre por extenso ("vence em 8 dias", "vencido", "inativo"), nunca abreviado.
-
-### Cards / Containers
-- **Corner Style:** 6 px.
-- **Background:** superfície branca sobre o fundo.
-- **Shadow Strategy:** nenhuma (ver Elevation).
-- **Border:** 1 px linha.
-- **Internal Padding:** 24 px. Nunca uma superfície dentro de outra.
+- **Estilo:** 12 px, 700, canto de 3 px, sem quebra. Padrão verde seleção com borda verde; `--alerta` em cores de atenção com triângulo; `--erro` em cores de erro com círculo e x; `--aviso` em cinza.
+- **Texto:** sempre por extenso ("vence em 8 dias", "vencido", "abaixo do mínimo"), nunca abreviado.
 
 ### Inputs / Fields
-- **Style:** branco, borda de 1 px linha forte, 4 px, altura de 44 px, rótulo acima em 14 px 600, ajuda abaixo em 13 px.
+- **Style:** branco, borda de 1 px em borda de campo, 4 px, altura de 44 px, rótulo acima em 14 px 600, ajuda abaixo em 13 px. Exemplo de preenchimento vai na ajuda, não dentro do campo.
 - **Focus:** borda verde ação mais o contorno de foco.
-- **Error:** borda vermelha, `aria-invalid`, mensagem abaixo e foco levado ao primeiro campo com problema.
+- **Error:** borda vermelha dupla, `aria-invalid`, mensagem com ícone abaixo, resumo no topo e foco levado ao primeiro campo com problema.
 
 ### Navigation
-Menu lateral verde casco, itens de 44 px com ícone e texto em `#d9e6dd`; hover com branco translúcido; item atual em fundo branco, texto verde casco e negrito. Grupos "Cadastros" e "Conta" com rótulo em `#a9c2b1`, sem caixa alta.
+Menu lateral verde casco, itens de 40 px com ícone e texto em `#d9e6dd`; hover com branco translúcido; item atual em fundo branco, texto verde casco e negrito. Grupos com rótulo em `#a9c2b1`, sem caixa alta. Barra inferior no celular com itens de 56 px; o atual tem traço verde casco em cima e negrito.
 
 ### Estados (`EstadoCarregando.vue`, `TabelaCadastro.vue`)
 Carregamento como esqueleto na forma do conteúdo, com frase visível do que está carregando, só depois de 150 ms. Lista que atualiza fica esmaecida em vez de sumir. Vazio sempre com próximo passo (limpar filtros ou o primeiro registro). Erro sempre com "Tentar de novo".
@@ -258,15 +300,18 @@ Carregamento como esqueleto na forma do conteúdo, com frase visível do que est
 ### Do:
 - **Do** mostrar todo código de lote com `EtiquetaLote`, em qualquer tela.
 - **Do** usar os tokens de `base.css` para cor, tipo, espaço e canto; cor nova entra como token antes de ser usada.
-- **Do** abrir cada tela com uma frase que diga a tarefa, e guardar a explicação do sistema em "Como funciona".
-- **Do** escrever selos e rótulos por extenso, com singular e plural conforme o número (`plural()` e `formatarPrazo()`).
+- **Do** abrir cada seção com o traço de tinta e o título; abrir cada lista com a contagem e o período.
+- **Do** usar `BarraFiltros`, `MenuAcoes` e `ResumoErros` em toda lista e formulário novos.
+- **Do** escrever selos e rótulos por extenso, com singular e plural conforme o número (`plural()` e `formatarPrazo()`), e escrever o período (`descreverPeriodo()`).
 - **Do** dar a todo alvo de toque pelo menos 24 px no computador e 44 px no celular.
 - **Do** desenhar ícones em SVG com `aria-hidden="true"`.
 
 ### Don't:
 - **Don't** usar cartões de indicador com número grande; números vão na régua.
+- **Don't** empilhar caixas brancas com borda; a seção é um trecho da folha sobre o traço.
 - **Don't** pôr sombra em superfície parada, gradiente, faixa lateral colorida ou texto em caixa alta acima de títulos.
-- **Don't** usar glifos de texto como ícone ("←", "✓", "×", "+").
+- **Don't** usar glifos de texto como ícone ("←", "✓", "×", "+") nem ponto médio como separador no texto das telas; use vírgula.
 - **Don't** colorir com verde o que não é casco, ação ou seleção; nem usar âmbar ou vermelho fora de estado.
 - **Don't** usar pílulas; o canto da interface é de etiqueta.
+- **Don't** pôr Excluir ao lado de Editar com o mesmo peso; ações de risco vão para Mais ações.
 - **Don't** escrever na tela como o sistema é construído ("registro operacional", "derivado"); escreva o que a pessoa faz.
