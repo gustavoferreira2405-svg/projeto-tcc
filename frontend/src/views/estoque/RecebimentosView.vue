@@ -3,15 +3,18 @@ import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { recebimentosApi } from '@/api/estoque'
+import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
+import MenuAcoes from '@/components/ui/MenuAcoes.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
+import ResumoErros from '@/components/ui/ResumoErros.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
-import { formatarData, formatarMoeda, formatarPrazo, formatarQuantidade } from '@/composables/useFormatacao'
+import { formatarData, formatarMoeda, formatarPrazo, formatarQuantidade, plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useCadastrosStore } from '@/stores/cadastros'
 
@@ -43,7 +46,7 @@ const colunas = [
   { chave: 'materia_prima', rotulo: 'Matéria-prima' },
   { chave: 'fornecedor', rotulo: 'Fornecedor' },
   { chave: 'data_recebimento', rotulo: 'Recebido em' },
-  { chave: 'quantidade_recebida', rotulo: 'Recebido', alinhamento: 'direita' },
+  { chave: 'quantidade_recebida', rotulo: 'Quantidade', alinhamento: 'direita' },
   { chave: 'saldo', rotulo: 'Saldo', alinhamento: 'direita' },
   { chave: 'data_validade', rotulo: 'Validade' },
 ]
@@ -57,6 +60,14 @@ const fornecedores = computed(() => [
   { valor: '', rotulo: 'Todos' },
   ...cadastros.fornecedoresParaSelecao,
 ])
+
+const filtrosExtras = computed(
+  () => [crud.filtros.materia_prima_id, crud.filtros.fornecedor_id].filter(Boolean).length,
+)
+
+const temErroNoFormulario = computed(
+  () => Boolean(crud.erroForm) || Object.keys(crud.erros).length > 0,
+)
 
 const unidadeDoFormulario = computed(
   () => cadastros.materiaPrimaPorId(crud.form.materia_prima_id)?.unidade_medida ?? '',
@@ -110,107 +121,116 @@ onMounted(() => {
         </button>
       </div>
     </header>
-    <div class="cartao">
-      <div class="cartao__corpo pilha pilha--sm">
-        <div class="filtros">
-          <CampoTexto
-            v-model="crud.filtros.busca"
-            rotulo="Buscar"
-            tipo="search"
-            :limite-caracteres="LIMITES.BUSCA"
-            ajuda="Lote, procedência ou nota fiscal"
-          />
-          <CampoSelecao
-            v-model="crud.filtros.materia_prima_id"
-            rotulo="Matéria-prima"
-            :opcoes="materiasPrimas"
-          />
-          <CampoSelecao
-            v-model="crud.filtros.fornecedor_id"
-            rotulo="Fornecedor"
-            :opcoes="fornecedores"
-          />
-        </div>
-        <TabelaCadastro
-          :colunas="colunas"
-          :linhas="crud.itens"
-          :carregando="crud.carregando"
-          :erro="crud.erroLista"
-          :recarregar="crud.carregar"
-          tem-acoes
-          :mensagem-vazia="
-            crud.temFiltro
-              ? 'Nenhum recebimento para os filtros aplicados.'
-              : 'Nenhum recebimento registrado ainda.'
-          "
-        >
-          <template #vazio>
-            <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
-              Limpar filtros
+    <BarraFiltros :ativos="filtrosExtras" :pode-limpar="crud.temFiltro" @limpar="crud.limparFiltros()">
+      <template #principal>
+        <CampoTexto
+          v-model="crud.filtros.busca"
+          rotulo="Buscar lote, procedência ou nota"
+          tipo="search"
+          :limite-caracteres="LIMITES.BUSCA"
+        />
+      </template>
+      <CampoSelecao
+        v-model="crud.filtros.materia_prima_id"
+        rotulo="Matéria-prima"
+        :opcoes="materiasPrimas"
+      />
+      <CampoSelecao
+        v-model="crud.filtros.fornecedor_id"
+        rotulo="Fornecedor"
+        :opcoes="fornecedores"
+      />
+    </BarraFiltros>
+    <div class="pilha pilha--sm">
+      <div class="secao-cab">
+        <h2>{{ plural(crud.paginacao.total, 'entrega', 'entregas') }}</h2>
+        <span class="secao-cab__meta">da mais recente para a mais antiga</span>
+      </div>
+      <TabelaCadastro
+        :colunas="colunas"
+        :linhas="crud.itens"
+        :carregando="crud.carregando"
+        :erro="crud.erroLista"
+        :recarregar="crud.carregar"
+        tem-acoes
+        :mensagem-vazia="
+          crud.temFiltro
+            ? 'Nenhum recebimento para os filtros aplicados.'
+            : 'Nenhum recebimento registrado ainda.'
+        "
+      >
+        <template #vazio>
+          <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
+            Limpar filtros
+          </button>
+          <template v-else>
+            <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+              Registrar o primeiro recebimento
             </button>
-            <template v-else>
-              <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
-                Registrar o primeiro recebimento
-              </button>
-              <RouterLink class="botao botao--secundario" :to="{ name: 'recebimentos.importar' }">
-                Importar nota fiscal (XML)
-              </RouterLink>
-            </template>
+            <RouterLink class="botao botao--secundario" :to="{ name: 'recebimentos.importar' }">
+              Importar nota fiscal (XML)
+            </RouterLink>
           </template>
-          <template #celula-numero_lote="{ linha }">
-            <EtiquetaLote :codigo="linha.numero_lote" origem />
-          </template>
-          <template #celula-materia_prima="{ linha }">
-            {{ linha.materia_prima?.nome ?? '—' }}
-          </template>
-          <template #celula-fornecedor="{ linha }">
-            {{ linha.fornecedor?.nome ?? '—' }}
-          </template>
-          <template #celula-data_recebimento="{ linha }">
-            {{ formatarData(linha.data_recebimento) }}
-          </template>
-          <template #celula-quantidade_recebida="{ linha }">
-            <span class="numero">
-              {{ formatarQuantidade(linha.quantidade_recebida, linha.materia_prima?.unidade_medida) }}
-            </span>
-          </template>
-          <template #celula-saldo="{ linha }">
+        </template>
+        <template #celula-numero_lote="{ linha }">
+          <EtiquetaLote :codigo="linha.numero_lote" origem />
+        </template>
+        <template #celula-materia_prima="{ linha }">
+          {{ linha.materia_prima?.nome ?? '—' }}
+        </template>
+        <template #celula-fornecedor="{ linha }">
+          {{ linha.fornecedor?.nome ?? '—' }}
+        </template>
+        <template #celula-data_recebimento="{ linha }">
+          <span class="numero">{{ formatarData(linha.data_recebimento) }}</span>
+        </template>
+        <template #celula-quantidade_recebida="{ linha }">
+          <span class="numero">
+            {{ formatarQuantidade(linha.quantidade_recebida, linha.materia_prima?.unidade_medida) }}
+          </span>
+        </template>
+        <template #celula-saldo="{ linha }">
+          <span>
             <strong class="numero" :class="{ 'numero--zerado': Number(linha.saldo) === 0 }">
               {{ formatarQuantidade(linha.saldo, linha.materia_prima?.unidade_medida) }}
             </strong>
             <span v-if="linha.quantidade_recebida === null" class="campo__ajuda"> desconhecido </span>
-          </template>
-          <template #celula-data_validade="{ linha }">
-            {{ formatarData(linha.data_validade) }}
+          </span>
+        </template>
+        <template #celula-data_validade="{ linha }">
+          <span class="validade">
+            <span class="numero">{{ formatarData(linha.data_validade) }}</span>
             <span
               v-if="diasParaVencer(linha) !== null && diasParaVencer(linha) <= 30 && Number(linha.saldo) > 0"
               class="etiqueta etiqueta--alerta"
             >
               {{ formatarPrazo(diasParaVencer(linha), true) }}
             </span>
-          </template>
-          <template #acoes="{ linha }">
-            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
+          </span>
+        </template>
+        <template #acoes="{ linha }">
+          <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
+          <MenuAcoes :rotulo="`a entrega ${linha.numero_lote}`">
             <button
               v-if="!linha.total_lotes_atendidos"
-              class="botao-link botao-link--perigo"
+              class="menu-acoes__item menu-acoes__item--perigo"
               type="button"
               @click="crud.pedirExclusao(linha)"
             >
-              Excluir
+              Excluir entrega
             </button>
-          </template>
-        </TabelaCadastro>
-        <p v-if="crud.itens.some((linha) => linha.total_lotes_atendidos)" class="nota-tabela">
-          Entregas já usadas em algum lote de produção não podem ser excluídas, porque são a origem
-          registrada desses lotes. Para corrigir um dado, use Editar.
-        </p>
-        <PaginacaoSimples
-          v-model="crud.filtros.pagina"
-          :ultima-pagina="crud.paginacao.ultimaPagina"
-          :total="crud.paginacao.total"
-        />
-      </div>
+            <p v-else class="menu-acoes__nota">
+              Não pode ser excluída: já foi usada na produção e é a origem registrada desses
+              lotes. Para corrigir um dado, use Editar.
+            </p>
+          </MenuAcoes>
+        </template>
+      </TabelaCadastro>
+      <PaginacaoSimples
+        v-model="crud.filtros.pagina"
+        :ultima-pagina="crud.paginacao.ultimaPagina"
+        :total="crud.paginacao.total"
+      />
     </div>
     <ModalDialogo
       :aberto="crud.modalAberto"
@@ -219,7 +239,12 @@ onMounted(() => {
       @fechar="crud.fecharModal()"
     >
       <form id="form-recebimento" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
-        <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
+        <ResumoErros
+          v-if="temErroNoFormulario"
+          :erros="crud.erros"
+          :mensagem="crud.erroForm || 'Revise os campos destacados.'"
+          seletor="#form-recebimento"
+        />
         <div class="grade">
           <CampoSelecao
             v-model="crud.form.materia_prima_id"
@@ -258,9 +283,8 @@ onMounted(() => {
             v-model="crud.form.documento_fiscal"
             rotulo="Nota fiscal"
             :limite-caracteres="LIMITES.DOCUMENTO_FISCAL"
-            placeholder="NF-e 4871"
             :erro="crud.erros.documento_fiscal"
-            ajuda="Opcional. Ajuda a localizar a compra num recall."
+            ajuda="Opcional, por exemplo NF-e 4871. Ajuda a localizar a compra num recall."
           />
         </div>
         <div class="grade">
@@ -388,15 +412,21 @@ onMounted(() => {
   text-decoration: none;
 }
 
-.filtros,
 .grade {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1rem;
 }
 
-.filtros {
-  padding-bottom: 0.5rem;
+.validade {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-2);
+}
+
+.validade .etiqueta {
+  margin-left: 0;
 }
 
 .numero--zerado {

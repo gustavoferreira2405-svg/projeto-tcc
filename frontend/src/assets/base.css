@@ -953,3 +953,7 @@ a {
     left: calc(0.55rem - 1px);
   }
 }
+
+.tabela__acoes > * {
+  vertical-align: middle;
+}
