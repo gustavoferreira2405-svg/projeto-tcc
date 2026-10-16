@@ -14,7 +14,7 @@ const aberto = ref(false)
 
 <template>
   <div class="filtros-barra" :class="{ 'filtros-barra--aberta': aberto }">
-    <div class="filtros-barra__principal">
+    <div class="filtros-barra__principal" :class="{ 'filtros-barra__principal--vazia': !$slots.principal }">
       <slot name="principal" />
       <button
         v-if="$slots.default"
@@ -81,6 +81,10 @@ const aberto = ref(false)
   display: none;
 }
 
+.filtros-barra__principal--vazia {
+  display: none;
+}
+
 .filtros-barra__contagem {
   display: inline-grid;
   place-items: center;
@@ -101,7 +105,8 @@ const aberto = ref(false)
     gap: var(--espaco-3);
   }
 
-  .filtros-barra__principal {
+  .filtros-barra__principal,
+  .filtros-barra__principal--vazia {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;

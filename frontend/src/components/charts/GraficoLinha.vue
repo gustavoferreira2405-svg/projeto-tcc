@@ -27,7 +27,7 @@ const dadosDoGrafico = computed(() => ({
       pointHoverRadius: 6,
       pointBackgroundColor: props.cor,
       fill: true,
-      tension: 0.25,
+      tension: 0,
       spanGaps: false,
     },
   ],

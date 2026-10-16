@@ -99,7 +99,7 @@ async function alternarMenu() {
 function fecharMenu() {
   if (!menuAberto.value) return
   menuAberto.value = false
-  document.querySelector('.barra__mais')?.focus()
+  document.querySelector('.atalhos__mais')?.focus()
 }
 
 watch(() => route.fullPath, () => (menuAberto.value = false))
@@ -200,12 +200,12 @@ async function sair() {
       </main>
     </div>
 
-    <nav class="barra" aria-label="Atalhos">
+    <nav class="atalhos" aria-label="Atalhos">
       <RouterLink
         v-for="item in barra.slice(0, 2)"
         :key="item.rota"
-        class="barra__item"
-        :class="{ 'barra__item--atual': ativo(item.rota) }"
+        class="atalhos__item"
+        :class="{ 'atalhos__item--atual': ativo(item.rota) }"
         :aria-current="ativo(item.rota) ? 'page' : undefined"
         :to="{ name: item.rota }"
       >
@@ -214,8 +214,8 @@ async function sair() {
       </RouterLink>
       <MenuLancar variante="barra" />
       <RouterLink
-        class="barra__item"
-        :class="{ 'barra__item--atual': ativo(barra[2].rota) }"
+        class="atalhos__item"
+        :class="{ 'atalhos__item--atual': ativo(barra[2].rota) }"
         :aria-current="ativo(barra[2].rota) ? 'page' : undefined"
         :to="{ name: barra[2].rota }"
       >
@@ -223,8 +223,8 @@ async function sair() {
         {{ barra[2].rotulo }}
       </RouterLink>
       <button
-        class="barra__item barra__mais"
-        :class="{ 'barra__item--atual': maisAtivo && !menuAberto }"
+        class="atalhos__item atalhos__mais"
+        :class="{ 'atalhos__item--atual': maisAtivo && !menuAberto }"
         type="button"
         :aria-expanded="menuAberto"
         aria-controls="navegacao-principal"
@@ -453,7 +453,7 @@ async function sair() {
   padding: var(--espaco-6) var(--espaco-6) var(--espaco-7);
 }
 
-.barra {
+.atalhos {
   display: none;
 }
 
@@ -535,7 +535,7 @@ async function sair() {
     padding: var(--espaco-4) var(--espaco-4) calc(var(--altura-barra) + var(--espaco-6) + env(safe-area-inset-bottom));
   }
 
-  .barra {
+  .atalhos {
     position: fixed;
     right: 0;
     bottom: 0;
@@ -550,7 +550,7 @@ async function sair() {
     border-top: 1px solid var(--borda);
   }
 
-  .barra__item {
+  .atalhos__item {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -568,7 +568,7 @@ async function sair() {
     cursor: pointer;
   }
 
-  .barra__item--atual {
+  .atalhos__item--atual {
     border-top-color: var(--casco);
     color: var(--casco);
     font-weight: 700;

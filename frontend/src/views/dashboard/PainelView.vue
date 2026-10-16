@@ -9,12 +9,14 @@ import GraficoLinha from '@/components/charts/GraficoLinha.vue'
 import PrimeirosPassos from '@/components/conta/PrimeirosPassos.vue'
 import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
 import MenuExportar from '@/components/painel/MenuExportar.vue'
+import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import {
+  descreverPeriodo,
   formatarData,
   formatarMoeda,
   formatarPercentual,
@@ -82,6 +84,32 @@ const unidade = computed(() => indicadores.value?.unidade_medida ?? '')
 const misturaUnidades = computed(() => (indicadores.value?.unidades_distintas ?? 0) > 1)
 
 const semFiltro = computed(() => !filtros.data_inicio && !filtros.data_fim && !filtros.produto_id)
+
+const filtrosAtivos = computed(
+  () => [filtros.data_inicio, filtros.data_fim, filtros.produto_id].filter(Boolean).length,
+)
+
+const mesEAno = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
+
+function mesDe(periodo) {
+  const [ano, mes] = String(periodo).slice(0, 10).split('-').map(Number)
+  return mesEAno.format(new Date(ano, mes - 1, 1))
+}
+
+const periodo = computed(() => {
+  if (filtros.data_inicio || filtros.data_fim) {
+    const texto = descreverPeriodo(filtros.data_inicio, filtros.data_fim)
+    return texto.charAt(0).toUpperCase() + texto.slice(1)
+  }
+  if (!serie.value.length) return 'Todo o histórico'
+  const primeiro = mesDe(serie.value[0].periodo)
+  const ultimo = mesDe(serie.value[serie.value.length - 1].periodo)
+  return primeiro === ultimo ? `Todo o histórico, ${primeiro}` : `Todo o histórico, de ${primeiro} a ${ultimo}`
+})
+
+const produtoFiltrado = computed(
+  () => cadastros.produtosParaSelecao.find((p) => String(p.valor) === String(filtros.produto_id))?.rotulo ?? '',
+)
 const mostrarPrimeirosPassos = computed(
   () =>
     Boolean(route.query.bemvindo) ||
@@ -245,34 +273,33 @@ onMounted(() => {
 </script>
 <template>
   <section class="pilha pilha--md">
-    <header class="pilha">
-      <h1>Painel gerencial</h1>
-      <p class="texto-secundario">Volume, rendimento e custo da produção no período escolhido.</p>
-      <ComoFunciona>
-        <p>
-          Todos os números são calculados a partir dos lotes de produção registrados no período.
-          Nenhum valor desta tela é digitado: para mudar um número, corrija o lote que deu origem
-          a ele.
+    <header class="cabecalho">
+      <div class="pilha">
+        <h1>Painel gerencial</h1>
+        <p class="texto-secundario">
+          {{ periodo }}<template v-if="produtoFiltrado">, só {{ produtoFiltrado }}</template>.
         </p>
-        <p>O detalhe de cada cálculo fica em "Como cada número é calculado", logo abaixo dos números.</p>
-      </ComoFunciona>
+        <ComoFunciona>
+          <p>
+            Todos os números são calculados a partir dos lotes de produção registrados no período.
+            Nenhum valor desta tela é digitado: para mudar um número, corrija o lote que deu origem
+            a ele.
+          </p>
+          <p>O detalhe de cada cálculo fica em "Como cada número é calculado", logo abaixo dos números.</p>
+        </ComoFunciona>
+      </div>
+      <MenuExportar
+        class="cabecalho__exportar"
+        :opcoes="exportacoes"
+        :ocupado="exportando"
+        @escolher="exportar"
+      />
     </header>
     <PrimeirosPassos v-if="mostrarPrimeirosPassos" />
-    <section v-if="alertas.total" class="cartao atencao" aria-labelledby="painel-atencao">
-      <div class="cartao__corpo pilha pilha--sm">
-        <div class="atencao__topo">
-          <h2 id="painel-atencao">Precisa de atenção ({{ alertas.total }})</h2>
-          <RouterLink class="botao-link" :to="{ name: 'estoque' }">
-            {{ alertas.total > LIMITE_DE_ALERTAS ? `Ver todos os ${alertas.total} no estoque` : 'Abrir o estoque' }}
-          </RouterLink>
-        </div>
-        <ListaDeAlertas :itens="alertas.itens" :limite="LIMITE_DE_ALERTAS" />
-      </div>
-    </section>
-    <div class="filtros">
+    <BarraFiltros :ativos="filtrosAtivos" :pode-limpar="!semFiltro" @limpar="limparFiltros">
       <CampoTexto
         v-model="filtros.data_inicio"
-        rotulo="De"
+        rotulo="Produzidos de"
         tipo="date"
         :minimo="LIMITES.DATA_MINIMA"
         :maximo="LIMITES.HOJE"
@@ -286,21 +313,11 @@ onMounted(() => {
       />
       <CampoSelecao
         v-model="filtros.produto_id"
-        class="filtros__produto"
         rotulo="Produto"
         placeholder="Todos"
         :opcoes="cadastros.produtosParaSelecao"
       />
-      <button class="botao botao--secundario filtros__limpar" type="button" @click="limparFiltros">
-        Limpar
-      </button>
-      <MenuExportar
-        class="filtros__exportar"
-        :opcoes="exportacoes"
-        :ocupado="exportando"
-        @escolher="exportar"
-      />
-    </div>
+    </BarraFiltros>
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
     <EstadoCarregando v-if="carregando && !indicadores" forma="regua" rotulo="Calculando os números do período…" />
     <template v-if="indicadores">
@@ -341,6 +358,7 @@ onMounted(() => {
           <div class="regua__item">
             <dt>Consumo de matéria-prima</dt>
             <dd class="regua__secundario numero">{{ formatarQuantidade(indicadores.consumo_materia_prima) }}</dd>
+            <dd class="regua__nota">soma de matéria-prima, insumos e embalagem</dd>
           </div>
           <div class="regua__item">
             <dt>Desperdício</dt>
@@ -386,98 +404,91 @@ onMounted(() => {
           </ul>
         </div>
       </section>
-      <div class="cartao">
-        <div class="cartao__corpo">
-          <SeletorDeAbas v-model="grafico" :abas="abasDeGrafico" rotulo="Tipo de gráfico">
-          <div class="secao__topo">
-            <div class="pilha">
-              <p class="texto-secundario">
-                <template v-if="grafico === 'serie'">
-                  {{ metricaSerieAtual.rotulo }} ao longo do período.
-                </template>
-                <template v-else>
-                  {{ metricaComparativoAtual.rotulo }}
-                  {{ opcoesAgrupamentoComparativo.find((o) => o.valor === agrupamentoComparativo)?.rotulo.toLowerCase() }}.
-                </template>
-              </p>
-            </div>
-            <div v-if="grafico === 'serie'" class="controles">
-              <CampoSelecao v-model="metricaSerie" rotulo="Indicador" :opcoes="opcoesMetrica" />
-              <CampoSelecao
-                v-model="agrupamentoSerie"
-                rotulo="Agrupar"
-                :opcoes="opcoesAgrupamentoSerie"
-              />
-            </div>
-            <div v-else class="controles">
-              <CampoSelecao
-                v-model="metricaComparativo"
-                rotulo="Indicador"
-                :opcoes="opcoesMetricaComparativo"
-              />
-              <CampoSelecao
-                v-model="agrupamentoComparativo"
-                rotulo="Agrupar"
-                :opcoes="opcoesAgrupamentoComparativo"
-              />
-            </div>
-          </div>
-
-          <template v-if="grafico === 'serie'">
-            <p v-if="!serie.length" class="estado">Nenhum lote no período selecionado.</p>
-            <GraficoLinha
-              v-else
-              :rotulos="rotulosSerie"
-              :dados="dadosSerie"
-              :titulo="metricaSerieAtual.rotulo"
-              :formatador="metricaSerieAtual.formatador"
-            />
-          </template>
-
-          <template v-else>
-            <p v-if="agrupamentoComparativo === 'materia_prima'" class="texto-secundario">
-              Rendimento e custo unitário não se aplicam a este agrupamento: uma matéria-prima
-              atravessa vários lotes e não produz nada sozinha.
-            </p>
-            <p v-if="!comparativo.length" class="estado">Nenhum dado para este agrupamento.</p>
-            <GraficoBarras
-              v-else
-              :rotulos="rotulosComparativo"
-              :dados="dadosComparativo"
-              :titulo="metricaComparativoAtual.rotulo"
-              :formatador="metricaComparativoAtual.formatador"
-              horizontal
-            />
-          </template>
-          </SeletorDeAbas>
-        </div>
-      </div>
     </template>
+    <section v-if="alertas.total" class="pilha pilha--sm" aria-labelledby="painel-atencao">
+      <div class="secao-cab">
+        <h2 id="painel-atencao">Precisa de atenção</h2>
+        <RouterLink class="botao-link" :to="{ name: 'estoque' }">
+          {{ alertas.total > LIMITE_DE_ALERTAS ? `Ver todos os ${alertas.total} no estoque` : 'Abrir o estoque' }}
+        </RouterLink>
+      </div>
+      <ListaDeAlertas :itens="alertas.itens" :limite="LIMITE_DE_ALERTAS" />
+    </section>
+    <div v-if="indicadores" class="cartao">
+      <div class="cartao__corpo">
+        <SeletorDeAbas v-model="grafico" :abas="abasDeGrafico" rotulo="Tipo de gráfico">
+        <div class="secao__topo">
+          <div class="pilha">
+            <p class="texto-secundario">
+              <template v-if="grafico === 'serie'">
+                {{ metricaSerieAtual.rotulo }} ao longo do período.
+              </template>
+              <template v-else>
+                {{ metricaComparativoAtual.rotulo }}
+                {{ opcoesAgrupamentoComparativo.find((o) => o.valor === agrupamentoComparativo)?.rotulo.toLowerCase() }}.
+              </template>
+            </p>
+          </div>
+          <div v-if="grafico === 'serie'" class="controles">
+            <CampoSelecao v-model="metricaSerie" rotulo="Indicador" :opcoes="opcoesMetrica" />
+            <CampoSelecao
+              v-model="agrupamentoSerie"
+              rotulo="Agrupar"
+              :opcoes="opcoesAgrupamentoSerie"
+            />
+          </div>
+          <div v-else class="controles">
+            <CampoSelecao
+              v-model="metricaComparativo"
+              rotulo="Indicador"
+              :opcoes="opcoesMetricaComparativo"
+            />
+            <CampoSelecao
+              v-model="agrupamentoComparativo"
+              rotulo="Agrupar"
+              :opcoes="opcoesAgrupamentoComparativo"
+            />
+          </div>
+        </div>
+
+        <template v-if="grafico === 'serie'">
+          <p v-if="!serie.length" class="estado">Nenhum lote no período selecionado.</p>
+          <GraficoLinha
+            v-else
+            :rotulos="rotulosSerie"
+            :dados="dadosSerie"
+            :titulo="metricaSerieAtual.rotulo"
+            :formatador="metricaSerieAtual.formatador"
+          />
+        </template>
+
+        <template v-else>
+          <p v-if="agrupamentoComparativo === 'materia_prima'" class="texto-secundario">
+            Rendimento e custo unitário não se aplicam a este agrupamento: uma matéria-prima
+            atravessa vários lotes e não produz nada sozinha.
+          </p>
+          <p v-if="!comparativo.length" class="estado">Nenhum dado para este agrupamento.</p>
+          <GraficoBarras
+            v-else
+            :rotulos="rotulosComparativo"
+            :dados="dadosComparativo"
+            :titulo="metricaComparativoAtual.rotulo"
+            :formatador="metricaComparativoAtual.formatador"
+            horizontal
+          />
+        </template>
+        </SeletorDeAbas>
+      </div>
+    </div>
   </section>
 </template>
 <style scoped>
-.filtros {
-  display: grid;
-  grid-template-columns: 160px 160px minmax(0, 1fr) auto auto;
-  gap: 1rem;
-  align-items: end;
-}
-
-.filtros__limpar {
-  min-height: var(--alvo);
-}
-
-.atencao {
-  border-color: var(--atencao-borda);
-  background: var(--laranja-100);
-}
-
-.atencao__topo {
+.cabecalho {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .regua__linha--principal .regua__item {
@@ -486,9 +497,8 @@ onMounted(() => {
 
 .regua__secundario {
   font-size: var(--tipo-subtitulo);
-  font-weight: 600;
+  font-weight: 650;
 }
-
 
 .secao__topo {
   display: flex;
@@ -511,14 +521,6 @@ onMounted(() => {
 }
 
 @media (max-width: 860px) {
-  .filtros {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .filtros__produto {
-    grid-column: 1 / -1;
-  }
-
   .controles {
     width: 100%;
   }
@@ -529,7 +531,6 @@ onMounted(() => {
 }
 
 @media (max-width: 560px) {
-  .filtros,
   .controles {
     grid-template-columns: minmax(0, 1fr);
   }
