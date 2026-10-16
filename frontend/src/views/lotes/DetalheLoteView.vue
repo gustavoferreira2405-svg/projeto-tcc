@@ -14,6 +14,7 @@ import {
   formatarData,
   formatarMoeda,
   formatarPercentual,
+  formatarPrazo,
   formatarQuantidade,
 } from '@/composables/useFormatacao'
 import { useAvisosStore } from '@/stores/avisos'
@@ -50,6 +51,20 @@ function procedenciaCurta(mp) {
 
   return resto || ''
 }
+
+const diasParaVencer = computed(() => {
+  const validade = lote.value?.data_validade
+  if (!validade) return null
+  const hoje = new Date()
+  hoje.setHours(0, 0, 0, 0)
+  const [ano, mes, dia] = validade.slice(0, 10).split('-').map(Number)
+  return Math.round((new Date(ano, mes - 1, dia) - hoje) / 86400000)
+})
+
+const avisoDeValidade = computed(() => {
+  if (diasParaVencer.value === null || saldoProduto.value <= 0 || diasParaVencer.value > 30) return ''
+  return formatarPrazo(diasParaVencer.value)
+})
 
 const larguraDoRendimento = computed(() => {
   const pct = lote.value?.indicadores?.rendimento_pct
@@ -102,11 +117,7 @@ onMounted(carregar)
         <div class="pilha">
           <LinkVoltar :para="{ name: 'lotes' }">Lotes de produção</LinkVoltar>
           <h1 class="titulo-lote"><EtiquetaLote :codigo="lote.codigo_lote" grande /></h1>
-          <p class="texto-secundario">
-            {{ lote.produto?.nome }} ·
-            {{ formatarQuantidade(lote.quantidade_produzida, lote.unidade_medida) }} ·
-            fabricado em {{ formatarData(lote.data_fabricacao) }}
-          </p>
+          <p class="cabecalho__produto">{{ lote.produto?.nome }}</p>
         </div>
         <div class="cabecalho__acoes">
           <BotaoPdfDoLote :codigo-lote="lote.codigo_lote" secundario />
@@ -127,6 +138,41 @@ onMounted(carregar)
           </button>
         </div>
       </header>
+
+      <dl class="fatos">
+        <div>
+          <dt>Produzido</dt>
+          <dd class="numero">{{ formatarQuantidade(lote.quantidade_produzida, lote.unidade_medida) }}</dd>
+        </div>
+        <div>
+          <dt>Fabricação</dt>
+          <dd class="numero">{{ formatarData(lote.data_fabricacao) }}</dd>
+        </div>
+        <div>
+          <dt>Validade</dt>
+          <dd>
+            <span class="numero">{{ formatarData(lote.data_validade, 'não informada') }}</span>
+            <span v-if="avisoDeValidade" class="etiqueta etiqueta--alerta">{{ avisoDeValidade }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Na agroindústria</dt>
+          <dd class="numero">
+            <template v-if="saldoProduto > 0">
+              {{ formatarQuantidade(saldoProduto, lote.unidade_medida) }}
+            </template>
+            <template v-else>totalmente expedido</template>
+          </dd>
+        </div>
+        <div>
+          <dt>Registrado por</dt>
+          <dd>{{ lote.registrado_por?.nome ?? '—' }}</dd>
+        </div>
+      </dl>
+      <p v-if="lote.observacoes" class="observacoes">
+        <strong>Observações.</strong> {{ lote.observacoes }}
+      </p>
+
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="pilha">
@@ -136,38 +182,38 @@ onMounted(carregar)
               lote, a cada consulta.
             </p>
           </div>
-          <div class="cartoes">
-            <div class="metrica">
-              <span class="metrica__rotulo">Custo de matéria-prima</span>
-              <strong class="metrica__valor numero">
-                {{ formatarMoeda(lote.custos_calculados?.custo_materia_prima) }}
-              </strong>
-              <span class="metrica__nota">
-                apurado por medição: quantidade consumida × preço pago
-              </span>
-            </div>
-            <div class="metrica">
-              <span class="metrica__rotulo">Custo de matéria-prima por {{ lote.unidade_medida }}</span>
-              <strong class="metrica__valor numero">
-                {{ formatarMoeda(lote.custos_calculados?.custo_unitario) }}
-              </strong>
-              <span class="metrica__nota">custo total ÷ quantidade produzida</span>
-            </div>
-            <div class="metrica">
-              <span class="metrica__rotulo">Rendimento</span>
-              <strong class="metrica__valor numero">
-                {{ formatarPercentual(lote.indicadores?.rendimento_pct) }}
-              </strong>
-              <div v-if="lote.indicadores?.rendimento_pct !== null" class="barra">
-                <span class="barra__preenchida" :style="{ width: larguraDoRendimento }" />
+          <dl class="regua">
+            <div class="regua__linha">
+              <div class="regua__item">
+                <dt>Custo de matéria-prima</dt>
+                <dd class="regua__valor regua__valor--destaque numero">
+                  {{ formatarMoeda(lote.custos_calculados?.custo_materia_prima) }}
+                </dd>
+                <dd class="regua__nota">apurado por medição: quantidade consumida × preço pago</dd>
               </div>
-              <span class="metrica__nota">
-                {{ formatarPercentual(lote.indicadores?.desperdicio_pct) }} de perda, sobre
-                {{ formatarQuantidade(lote.indicadores?.materia_prima_principal, materiaPrimaPrincipal?.materia_prima?.unidade_medida) }}
-                de {{ materiaPrimaPrincipal?.materia_prima?.nome ?? 'matéria-prima principal' }}
-              </span>
+              <div class="regua__item">
+                <dt>Custo de matéria-prima por {{ lote.unidade_medida }}</dt>
+                <dd class="regua__valor regua__valor--destaque numero">
+                  {{ formatarMoeda(lote.custos_calculados?.custo_unitario) }}
+                </dd>
+                <dd class="regua__nota">custo total ÷ quantidade produzida</dd>
+              </div>
+              <div class="regua__item">
+                <dt>Rendimento</dt>
+                <dd class="regua__valor regua__valor--destaque numero">
+                  {{ formatarPercentual(lote.indicadores?.rendimento_pct) }}
+                </dd>
+                <dd v-if="lote.indicadores?.rendimento_pct !== null" class="barra" aria-hidden="true">
+                  <span class="barra__preenchida" :style="{ width: larguraDoRendimento }" />
+                </dd>
+                <dd class="regua__nota">
+                  {{ formatarPercentual(lote.indicadores?.desperdicio_pct) }} de perda, sobre
+                  {{ formatarQuantidade(lote.indicadores?.materia_prima_principal, materiaPrimaPrincipal?.materia_prima?.unidade_medida) }}
+                  de {{ materiaPrimaPrincipal?.materia_prima?.nome ?? 'matéria-prima principal' }}
+                </dd>
+              </div>
             </div>
-          </div>
+          </dl>
           <p v-if="rendimentoAcimaDeCem" class="alerta alerta--atencao">
             Rendimento acima de 100%: saiu mais produto do que entrou de matéria-prima principal.
             Isso é normal quando há adição de água ou de outros insumos, mas vale conferir se a
@@ -175,6 +221,7 @@ onMounted(carregar)
           </p>
         </div>
       </div>
+
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
           <div class="pilha">
@@ -198,8 +245,10 @@ onMounted(carregar)
               <tbody>
                 <tr v-for="mp in lote.materias_primas" :key="mp.id">
                   <td data-rotulo="Matéria-prima">
-                    {{ mp.materia_prima?.nome }}
-                    <span v-if="mp.principal" class="etiqueta">principal</span>
+                    <span>
+                      {{ mp.materia_prima?.nome }}
+                      <span v-if="mp.principal" class="etiqueta">principal</span>
+                    </span>
                   </td>
                   <td data-rotulo="Lote de origem"><EtiquetaLote :codigo="mp.lote_mp" origem /></td>
                   <td data-rotulo="Origem" class="origem">
@@ -226,20 +275,12 @@ onMounted(carregar)
           </div>
         </div>
       </div>
+
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
-          <div class="destino__topo">
-            <div class="pilha">
-              <h2>Destino</h2>
-              <p class="texto-secundario">Para quem este lote foi expedido.</p>
-            </div>
-            <p class="destino__saldo" :class="{ 'destino__saldo--zerado': saldoProduto <= 0 }">
-              <template v-if="saldoProduto > 0">
-                Na agroindústria:
-                <strong class="numero">{{ formatarQuantidade(saldoProduto, lote.unidade_medida) }}</strong>
-              </template>
-              <template v-else>Totalmente expedido</template>
-            </p>
+          <div class="pilha">
+            <h2>Destino</h2>
+            <p class="texto-secundario">Para quem este lote foi expedido.</p>
           </div>
           <EstadoCarregando v-if="destinos === null" :quantidade="2" rotulo="Carregando as expedições deste lote…" />
           <p v-else-if="!destinos.length" class="texto-secundario">
@@ -260,9 +301,11 @@ onMounted(carregar)
                 <tr v-for="destino in destinos" :key="destino.expedicao_id">
                   <td data-rotulo="Data" class="numero">{{ formatarData(destino.data_expedicao) }}</td>
                   <td data-rotulo="Cliente">
-                    {{ destino.cliente?.nome }}
-                    <span v-if="destino.cliente?.localidade" class="texto-secundario">
-                      · {{ destino.cliente.localidade }}
+                    <span>
+                      {{ destino.cliente?.nome }}
+                      <span v-if="destino.cliente?.localidade" class="texto-secundario">
+                        {{ destino.cliente.localidade }}
+                      </span>
                     </span>
                   </td>
                   <td data-rotulo="Nota fiscal">
@@ -282,27 +325,7 @@ onMounted(carregar)
           </div>
         </div>
       </div>
-      <div class="cartao">
-        <div class="cartao__corpo pilha pilha--sm">
-          <h2>Ficha do lote</h2>
-          <dl class="ficha">
-            <div><dt>Código</dt><dd class="numero">{{ lote.codigo_lote }}</dd></div>
-            <div><dt>Produto</dt><dd>{{ lote.produto?.nome }}</dd></div>
-            <div>
-              <dt>Quantidade produzida</dt>
-              <dd class="numero">
-                {{ formatarQuantidade(lote.quantidade_produzida, lote.unidade_medida) }}
-              </dd>
-            </div>
-            <div><dt>Fabricação</dt><dd>{{ formatarData(lote.data_fabricacao) }}</dd></div>
-            <div><dt>Validade</dt><dd>{{ formatarData(lote.data_validade) }}</dd></div>
-            <div><dt>Registrado por</dt><dd>{{ lote.registrado_por?.nome ?? '—' }}</dd></div>
-            <div v-if="lote.observacoes" class="ficha__larga">
-              <dt>Observações</dt><dd>{{ lote.observacoes }}</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
+
       <ModalDialogo
         :aberto="confirmandoExclusao"
         titulo="Excluir lote"
@@ -346,6 +369,12 @@ onMounted(carregar)
   line-height: 1;
 }
 
+.cabecalho__produto {
+  font-size: var(--tipo-secao);
+  font-stretch: var(--largura-titulo);
+  font-weight: 650;
+}
+
 .cabecalho__acoes {
   display: flex;
   flex-wrap: wrap;
@@ -357,67 +386,43 @@ onMounted(carregar)
   text-decoration: none;
 }
 
-.cartoes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--borda);
-}
-
-.metrica {
+.fatos {
   display: flex;
-  flex-direction: column;
-  gap: var(--espaco-1);
-  min-width: 0;
-  padding: var(--espaco-4) var(--espaco-5) 0 0;
+  flex-wrap: wrap;
+  gap: var(--espaco-3) var(--espaco-6);
+  margin: 0;
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--borda);
+  border-bottom: 1px solid var(--borda);
 }
 
-.metrica + .metrica {
-  padding-left: var(--espaco-5);
-  border-left: 1px solid var(--borda);
-}
-
-.metrica__rotulo {
-  font-size: var(--tipo-rotulo);
-  font-weight: 600;
-  color: var(--cinza-700);
-}
-
-.metrica__valor {
-  font-size: var(--tipo-titulo);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--cinza-900);
-}
-
-.metrica__nota {
+.fatos dt {
   font-size: var(--tipo-meta);
+  font-weight: 600;
   color: var(--cinza-500);
 }
 
-.origem {
+.fatos dd {
   display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-.destino__topo {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  margin: 0.15rem 0 0;
+  font-weight: 600;
 }
 
-.destino__saldo {
-  padding: 0.45rem 0.8rem;
-  border-radius: var(--raio-sm);
-  background: var(--laranja-100);
+.fatos .etiqueta {
+  margin-left: 0;
+}
+
+.observacoes {
+  max-width: 68ch;
   font-size: var(--tipo-compacto);
+  color: var(--cinza-700);
 }
 
-.destino__saldo--zerado {
-  background: var(--cinza-100);
-  color: var(--cinza-700);
+.origem > span {
+  display: block;
 }
 
 .origem__procedencia {
@@ -425,115 +430,22 @@ onMounted(carregar)
   color: var(--cinza-500);
 }
 
-@media (max-width: 860px) {
-  .cartoes {
-    grid-template-columns: 1fr;
-  }
-
-  .metrica,
-  .metrica + .metrica {
-    padding: var(--espaco-3) 0;
-    border-left: 0;
-  }
-
-  .metrica + .metrica {
-    border-top: 1px solid var(--borda);
-  }
-}
-
-.tabela-area {
-  overflow-x: auto;
-}
-
-.tabela {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--tipo-compacto);
-}
-
-.tabela th {
-  padding: 0.6rem 0.75rem;
-  text-align: left;
-  font-size: var(--tipo-meta);
-  font-weight: 600;
-  color: var(--cinza-500);
-  border-bottom: 1px solid var(--cinza-300);
-  white-space: nowrap;
-}
-
-.tabela td {
-  padding: 0.75rem;
-  border-bottom: 1px solid var(--cinza-100);
-}
-
-.direita {
-  text-align: right;
-}
-
-.ficha {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-}
-
-.ficha dt {
-  font-size: var(--tipo-meta);
-  font-weight: 600;
-  color: var(--cinza-500);
-}
-
-.ficha dd {
-  margin: 0.15rem 0 0;
-}
-
-.ficha__larga {
-  grid-column: 1 / -1;
-}
-
 @media (max-width: 720px) {
-  .tabela,
-  .tabela tbody,
-  .tabela tr,
-  .tabela td {
-    display: block;
-    width: 100%;
-  }
-
-  .tabela thead {
-    display: none;
-  }
-
-  .tabela tr {
-    border: 1px solid var(--cinza-300);
-    border-radius: var(--raio);
-    margin-bottom: 0.75rem;
-    padding: 0.35rem 0.25rem;
-  }
-
-  .tabela td {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    border-bottom: none;
-    text-align: right;
-    padding: 0.5rem 0.75rem;
-  }
-
-  .tabela td::before {
-    content: attr(data-rotulo);
-    font-size: var(--tipo-meta);
-    font-weight: 600;
-    color: var(--cinza-500);
-    text-align: left;
+  .fatos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .cabecalho__acoes {
     width: 100%;
   }
 
-  .cabecalho__acoes .botao {
+  .cabecalho__acoes > * {
     flex: 1;
+  }
+
+  .cabecalho__acoes > :first-child {
+    flex-basis: 100%;
   }
 }
 </style>
