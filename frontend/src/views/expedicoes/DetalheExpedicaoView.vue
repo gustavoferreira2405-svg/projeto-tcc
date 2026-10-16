@@ -223,9 +223,17 @@ onMounted(carregar)
 }
 
 .ficha__link {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   margin-top: 0.2rem;
   font-size: var(--tipo-rotulo);
+}
+
+@media (max-width: 720px) {
+  .ficha__link {
+    min-height: var(--alvo);
+  }
 }
 
 @media (max-width: 640px) {

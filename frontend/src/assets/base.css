@@ -456,6 +456,12 @@ a.botao {
   .tabela td.tabela__acoes:empty {
     display: none;
   }
+
+  .tabela td > a:not(.etiqueta-lote) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--alvo);
+  }
 }
 
 .cartao .regua {
@@ -991,4 +997,16 @@ a.botao {
 
 .tabela__acoes > * {
   vertical-align: middle;
+}
+
+.tabela td > a:not(.etiqueta-lote) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+@media (max-width: 720px) {
+  .tabela td > a:not(.etiqueta-lote) {
+    min-height: var(--alvo);
+  }
 }
