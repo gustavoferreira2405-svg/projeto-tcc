@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direções do login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+:root {
+  --doc-fundo: #f4f5f3;
+  --doc-papel: #ffffff;
+  --doc-tinta: #161a18;
+  --doc-tinta-2: #3d4440;
+  --doc-tinta-3: #5b625e;
+  --doc-linha: #d8dcd8;
+  --casco: #123f24;
+  --acao: #1f6b3b;
+  --verde-300: #a9d6bb;
+  --verde-500: #2e8b4f;
+  --casco-texto: #d9e6dd;
+  --casco-apagado: #a9c2b1;
+  --borda-campo: #858c88;
+  --kraft: #c4a079;
+  --kraft-dobra: #a9845a;
+  --fonte: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--doc-fundo);
+  color: var(--doc-tinta);
+  font-family: var(--fonte);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.doc {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+  display: grid;
+  gap: 72px;
+}
+
+.doc h1, .doc h2, .doc h3 { margin: 0; line-height: 1.15; text-wrap: balance; }
+.doc p { margin: 0; }
+
+.abertura { display: grid; gap: 14px; max-width: 780px; }
+.abertura h1 { font-size: 2.5rem; font-stretch: 118%; font-weight: 760; letter-spacing: -0.015em; }
+.abertura p { color: var(--doc-tinta-2); font-size: 1.0625rem; }
+
+.bloco { display: grid; gap: 16px; }
+.bloco h2 { font-size: 1.375rem; font-stretch: 118%; font-weight: 720; padding-top: 12px; border-top: 2px solid var(--doc-tinta); }
+.bloco > p { color: var(--doc-tinta-2); max-width: 70ch; }
+
+.lista-2 {
+  margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 32px;
+}
+.lista-2 li { padding-top: 10px; border-top: 1px solid var(--doc-linha); font-size: 0.9375rem; color: var(--doc-tinta-2); }
+.lista-2 li strong { display: block; color: var(--doc-tinta); font-size: 1rem; }
+
+.frases { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.frases li {
+  display: grid; grid-template-columns: 2.25rem 1fr; gap: 12px; align-items: baseline;
+  padding: 12px 0; border-top: 1px solid var(--doc-linha);
+}
+.frases .n { font-weight: 700; color: var(--doc-tinta-3); font-variant-numeric: tabular-nums; }
+.frases q { font-size: 1.25rem; font-stretch: 118%; font-weight: 720; quotes: '\201C' '\201D'; }
+.frases span.obs { display: block; font-size: 0.875rem; color: var(--doc-tinta-3); margin-top: 2px; }
+
+.direcao { display: grid; gap: 28px; }
+.direcao-cab { display: grid; gap: 10px; max-width: 820px; padding-top: 14px; border-top: 2px solid var(--doc-tinta); }
+.direcao-cab .num { font-size: 0.9375rem; font-weight: 700; color: var(--doc-tinta-3); }
+.direcao-cab h2 { font-size: 2.25rem; font-stretch: 118%; font-weight: 760; letter-spacing: -0.015em; }
+.direcao-cab p { font-size: 1.0625rem; color: var(--doc-tinta-2); }
+.recomendada {
+  justify-self: start; padding: 2px 10px; border: 1px solid var(--verde-300); border-radius: 3px;
+  background: #e4f0e8; color: var(--casco); font-size: 0.8125rem; font-weight: 700;
+}
+
+.telas { display: flex; gap: 24px; align-items: flex-start; overflow-x: auto; padding-bottom: 8px; }
+.legenda-tela { font-size: 0.8125rem; color: var(--doc-tinta-3); margin-top: 8px; }
+
+.ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
+.ficha section { display: grid; gap: 8px; align-content: start; }
+.ficha h3 { font-size: 1rem; font-weight: 700; }
+.ficha p, .ficha li { font-size: 0.9375rem; color: var(--doc-tinta-2); }
+.ficha ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.amostras { display: flex; flex-wrap: wrap; gap: 10px; }
+.amostra { display: grid; grid-template-columns: 34px auto; gap: 2px 10px; align-items: center; font-size: 0.8125rem; color: var(--doc-tinta-2); }
+.amostra i { grid-row: span 2; width: 34px; height: 34px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.15); }
+.amostra b { color: var(--doc-tinta); font-weight: 600; }
+.amostra code { font-family: inherit; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------ Moldura das telas */
+.desk {
+  flex: none; width: 800px; height: 500px; display: grid; grid-template-columns: 55fr 45fr;
+  border: 1px solid var(--doc-linha); border-radius: 6px; overflow: hidden; background: #fff;
+}
+.cel {
+  flex: none; width: 300px; height: 600px; display: flex; flex-direction: column;
+  border: 1px solid var(--doc-linha); border-radius: 18px; overflow: hidden; background: #fff;
+}
+
+/* ------------------------------------------------ Formulário comum */
+.form { display: flex; flex-direction: column; justify-content: center; gap: 9px; padding: 0 48px; }
+.cel .form { justify-content: flex-start; padding: 22px 20px 0; gap: 8px; }
+.form .t { font-size: 25px; font-stretch: 118%; font-weight: 760; letter-spacing: -0.015em; line-height: 1.1; }
+.form .s { font-size: 11.5px; color: var(--doc-tinta-3); margin-bottom: 8px; }
+.form label { font-size: 11px; font-weight: 600; color: var(--doc-tinta-2); }
+.form .c {
+  height: 34px; border: 1px solid var(--borda-campo); border-radius: 4px; padding: 0 10px;
+  display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--doc-tinta-3);
+}
+.cel .form .c { height: 40px; }
+.form .c .olho { display: inline-flex; align-items: center; gap: 4px; color: var(--acao); font-weight: 600; font-size: 11px; }
+.form .esq { align-self: flex-end; font-size: 11px; font-weight: 600; color: var(--acao); text-decoration: underline; text-underline-offset: 2px; }
+.form .b {
+  height: 36px; border-radius: 4px; background: var(--acao); color: #fff; display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 700; margin-top: 4px;
+}
+.cel .form .b { height: 42px; }
+.form .r { font-size: 11px; color: var(--doc-tinta-2); margin-top: 6px; }
+.form .r u { color: var(--acao); text-underline-offset: 2px; }
+
+.nome { display: flex; align-items: center; gap: 10px; }
+.nome b { display: block; font-size: 16px; font-stretch: 118%; font-weight: 760; letter-spacing: -0.01em; line-height: 1.1; }
+.nome small { display: block; font-size: 10.5px; }
+
+.exemplo {
+  display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 9.5px; font-weight: 700;
+  border: 1px solid currentColor; opacity: 0.85;
+}
+
+/* ------------------------------------------------ Direção 1: etiqueta */
+.d1 .marca { background: var(--casco); color: #fff; padding: 30px 36px; display: flex; flex-direction: column; justify-content: space-between; }
+.d1 .nome small { color: var(--casco-texto); }
+.etq {
+  position: relative; display: grid; grid-template-columns: 46px 1fr; width: 100%; max-width: 372px;
+  background: #fff; color: var(--doc-tinta); border: 2px solid var(--doc-tinta); border-radius: 4px;
+}
+.etq__toco { border-right: 1.5px dashed var(--borda-campo); display: grid; place-items: center; }
+.etq__furo { width: 16px; height: 16px; border-radius: 50%; background: var(--casco); box-shadow: inset 0 0 0 1.5px var(--doc-tinta); }
+.etq__corpo { padding: 12px 16px 14px; display: grid; gap: 4px; }
+.etq__topo { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 600; color: var(--doc-tinta-3); }
+.etq__topo .exemplo { color: var(--doc-tinta-3); }
+.etq__codigo { font-size: 27px; font-stretch: 88%; font-weight: 800; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.etq__produto { font-size: 12px; color: var(--doc-tinta-2); padding-bottom: 8px; border-bottom: 1px solid var(--doc-linha); }
+.etq dl { margin: 6px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 14px; }
+.etq dt { font-size: 9.5px; color: var(--doc-tinta-3); }
+.etq dd { margin: 0; font-size: 12px; font-weight: 700; font-stretch: 88%; font-variant-numeric: tabular-nums; }
+.d1 .frase { font-size: 21px; font-stretch: 118%; font-weight: 720; line-height: 1.2; letter-spacing: -0.01em; max-width: 21ch; }
+.d1 .frase + small { display: block; margin-top: 8px; font-size: 10.5px; color: var(--casco-texto); }
+
+.d1 .cel .topo { background: var(--casco); color: #fff; padding: 20px 20px 18px; display: grid; gap: 14px; }
+.d1 .cel .nome small { color: var(--casco-texto); }
+.etq-mini {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 3px 7px;
+  background: #fff; color: var(--doc-tinta); border: 1.5px solid var(--doc-tinta); border-radius: 3px;
+  font-size: 13px; font-stretch: 88%; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.etq-mini i { width: 9px; height: 9px; border-radius: 50%; background: var(--casco); box-shadow: inset 0 0 0 1px var(--doc-tinta); }
+.d1 .cel .topo p { font-size: 12px; color: var(--casco-texto); }
+
+/* ------------------------------------------------ Direção 2: carimbo */
+.d2 .marca {
+  position: relative; color: var(--casco); padding: 30px 36px; display: flex; flex-direction: column; justify-content: space-between;
+  background: repeating-linear-gradient(90deg, rgba(90, 58, 26, 0.07) 0 2px, transparent 2px 7px), var(--kraft);
+}
+.d2 .impresso { display: flex; align-items: center; gap: 14px; }
+.d2 .impresso b { display: block; font-size: 30px; font-stretch: 118%; font-weight: 800; letter-spacing: -0.015em; line-height: 1; }
+.d2 .impresso small { display: block; font-size: 12px; font-weight: 600; margin-top: 4px; }
+.carimbo {
+  align-self: center; transform: rotate(-5deg); display: grid; gap: 2px; text-align: center;
+  padding: 12px 22px; border: 3px solid var(--casco); border-radius: 6px; outline: 1px solid var(--casco); outline-offset: 3px;
+  color: var(--casco); opacity: 0.9; text-transform: uppercase;
+}
+.carimbo span { font-size: 11px; font-stretch: 62%; font-weight: 800; letter-spacing: 0.14em; }
+.carimbo b { font-size: 34px; font-stretch: 62%; font-weight: 800; letter-spacing: 0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.faixa { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+.faixa svg { flex: none; }
+.d2 .frase { font-size: 19px; font-stretch: 118%; font-weight: 760; line-height: 1.2; max-width: 22ch; margin-top: 10px; }
+
+.d2 .cel .topo {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 18px 18px 16px; color: var(--casco);
+  background: repeating-linear-gradient(90deg, rgba(90, 58, 26, 0.07) 0 2px, transparent 2px 7px), var(--kraft);
+}
+.d2 .cel .topo b { font-size: 17px; font-stretch: 118%; font-weight: 800; line-height: 1.05; display: block; }
+.d2 .cel .topo small { font-size: 10.5px; font-weight: 600; display: block; margin-top: 2px; }
+.carimbo--mini { flex: none; margin: 6px 8px 2px 0; padding: 5px 9px; border-width: 2px; outline-offset: 2px; transform: rotate(-6deg); }
+.carimbo--mini span { font-size: 8px; }
+.carimbo--mini b { font-size: 16px; }
+
+/* ------------------------------------------------ Direção 3: cadeia */
+.d3 .marca { background: var(--casco); color: #fff; padding: 30px 36px; display: flex; flex-direction: column; justify-content: space-between; }
+.d3 .nome small { color: var(--casco-texto); }
+.cadeia { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; position: relative; }
+.cadeia::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--verde-300); }
+.cadeia li { position: relative; padding-left: 30px; display: grid; gap: 1px; }
+.cadeia li::before {
+  content: ''; position: absolute; left: 0; top: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--casco); box-shadow: inset 0 0 0 2.5px #fff;
+}
+.cadeia li.meio::before { background: #fff; box-shadow: 0 0 0 4px rgba(169, 214, 187, 0.35); }
+.cadeia .e { font-size: 10px; font-weight: 600; color: var(--casco-apagado); }
+.cadeia .v { font-size: 14px; font-weight: 700; }
+.cadeia .d { font-size: 11px; color: var(--casco-texto); }
+.cadeia .etq-mini { margin: 2px 0 3px; font-size: 12px; }
+.d3 .topo-cadeia { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.d3 .topo-cadeia .exemplo { color: var(--casco-apagado); }
+.d3 .frase { font-size: 19px; font-stretch: 118%; font-weight: 720; line-height: 1.2; max-width: 24ch; }
+
+.d3 .cel .topo { background: var(--casco); color: #fff; padding: 20px 20px 16px; display: grid; gap: 16px; }
+.d3 .cel .nome small { color: var(--casco-texto); }
+.trilho { display: grid; grid-template-columns: repeat(3, 1fr); position: relative; }
+.trilho::before { content: ''; position: absolute; left: 16.6%; right: 16.6%; top: 7px; height: 2px; background: var(--verde-300); }
+.trilho span { position: relative; display: grid; justify-items: center; gap: 6px; font-size: 10.5px; color: var(--casco-texto); }
+.trilho span::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--casco); box-shadow: inset 0 0 0 2.5px #fff; }
+.trilho span.meio { color: #fff; font-weight: 700; }
+.trilho span.meio::before { background: #fff; }
+
+@media (max-width: 860px) {
+  .lista-2, .ficha { grid-template-columns: 1fr; }
+  .abertura h1 { font-size: 2rem; }
+  .direcao-cab h2 { font-size: 1.75rem; }
+}
+</style>
+</head>
+<body>
+<main class="doc">
+
+  <header class="abertura">
+    <h1>Direções para a tela de login</h1>
+    <p>Três propostas para dar identidade própria à primeira tela do sistema. As três mantêm o verde da marca, a fonte Archivo e o formulário que já funciona, e levam a identidade do resto do sistema mais longe do que hoje. Os desenhos abaixo são esboços em escala reduzida: computador à esquerda, celular à direita.</p>
+    <p>Os dados do lote nos exemplos são reais, do banco de demonstração (lote PAC-20260617-001, polpa de acerola), e aparecem marcados como exemplo. Nenhuma direção usa foto, ilustração de banco de imagens, trator, trigo ou degradê.</p>
+  </header>
+
+  <section class="bloco" aria-labelledby="igual">
+    <h2 id="igual">O que fica igual nas três</h2>
+    <ul class="lista-2">
+      <li><strong>Autenticação intocada</strong>Mesma rota, mesma validação, mesmo token. A mudança é só de apresentação.</li>
+      <li><strong>Formulário à direita, marca à esquerda</strong>No celular, o formulário vem primeiro e a marca vira um cabeçalho compacto.</li>
+      <li><strong>Controles padrão</strong>Campos com rótulo visível, botão verde "Entrar", "Esqueci minha senha" e "Criar conta", que já existem.</li>
+      <li><strong>Estados completos</strong>Senha errada, muitas tentativas, sem conexão, sessão expirada, Caps Lock ligado e "Entrando..." com bloqueio de clique duplo.</li>
+      <li><strong>Fonte do próprio projeto</strong>Archivo, já instalada, em larguras diferentes. Nenhuma fonte ou imagem nova para baixar.</li>
+      <li><strong>Uma só animação</strong>Curta, com propósito, e desligada para quem pede menos movimento no sistema.</li>
+    </ul>
+  </section>
+
+  <section class="bloco" aria-labelledby="frases">
+    <h2 id="frases">Frase de marca para validar</h2>
+    <p>Os esboços usam a primeira frase só para mostrar o lugar dela. O texto final é escolha sua.</p>
+    <ul class="frases">
+      <li><span class="n">1</span><span><q>Cada lote conta de onde veio, para onde foi e quanto custou.</q><span class="obs">Diz o que o sistema responde, com as palavras de quem trabalha na produção.</span></span></li>
+      <li><span class="n">2</span><span><q>Do recebimento à expedição, tudo passa pelo lote.</q><span class="obs">Mostra o lote como fio condutor e cita os três registros reais.</span></span></li>
+      <li><span class="n">3</span><span><q>O caderno da produção, com as contas já feitas.</q><span class="obs">Fala do que o sistema substitui. Mais próxima do campo, menos técnica.</span></span></li>
+      <li><span class="n">4</span><span><q>Do lote ao custo, em um só registro.</q><span class="obs">A sua sugestão. Atenção: o sistema tem três registros (recebimento, lote e expedição), então "um só registro" pode prometer mais do que o sistema faz.</span></span></li>
+    </ul>
+  </section>
+
+  <!-- ===================================================== Direção 1 -->
+  <article class="direcao d1" aria-labelledby="d1">
+    <header class="direcao-cab">
+      <span class="num">Direção 1</span>
+      <h2 id="d1">Etiqueta do lote</h2>
+      <p>A tela de entrada mostra, em tamanho de cartaz, o mesmo objeto que a pessoa vai tocar o dia inteiro dentro do sistema: a etiqueta do lote. A etiqueta já traz tudo o que um lote carrega, de onde veio, quanto custou e para quem foi.</p>
+      <span class="recomendada">Recomendada</span>
+    </header>
+
+    <div class="telas">
+      <div>
+        <div class="desk">
+          <div class="marca">
+            <div class="nome">
+              <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="rgba(255,255,255,.12)"/><path d="M24 16 L24 34" stroke="rgba(255,255,255,.5)" stroke-width="2"/><rect x="11" y="13" width="26" height="5" rx="2.5" fill="#fff"/><rect x="16" y="22" width="16" height="4" rx="2" fill="rgba(255,255,255,.6)"/><circle cx="24" cy="34" r="4.5" fill="#fff"/></svg>
+              <span><b>Gestão da Produção</b><small>Agroindústria</small></span>
+            </div>
+            <div class="etq">
+              <div class="etq__toco"><span class="etq__furo"></span></div>
+              <div class="etq__corpo">
+                <div class="etq__topo">Lote de produção <span class="exemplo">exemplo</span></div>
+                <div class="etq__codigo">PAC-20260617-001</div>
+                <div class="etq__produto">Polpa de acerola, 359,1 kg</div>
+                <dl>
+                  <div><dt>Fabricação</dt><dd>17/06/2026</dd></div>
+                  <div><dt>Validade</dt><dd>17/06/2027</dd></div>
+                  <div><dt>Origem</dt><dd>Fazenda Santa Rita</dd></div>
+                  <div><dt>Destino</dt><dd>5 clientes</dd></div>
+                  <div><dt>Rendimento</dt><dd>51,2%</dd></div>
+                  <div><dt>Matéria-prima por kg</dt><dd>R$ 7,58</dd></div>
+                </dl>
+              </div>
+            </div>
+            <div>
+              <p class="frase">Cada lote conta de onde veio, para onde foi e quanto custou.</p>
+              <small>Produção, rastreabilidade e custo da matéria-prima.</small>
+            </div>
+          </div>
+          <div class="form">
+            <div class="t">Entrar</div>
+            <div class="s">Use o e-mail e a senha da sua conta.</div>
+            <label>E-mail</label><div class="c">voce@suaempresa.com.br</div>
+            <label>Senha</label><div class="c"><span>••••••••</span><span class="olho">Mostrar</span></div>
+            <span class="esq">Esqueci minha senha</span>
+            <div class="b">Entrar</div>
+            <p class="r">A agroindústria ainda não tem conta? <u>Criar conta</u></p>
+          </div>
+        </div>
+        <p class="legenda-tela">Computador, 1440 × 900, em escala.</p>
+      </div>
+      <div>
+        <div class="cel">
+          <div class="topo">
+            <div class="nome">
+              <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="rgba(255,255,255,.12)"/><path d="M24 16 L24 34" stroke="rgba(255,255,255,.5)" stroke-width="2"/><rect x="11" y="13" width="26" height="5" rx="2.5" fill="#fff"/><rect x="16" y="22" width="16" height="4" rx="2" fill="rgba(255,255,255,.6)"/><circle cx="24" cy="34" r="4.5" fill="#fff"/></svg>
+              <span><b>Gestão da Produção</b><small>Agroindústria</small></span>
+            </div>
+            <span class="etq-mini"><i></i>PAC-20260617-001</span>
+          </div>
+          <div class="form">
+            <div class="t">Entrar</div>
+            <div class="s">Use o e-mail e a senha da sua conta.</div>
+            <label>E-mail</label><div class="c">voce@suaempresa.com.br</div>
+            <label>Senha</label><div class="c"><span>••••••••</span><span class="olho">Mostrar</span></div>
+            <span class="esq">Esqueci minha senha</span>
+            <div class="b">Entrar</div>
+            <p class="r">Ainda não tem conta? <u>Criar conta</u></p>
+          </div>
+        </div>
+        <p class="legenda-tela">Celular, 390 × 844, em escala.</p>
+      </div>
+    </div>
+
+    <div class="ficha">
+      <section>
+        <h3>Paleta</h3>
+        <div class="amostras">
+          <span class="amostra"><i style="background:#123f24"></i><b>Verde casco</b><code>#123F24</code></span>
+          <span class="amostra"><i style="background:#ffffff"></i><b>Papel da etiqueta</b><code>#FFFFFF</code></span>
+          <span class="amostra"><i style="background:#161a18"></i><b>Tinta</b><code>#161A18</code></span>
+          <span class="amostra"><i style="background:#1f6b3b"></i><b>Verde ação</b><code>#1F6B3B</code></span>
+          <span class="amostra"><i style="background:#d9e6dd"></i><b>Texto do casco</b><code>#D9E6DD</code></span>
+        </div>
+        <p>A mesma paleta do sistema. A identidade vem do objeto, não de cor nova.</p>
+      </section>
+      <section>
+        <h3>Par tipográfico</h3>
+        <p><strong>Archivo larga (118%)</strong> no nome e na frase, como a impressão das caixas. <strong>Archivo estreita (88%)</strong> no código e nos campos da etiqueta, como a impressora térmica. É o mesmo par que o sistema já usa nos títulos e nas tabelas.</p>
+      </section>
+      <section>
+        <h3>O que a torna única</h3>
+        <p>Nenhum outro sistema tem esta etiqueta: é o componente que aparece em toda tela do sistema, com o furo e o código. A pessoa entra pela etiqueta e encontra a mesma etiqueta no Painel. A transição do login para o sistema fica natural.</p>
+      </section>
+      <section>
+        <h3>Movimento e risco</h3>
+        <ul>
+          <li><strong>Animação:</strong> ao abrir a tela, as linhas da etiqueta aparecem de cima para baixo, como uma etiqueta saindo da impressora (menos de um segundo).</li>
+          <li><strong>Risco:</strong> é a leitura mais direta do seu pedido. Fica bonita porque o objeto é bom, não por surpresa.</li>
+        </ul>
+      </section>
+    </div>
+  </article>
+
+  <!-- ===================================================== Direção 2 -->
+  <article class="direcao d2" aria-labelledby="d2">
+    <header class="direcao-cab">
+      <span class="num">Direção 2</span>
+      <h2 id="d2">Carimbo na caixa</h2>
+      <p>A marca vira o lado da caixa de papelão que sai da agroindústria: papelão kraft, impressão em uma cor só e o carimbo datador de lote e validade. Ao abrir a tela, o carimbo marca a data de hoje.</p>
+    </header>
+
+    <div class="telas">
+      <div>
+        <div class="desk">
+          <div class="marca">
+            <div class="impresso">
+              <svg width="54" height="54" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="11" fill="none" stroke="#123f24" stroke-width="2.5"/><path d="M24 16 L24 34" stroke="#123f24" stroke-width="2"/><rect x="11" y="13" width="26" height="5" rx="2.5" fill="#123f24"/><rect x="16" y="22" width="16" height="4" rx="2" fill="#123f24" opacity=".7"/><circle cx="24" cy="34" r="4.5" fill="#123f24"/></svg>
+              <span><b>Gestão da Produção</b><small>Agroindústria</small></span>
+            </div>
+            <div class="carimbo" aria-hidden="true"><span>Entrada</span><b>16 OUT 2026</b></div>
+            <div>
+              <div class="faixa">
+                Recebimento
+                <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M0 5h19M15 1l4 4-4 4" fill="none" stroke="#123f24" stroke-width="2"/></svg>
+                Lote
+                <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M0 5h19M15 1l4 4-4 4" fill="none" stroke="#123f24" stroke-width="2"/></svg>
+                Expedição
+              </div>
+              <p class="frase">Cada lote conta de onde veio, para onde foi e quanto custou.</p>
+            </div>
+          </div>
+          <div class="form">
+            <div class="t">Entrar</div>
+            <div class="s">Use o e-mail e a senha da sua conta.</div>
+            <label>E-mail</label><div class="c">voce@suaempresa.com.br</div>
+            <label>Senha</label><div class="c"><span>••••••••</span><span class="olho">Mostrar</span></div>
+            <span class="esq">Esqueci minha senha</span>
+            <div class="b">Entrar</div>
+            <p class="r">A agroindústria ainda não tem conta? <u>Criar conta</u></p>
+          </div>
+        </div>
+        <p class="legenda-tela">Computador, 1440 × 900, em escala.</p>
+      </div>
+      <div>
+        <div class="cel">
+          <div class="topo">
+            <span><b>Gestão da Produção</b><small>Agroindústria</small></span>
+            <span class="carimbo carimbo--mini" aria-hidden="true"><span>Entrada</span><b>16 OUT</b></span>
+          </div>
+          <div class="form">
+            <div class="t">Entrar</div>
+            <div class="s">Use o e-mail e a senha da sua conta.</div>
+            <label>E-mail</label><div class="c">voce@suaempresa.com.br</div>
+            <label>Senha</label><div class="c"><span>••••••••</span><span class="olho">Mostrar</span></div>
+            <span class="esq">Esqueci minha senha</span>
+            <div class="b">Entrar</div>
+            <p class="r">Ainda não tem conta? <u>Criar conta</u></p>
+          </div>
+        </div>
+        <p class="legenda-tela">Celular, 390 × 844, em escala.</p>
+      </div>
+    </div>
+
+    <div class="ficha">
+      <section>
+        <h3>Paleta</h3>
+        <div class="amostras">
+          <span class="amostra"><i style="background:#c4a079"></i><b>Kraft</b><code>#C4A079</code></span>
+          <span class="amostra"><i style="background:#a9845a"></i><b>Dobra do papelão</b><code>#A9845A</code></span>
+          <span class="amostra"><i style="background:#123f24"></i><b>Tinta verde do carimbo</b><code>#123F24</code></span>
+          <span class="amostra"><i style="background:#ffffff"></i><b>Folha</b><code>#FFFFFF</code></span>
+          <span class="amostra"><i style="background:#1f6b3b"></i><b>Verde ação</b><code>#1F6B3B</code></span>
+        </div>
+        <p>Entra uma cor nova, o kraft (terra e palha), só no login. A tinta verde sobre o kraft tem contraste de 4,9:1.</p>
+      </section>
+      <section>
+        <h3>Par tipográfico</h3>
+        <p><strong>Archivo larga (118%), peso 800</strong> no nome impresso na caixa. <strong>Archivo condensada (62%), em maiúsculas</strong> no carimbo, como as letras de borracha do datador. O formulário segue com a Archivo normal.</p>
+      </section>
+      <section>
+        <h3>O que a torna única</h3>
+        <p>É a direção mais material: lembra o papelão, a tinta e o carimbo que a agroindústria usa todo dia. O carimbo com a data de hoje faz a tela parecer viva sem mostrar dado nenhum.</p>
+      </section>
+      <section>
+        <h3>Movimento e risco</h3>
+        <ul>
+          <li><strong>Animação:</strong> ao abrir a tela, o carimbo desce e marca o papelão (um quinto de segundo).</li>
+          <li><strong>Risco:</strong> o kraft só existe no login. Na passagem para o Painel, que é branco e verde, a mudança é maior do que nas outras direções. O papelão também pode soar artesanal demais para quem procura um sistema.</li>
+        </ul>
+      </section>
+    </div>
+  </article>
+
+  <!-- ===================================================== Direção 3 -->
+  <article class="direcao d3" aria-labelledby="d3">
+    <header class="direcao-cab">
+      <span class="num">Direção 3</span>
+      <h2 id="d3">Caminho do lote</h2>
+      <p>A marca mostra o percurso de um lote de verdade, da fazenda ao cliente, na mesma linha de marcos da tela de rastreabilidade. Quem vê entende em segundos que tudo se liga pelo lote.</p>
+    </header>
+
+    <div class="telas">
+      <div>
+        <div class="desk">
+          <div class="marca">
+            <div class="nome">
+              <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="rgba(255,255,255,.12)"/><path d="M24 16 L24 34" stroke="rgba(255,255,255,.5)" stroke-width="2"/><rect x="11" y="13" width="26" height="5" rx="2.5" fill="#fff"/><rect x="16" y="22" width="16" height="4" rx="2" fill="rgba(255,255,255,.6)"/><circle cx="24" cy="34" r="4.5" fill="#fff"/></svg>
+              <span><b>Gestão da Produção</b><small>Agroindústria</small></span>
+            </div>
+            <div>
+              <div class="topo-cadeia"><span class="exemplo">exemplo do banco de demonstração</span></div>
+              <ol class="cadeia">
+                <li><span class="e">Recebido</span><span class="v">701,3 kg de acerola in natura</span><span class="d">da Fazenda Santa Rita</span></li>
+                <li class="meio"><span class="e">Lote de produção</span><span class="etq-mini"><i></i>PAC-20260617-001</span><span class="v">359,1 kg de polpa de acerola</span><span class="d">rendimento de 51,2%, matéria-prima a R$ 7,58 por kg</span></li>
+                <li><span class="e">Expedido</span><span class="v">para 5 clientes</span><span class="d">Sorveteria Gelato do Parque e mais 4</span></li>
+              </ol>
+            </div>
+            <p class="frase">Cada lote conta de onde veio, para onde foi e quanto custou.</p>
+          </div>
+          <div class="form">
+            <div class="t">Entrar</div>
+            <div class="s">Use o e-mail e a senha da sua conta.</div>
+            <label>E-mail</label><div class="c">voce@suaempresa.com.br</div>
+            <label>Senha</label><div class="c"><span>••••••••</span><span class="olho">Mostrar</span></div>
+            <span class="esq">Esqueci minha senha</span>
+            <div class="b">Entrar</div>
+            <p class="r">A agroindústria ainda não tem conta? <u>Criar conta</u></p>
+          </div>
+        </div>
+        <p class="legenda-tela">Computador, 1440 × 900, em escala.</p>
+      </div>
+      <div>
+        <div class="cel">
+          <div class="topo">
+            <div class="nome">
+              <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="rgba(255,255,255,.12)"/><path d="M24 16 L24 34" stroke="rgba(255,255,255,.5)" stroke-width="2"/><rect x="11" y="13" width="26" height="5" rx="2.5" fill="#fff"/><rect x="16" y="22" width="16" height="4" rx="2" fill="rgba(255,255,255,.6)"/><circle cx="24" cy="34" r="4.5" fill="#fff"/></svg>
+              <span><b>Gestão da Produção</b><small>Agroindústria</small></span>
+            </div>
+            <div class="trilho" aria-hidden="true"><span>Recebimento</span><span class="meio">Lote</span><span>Expedição</span></div>
+          </div>
+          <div class="form">
+            <div class="t">Entrar</div>
+            <div class="s">Use o e-mail e a senha da sua conta.</div>
+            <label>E-mail</label><div class="c">voce@suaempresa.com.br</div>
+            <label>Senha</label><div class="c"><span>••••••••</span><span class="olho">Mostrar</span></div>
+            <span class="esq">Esqueci minha senha</span>
+            <div class="b">Entrar</div>
+            <p class="r">Ainda não tem conta? <u>Criar conta</u></p>
+          </div>
+        </div>
+        <p class="legenda-tela">Celular, 390 × 844, em escala.</p>
+      </div>
+    </div>
+
+    <div class="ficha">
+      <section>
+        <h3>Paleta</h3>
+        <div class="amostras">
+          <span class="amostra"><i style="background:#123f24"></i><b>Verde casco</b><code>#123F24</code></span>
+          <span class="amostra"><i style="background:#a9d6bb"></i><b>Folha clara, a linha</b><code>#A9D6BB</code></span>
+          <span class="amostra"><i style="background:#ffffff"></i><b>Marco atual</b><code>#FFFFFF</code></span>
+          <span class="amostra"><i style="background:#a9c2b1"></i><b>Rótulo do marco</b><code>#A9C2B1</code></span>
+          <span class="amostra"><i style="background:#1f6b3b"></i><b>Verde ação</b><code>#1F6B3B</code></span>
+        </div>
+        <p>A paleta do sistema, com a folha clara da linha da rastreabilidade em destaque.</p>
+      </section>
+      <section>
+        <h3>Par tipográfico</h3>
+        <p><strong>Archivo larga (118%)</strong> no nome e na frase. <strong>Archivo normal, peso 700</strong> nas quantidades de cada marco, e a estreita só no código do lote.</p>
+      </section>
+      <section>
+        <h3>O que a torna única</h3>
+        <p>É a que mais explica: mostra a rastreabilidade funcionando, com nomes e números de um lote real, antes mesmo de a pessoa entrar. Reaproveita a linha de marcos que a banca vai ver na demonstração da rastreabilidade.</p>
+      </section>
+      <section>
+        <h3>Movimento e risco</h3>
+        <ul>
+          <li><strong>Animação:</strong> ao abrir a tela, a linha se desenha da fazenda até o cliente (meio segundo).</li>
+          <li><strong>Risco:</strong> é a mais parecida com o diagrama de hoje, então muda menos. Tem mais texto na parte verde, que precisa continuar fácil de ler.</li>
+        </ul>
+      </section>
+    </div>
+  </article>
+
+</main>
+</body>
+</html>

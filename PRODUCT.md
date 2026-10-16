@@ -13,7 +13,7 @@ Pequenas e médias agroindústrias: polpa de frutas, laticínios, açúcar masca
 - Gestor: cuida de cadastros, lotes e consultas.
 - Operador: registra recebimentos, lotes e expedições.
 
-Quem mais usa tem pouca familiaridade com computador (confirmado em 06/10/2026). O uso se divide igualmente entre o computador do escritório, onde o gestor consulta e emite relatórios, e o celular ou tablet na produção, onde o operador lança o que acabou de acontecer (confirmado em 06/10/2026).
+Quem mais usa tem pouca familiaridade com computador (confirmado em 06/10/2026). O uso se divide igualmente entre o computador do escritório, onde gestores e proprietários consultam e emitem relatórios, e o celular ou tablet no chão de fábrica, onde o operador lança o que acabou de acontecer, quase sempre com pressa (confirmado em 06/10/2026 e em 16/10/2026).
 
 ## Product Purpose
 
@@ -23,12 +23,13 @@ Integrar produção, rastreabilidade e custo de matéria-prima numa ferramenta s
 
 ## Positioning
 
-Três registros operacionais geram todas as informações gerenciais: o recebimento da matéria-prima, o lote de produção e a expedição. Nenhum valor derivado é gravado. Estoque, custo, indicadores, alertas e rastreabilidade são calculados a cada consulta a partir desses registros, então nunca ficam desatualizados nem pedem lançamento à parte.
+Três registros operacionais geram todas as informações gerenciais: o recebimento da matéria-prima, o lote de produção e a expedição. O lote de produção é o fio condutor: é nele que a matéria-prima recebida vira produto, e é por ele que se chega à rastreabilidade, ao custo e aos indicadores. Nenhum valor derivado é gravado. Estoque, custo, indicadores, alertas e rastreabilidade são calculados a cada consulta a partir desses registros, então nunca ficam desatualizados nem pedem lançamento à parte.
 
 Não é um ERP. Não trata venda, preço, margem nem financeiro.
 
 ## Operating Context
 
+- O sistema substitui o caderno, a ficha de produção em papel e a planilha solta.
 - Matéria-prima chega com nota fiscal, muitas vezes em XML de NF-e, e com o lote do fornecedor na embalagem.
 - O lote de produção registra quanto de cada lote de matéria-prima foi consumido e quanto foi produzido.
 - O produto acabado sai para clientes (mercados, lanchonetes, sorveterias) com nota fiscal.
@@ -53,6 +54,8 @@ Restrições:
 - Existe um símbolo próprio (componente `SimboloMarca`), usado no cabeçalho e na tela de login.
 - Verde é a cor da marca, por decisão do autor em 06/10/2026, os mesmos tons da versão anterior (`#123F24` e `#1F6B3B`). Ele combina com a ideia do produto, mas não deve tingir tudo: fica com o casco da interface, a ação principal e a seleção.
 - Voz: direta, simples, explicando o que aconteceu e o que fazer, sem jargão técnico.
+- Tom: confiável e próximo da realidade do campo e da pequena indústria. Nada de cara de startup genérica (pedido do autor em 16/10/2026).
+- Frase de marca: ainda não existe. Qualquer proposta precisa ser validada pelo autor antes de entrar no sistema.
 
 ## Evidence on Hand
 

@@ -123,6 +123,18 @@ components:
     backgroundColor: "{colors.atencao-fundo}"
     textColor: "{colors.atencao-texto}"
     rounded: "{rounded.etiqueta}"
+  quadro-atencao:
+    backgroundColor: "{colors.atencao-fundo}"
+    textColor: "{colors.tinta}"
+    borderColor: "{colors.atencao-borda}"
+    rounded: "{rounded.md}"
+    padding: "24px"
+  aviso-em-linha:
+    backgroundColor: "{colors.atencao-fundo}"
+    textColor: "{colors.atencao-texto}"
+    borderColor: "{colors.atencao-borda}"
+    rounded: "{rounded.sm}"
+    padding: "14px 16px"
   selo-erro:
     backgroundColor: "{colors.erro-fundo}"
     textColor: "{colors.erro-texto}"
@@ -240,7 +252,7 @@ Plano por padrão. Seções se separam por traço de tinta e linhas finas, não 
 
 ## Shapes
 
-Cantos de etiqueta: 3 px na etiqueta do lote e nos selos, 4 px em botões, campos e alertas da página, 6 px nos menus flutuantes, janelas e blocos repetidos de formulário. Pílulas não são usadas; círculos só no furo da etiqueta, nos marcos da cadeia, na numeração do Lançar e no avatar. Bordas de 1 px; a etiqueta do lote de produção tem traço de 1,5 px (2 px na versão grande); o traço de seção tem 2 px.
+Cantos de etiqueta: 3 px na etiqueta do lote e nos selos, 4 px em botões, campos e alertas da página, 6 px nos menus flutuantes, janelas, blocos repetidos de formulário e no quadro de atenção. Pílulas não são usadas; círculos só no furo da etiqueta, nos marcos da cadeia, na numeração do Lançar e no avatar. Bordas de 1 px; a etiqueta do lote de produção tem traço de 1,5 px (2 px na versão grande); o traço de seção tem 2 px.
 
 ## Components
 
@@ -267,6 +279,12 @@ Abre "O que você vai registrar?" com os três registros numerados na ordem real
 
 ### Mais ações (`components/ui/MenuAcoes.vue`)
 Botão com três pontos ao lado de Editar. Guarda as ações de risco (Inativar, Excluir) longe de Editar e explica quando uma ação não é possível. Abre sobre a página, para não ser cortado pela tabela, e navega por setas e Esc.
+
+### Quadro de atenção (`.quadro-atencao` em `base.css`)
+O bloco "Precisa de atenção" do Painel e do Estoque, que lista o que repor, usar logo, expedir logo ou descartar. É a única caixa colorida parada na folha, porque é estado: fundo amarelo claro, borda de 1 px em âmbar, canto de 6 px, 24 px de respiro (16 px no celular), sem traço de seção e sem sombra. O título leva o triângulo em âmbar escuro (`.quadro-atencao__titulo`). Dentro dele, as linhas da lista se separam por linha âmbar, os selos "usar logo" e "expedir logo" ficam em fundo branco para aparecer sobre o amarelo, e "descartar" mantém o vermelho do erro. No Estoque, sem nada para conferir, o bloco volta a ser seção comum, sem amarelo e sem triângulo.
+
+### Aviso em linha (`.alerta--atencao` em `base.css`)
+Parágrafo de aviso dentro de formulários e fichas (saldo insuficiente, unidades diferentes, nota já importada, rendimento acima de 100%). Mesmo fundo e borda do quadro, canto de 4 px, texto em âmbar escuro, e sempre começa com o rótulo em negrito "Atenção." precedido do triângulo.
 
 ### Resumo de erros (`components/ui/ResumoErros.vue`)
 Aviso no topo do formulário que diz quantos campos precisam de correção e lista cada um como link que leva o foco ao campo. Cada mensagem de campo tem ícone de alerta.
@@ -310,7 +328,8 @@ Carregamento como esqueleto na forma do conteúdo, com frase visível do que est
 
 ### Don't:
 - **Don't** usar cartões de indicador com número grande; números vão na régua.
-- **Don't** empilhar caixas brancas com borda; a seção é um trecho da folha sobre o traço.
+- **Don't** empilhar caixas brancas com borda; a seção é um trecho da folha sobre o traço. A exceção é o quadro de atenção, que é amarelo porque é estado.
+- **Don't** escrever a cor do aviso direto no componente (`#fdf1df`, `--laranja-100`); use `--atencao-fundo`, `--atencao-borda` e `--atencao-texto`.
 - **Don't** pôr sombra em superfície parada, gradiente, faixa lateral colorida ou texto em caixa alta acima de títulos.
 - **Don't** usar glifos de texto como ícone ("←", "✓", "×", "+") nem ponto médio como separador no texto das telas; use vírgula.
 - **Don't** colorir com verde o que não é casco, ação ou seleção; nem usar âmbar ou vermelho fora de estado.

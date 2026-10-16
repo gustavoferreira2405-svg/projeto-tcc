@@ -1,0 +1,476 @@
+{
+  "erros-desktop": [],
+  "desktop": {
+    "padrao": {
+      "lateral": false,
+      "altura": 900,
+      "alvos": [
+        {
+          "nome": "Gestão da Produção\nAgroindústr",
+          "w": 294,
+          "h": 51
+        },
+        {
+          "nome": "email",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "password",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "Esqueci minha senha",
+          "w": 153,
+          "h": 32
+        },
+        {
+          "nome": "Entrar",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "Criar conta",
+          "w": 73,
+          "h": 16
+        }
+      ],
+      "vivos": [
+        "aria-live=polite: Página: Entrar",
+        "status: ",
+        "alert: "
+      ],
+      "formularioTopo": 336
+    },
+    "foco-2-tabs": "<input data-v-8f8e7988=\"\" id=\"v-1\" class=\"campo__entrada senha__entrada\" type=\"password\" autocomplete=\"current-password\"",
+    "credenciais-invalidas": {
+      "lateral": false,
+      "altura": 900,
+      "alvos": [
+        {
+          "nome": "Gestão da Produção\nAgroindústr",
+          "w": 294,
+          "h": 51
+        },
+        {
+          "nome": "email",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "password",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "mostrar",
+          "w": 64,
+          "h": 32
+        },
+        {
+          "nome": "Esqueci minha senha",
+          "w": 153,
+          "h": 32
+        },
+        {
+          "nome": "Entrar",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "Criar conta",
+          "w": 73,
+          "h": 16
+        }
+      ],
+      "vivos": [
+        "alert: E-mail ou senha incorretos.",
+        "aria-live=polite: Página: Entrar",
+        "status: ",
+        "alert: "
+      ],
+      "formularioTopo": 323
+    },
+    "muitas-tentativas": {
+      "lateral": false,
+      "altura": 900,
+      "alvos": [
+        {
+          "nome": "Gestão da Produção\nAgroindústr",
+          "w": 294,
+          "h": 51
+        },
+        {
+          "nome": "email",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "password",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "mostrar",
+          "w": 64,
+          "h": 32
+        },
+        {
+          "nome": "Esqueci minha senha",
+          "w": 153,
+          "h": 32
+        },
+        {
+          "nome": "Entrar",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "Criar conta",
+          "w": 73,
+          "h": 16
+        }
+      ],
+      "vivos": [
+        "alert: Tentativas demais. Aguarde um momento e tente de novo.",
+        "aria-live=polite: Página: Entrar",
+        "status: ",
+        "alert: "
+      ],
+      "formularioTopo": 381
+    },
+    "sem-conexao": {
+      "lateral": false,
+      "altura": 900,
+      "alvos": [
+        {
+          "nome": "Gestão da Produção\nAgroindústr",
+          "w": 294,
+          "h": 51
+        },
+        {
+          "nome": "email",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "password",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "mostrar",
+          "w": 64,
+          "h": 32
+        },
+        {
+          "nome": "Esqueci minha senha",
+          "w": 153,
+          "h": 32
+        },
+        {
+          "nome": "Entrar",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "Criar conta",
+          "w": 73,
+          "h": 16
+        }
+      ],
+      "vivos": [
+        "alert: Sem conexão com o servidor. Verifique se a API está no ar.",
+        "aria-live=polite: Página: Entrar",
+        "status: ",
+        "alert: "
+      ],
+      "formularioTopo": 381
+    },
+    "carregando": {
+      "botao": "Entrando…",
+      "desativado": true
+    },
+    "sessao-expirada": {
+      "url": "http://localhost:5173/login?destino=/painel",
+      "lateral": false,
+      "altura": 900,
+      "alvos": [
+        {
+          "nome": "Gestão da Produção\nAgroindústr",
+          "w": 294,
+          "h": 51
+        },
+        {
+          "nome": "email",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "password",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "Esqueci minha senha",
+          "w": 153,
+          "h": 32
+        },
+        {
+          "nome": "Entrar",
+          "w": 384,
+          "h": 48
+        },
+        {
+          "nome": "Criar conta",
+          "w": 73,
+          "h": 16
+        }
+      ],
+      "vivos": [
+        "aria-live=polite: Página: Entrar",
+        "status: ",
+        "alert: "
+      ],
+      "formularioTopo": 336
+    }
+  },
+  "erros-celular": [],
+  "celular": {
+    "padrao": {
+      "lateral": false,
+      "altura": 844,
+      "alvos": [
+        {
+          "nome": "Gestão da Produção\nAgroindústr",
+          "w": 294,
+          "h": 51
+        },
+        {
+          "nome": "email",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "password",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "Esqueci minha senha",
+          "w": 153,
+          "h": 44
+        },
+        {
+          "nome": "Entrar",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "Criar conta",
+          "w": 73,
+          "h": 16
+        }
+      ],
+      "vivos": [
+        "aria-live=polite: Página: Entrar",
+        "status: ",
+        "alert: "
+      ],
+      "formularioTopo": 229
+    },
+    "foco-2-tabs": "<input data-v-8f8e7988=\"\" id=\"v-1\" class=\"campo__entrada senha__entrada\" type=\"password\" autocomplete=\"current-password\"",
+    "credenciais-invalidas": {
+      "lateral": false,
+      "altura": 844,
+      "alvos": [
+        {
+          "nome": "Gestão da Produção\nAgroindústr",
+          "w": 294,
+          "h": 51
+        },
+        {
+          "nome": "email",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "password",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "mostrar",
+          "w": 64,
+          "h": 32
+        },
+        {
+          "nome": "Esqueci minha senha",
+          "w": 153,
+          "h": 44
+        },
+        {
+          "nome": "Entrar",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "Criar conta",
+          "w": 73,
+          "h": 16
+        }
+      ],
+      "vivos": [
+        "alert: E-mail ou senha incorretos.",
+        "aria-live=polite: Página: Entrar",
+        "status: ",
+        "alert: "
+      ],
+      "formularioTopo": 229
+    },
+    "muitas-tentativas": {
+      "lateral": false,
+      "altura": 844,
+      "alvos": [
+        {
+          "nome": "Gestão da Produção\nAgroindústr",
+          "w": 294,
+          "h": 51
+        },
+        {
+          "nome": "email",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "password",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "mostrar",
+          "w": 64,
+          "h": 32
+        },
+        {
+          "nome": "Esqueci minha senha",
+          "w": 153,
+          "h": 44
+        },
+        {
+          "nome": "Entrar",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "Criar conta",
+          "w": 73,
+          "h": 16
+        }
+      ],
+      "vivos": [
+        "alert: Tentativas demais. Aguarde um momento e tente de novo.",
+        "aria-live=polite: Página: Entrar",
+        "status: ",
+        "alert: "
+      ],
+      "formularioTopo": 319
+    },
+    "sem-conexao": {
+      "lateral": false,
+      "altura": 844,
+      "alvos": [
+        {
+          "nome": "Gestão da Produção\nAgroindústr",
+          "w": 294,
+          "h": 51
+        },
+        {
+          "nome": "email",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "password",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "mostrar",
+          "w": 64,
+          "h": 32
+        },
+        {
+          "nome": "Esqueci minha senha",
+          "w": 153,
+          "h": 44
+        },
+        {
+          "nome": "Entrar",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "Criar conta",
+          "w": 73,
+          "h": 16
+        }
+      ],
+      "vivos": [
+        "alert: Sem conexão com o servidor. Verifique se a API está no ar.",
+        "aria-live=polite: Página: Entrar",
+        "status: ",
+        "alert: "
+      ],
+      "formularioTopo": 319
+    },
+    "carregando": {
+      "botao": "Entrando…",
+      "desativado": true
+    },
+    "sessao-expirada": {
+      "url": "http://localhost:5173/login?destino=/painel",
+      "lateral": false,
+      "altura": 844,
+      "alvos": [
+        {
+          "nome": "Gestão da Produção\nAgroindústr",
+          "w": 294,
+          "h": 51
+        },
+        {
+          "nome": "email",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "password",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "Esqueci minha senha",
+          "w": 153,
+          "h": 44
+        },
+        {
+          "nome": "Entrar",
+          "w": 350,
+          "h": 48
+        },
+        {
+          "nome": "Criar conta",
+          "w": 73,
+          "h": 16
+        }
+      ],
+      "vivos": [
+        "aria-live=polite: Página: Entrar",
+        "status: ",
+        "alert: "
+      ],
+      "formularioTopo": 229
+    }
+  }
+}
