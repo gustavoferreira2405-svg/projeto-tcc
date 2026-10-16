@@ -142,6 +142,12 @@ function aoTeclar(evento, indice) {
   border-bottom-color: var(--verde-700);
 }
 
+@media (max-width: 720px) {
+  .seletor--segmentada .seletor__aba {
+    min-height: var(--alvo);
+  }
+}
+
 @media (max-width: 600px) {
   .seletor--sublinhada .seletor__lista {
     display: grid;

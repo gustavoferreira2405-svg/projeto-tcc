@@ -202,7 +202,8 @@ onMounted(() => {
             <span class="numero">{{ formatarData(linha.data_validade) }}</span>
             <span
               v-if="diasParaVencer(linha) !== null && diasParaVencer(linha) <= 30 && Number(linha.saldo) > 0"
-              class="etiqueta etiqueta--alerta"
+              class="etiqueta"
+              :class="diasParaVencer(linha) < 0 ? 'etiqueta--erro' : 'etiqueta--alerta'"
             >
               {{ formatarPrazo(diasParaVencer(linha), true) }}
             </span>

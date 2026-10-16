@@ -151,15 +151,16 @@ onMounted(async () => {
 
     <p v-if="erro || alertas.erro" class="alerta alerta--erro" role="alert">{{ erro || alertas.erro }}</p>
 
-    <div
-      v-if="alertas.dados"
-      id="alertas"
-      class="cartao"
-      :class="{ 'cartao--alerta': alertas.total > 0 }"
-    >
+    <div v-if="alertas.dados" id="alertas" class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <div class="alertas__cabecalho">
-          <h2>Precisa de atenção ({{ alertas.total }})</h2>
+          <div class="pilha">
+            <h2>Precisa de atenção</h2>
+            <p class="texto-secundario">
+              {{ alertas.total ? plural(alertas.total, 'item', 'itens') : 'Nenhum item' }} para
+              conferir agora.
+            </p>
+          </div>
           <CampoSelecao
             :model-value="alertas.dias"
             rotulo="Avisar validade com"
@@ -218,9 +219,11 @@ onMounted(async () => {
                 <strong class="numero">{{ formatarQuantidade(linha.saldo, linha.unidade_medida) }}</strong>
               </template>
               <template #celula-lotes_com_saldo="{ linha }">
-                <span class="numero">{{ linha.lotes_com_saldo }}</span>
-                <span v-if="linha.lotes_vencidos_com_saldo" class="etiqueta etiqueta--alerta">
-                  {{ plural(linha.lotes_vencidos_com_saldo, 'vencido', 'vencidos') }}
+                <span class="com-selo">
+                  <span class="numero">{{ linha.lotes_com_saldo }}</span>
+                  <span v-if="linha.lotes_vencidos_com_saldo" class="etiqueta etiqueta--erro">
+                    {{ plural(linha.lotes_vencidos_com_saldo, 'vencido', 'vencidos') }}
+                  </span>
                 </span>
               </template>
             </TabelaCadastro>
@@ -244,12 +247,15 @@ onMounted(async () => {
               </template>
               <template #celula-produto="{ linha }">{{ linha.produto.nome }}</template>
               <template #celula-data_validade="{ linha }">
-                {{ formatarData(linha.data_validade) }}
-                <span
-                  v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= alertas.dias"
-                  class="etiqueta etiqueta--alerta"
-                >
-                  {{ formatarPrazo(linha.dias_para_vencer, true) }}
+                <span class="com-selo">
+                  <span class="numero">{{ formatarData(linha.data_validade) }}</span>
+                  <span
+                    v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= alertas.dias"
+                    class="etiqueta"
+                    :class="linha.dias_para_vencer < 0 ? 'etiqueta--erro' : 'etiqueta--alerta'"
+                  >
+                    {{ formatarPrazo(linha.dias_para_vencer, true) }}
+                  </span>
                 </span>
               </template>
               <template #celula-saldo="{ linha }">
@@ -263,7 +269,7 @@ onMounted(async () => {
                 >
                   Expedir
                 </RouterLink>
-                <span v-else class="texto-secundario">descartar</span>
+                <span v-else class="etiqueta etiqueta--erro">descartar</span>
               </template>
             </TabelaCadastro>
           </div>
@@ -278,15 +284,17 @@ onMounted(async () => {
           <div class="pilha">
             <h2>Saldo por matéria-prima</h2>
             <p class="texto-secundario">
-              {{ plural(resumo.materias_primas, 'matéria-prima', 'matérias-primas') }} ·
+              {{ plural(resumo.materias_primas, 'matéria-prima', 'matérias-primas') }},
               {{ resumo.abaixo_do_minimo }} abaixo do mínimo
             </p>
           </div>
           <TabelaCadastro :colunas="colunasSaldo" :linhas="saldos" :carregando="false">
             <template #celula-nome="{ linha }">
-              {{ linha.nome }}
-              <span v-if="linha.saldo_incompleto" class="etiqueta etiqueta--aviso" :title="`${plural(linha.recebimentos_sem_quantidade, 'entrega', 'entregas')} sem quantidade conhecida`">
-                saldo parcial
+              <span class="com-selo">
+                {{ linha.nome }}
+                <span v-if="linha.saldo_incompleto" class="etiqueta etiqueta--aviso" :title="`${plural(linha.recebimentos_sem_quantidade, 'entrega', 'entregas')} sem quantidade conhecida`">
+                  saldo parcial
+                </span>
               </span>
             </template>
             <template #celula-total_recebido="{ linha }">
@@ -296,9 +304,12 @@ onMounted(async () => {
               <span class="numero">{{ formatarQuantidade(linha.total_consumido, linha.unidade_medida) }}</span>
             </template>
             <template #celula-saldo="{ linha }">
-              <strong class="numero" :class="{ 'numero--alerta': linha.abaixo_do_minimo }">
-                {{ formatarQuantidade(linha.saldo, linha.unidade_medida) }}
-              </strong>
+              <span class="com-selo">
+                <strong class="numero" :class="{ 'numero--alerta': linha.abaixo_do_minimo }">
+                  {{ formatarQuantidade(linha.saldo, linha.unidade_medida) }}
+                </strong>
+                <span v-if="linha.abaixo_do_minimo" class="etiqueta etiqueta--alerta">abaixo do mínimo</span>
+              </span>
             </template>
             <template #celula-estoque_minimo="{ linha }">
               <span class="numero texto-secundario">
@@ -367,12 +378,15 @@ onMounted(async () => {
               </strong>
             </template>
             <template #celula-data_validade="{ linha }">
-              {{ formatarData(linha.data_validade) }}
-              <span
-                v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= alertas.dias"
-                class="etiqueta etiqueta--alerta"
-              >
-                {{ formatarPrazo(linha.dias_para_vencer, true) }}
+              <span class="com-selo">
+                <span class="numero">{{ formatarData(linha.data_validade) }}</span>
+                <span
+                  v-if="linha.dias_para_vencer !== null && linha.dias_para_vencer <= alertas.dias"
+                  class="etiqueta"
+                  :class="linha.dias_para_vencer < 0 ? 'etiqueta--erro' : 'etiqueta--alerta'"
+                >
+                  {{ formatarPrazo(linha.dias_para_vencer, true) }}
+                </span>
               </span>
             </template>
           </TabelaCadastro>
@@ -383,11 +397,6 @@ onMounted(async () => {
   </section>
 </template>
 <style scoped>
-.cartao--alerta {
-  border-color: var(--atencao-borda);
-  background: var(--laranja-100);
-}
-
 .alertas__cabecalho {
   display: flex;
   flex-wrap: wrap;
@@ -415,7 +424,7 @@ onMounted(async () => {
 }
 
 .numero--alerta {
-  color: var(--vermelho-600);
+  color: var(--atencao-texto);
 }
 
 @media (max-width: 860px) {

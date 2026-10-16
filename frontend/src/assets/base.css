@@ -551,6 +551,35 @@ a.botao {
   mask: var(--icone-alerta) center / contain no-repeat;
 }
 
+.etiqueta--erro {
+  border-color: var(--erro-borda);
+  background: var(--vermelho-100);
+  color: var(--erro-texto);
+}
+
+.etiqueta--erro::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 0.3em;
+  vertical-align: -0.1em;
+  background: currentColor;
+  -webkit-mask: var(--icone-x) center / contain no-repeat;
+  mask: var(--icone-x) center / contain no-repeat;
+}
+
+.com-selo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-1) var(--espaco-2);
+}
+
+.com-selo .etiqueta {
+  margin-left: 0;
+}
+
 .etiqueta--aviso {
   border-color: var(--cinza-300);
   background: var(--cinza-100);
