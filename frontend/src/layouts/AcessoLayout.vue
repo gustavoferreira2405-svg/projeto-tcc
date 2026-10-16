@@ -114,8 +114,10 @@ defineProps({
 }
 
 .marca__nome {
-  font-size: var(--tipo-subtitulo);
-  font-weight: 700;
+  font-size: var(--tipo-secao);
+  font-stretch: var(--largura-titulo);
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
 }
 
 .marca__setor {

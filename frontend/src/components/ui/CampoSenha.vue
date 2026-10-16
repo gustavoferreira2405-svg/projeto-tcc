@@ -62,7 +62,10 @@ const descrito = computed(() => {
     <span v-if="ajuda" :id="`${id}-ajuda`" class="campo__ajuda">{{ ajuda }}</span>
     <ul v-if="mostrarRequisitos" :id="`${id}-requisitos`" class="requisitos" aria-live="polite">
       <li v-for="item in requisitos" :key="item.chave" :class="{ 'requisitos__item--ok': item.ok }">
-        <span class="requisitos__marca" aria-hidden="true">{{ item.ok ? '✓' : '·' }}</span>
+        <svg class="requisitos__marca" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+          <path v-if="item.ok" d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle v-else cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6" />
+        </svg>
         {{ item.texto }}
         <span class="apenas-leitor">{{ item.ok ? '(atendido)' : '(pendente)' }}</span>
       </li>
@@ -116,11 +119,14 @@ const descrito = computed(() => {
   color: var(--cinza-500);
 }
 
+.requisitos li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
 .requisitos__marca {
-  display: inline-block;
-  width: 1ch;
-  margin-right: 0.2rem;
-  font-weight: 700;
+  flex: none;
 }
 
 .requisitos__item--ok {
