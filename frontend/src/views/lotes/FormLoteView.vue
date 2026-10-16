@@ -388,6 +388,7 @@ onMounted(async () => {
                 </div>
               </div>
               <p v-if="excedeSaldo(linha)" class="alerta alerta--atencao">
+                <strong class="alerta__rotulo">Atenção.</strong>
                 Esta entrega tem apenas
                 {{ formatarQuantidade(saldoDaLinha(linha), recebimentoDaLinha(linha)?.materia_prima?.unidade_medida) }}
                 em saldo. Não é possível consumir mais do que entrou.
@@ -437,6 +438,7 @@ onMounted(async () => {
               de {{ materiaPrimaPrincipal?.nome ?? 'matéria-prima principal' }}
             </p>
             <p v-if="unidadesDivergentes" class="alerta alerta--atencao">
+              <strong class="alerta__rotulo">Atenção.</strong>
               O produto é medido em <strong>{{ unidadeProduto }}</strong> e a matéria-prima
               principal em <strong>{{ materiaPrimaPrincipal?.unidade_medida }}</strong>. O
               rendimento só faz sentido entre grandezas comparáveis. Confira se a principal está

@@ -322,6 +322,7 @@ onMounted(() => {
     <EstadoCarregando v-if="carregando && !indicadores" forma="regua" rotulo="Calculando os números do período…" />
     <template v-if="indicadores">
       <p v-if="misturaUnidades" class="alerta alerta--atencao">
+        <strong class="alerta__rotulo">Atenção.</strong>
         O recorte selecionado reúne produtos medidos em unidades diferentes
         ({{ indicadores.unidades_distintas }} unidades). O volume somado e o rendimento perdem
         significado físico assim. Filtre por um produto para uma leitura confiável.
@@ -405,9 +406,9 @@ onMounted(() => {
         </div>
       </section>
     </template>
-    <section v-if="alertas.total" class="pilha pilha--sm" aria-labelledby="painel-atencao">
+    <section v-if="alertas.total" class="quadro-atencao pilha pilha--sm" aria-labelledby="painel-atencao">
       <div class="secao-cab">
-        <h2 id="painel-atencao">Precisa de atenção</h2>
+        <h2 id="painel-atencao" class="quadro-atencao__titulo">Precisa de atenção</h2>
         <RouterLink class="botao-link" :to="{ name: 'estoque' }">
           {{ alertas.total > LIMITE_DE_ALERTAS ? `Ver todos os ${alertas.total} no estoque` : 'Abrir o estoque' }}
         </RouterLink>

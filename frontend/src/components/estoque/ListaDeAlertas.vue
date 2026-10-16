@@ -63,7 +63,7 @@ const etiquetas = {
   align-items: baseline;
   gap: var(--espaco-3);
   padding: var(--espaco-2) 0;
-  border-bottom: 1px solid var(--cinza-100);
+  border-bottom: 1px solid var(--atencao-borda);
 }
 
 .alertas__item:last-child {
@@ -116,7 +116,7 @@ const etiquetas = {
 
 .alertas__tipo--usar,
 .alertas__tipo--expedir {
-  background: var(--laranja-100);
+  background: var(--branco);
   border-color: var(--atencao-borda);
   color: var(--atencao-texto);
 }

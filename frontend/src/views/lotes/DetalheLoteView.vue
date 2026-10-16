@@ -215,6 +215,7 @@ onMounted(carregar)
             </div>
           </dl>
           <p v-if="rendimentoAcimaDeCem" class="alerta alerta--atencao">
+            <strong class="alerta__rotulo">Atenção.</strong>
             Rendimento acima de 100%: saiu mais produto do que entrou de matéria-prima principal.
             Isso é normal quando há adição de água ou de outros insumos, mas vale conferir se a
             matéria-prima principal está marcada corretamente.

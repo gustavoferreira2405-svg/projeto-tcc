@@ -151,11 +151,11 @@ onMounted(async () => {
 
     <p v-if="erro || alertas.erro" class="alerta alerta--erro" role="alert">{{ erro || alertas.erro }}</p>
 
-    <div v-if="alertas.dados" id="alertas" class="cartao">
+    <div v-if="alertas.dados" id="alertas" :class="alertas.total ? 'quadro-atencao' : 'cartao'">
       <div class="cartao__corpo pilha pilha--sm">
         <div class="alertas__cabecalho">
           <div class="pilha">
-            <h2>Precisa de atenção</h2>
+            <h2 :class="{ 'quadro-atencao__titulo': alertas.total }">Precisa de atenção</h2>
             <p class="texto-secundario">
               {{ alertas.total ? plural(alertas.total, 'item', 'itens') : 'Nenhum item' }} para
               conferir agora.

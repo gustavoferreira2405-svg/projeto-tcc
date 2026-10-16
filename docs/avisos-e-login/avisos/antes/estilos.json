@@ -1,0 +1,24 @@
+{
+  "painel-desktop": {
+    "fundo": "rgba(0, 0, 0, 0)",
+    "borda": "rgb(22, 26, 24) 0px",
+    "raio": "0px"
+  },
+  "estoque-desktop": {
+    "fundo": "rgb(255, 255, 255)",
+    "borda": "rgb(22, 26, 24) 2px",
+    "raio": "0px"
+  },
+  "erros-desktop": [],
+  "painel-celular": {
+    "fundo": "rgba(0, 0, 0, 0)",
+    "borda": "rgb(22, 26, 24) 0px",
+    "raio": "0px"
+  },
+  "estoque-celular": {
+    "fundo": "rgb(255, 255, 255)",
+    "borda": "rgb(22, 26, 24) 2px",
+    "raio": "0px"
+  },
+  "erros-celular": []
+}

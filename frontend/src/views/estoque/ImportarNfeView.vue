@@ -282,12 +282,16 @@ onMounted(() => cadastros.carregar())
           </dl>
 
           <p v-if="previa.ja_importada" class="alerta alerta--atencao" role="alert">
+            <strong class="alerta__rotulo">Atenção.</strong>
             Esta nota já foi importada em {{ previa.ja_importada.em }}
             ({{ previa.ja_importada.recebimentos }}
             {{ previa.ja_importada.recebimentos === 1 ? 'recebimento' : 'recebimentos' }}). Registrar de
             novo duplica o estoque.
           </p>
-          <p v-for="aviso in previa.avisos" :key="aviso" class="alerta alerta--atencao">{{ aviso }}</p>
+          <p v-for="aviso in previa.avisos" :key="aviso" class="alerta alerta--atencao">
+            <strong class="alerta__rotulo">Atenção.</strong>
+            {{ aviso }}
+          </p>
 
           <p v-if="previa.fornecedor.cadastrado" class="texto-secundario">
             Fornecedor já cadastrado como <strong>{{ previa.fornecedor.cadastrado.nome }}</strong>.

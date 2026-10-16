@@ -179,7 +179,7 @@ Verde da marca contido em três papéis, neutros sem tingimento verde e cores de
 - **Folha** (#ffffff): fundo de toda a área de trabalho. **Fundo cinza** (#f3f4f2) só em hover de linha e no rodapé das janelas.
 
 ### Estado (não conta como acento)
-- **Atenção** (fundo #fdf1df, borda #efc88f, texto #7a3c06): "vence em 8 dias", "abaixo do mínimo", "usar logo", "expedir logo".
+- **Atenção** (fundo #fdf1df, borda #efc88f, texto #7a3c06; tokens `--atencao-fundo`, `--atencao-borda` e `--atencao-texto`): bloco "Precisa de atenção" do Painel e do Estoque, avisos em linha, selos "vence em 8 dias", "abaixo do mínimo", "usar logo", "expedir logo".
 - **Erro** (#b42318; fundo #fdecea, borda #f2b8b1, texto #7a1d14): mensagens de erro, ação de excluir, selos "vencido" e "descartar".
 - **Informação** (fundo #e8eef8, borda #bccde9, texto #183f7a): avisos informativos, selo "repor".
 
@@ -189,6 +189,8 @@ Verde da marca contido em três papéis, neutros sem tingimento verde e cores de
 **A regra do estado com forma.** Estado nunca depende só de cor: todo selo tem texto e ícone (triângulo para atenção, círculo com x para erro), a aba ativa tem borda ou sublinhado, o item de menu ativo tem fundo branco e negrito.
 
 **A regra do âmbar só para estado.** Informação neutra (saldo na agroindústria, lote totalmente expedido) usa fundo cinza, nunca o âmbar dos alertas.
+
+**A regra do amarelo dos avisos.** Todo aviso tem o fundo amarelo claro, sempre pelos tokens de atenção e nunca por cor escrita direto: o bloco "Precisa de atenção" usa `.quadro-atencao` (fundo, borda de 1 px, canto de 6 px e triângulo no título) e o aviso em linha usa `.alerta--atencao` com o rótulo `<strong class="alerta__rotulo">Atenção.</strong>`. O teste `frontend/tests/avisos.test.js` (`npm.cmd test`) falha se o fundo, a borda, o ícone ou o rótulo sumirem.
 
 ## Typography
 
