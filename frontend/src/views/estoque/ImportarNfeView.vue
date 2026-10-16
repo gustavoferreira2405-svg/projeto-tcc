@@ -7,6 +7,7 @@ import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import LinkVoltar from '@/components/ui/LinkVoltar.vue'
+import ResumoErros from '@/components/ui/ResumoErros.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { formatarData, formatarMoeda, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
@@ -253,7 +254,7 @@ onMounted(() => cadastros.carregar())
     </div>
 
     <form v-else class="pilha pilha--md" novalidate @submit.prevent="registrar">
-      <p v-if="erroGeral" class="alerta alerta--erro" role="alert">{{ erroGeral }}</p>
+      <ResumoErros v-if="erroGeral" :erros="erros" :mensagem="erroGeral" />
 
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
