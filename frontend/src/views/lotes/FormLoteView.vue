@@ -9,6 +9,7 @@ import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
+import ResumoErros from '@/components/ui/ResumoErros.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { useDerivacao } from '@/composables/useDerivacao'
 import {
@@ -160,7 +161,7 @@ async function salvar() {
   } catch (erro) {
     erros.value = errosDeValidacao(erro)
     erroGeral.value = Object.keys(erros.value).length
-      ? 'Verifique os campos destacados abaixo.'
+      ? 'Revise os campos destacados.'
       : mensagemDeErro(erro, 'Não foi possível registrar o lote.')
     await nextTick()
     const campoComErro = document.querySelector('#conteudo [aria-invalid="true"]')
@@ -217,7 +218,7 @@ onMounted(async () => {
         </p>
       </ComoFunciona>
     </header>
-    <p v-if="erroGeral" class="alerta alerta--erro" role="alert">{{ erroGeral }}</p>
+    <ResumoErros v-if="erroGeral" :erros="erros" :mensagem="erroGeral" />
     <EstadoCarregando v-if="carregando" forma="pagina" rotulo="Carregando o lote…" />
     <form v-else class="disposicao" novalidate @submit.prevent="salvar">
       <div class="pilha pilha--md">
@@ -465,7 +466,7 @@ onMounted(async () => {
 
 .resumo {
   position: sticky;
-  top: 76px;
+  top: 84px;
 }
 
 .grade {
@@ -491,12 +492,12 @@ onMounted(async () => {
   padding: 1rem;
   border: 1px solid var(--cinza-300);
   border-radius: var(--raio);
-  background: var(--cinza-50);
+  background: var(--branco);
 }
 
 .linha--principal {
-  border-color: var(--verde-500);
-  background: var(--verde-100);
+  border-color: var(--verde-700);
+  box-shadow: inset 0 0 0 1px var(--verde-700);
 }
 
 .linha__topo {
@@ -607,8 +608,9 @@ onMounted(async () => {
 .indicador dd {
   margin: 0;
   font-size: var(--tipo-subtitulo);
-  font-weight: 700;
-  color: var(--verde-900);
+  font-stretch: var(--largura-titulo);
+  font-weight: 720;
+  color: var(--cinza-900);
 }
 
 .composicao {
