@@ -7,6 +7,7 @@ import { expedicoesApi, produtoAcabadoApi } from '@/api/expedicoes'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ResumoErros from '@/components/ui/ResumoErros.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import LinkVoltar from '@/components/ui/LinkVoltar.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
@@ -119,6 +120,7 @@ async function focarPrimeiroErro() {
 async function salvar() {
   erroGeral.value = ''
   if (!validar()) {
+    erroGeral.value = 'Revise os campos destacados.'
     focarPrimeiroErro()
     return
   }
@@ -221,7 +223,7 @@ onMounted(carregar)
     <EstadoCarregando v-if="carregando" forma="pagina" rotulo="Carregando clientes e lotes disponíveis…" />
 
     <form v-else ref="formulario" class="pilha pilha--md" novalidate @submit.prevent="salvar">
-      <p v-if="erroGeral" class="alerta alerta--erro" role="alert">{{ erroGeral }}</p>
+      <ResumoErros v-if="erroGeral" :erros="erros" :mensagem="erroGeral" />
 
       <div class="cartao">
         <div class="cartao__corpo pilha pilha--sm">
@@ -250,8 +252,8 @@ onMounted(carregar)
               v-model="form.documento_fiscal"
               rotulo="Nota fiscal"
               :limite-caracteres="60"
-              placeholder="NF 004521"
               :erro="erros.documento_fiscal"
+              ajuda="Opcional, por exemplo NF 004521"
             />
           </div>
         </div>
@@ -302,6 +304,7 @@ onMounted(carregar)
               <button
                 class="botao botao--secundario linha__remover"
                 type="button"
+                :disabled="form.itens.length === 1"
                 :aria-label="`Remover lote ${indice + 1}`"
                 @click="removerLinha(indice)"
               >

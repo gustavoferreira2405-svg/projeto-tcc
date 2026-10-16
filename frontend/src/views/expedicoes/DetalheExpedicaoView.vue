@@ -228,38 +228,6 @@ onMounted(carregar)
   font-size: var(--tipo-rotulo);
 }
 
-.tabela-area {
-  overflow-x: auto;
-}
-
-.tabela {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--tipo-compacto);
-}
-
-.tabela th {
-  padding: 0.5rem 0.85rem 0.7rem;
-  text-align: left;
-  font-size: var(--tipo-meta);
-  font-weight: 600;
-  color: var(--cinza-500);
-  border-bottom: 1px solid var(--borda);
-}
-
-.tabela td {
-  padding: 0.85rem;
-  border-bottom: 1px solid var(--cinza-100);
-}
-
-.tabela tr:last-child td {
-  border-bottom: none;
-}
-
-.direita {
-  text-align: right;
-}
-
 @media (max-width: 640px) {
   .ficha {
     grid-template-columns: 1fr;

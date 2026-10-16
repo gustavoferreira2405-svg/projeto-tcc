@@ -194,6 +194,10 @@ a {
     border-color 0.15s;
 }
 
+a.botao {
+  text-decoration: none;
+}
+
 .botao:disabled {
   opacity: 0.55;
   cursor: not-allowed;

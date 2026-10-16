@@ -4,13 +4,14 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { clientesApi } from '@/api/cadastros'
 import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
+import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
-import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
+import { descreverPeriodo, formatarData, formatarQuantidade, plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 
 const expedicoes = ref([])
@@ -78,6 +79,16 @@ const temFiltro = computed(() =>
   Boolean(filtros.busca || filtros.cliente_id || filtros.codigo_lote || filtros.data_inicio || filtros.data_fim),
 )
 
+const filtrosExtras = computed(
+  () => [filtros.cliente_id, filtros.data_inicio, filtros.data_fim].filter(Boolean).length,
+)
+
+const periodo = computed(() =>
+  filtros.data_inicio || filtros.data_fim
+    ? `saídas ${descreverPeriodo(filtros.data_inicio, filtros.data_fim)}`
+    : 'todo o histórico',
+)
+
 function limparFiltros() {
   Object.assign(filtros, { busca: '', cliente_id: '', codigo_lote: '', data_inicio: '', data_fim: '', pagina: 1 })
 }
@@ -111,92 +122,85 @@ onMounted(async () => {
       </RouterLink>
     </header>
 
-    <div class="cartao">
-      <div class="cartao__corpo pilha pilha--sm">
-        <div class="filtros">
-          <CampoSelecao v-model="filtros.cliente_id" rotulo="Cliente" placeholder="Todos" :opcoes="opcoesCliente" />
-          <CampoTexto
-            v-model="filtros.codigo_lote"
-            rotulo="Código do lote"
-            tipo="search"
-            :limite-caracteres="LIMITES.BUSCA"
-          />
-          <CampoTexto
-            v-model="filtros.data_inicio"
-            rotulo="De"
-            tipo="date"
-            :minimo="LIMITES.DATA_MINIMA"
-            :maximo="LIMITES.HOJE"
-          />
-          <CampoTexto
-            v-model="filtros.data_fim"
-            rotulo="Até"
-            tipo="date"
-            :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
-            :maximo="LIMITES.HOJE"
-          />
-          <button
-            v-if="temFiltro"
-            class="botao botao--secundario filtros__limpar"
-            type="button"
-            @click="limparFiltros"
-          >
-            Limpar
-          </button>
-        </div>
-
-        <TabelaCadastro
-          :colunas="colunas"
-          :linhas="expedicoes"
-          :carregando="carregando"
-          :erro="erro"
-          :recarregar="carregar"
-          tem-acoes
-          :mensagem-vazia="temFiltro ? 'Nenhuma expedição para os filtros aplicados.' : 'Nenhuma expedição registrada ainda.'"
-        >
-          <template #vazio>
-            <button v-if="temFiltro" class="botao botao--secundario" type="button" @click="limparFiltros">
-              Limpar filtros
-            </button>
-            <RouterLink v-else class="botao botao--primario" :to="{ name: 'expedicoes.nova' }">
-              Registrar a primeira expedição
-            </RouterLink>
-          </template>
-          <template #celula-data_expedicao="{ linha }">
-            <span class="numero">{{ formatarData(linha.data_expedicao) }}</span>
-          </template>
-          <template #celula-cliente="{ linha }">
-            <span class="cliente">
-              {{ linha.cliente?.nome }}
-              <span v-if="linha.cliente?.localidade" class="texto-secundario">{{ linha.cliente.localidade }}</span>
-            </span>
-          </template>
-          <template #celula-documento_fiscal="{ linha }">
-            <span class="numero">{{ linha.documento_fiscal || '—' }}</span>
-          </template>
-          <template #celula-itens="{ linha }">
-            <ul class="itens">
-              <li v-for="item in linha.itens" :key="item.id">
-                <EtiquetaLote v-if="item.lote?.codigo_lote" :codigo="item.lote.codigo_lote" />
-                <span class="texto-secundario">
-                  {{ formatarQuantidade(item.quantidade, item.lote?.unidade_medida) }}
-                </span>
-              </li>
-            </ul>
-          </template>
-          <template #acoes="{ linha }">
-            <RouterLink class="botao-link" :to="{ name: 'expedicoes.detalhe', params: { id: linha.id } }">
-              Ver detalhe
-            </RouterLink>
-          </template>
-        </TabelaCadastro>
-
-        <PaginacaoSimples
-          v-model="filtros.pagina"
-          :ultima-pagina="paginacao.ultimaPagina"
-          :total="paginacao.total"
+    <BarraFiltros :ativos="filtrosExtras" :pode-limpar="temFiltro" @limpar="limparFiltros">
+      <template #principal>
+        <CampoTexto
+          v-model="filtros.codigo_lote"
+          rotulo="Código do lote"
+          tipo="search"
+          :limite-caracteres="LIMITES.BUSCA"
         />
+      </template>
+      <CampoSelecao v-model="filtros.cliente_id" rotulo="Cliente" placeholder="Todos" :opcoes="opcoesCliente" />
+      <CampoTexto
+        v-model="filtros.data_inicio"
+        rotulo="Saídas de"
+        tipo="date"
+        :minimo="LIMITES.DATA_MINIMA"
+        :maximo="LIMITES.HOJE"
+      />
+      <CampoTexto
+        v-model="filtros.data_fim"
+        rotulo="Até"
+        tipo="date"
+        :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
+        :maximo="LIMITES.HOJE"
+      />
+    </BarraFiltros>
+
+    <div class="pilha pilha--sm">
+      <div class="secao-cab">
+        <h2>{{ plural(paginacao.total, 'expedição', 'expedições') }}</h2>
+        <span class="secao-cab__meta">{{ periodo }}</span>
       </div>
+
+      <TabelaCadastro
+        :colunas="colunas"
+        :linhas="expedicoes"
+        :carregando="carregando"
+        :erro="erro"
+        :recarregar="carregar"
+        :mensagem-vazia="temFiltro ? 'Nenhuma expedição para os filtros aplicados.' : 'Nenhuma expedição registrada ainda.'"
+      >
+        <template #vazio>
+          <button v-if="temFiltro" class="botao botao--secundario" type="button" @click="limparFiltros">
+            Limpar filtros
+          </button>
+          <RouterLink v-else class="botao botao--primario" :to="{ name: 'expedicoes.nova' }">
+            Registrar a primeira expedição
+          </RouterLink>
+        </template>
+        <template #celula-data_expedicao="{ linha }">
+          <span class="numero">{{ formatarData(linha.data_expedicao) }}</span>
+        </template>
+        <template #celula-cliente="{ linha }">
+          <span class="cliente">
+            {{ linha.cliente?.nome }}
+            <span v-if="linha.cliente?.localidade" class="texto-secundario">{{ linha.cliente.localidade }}</span>
+          </span>
+        </template>
+        <template #celula-documento_fiscal="{ linha }">
+          <RouterLink class="numero" :to="{ name: 'expedicoes.detalhe', params: { id: linha.id } }">
+            {{ linha.documento_fiscal || `Expedição ${linha.id}` }}
+          </RouterLink>
+        </template>
+        <template #celula-itens="{ linha }">
+          <ul class="itens">
+            <li v-for="item in linha.itens" :key="item.id">
+              <EtiquetaLote v-if="item.lote?.codigo_lote" :codigo="item.lote.codigo_lote" :lote-id="item.lote_id ?? item.lote?.id" />
+              <span class="texto-secundario numero">
+                {{ formatarQuantidade(item.quantidade, item.lote?.unidade_medida) }}
+              </span>
+            </li>
+          </ul>
+        </template>
+      </TabelaCadastro>
+
+      <PaginacaoSimples
+        v-model="filtros.pagina"
+        :ultima-pagina="paginacao.ultimaPagina"
+        :total="paginacao.total"
+      />
     </div>
   </section>
 </template>
@@ -212,14 +216,6 @@ onMounted(async () => {
 
 .cabecalho .pilha {
   max-width: 60ch;
-}
-
-.filtros {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.8fr) auto;
-  align-items: end;
-  gap: 1rem;
-  padding-bottom: 0.5rem;
 }
 
 .cliente {
@@ -242,25 +238,16 @@ onMounted(async () => {
 
 .itens li {
   display: flex;
+  align-items: baseline;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
 
-@media (max-width: 960px) {
-  .filtros {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .filtros__limpar {
-    grid-column: 1 / -1;
-  }
+.cabecalho .botao {
+  text-decoration: none;
 }
 
-@media (max-width: 560px) {
-  .filtros {
-    grid-template-columns: 1fr;
-  }
-
+@media (max-width: 620px) {
   .cabecalho .botao {
     width: 100%;
   }
