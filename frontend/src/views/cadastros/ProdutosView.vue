@@ -2,11 +2,14 @@
 import { onMounted } from 'vue'
 
 import { produtosApi } from '@/api/cadastros'
+import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import DistintivoSituacao from '@/components/ui/DistintivoSituacao.vue'
+import MenuAcoes from '@/components/ui/MenuAcoes.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
+import ResumoErros from '@/components/ui/ResumoErros.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
 import { plural } from '@/composables/useFormatacao'
@@ -65,63 +68,71 @@ async function alternarSituacao(produto) {
         Novo produto
       </button>
     </header>
-    <div class="cartao">
-      <div class="cartao__corpo pilha pilha--sm">
-        <div class="filtros">
-          <CampoTexto
-            v-model="crud.filtros.busca"
-            rotulo="Buscar"
-            tipo="search"
-            :limite-caracteres="LIMITES.BUSCA"
-            ajuda="Digite parte do nome do produto"
-          />
-          <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
-        </div>
-        <TabelaCadastro
-          :colunas="colunas"
-          :linhas="crud.itens"
-          :carregando="crud.carregando"
-          :erro="crud.erroLista"
-          :recarregar="crud.carregar"
-          :tem-acoes="auth.gerenciaCadastros"
-          :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum produto cadastrado ainda.'"
-        >
-          <template #vazio>
-            <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
-              Limpar filtros
-            </button>
-            <button v-else-if="auth.gerenciaCadastros" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
-              Cadastrar o primeiro produto
-            </button>
-          </template>
-          <template #celula-total_lotes="{ linha }">
-            <span class="numero">{{ linha.total_lotes }}</span>
-          </template>
-          <template #celula-ativo="{ linha }">
-            <DistintivoSituacao :ativo="linha.ativo" />
-          </template>
-          <template #acoes="{ linha }">
-            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
-              Editar
-            </button>
-            <button class="botao-link" type="button" @click="alternarSituacao(linha)">
-              {{ linha.ativo ? 'Inativar' : 'Reativar' }}
-            </button>
-            <button class="botao-link botao-link--perigo" type="button" @click="crud.pedirExclusao(linha)">
-              Excluir
-            </button>
-          </template>
-        </TabelaCadastro>
-        <PaginacaoSimples
-          v-model="crud.filtros.pagina"
-          :ultima-pagina="crud.paginacao.ultimaPagina"
-          :total="crud.paginacao.total"
+    <BarraFiltros :ativos="crud.filtros.ativo ? 1 : 0" :pode-limpar="crud.temFiltro" @limpar="crud.limparFiltros()">
+      <template #principal>
+        <CampoTexto
+          v-model="crud.filtros.busca"
+          rotulo="Buscar pelo nome"
+          tipo="search"
+          :limite-caracteres="LIMITES.BUSCA"
         />
+      </template>
+      <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
+    </BarraFiltros>
+    <div class="pilha pilha--sm">
+      <div class="secao-cab">
+        <h2>{{ plural(crud.paginacao.total, 'produto', 'produtos') }}</h2>
+        <span class="secao-cab__meta">{{ crud.temFiltro ? 'com os filtros aplicados' : 'todos os cadastrados' }}</span>
       </div>
+      <TabelaCadastro
+        :colunas="colunas"
+        :linhas="crud.itens"
+        :carregando="crud.carregando"
+        :erro="crud.erroLista"
+        :recarregar="crud.carregar"
+        :tem-acoes="auth.gerenciaCadastros"
+        :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum produto cadastrado ainda.'"
+      >
+        <template #vazio>
+          <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
+            Limpar filtros
+          </button>
+          <button v-else-if="auth.gerenciaCadastros" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+            Cadastrar o primeiro produto
+          </button>
+        </template>
+        <template #celula-total_lotes="{ linha }">
+          <span class="numero">{{ linha.total_lotes }}</span>
+        </template>
+        <template #celula-ativo="{ linha }">
+          <DistintivoSituacao :ativo="linha.ativo" />
+        </template>
+          <template #acoes="{ linha }">
+            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
+            <MenuAcoes :rotulo="linha.nome">
+              <button class="menu-acoes__item" type="button" @click="alternarSituacao(linha)">
+                {{ linha.ativo ? 'Inativar' : 'Reativar' }}
+              </button>
+              <button class="menu-acoes__item menu-acoes__item--perigo" type="button" @click="crud.pedirExclusao(linha)">
+                Excluir
+              </button>
+            </MenuAcoes>
+          </template>
+      </TabelaCadastro>
+      <PaginacaoSimples
+        v-model="crud.filtros.pagina"
+        :ultima-pagina="crud.paginacao.ultimaPagina"
+        :total="crud.paginacao.total"
+      />
     </div>
     <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
       <form id="form-produto" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
-        <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
+        <ResumoErros
+          v-if="crud.erroForm || Object.keys(crud.erros).length"
+          :erros="crud.erros"
+          :mensagem="crud.erroForm || 'Revise os campos destacados.'"
+          seletor="#form-produto"
+        />
         <CampoTexto
           v-model="crud.form.nome"
           rotulo="Nome"
@@ -202,12 +213,6 @@ async function alternarSituacao(produto) {
   flex-wrap: wrap;
 }
 
-.filtros {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 1rem;
-  padding-bottom: 0.5rem;
-}
 
 .interruptor {
   display: flex;
@@ -225,9 +230,6 @@ async function alternarSituacao(produto) {
 }
 
 @media (max-width: 620px) {
-  .filtros {
-    grid-template-columns: 1fr;
-  }
 
   .cabecalho .botao {
     width: 100%;

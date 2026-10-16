@@ -2,10 +2,13 @@
 import { onMounted } from 'vue'
 
 import { fornecedoresApi } from '@/api/cadastros'
+import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
+import MenuAcoes from '@/components/ui/MenuAcoes.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
+import ResumoErros from '@/components/ui/ResumoErros.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
 import { plural } from '@/composables/useFormatacao'
@@ -54,66 +57,70 @@ onMounted(() => crud.carregar())
         Novo fornecedor
       </button>
     </header>
-    <div class="cartao">
-      <div class="cartao__corpo pilha pilha--sm">
-        <div class="filtros">
-          <CampoTexto
-            v-model="crud.filtros.busca"
-            rotulo="Buscar"
-            tipo="search"
-            :limite-caracteres="LIMITES.BUSCA"
-            ajuda="Busca por nome ou por documento"
-          />
-        </div>
-        <TabelaCadastro
-          :colunas="colunas"
-          :linhas="crud.itens"
-          :carregando="crud.carregando"
-          :erro="crud.erroLista"
-          :recarregar="crud.carregar"
-          :tem-acoes="auth.gerenciaCadastros"
-          :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum fornecedor cadastrado ainda.'"
-        >
-          <template #vazio>
-            <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
-              Limpar filtros
-            </button>
-            <button v-else-if="auth.gerenciaCadastros" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
-              Cadastrar o primeiro fornecedor
-            </button>
-          </template>
-          <template #celula-documento="{ linha }">
-            <span class="numero">{{ linha.documento || '—' }}</span>
-          </template>
-          <template #celula-contato="{ linha }">
-            {{ linha.contato || '—' }}
-          </template>
-          <template #celula-total_fornecimentos="{ linha }">
-            <span class="numero">{{ linha.total_fornecimentos }}</span>
-          </template>
-          <template #acoes="{ linha }">
-            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
-              Editar
-            </button>
-            <button
-              class="botao-link botao-link--perigo"
-              type="button"
-              @click="crud.pedirExclusao(linha)"
-            >
-              Excluir
-            </button>
-          </template>
-        </TabelaCadastro>
-        <PaginacaoSimples
-          v-model="crud.filtros.pagina"
-          :ultima-pagina="crud.paginacao.ultimaPagina"
-          :total="crud.paginacao.total"
+    <BarraFiltros :ativos="0" :pode-limpar="crud.temFiltro" @limpar="crud.limparFiltros()">
+      <template #principal>
+        <CampoTexto
+          v-model="crud.filtros.busca"
+          rotulo="Buscar por nome ou documento"
+          tipo="search"
+          :limite-caracteres="LIMITES.BUSCA"
         />
+      </template>
+    </BarraFiltros>
+    <div class="pilha pilha--sm">
+      <div class="secao-cab">
+        <h2>{{ plural(crud.paginacao.total, 'fornecedor', 'fornecedores') }}</h2>
+        <span class="secao-cab__meta">{{ crud.temFiltro ? 'com os filtros aplicados' : 'todos os cadastrados' }}</span>
       </div>
+      <TabelaCadastro
+        :colunas="colunas"
+        :linhas="crud.itens"
+        :carregando="crud.carregando"
+        :erro="crud.erroLista"
+        :recarregar="crud.carregar"
+        :tem-acoes="auth.gerenciaCadastros"
+        :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum fornecedor cadastrado ainda.'"
+      >
+        <template #vazio>
+          <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
+            Limpar filtros
+          </button>
+          <button v-else-if="auth.gerenciaCadastros" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+            Cadastrar o primeiro fornecedor
+          </button>
+        </template>
+        <template #celula-documento="{ linha }">
+          <span class="numero">{{ linha.documento || '—' }}</span>
+        </template>
+        <template #celula-contato="{ linha }">
+          {{ linha.contato || '—' }}
+        </template>
+        <template #celula-total_fornecimentos="{ linha }">
+          <span class="numero">{{ linha.total_fornecimentos }}</span>
+        </template>
+          <template #acoes="{ linha }">
+            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
+            <MenuAcoes :rotulo="linha.nome">
+              <button class="menu-acoes__item menu-acoes__item--perigo" type="button" @click="crud.pedirExclusao(linha)">
+                Excluir
+              </button>
+            </MenuAcoes>
+          </template>
+      </TabelaCadastro>
+      <PaginacaoSimples
+        v-model="crud.filtros.pagina"
+        :ultima-pagina="crud.paginacao.ultimaPagina"
+        :total="crud.paginacao.total"
+      />
     </div>
     <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
       <form id="form-fornecedor" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
-        <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
+        <ResumoErros
+          v-if="crud.erroForm || Object.keys(crud.erros).length"
+          :erros="crud.erros"
+          :mensagem="crud.erroForm || 'Revise os campos destacados.'"
+          seletor="#form-fornecedor"
+        />
         <CampoTexto
           v-model="crud.form.nome"
           rotulo="Nome"
@@ -197,17 +204,8 @@ onMounted(() => crud.carregar())
   max-width: 60ch;
 }
 
-.filtros {
-  display: grid;
-  grid-template-columns: minmax(0, 420px);
-  gap: 1rem;
-  padding-bottom: 0.5rem;
-}
 
 @media (max-width: 620px) {
-  .filtros {
-    grid-template-columns: 1fr;
-  }
 
   .cabecalho .botao {
     width: 100%;

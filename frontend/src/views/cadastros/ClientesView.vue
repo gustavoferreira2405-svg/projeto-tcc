@@ -3,13 +3,17 @@ import { computed, onMounted, ref } from 'vue'
 
 import { clientesApi } from '@/api/cadastros'
 import { contaApi } from '@/api/conta'
+import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
+import MenuAcoes from '@/components/ui/MenuAcoes.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
+import ResumoErros from '@/components/ui/ResumoErros.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
+import { plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 
@@ -69,50 +73,54 @@ onMounted(async () => {
       </button>
     </header>
 
-    <div class="cartao">
-      <div class="cartao__corpo pilha pilha--sm">
-        <div class="filtros">
-          <CampoTexto
-            v-model="crud.filtros.busca"
-            rotulo="Buscar"
-            tipo="search"
-            :limite-caracteres="LIMITES.BUSCA"
-            ajuda="Busca por nome, documento ou município"
-          />
-        </div>
-        <TabelaCadastro
-          :colunas="colunas"
-          :linhas="crud.itens"
-          :carregando="crud.carregando"
-          :erro="crud.erroLista"
-          :recarregar="crud.carregar"
-          :tem-acoes="true"
-          :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum cliente cadastrado ainda.'"
-        >
-          <template #vazio>
-            <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
-              Limpar filtros
-            </button>
-            <button v-else-if="auth.gerenciaCadastros" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
-              Cadastrar o primeiro cliente
-            </button>
-          </template>
-          <template #celula-nome="{ linha }">
-            {{ linha.nome }}
-            <span v-if="!linha.ativo" class="etiqueta etiqueta--aviso">inativo</span>
-          </template>
-          <template #celula-documento="{ linha }">
-            <span class="numero">{{ linha.documento || '—' }}</span>
-          </template>
-          <template #celula-localidade="{ linha }">
-            {{ linha.localidade || '—' }}
-          </template>
-          <template #celula-contato="{ linha }">
-            {{ linha.contato || '—' }}
-          </template>
-          <template #celula-total_expedicoes="{ linha }">
-            <span class="numero">{{ linha.total_expedicoes }}</span>
-          </template>
+    <BarraFiltros :ativos="0" :pode-limpar="crud.temFiltro" @limpar="crud.limparFiltros()">
+      <template #principal>
+        <CampoTexto
+          v-model="crud.filtros.busca"
+          rotulo="Buscar por nome, documento ou município"
+          tipo="search"
+          :limite-caracteres="LIMITES.BUSCA"
+        />
+      </template>
+    </BarraFiltros>
+    <div class="pilha pilha--sm">
+      <div class="secao-cab">
+        <h2>{{ plural(crud.paginacao.total, 'cliente', 'clientes') }}</h2>
+        <span class="secao-cab__meta">{{ crud.temFiltro ? 'com os filtros aplicados' : 'todos os cadastrados' }}</span>
+      </div>
+      <TabelaCadastro
+        :colunas="colunas"
+        :linhas="crud.itens"
+        :carregando="crud.carregando"
+        :erro="crud.erroLista"
+        :recarregar="crud.carregar"
+        :tem-acoes="true"
+        :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum cliente cadastrado ainda.'"
+      >
+        <template #vazio>
+          <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
+            Limpar filtros
+          </button>
+          <button v-else-if="auth.gerenciaCadastros" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+            Cadastrar o primeiro cliente
+          </button>
+        </template>
+        <template #celula-nome="{ linha }">
+          {{ linha.nome }}
+          <span v-if="!linha.ativo" class="etiqueta etiqueta--aviso">inativo</span>
+        </template>
+        <template #celula-documento="{ linha }">
+          <span class="numero">{{ linha.documento || '—' }}</span>
+        </template>
+        <template #celula-localidade="{ linha }">
+          {{ linha.localidade || '—' }}
+        </template>
+        <template #celula-contato="{ linha }">
+          {{ linha.contato || '—' }}
+        </template>
+        <template #celula-total_expedicoes="{ linha }">
+          <span class="numero">{{ linha.total_expedicoes }}</span>
+        </template>
           <template #acoes="{ linha }">
             <RouterLink
               class="botao-link"
@@ -122,23 +130,29 @@ onMounted(async () => {
             </RouterLink>
             <template v-if="auth.gerenciaCadastros">
               <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
-              <button class="botao-link botao-link--perigo" type="button" @click="crud.pedirExclusao(linha)">
-                Excluir
-              </button>
+              <MenuAcoes :rotulo="linha.nome">
+                <button class="menu-acoes__item menu-acoes__item--perigo" type="button" @click="crud.pedirExclusao(linha)">
+                  Excluir
+                </button>
+              </MenuAcoes>
             </template>
           </template>
-        </TabelaCadastro>
-        <PaginacaoSimples
-          v-model="crud.filtros.pagina"
-          :ultima-pagina="crud.paginacao.ultimaPagina"
-          :total="crud.paginacao.total"
-        />
-      </div>
+      </TabelaCadastro>
+      <PaginacaoSimples
+        v-model="crud.filtros.pagina"
+        :ultima-pagina="crud.paginacao.ultimaPagina"
+        :total="crud.paginacao.total"
+      />
     </div>
 
     <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
       <form id="form-cliente" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
-        <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
+        <ResumoErros
+          v-if="crud.erroForm || Object.keys(crud.erros).length"
+          :erros="crud.erros"
+          :mensagem="crud.erroForm || 'Revise os campos destacados.'"
+          seletor="#form-cliente"
+        />
         <CampoTexto
           v-model="crud.form.nome"
           rotulo="Nome"
@@ -230,11 +244,6 @@ onMounted(async () => {
   max-width: 60ch;
 }
 
-.filtros {
-  display: grid;
-  grid-template-columns: minmax(0, 420px);
-  padding-bottom: 0.5rem;
-}
 
 .lado-a-lado {
   display: grid;
@@ -243,9 +252,6 @@ onMounted(async () => {
 }
 
 @media (max-width: 620px) {
-  .filtros {
-    grid-template-columns: 1fr;
-  }
 
   .cabecalho .botao {
     width: 100%;

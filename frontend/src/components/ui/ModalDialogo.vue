@@ -82,7 +82,9 @@ function aoTeclar(evento) {
             aria-label="Fechar"
             @click="emit('fechar')"
           >
-            <span aria-hidden="true">×</span>
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+              <path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
           </button>
         </header>
         <div class="painel__corpo">
@@ -128,14 +130,14 @@ function aoTeclar(evento) {
 
 .painel__topo h2 {
   flex: 1;
-  font-size: var(--tipo-subtitulo);
+  font-size: var(--tipo-secao);
 }
 
 .painel__fechar {
+  display: inline-grid;
+  place-items: center;
   min-width: var(--alvo);
   min-height: var(--alvo);
-  font-size: var(--tipo-grande);
-  line-height: 1;
   background: transparent;
   border: none;
   border-radius: var(--raio-sm);
