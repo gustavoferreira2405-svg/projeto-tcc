@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { custosApi } from '@/api/custos'
 import { mensagemDeErro } from '@/api/http'
+import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
@@ -10,6 +11,7 @@ import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import {
+  descreverPeriodo,
   formatarData,
   formatarMoeda,
   formatarQuantidade,
@@ -104,6 +106,20 @@ watch(() => filtros.pagina, carregar)
 
 const temFiltro = computed(() => Boolean(filtros.data_inicio || filtros.data_fim || filtros.produto_id))
 
+const filtrosAtivos = computed(
+  () => [filtros.data_inicio, filtros.data_fim, filtros.produto_id].filter(Boolean).length,
+)
+
+const periodo = computed(() => {
+  const texto = descreverPeriodo(filtros.data_inicio, filtros.data_fim)
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+})
+
+const unidadeDoVolume = computed(() => {
+  const unidades = new Set(porProduto.value.map((p) => p.unidade_medida))
+  return unidades.size === 1 ? [...unidades][0] : ''
+})
+
 function limparFiltros() {
   Object.assign(filtros, { data_inicio: '', data_fim: '', produto_id: '', pagina: 1 })
 }
@@ -117,7 +133,9 @@ onMounted(() => {
   <section class="pilha pilha--md">
     <header class="pilha">
       <h1>Custo de matéria-prima</h1>
-      <p class="texto-secundario">Quanto custou a matéria-prima de cada lote e de cada produto.</p>
+      <p class="texto-secundario">
+        Quanto custou a matéria-prima de cada lote e de cada produto. {{ periodo }}.
+      </p>
       <ComoFunciona>
         <p>
           O custo sai do registro de produção: para cada lote, a quantidade consumida de cada
@@ -126,10 +144,10 @@ onMounted(() => {
         <p>É um valor medido, não estimado. Não há lançamento de custo nesta tela.</p>
       </ComoFunciona>
     </header>
-    <div class="filtros">
+    <BarraFiltros :ativos="filtrosAtivos" :pode-limpar="temFiltro" @limpar="limparFiltros">
       <CampoTexto
         v-model="filtros.data_inicio"
-        rotulo="De"
+        rotulo="Fabricados de"
         tipo="date"
         :minimo="LIMITES.DATA_MINIMA"
         :maximo="LIMITES.HOJE"
@@ -147,10 +165,7 @@ onMounted(() => {
         placeholder="Todos"
         :opcoes="cadastros.produtosParaSelecao"
       />
-      <button class="botao botao--secundario filtros__limpar" type="button" @click="limparFiltros">
-        Limpar
-      </button>
-    </div>
+    </BarraFiltros>
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
     <template v-if="resumo">
       <section class="regua" aria-label="Custo no período">
@@ -165,7 +180,7 @@ onMounted(() => {
           <div class="regua__item">
             <dt>Volume produzido</dt>
             <dd class="regua__valor regua__valor--destaque numero">
-              {{ formatarQuantidade(resumo.volume_produzido) }}
+              {{ formatarQuantidade(resumo.volume_produzido, unidadeDoVolume) }}
             </dd>
             <dd class="regua__nota">soma da produção dos lotes</dd>
           </div>
@@ -244,7 +259,7 @@ onMounted(() => {
           :colunas="colunasLotes"
           :linhas="lotes"
           :carregando="carregando"
-          tem-acoes
+          :colunas-celular="3"
           mensagem-vazia="Nenhum lote no período selecionado."
         >
           <template #vazio>
@@ -259,7 +274,7 @@ onMounted(() => {
             {{ linha.produto?.nome ?? '—' }}
           </template>
           <template #celula-data_fabricacao="{ linha }">
-            {{ formatarData(linha.data_fabricacao) }}
+            <span class="numero">{{ formatarData(linha.data_fabricacao) }}</span>
           </template>
           <template #celula-quantidade_produzida="{ linha }">
             <span class="numero">
@@ -272,11 +287,6 @@ onMounted(() => {
           <template #celula-custo_unitario="{ linha }">
             <strong class="numero">{{ formatarMoeda(linha.custo_unitario) }}</strong>
           </template>
-          <template #acoes="{ linha }">
-            <RouterLink class="botao-link" :to="{ name: 'lotes.detalhe', params: { id: linha.id } }">
-              Ver lote
-            </RouterLink>
-          </template>
         </TabelaCadastro>
         <PaginacaoSimples
           v-model="filtros.pagina"
@@ -287,31 +297,3 @@ onMounted(() => {
     </div>
   </section>
 </template>
-<style scoped>
-.filtros {
-  display: grid;
-  grid-template-columns: 160px 160px minmax(0, 1fr) auto;
-  gap: 1rem;
-  align-items: end;
-}
-
-.filtros__limpar {
-  min-height: var(--alvo);
-}
-
-@media (max-width: 860px) {
-  .filtros {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .filtros__limpar {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 560px) {
-  .filtros {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

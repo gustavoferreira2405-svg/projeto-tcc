@@ -239,7 +239,7 @@ async function sair() {
 
 <style scoped>
 .app {
-  --largura-menu: 240px;
+  --largura-menu: 252px;
   --altura-topo: 60px;
   --altura-barra: 64px;
 
@@ -407,7 +407,7 @@ async function sair() {
 .navegacao__item {
   display: flex;
   align-items: center;
-  gap: var(--espaco-3);
+  gap: var(--espaco-2);
   min-height: 40px;
   padding: 0 var(--espaco-3);
   border-radius: var(--raio-sm);
