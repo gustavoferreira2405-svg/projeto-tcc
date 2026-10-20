@@ -5,7 +5,7 @@ import { opcoesApi } from '@/api/cadastros'
 
 export const useOpcoesStore = defineStore('opcoes', () => {
   const unidadesMedida = ref([])
-  const perfis = ref([])
+  const niveis = ref([])
   const carregado = ref(false)
 
   let promessaEmAndamento = null
@@ -18,7 +18,7 @@ export const useOpcoesStore = defineStore('opcoes', () => {
       .obter()
       .then((dados) => {
         unidadesMedida.value = dados.unidades_medida
-        perfis.value = dados.perfis
+        niveis.value = dados.niveis
         carregado.value = true
       })
       .finally(() => {
@@ -28,5 +28,5 @@ export const useOpcoesStore = defineStore('opcoes', () => {
     return promessaEmAndamento
   }
 
-  return { unidadesMedida, perfis, carregado, carregar }
+  return { unidadesMedida, niveis, carregado, carregar }
 })

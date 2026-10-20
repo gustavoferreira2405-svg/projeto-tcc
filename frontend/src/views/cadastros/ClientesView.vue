@@ -64,7 +64,7 @@ onMounted(async () => {
         </ComoFunciona>
       </div>
       <button
-        v-if="auth.gerenciaCadastros"
+        v-if="auth.pode('cadastros.gerenciar')"
         class="botao botao--primario"
         type="button"
         @click="crud.abrirCriacao()"
@@ -101,7 +101,7 @@ onMounted(async () => {
           <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
             Limpar filtros
           </button>
-          <button v-else-if="auth.gerenciaCadastros" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+          <button v-else-if="auth.pode('cadastros.gerenciar')" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
             Cadastrar o primeiro cliente
           </button>
         </template>
@@ -128,7 +128,7 @@ onMounted(async () => {
             >
               Lotes recebidos
             </RouterLink>
-            <template v-if="auth.gerenciaCadastros">
+            <template v-if="auth.pode('cadastros.gerenciar')">
               <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
               <MenuAcoes :rotulo="linha.nome">
                 <button class="menu-acoes__item menu-acoes__item--perigo" type="button" @click="crud.pedirExclusao(linha)">

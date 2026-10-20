@@ -2,10 +2,12 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import AvisoDeInatividade from '@/components/conta/AvisoDeInatividade.vue'
 import SimboloMarca from '@/components/marca/SimboloMarca.vue'
 import MenuLancar from '@/components/navegacao/MenuLancar.vue'
 import MenuUsuario from '@/components/navegacao/MenuUsuario.vue'
 import IconeNavegacao from '@/components/ui/IconeNavegacao.vue'
+import { podeAbrir } from '@/router'
 import { useAlertasStore } from '@/stores/alertas'
 import { useAuthStore } from '@/stores/auth'
 import { useAvisosStore } from '@/stores/avisos'
@@ -33,12 +35,20 @@ const rotuloAlertas = computed(() => {
 const menuAberto = ref(false)
 const navegacao = ref(null)
 
-const grupos = [
+const inicio = computed(() =>
+  auth.pode('painel.ver')
+    ? { rota: 'painel', rotulo: 'Painel', icone: 'painel' }
+    : { rota: 'inicio', rotulo: 'Início', icone: 'painel' },
+)
+
+const permitidos = (itens) => itens.filter((item) => podeAbrir({ name: item.rota }))
+
+const grupos = computed(() => [
   {
     id: 'consultar',
     titulo: 'Consultar',
     itens: [
-      { rota: 'painel', rotulo: 'Painel', icone: 'painel' },
+      inicio.value,
       { rota: 'estoque', rotulo: 'Estoque', icone: 'estoque' },
       { rota: 'rastreabilidade', rotulo: 'Rastreabilidade', icone: 'rastreabilidade' },
       { rota: 'custos', rotulo: 'Custo de matéria-prima', icone: 'custos' },
@@ -63,31 +73,33 @@ const grupos = [
       { rota: 'cadastros.clientes', rotulo: 'Clientes', icone: 'clientes' },
     ],
   },
-]
+].map((grupo) => ({ ...grupo, itens: permitidos(grupo.itens) })).filter((grupo) => grupo.itens.length))
 
-const conta = computed(() => [
-  { rota: 'minha-conta', rotulo: 'Minha conta' },
-  { rota: 'empresa', rotulo: 'Empresa' },
-  ...(auth.gerenciaUsuarios
-    ? [
-        { rota: 'admin.usuarios', rotulo: 'Usuários' },
-        { rota: 'admin.auditoria', rotulo: 'Auditoria' },
-      ]
-    : []),
-])
+const conta = computed(() =>
+  permitidos([
+    { rota: 'minha-conta', rotulo: 'Minha conta' },
+    { rota: 'empresa', rotulo: 'Empresa' },
+    { rota: 'admin.usuarios', rotulo: 'Usuários' },
+    { rota: 'admin.auditoria', rotulo: 'Auditoria' },
+  ]),
+)
 
-const barra = [
-  { rota: 'painel', rotulo: 'Painel', icone: 'painel' },
+const barra = computed(() => [
+  inicio.value,
   { rota: 'lotes', rotulo: 'Lotes', icone: 'lotes' },
   { rota: 'estoque', rotulo: 'Estoque', icone: 'estoque' },
-]
+])
+
+const identidade = computed(() =>
+  [auth.usuario?.nome, auth.nivelRotulo].filter(Boolean).join(', '),
+)
 
 function ativo(rota) {
   const nome = String(route.name ?? '')
   return nome === rota || nome.startsWith(`${rota}.`)
 }
 
-const maisAtivo = computed(() => !barra.some((item) => ativo(item.rota)))
+const maisAtivo = computed(() => !barra.value.some((item) => ativo(item.rota)))
 
 async function alternarMenu() {
   menuAberto.value = !menuAberto.value
@@ -116,11 +128,12 @@ async function sair() {
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
     <header class="topo">
-      <RouterLink class="topo__marca" :to="{ name: 'painel' }">
+      <RouterLink class="topo__marca" :to="{ name: auth.telaInicial }">
         <SimboloMarca :tamanho="34" />
         <span class="topo__textos">
           <span class="topo__sistema">Gestão da Produção</span>
           <span class="topo__empresa">{{ auth.empresa?.nome_exibicao ?? 'Agroindústria' }}</span>
+          <span class="topo__quem">{{ identidade }}</span>
         </span>
       </RouterLink>
 
@@ -146,8 +159,11 @@ async function sair() {
           </span>
         </RouterLink>
         <MenuUsuario class="topo__usuario" :itens="conta" @sair="sair" />
+        <button class="topo__sair" type="button" @click="sair">Sair</button>
       </div>
     </header>
+
+    <AvisoDeInatividade />
 
     <div class="corpo">
       <nav
@@ -329,6 +345,27 @@ async function sair() {
   margin-left: auto;
 }
 
+.topo__quem {
+  display: none;
+}
+
+.topo__sair {
+  min-height: var(--alvo);
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cinza-300);
+  border-radius: var(--raio-sm);
+  background: var(--branco);
+  color: var(--cinza-900);
+  font: inherit;
+  font-size: var(--tipo-rotulo);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.topo__sair:hover {
+  background: var(--cinza-100);
+}
+
 .topo__alertas {
   position: relative;
   display: inline-grid;
@@ -498,6 +535,15 @@ async function sair() {
 
   .topo__usuario {
     display: none;
+  }
+
+  .topo__quem {
+    display: block;
+    overflow: hidden;
+    font-size: var(--tipo-meta);
+    color: var(--cinza-500);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .corpo {

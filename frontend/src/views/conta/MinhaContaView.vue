@@ -64,7 +64,7 @@ async function alterarSenha() {
     <header class="pilha">
       <h1>Minha conta</h1>
       <p class="texto-secundario">
-        {{ auth.usuario?.perfil_rotulo }} em {{ auth.empresa?.nome_exibicao }}.
+        {{ auth.usuario?.nivel_rotulo }} em {{ auth.empresa?.nome_exibicao }}.
       </p>
     </header>
 

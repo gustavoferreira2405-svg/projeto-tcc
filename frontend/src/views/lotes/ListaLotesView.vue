@@ -19,8 +19,10 @@ import {
   plural,
 } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
+import { useAuthStore } from '@/stores/auth'
 import { useCadastrosStore } from '@/stores/cadastros'
 
+const auth = useAuthStore()
 const cadastros = useCadastrosStore()
 
 const lotes = ref([])
@@ -36,14 +38,14 @@ const filtros = reactive({
   pagina: 1,
 })
 
-const colunas = [
+const colunas = computed(() => [
   { chave: 'codigo_lote', rotulo: 'Lote' },
   { chave: 'produto', rotulo: 'Produto' },
   { chave: 'data_fabricacao', rotulo: 'Fabricação' },
   { chave: 'quantidade_produzida', rotulo: 'Produzido', alinhamento: 'direita' },
   { chave: 'rendimento', rotulo: 'Rendimento', alinhamento: 'direita' },
-  { chave: 'custo_unitario', rotulo: 'Custo por unidade', alinhamento: 'direita' },
-]
+  ...(auth.pode('custos.ver') ? [{ chave: 'custo_unitario', rotulo: 'Custo por unidade', alinhamento: 'direita' }] : []),
+])
 
 async function carregar() {
   carregando.value = true

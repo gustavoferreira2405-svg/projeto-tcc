@@ -6,6 +6,7 @@ import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import CampoSenha from '@/components/ui/CampoSenha.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import AcessoLayout from '@/layouts/AcessoLayout.vue'
+import { podeAbrir } from '@/router'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -17,16 +18,26 @@ const erros = ref({})
 const erroGeral = ref('')
 const enviando = ref(false)
 
-const aviso = route.query.redefinida ? 'Senha redefinida. Entre com a nova senha.' : ''
+const motivos = {
+  sessao: 'Sua sessão expirou. Entre de novo para continuar.',
+  inatividade: 'Você saiu porque o sistema ficou um tempo sem uso. Entre de novo para continuar.',
+}
+
+const aviso = route.query.redefinida
+  ? 'Senha redefinida. Entre com a nova senha.'
+  : (motivos[route.query.motivo] ?? '')
 
 async function entrar() {
+  if (enviando.value) return
+
   enviando.value = true
   erros.value = {}
   erroGeral.value = ''
 
   try {
     await auth.entrar(form.value)
-    router.push(route.query.destino || { name: 'painel' })
+    const destino = route.query.destino
+    router.push(destino && podeAbrir(destino) ? destino : { name: auth.telaInicial })
   } catch (erro) {
     erros.value = errosDeValidacao(erro)
     if (!Object.keys(erros.value).length) {

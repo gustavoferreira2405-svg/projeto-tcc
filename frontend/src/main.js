@@ -2,10 +2,11 @@ import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 
 import App from './App.vue'
-import http, { registrarPerdaDeSessao } from './api/http'
+import http, { registrarAcessoNegado, registrarPerdaDeSessao } from './api/http'
 import router from './router'
 import { useAlertasStore } from './stores/alertas'
 import { useAuthStore } from './stores/auth'
+import { useAvisosStore } from './stores/avisos'
 
 import './assets/base.css'
 
@@ -16,9 +17,16 @@ app.use(router)
 
 const auth = useAuthStore()
 registrarPerdaDeSessao(() => {
+  const atual = router.currentRoute.value
   auth.encerrarSessaoLocal()
-  router.push({ name: 'login' })
+
+  if (atual.meta.publico) return
+
+  router.push({ name: 'login', query: { motivo: 'sessao', destino: atual.fullPath } })
 })
+
+const avisos = useAvisosStore()
+registrarAcessoNegado((mensagem) => avisos.avisar(mensagem, 'erro'))
 
 const alertas = useAlertasStore()
 http.interceptors.response.use((resposta) => {

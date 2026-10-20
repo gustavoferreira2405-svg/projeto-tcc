@@ -61,7 +61,7 @@ watch(() => route.fullPath, () => fechar())
       <span class="usuario__avatar" aria-hidden="true">{{ iniciais }}</span>
       <span class="usuario__quem">
         <span class="usuario__nome">{{ auth.usuario?.nome }}</span>
-        <span class="usuario__perfil">{{ auth.usuario?.perfil_rotulo }}</span>
+        <span class="usuario__perfil">{{ auth.usuario?.nivel_rotulo }}</span>
       </span>
       <IconeNavegacao class="usuario__seta" nome="seta-baixo" />
       <span class="apenas-leitor">, menu da conta</span>

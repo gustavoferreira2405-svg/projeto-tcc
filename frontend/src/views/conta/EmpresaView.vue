@@ -16,7 +16,7 @@ const CAMPOS = [
   'telefone', 'email', 'responsavel_tecnico', 'responsavel_registro',
 ]
 
-const podeEditar = computed(() => auth.perfil === 'admin')
+const podeEditar = computed(() => auth.pode('configuracoes.editar'))
 
 const dados = ref(null)
 const form = ref(null)

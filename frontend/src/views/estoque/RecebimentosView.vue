@@ -16,8 +16,10 @@ import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
 import { formatarData, formatarMoeda, formatarPrazo, formatarQuantidade, plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
+import { useAuthStore } from '@/stores/auth'
 import { useCadastrosStore } from '@/stores/cadastros'
 
+const auth = useAuthStore()
 const cadastros = useCadastrosStore()
 const route = useRoute()
 const router = useRouter()
@@ -87,12 +89,26 @@ function abrirPedidoDeRegistro() {
   router.replace({ query: { ...route.query, novo: undefined } })
 }
 
+async function abrirPedidoDeCorrecao() {
+  const id = route.query.editar
+  if (!id) return
+  router.replace({ query: { ...route.query, editar: undefined } })
+  try {
+    const recebimento = await recebimentosApi.obter(id)
+    if (recebimento.acoes?.corrigir) crud.abrirEdicao(recebimento)
+  } catch {
+    return
+  }
+}
+
 watch(() => route.query.novo, abrirPedidoDeRegistro)
+watch(() => route.query.editar, abrirPedidoDeCorrecao)
 
 onMounted(() => {
   cadastros.carregar()
   crud.carregar()
   abrirPedidoDeRegistro()
+  abrirPedidoDeCorrecao()
 })
 </script>
 <template>
@@ -210,8 +226,8 @@ onMounted(() => {
           </span>
         </template>
         <template #acoes="{ linha }">
-          <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
-          <MenuAcoes :rotulo="`a entrega ${linha.numero_lote}`">
+          <button v-if="linha.acoes?.corrigir" class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
+          <MenuAcoes v-if="linha.acoes?.excluir" :rotulo="`a entrega ${linha.numero_lote}`">
             <button
               v-if="!linha.total_lotes_atendidos"
               class="menu-acoes__item menu-acoes__item--perigo"
@@ -301,6 +317,7 @@ onMounted(() => {
             ajuda="Opcional. Sem ela o saldo desta entrega fica indisponível."
           />
           <CampoTexto
+            v-if="auth.pode('custos.ver') || !crud.editando"
             v-model="crud.form.custo_unitario"
             rotulo="Preço pago por unidade (R$)"
             tipo="number"

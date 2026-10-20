@@ -8,17 +8,30 @@ export const useAuthStore = defineStore('auth', () => {
   const usuario = ref(null)
   const token = ref(lerToken())
   const carregando = ref(false)
+  const inatividadeMinutos = ref(0)
 
   const autenticado = computed(() => Boolean(token.value && usuario.value))
-  const perfil = computed(() => usuario.value?.perfil ?? null)
+  const nivel = computed(() => usuario.value?.nivel ?? null)
+  const nivelRotulo = computed(() => usuario.value?.nivel_rotulo ?? '')
+  const permissoes = computed(() => new Set(usuario.value?.permissoes ?? []))
+  const telaInicial = computed(() => usuario.value?.tela_inicial ?? 'inicio')
   const empresa = computed(() => usuario.value?.empresa ?? null)
-  const gerenciaCadastros = computed(() => usuario.value?.permissoes?.gerencia_cadastros ?? false)
-  const gerenciaUsuarios = computed(() => usuario.value?.permissoes?.gerencia_usuarios ?? false)
+
+  function pode(permissao) {
+    return permissoes.value.has(permissao)
+  }
+
+  function guardarSessao(dados) {
+    if (dados?.inatividade_minutos !== undefined) {
+      inatividadeMinutos.value = Number(dados.inatividade_minutos) || 0
+    }
+  }
 
   async function entrar(credenciais) {
     const { data } = await http.post('/auth/login', credenciais)
     token.value = data.token
     usuario.value = data.usuario
+    guardarSessao(data.sessao)
     guardarToken(data.token)
     return data.usuario
   }
@@ -28,7 +41,8 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = data.token
     usuario.value = data.usuario
     guardarToken(data.token)
-    return data.usuario
+    await restaurarSessao()
+    return usuario.value
   }
 
   function atualizarUsuario(dados) {
@@ -63,6 +77,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const { data } = await http.get('/auth/me')
       usuario.value = data.data
+      guardarSessao(data.sessao)
       return usuario.value
     } catch {
       encerrarSessaoLocal()
@@ -76,11 +91,13 @@ export const useAuthStore = defineStore('auth', () => {
     usuario,
     token,
     carregando,
+    inatividadeMinutos,
     autenticado,
-    perfil,
+    nivel,
+    nivelRotulo,
+    telaInicial,
     empresa,
-    gerenciaCadastros,
-    gerenciaUsuarios,
+    pode,
     entrar,
     registrar,
     atualizarUsuario,

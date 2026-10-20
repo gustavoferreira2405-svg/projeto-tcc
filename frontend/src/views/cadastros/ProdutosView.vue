@@ -60,7 +60,7 @@ async function alternarSituacao(produto) {
         <p class="texto-secundario">Produtos fabricados pela agroindústria.</p>
       </div>
       <button
-        v-if="auth.gerenciaCadastros"
+        v-if="auth.pode('cadastros.gerenciar')"
         class="botao botao--primario"
         type="button"
         @click="crud.abrirCriacao()"
@@ -90,14 +90,14 @@ async function alternarSituacao(produto) {
         :carregando="crud.carregando"
         :erro="crud.erroLista"
         :recarregar="crud.carregar"
-        :tem-acoes="auth.gerenciaCadastros"
+        :tem-acoes="auth.pode('cadastros.gerenciar')"
         :mensagem-vazia="crud.temFiltro ? 'Nenhum resultado para os filtros aplicados.' : 'Nenhum produto cadastrado ainda.'"
       >
         <template #vazio>
           <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
             Limpar filtros
           </button>
-          <button v-else-if="auth.gerenciaCadastros" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+          <button v-else-if="auth.pode('cadastros.gerenciar')" class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
             Cadastrar o primeiro produto
           </button>
         </template>

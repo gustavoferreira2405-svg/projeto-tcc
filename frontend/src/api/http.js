@@ -31,10 +31,17 @@ http.interceptors.request.use((config) => {
 })
 
 let aoPerderSessao = () => {}
+let aoNegarAcesso = () => {}
 
 export function registrarPerdaDeSessao(callback) {
   aoPerderSessao = callback
 }
+
+export function registrarAcessoNegado(callback) {
+  aoNegarAcesso = callback
+}
+
+export const MENSAGEM_SEM_PERMISSAO = 'Você não tem permissão para esta ação.'
 
 http.interceptors.response.use(
   (resposta) => resposta,
@@ -42,6 +49,9 @@ http.interceptors.response.use(
     if (erro.response?.status === 401) {
       limparToken()
       aoPerderSessao()
+    }
+    if (erro.response?.status === 403) {
+      aoNegarAcesso(erro.response.data?.message || MENSAGEM_SEM_PERMISSAO)
     }
     return Promise.reject(erro)
   },

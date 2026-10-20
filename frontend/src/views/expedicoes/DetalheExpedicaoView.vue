@@ -10,13 +10,11 @@ import LinkVoltar from '@/components/ui/LinkVoltar.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { useAvisosStore } from '@/stores/avisos'
-import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps({
   id: { type: [String, Number], required: true },
 })
 
-const auth = useAuthStore()
 const router = useRouter()
 
 const expedicao = ref(null)
@@ -72,14 +70,14 @@ onMounted(carregar)
         </div>
         <div class="cabecalho__acoes">
           <RouterLink
-            v-if="auth.gerenciaCadastros"
+            v-if="expedicao.acoes?.corrigir"
             class="botao botao--secundario"
             :to="{ name: 'expedicoes.editar', params: { id: expedicao.id } }"
           >
             Editar
           </RouterLink>
           <button
-            v-if="auth.perfil === 'admin'"
+            v-if="expedicao.acoes?.excluir"
             class="botao botao--perigo"
             type="button"
             @click="confirmarExclusao = true"

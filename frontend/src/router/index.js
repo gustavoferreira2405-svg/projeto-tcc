@@ -43,136 +43,150 @@ const routes = [
     path: '/admin/usuarios',
     name: 'admin.usuarios',
     component: () => import('@/views/admin/UsuariosView.vue'),
-    meta: { titulo: 'Usuários', exigePerfil: 'admin' },
+    meta: { titulo: 'Usuários', permissao: 'usuarios.gerenciar' },
   },
   {
     path: '/admin/auditoria',
     name: 'admin.auditoria',
     component: () => import('@/views/admin/AuditoriaView.vue'),
-    meta: { titulo: 'Auditoria', exigePerfil: 'admin' },
+    meta: { titulo: 'Auditoria', permissao: 'auditoria.ver' },
   },
   {
     path: '/',
-    redirect: { name: 'painel' },
+    name: 'raiz',
+    component: () => import('@/views/inicio/InicioView.vue'),
+    beforeEnter: () => ({ name: useAuthStore().telaInicial, replace: true }),
+  },
+  {
+    path: '/inicio',
+    name: 'inicio',
+    component: () => import('@/views/inicio/InicioView.vue'),
+    meta: { titulo: 'Início', permissao: 'inicio.ver' },
   },
   {
     path: '/painel',
     name: 'painel',
     component: () => import('@/views/dashboard/PainelView.vue'),
-    meta: { titulo: 'Painel gerencial' },
+    meta: { titulo: 'Painel gerencial', permissao: 'painel.ver' },
   },
 
   {
     path: '/recebimentos',
     name: 'recebimentos',
     component: () => import('@/views/estoque/RecebimentosView.vue'),
-    meta: { titulo: 'Recebimentos' },
+    meta: { titulo: 'Recebimentos', permissao: 'entradas.consultar' },
   },
   {
     path: '/recebimentos/importar',
     name: 'recebimentos.importar',
     component: () => import('@/views/estoque/ImportarNfeView.vue'),
-    meta: { titulo: 'Importar nota fiscal' },
+    meta: { titulo: 'Importar nota fiscal', permissao: 'entradas.registrar' },
   },
   {
     path: '/estoque',
     name: 'estoque',
     component: () => import('@/views/estoque/EstoqueView.vue'),
-    meta: { titulo: 'Estoque' },
+    meta: { titulo: 'Estoque', permissao: 'estoque.consultar' },
   },
 
   {
     path: '/lotes',
     name: 'lotes',
     component: () => import('@/views/lotes/ListaLotesView.vue'),
-    meta: { titulo: 'Lotes de produção' },
+    meta: { titulo: 'Lotes de produção', permissao: 'lotes.consultar' },
   },
   {
     path: '/lotes/novo',
     name: 'lotes.novo',
     component: () => import('@/views/lotes/FormLoteView.vue'),
-    meta: { titulo: 'Registrar lote' },
+    meta: { titulo: 'Registrar lote', permissao: 'lotes.registrar' },
   },
   {
     path: '/lotes/:id/editar',
     name: 'lotes.editar',
     component: () => import('@/views/lotes/FormLoteView.vue'),
     props: true,
-    meta: { titulo: 'Editar lote' },
+    meta: { titulo: 'Editar lote', permissao: 'lotes.registrar' },
   },
   {
     path: '/lotes/:id',
     name: 'lotes.detalhe',
     component: () => import('@/views/lotes/DetalheLoteView.vue'),
     props: true,
-    meta: { titulo: 'Detalhe do lote' },
+    meta: { titulo: 'Detalhe do lote', permissao: 'lotes.consultar' },
   },
 
   {
     path: '/expedicoes',
     name: 'expedicoes',
     component: () => import('@/views/expedicoes/ListaExpedicoesView.vue'),
-    meta: { titulo: 'Expedições' },
+    meta: { titulo: 'Expedições', permissao: 'saidas.consultar' },
   },
   {
     path: '/expedicoes/nova',
     name: 'expedicoes.nova',
     component: () => import('@/views/expedicoes/FormExpedicaoView.vue'),
-    meta: { titulo: 'Registrar expedição' },
+    meta: { titulo: 'Registrar expedição', permissao: 'saidas.registrar' },
   },
   {
     path: '/expedicoes/:id/editar',
     name: 'expedicoes.editar',
     component: () => import('@/views/expedicoes/FormExpedicaoView.vue'),
     props: true,
-    meta: { titulo: 'Editar expedição' },
+    meta: { titulo: 'Editar expedição', permissao: 'saidas.registrar' },
   },
   {
     path: '/expedicoes/:id',
     name: 'expedicoes.detalhe',
     component: () => import('@/views/expedicoes/DetalheExpedicaoView.vue'),
     props: true,
-    meta: { titulo: 'Expedição' },
+    meta: { titulo: 'Expedição', permissao: 'saidas.consultar' },
   },
   {
     path: '/rastreabilidade',
     name: 'rastreabilidade',
     component: () => import('@/views/rastreabilidade/RastreabilidadeView.vue'),
-    meta: { titulo: 'Rastreabilidade' },
+    meta: { titulo: 'Rastreabilidade', permissao: 'rastreabilidade.consultar' },
   },
 
   {
     path: '/custos',
     name: 'custos',
     component: () => import('@/views/custos/CustosView.vue'),
-    meta: { titulo: 'Custo de matéria-prima' },
+    meta: { titulo: 'Custo de matéria-prima', permissao: 'custos.ver' },
   },
 
   {
     path: '/cadastros/produtos',
     name: 'cadastros.produtos',
     component: () => import('@/views/cadastros/ProdutosView.vue'),
-    meta: { titulo: 'Produtos' },
+    meta: { titulo: 'Produtos', permissao: 'cadastros.consultar' },
   },
   {
     path: '/cadastros/materias-primas',
     name: 'cadastros.materias-primas',
     component: () => import('@/views/cadastros/MateriasPrimasView.vue'),
-    meta: { titulo: 'Matérias-primas' },
+    meta: { titulo: 'Matérias-primas', permissao: 'cadastros.consultar' },
   },
   {
     path: '/cadastros/clientes',
     name: 'cadastros.clientes',
     component: () => import('@/views/cadastros/ClientesView.vue'),
-    meta: { titulo: 'Clientes' },
+    meta: { titulo: 'Clientes', permissao: 'cadastros.consultar' },
   },
   {
     path: '/cadastros/fornecedores',
     name: 'cadastros.fornecedores',
     component: () => import('@/views/cadastros/FornecedoresView.vue'),
-    meta: { titulo: 'Fornecedores' },
+    meta: { titulo: 'Fornecedores', permissao: 'cadastros.consultar' },
   },
 
+  {
+    path: '/acesso-negado',
+    name: 'acesso-negado',
+    component: () => import('@/views/AcessoNegadoView.vue'),
+    meta: { titulo: 'Acesso negado' },
+  },
   {
     path: '/:pathMatch(.*)*',
     name: 'nao-encontrado',
@@ -189,21 +203,25 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
+  const tinhaSessao = Boolean(auth.token)
 
   if (auth.token && !auth.usuario) {
     await auth.restaurarSessao()
   }
 
   if (!to.meta.publico && !auth.autenticado) {
-    return { name: 'login', query: { destino: to.fullPath } }
+    return {
+      name: 'login',
+      query: { destino: to.fullPath, ...(tinhaSessao ? { motivo: 'sessao' } : {}) },
+    }
   }
 
   if (to.meta.somenteVisitante && auth.autenticado) {
-    return { name: 'painel' }
+    return { name: auth.telaInicial }
   }
 
-  if (to.meta.exigePerfil && auth.perfil !== to.meta.exigePerfil) {
-    return { name: 'painel' }
+  if (to.meta.permissao && !auth.pode(to.meta.permissao)) {
+    return { name: 'acesso-negado', query: { de: to.fullPath } }
   }
 
   return true
@@ -216,5 +234,12 @@ router.afterEach((to, _from, falha) => {
     ? `${to.meta.titulo} · Gestão da Produção`
     : 'Gestão da Produção'
 })
+
+export function podeAbrir(destino) {
+  const auth = useAuthStore()
+  const rota = router.resolve(destino)
+
+  return rota.name !== 'nao-encontrado' && (!rota.meta.permissao || auth.pode(rota.meta.permissao))
+}
 
 export default router

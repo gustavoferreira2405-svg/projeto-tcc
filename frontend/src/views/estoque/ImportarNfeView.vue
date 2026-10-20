@@ -104,7 +104,7 @@ function conversao(indice) {
 
   return {
     quantidade: arredondar(item.quantidade * fator),
-    custo: arredondar(item.valor_unitario / fator),
+    custo: item.valor_unitario === undefined ? null : arredondar(item.valor_unitario / fator),
     unidade: materiaPrima.unidade_medida,
   }
 }
@@ -116,7 +116,7 @@ const itensIncluidos = computed(() =>
 function observacaoDoItem(indice) {
   const item = previa.value.itens[indice]
   const partes = [
-    `Importado da ${previa.value.nota.documento_fiscal}, item ${item.item}: ${formatarQuantidade(item.quantidade, item.unidade)} a ${formatarMoeda(item.valor_unitario)}.`,
+    `Importado da ${previa.value.nota.documento_fiscal}, item ${item.item}: ${formatarQuantidade(item.quantidade, item.unidade)}.`,
   ]
   if (precisaConverter(indice)) {
     partes.push(`Conversão: 1 ${item.unidade} = ${formatarQuantidade(fatorDoItem(indice), conversao(indice)?.unidade)}.`)
@@ -178,12 +178,14 @@ async function registrar() {
     documento_fiscal: previa.value.nota.documento_fiscal,
     chave_nfe: previa.value.nota.chave,
     data_recebimento: form.value.data_recebimento,
+    leitura: previa.value.leitura,
     itens: itensIncluidos.value.map(({ linha, indice }) => ({
+      indice,
       materia_prima_id: linha.materia_prima_id,
       numero_lote: linha.numero_lote,
       procedencia: form.value.procedencia,
       quantidade_recebida: conversao(indice).quantidade,
-      custo_unitario: conversao(indice).custo,
+      ...(conversao(indice).custo === null ? {} : { custo_unitario: conversao(indice).custo }),
       data_validade: linha.data_validade || null,
       observacoes: observacaoDoItem(indice),
     })),
@@ -198,9 +200,10 @@ async function registrar() {
     router.push({ name: 'recebimentos' })
   } catch (erro) {
     erros.value = errosDoServidor(erro, enviados)
-    erroGeral.value = Object.keys(erros.value).length
-      ? 'Revise os campos destacados.'
-      : mensagemDeErro(erro, 'Não foi possível registrar os recebimentos.')
+    erroGeral.value = erros.value.leitura
+      ?? (Object.keys(erros.value).length
+        ? 'Revise os campos destacados.'
+        : mensagemDeErro(erro, 'Não foi possível registrar os recebimentos.'))
     focarPrimeiroErro()
   } finally {
     salvando.value = false
@@ -351,9 +354,11 @@ onMounted(() => cadastros.carregar())
                   <span>
                     <strong>{{ previa.itens[indice].descricao }}</strong>
                     <span class="texto-secundario item__nota">
-                      Na nota: {{ formatarQuantidade(previa.itens[indice].quantidade, previa.itens[indice].unidade) }}
-                      a {{ formatarMoeda(previa.itens[indice].valor_unitario) }},
-                      total de {{ formatarMoeda(previa.itens[indice].valor_total) }}
+                      Na nota: {{ formatarQuantidade(previa.itens[indice].quantidade, previa.itens[indice].unidade) }}<template
+                        v-if="previa.itens[indice].valor_unitario !== undefined"
+                      >
+                        a {{ formatarMoeda(previa.itens[indice].valor_unitario) }},
+                        total de {{ formatarMoeda(previa.itens[indice].valor_total) }}</template>
                     </span>
                   </span>
                 </label>
@@ -407,9 +412,11 @@ onMounted(() => cadastros.carregar())
                 />
                 <p v-if="conversao(indice)" class="item__resultado">
                   Entra no estoque:
-                  <strong class="numero">{{ formatarQuantidade(conversao(indice).quantidade, conversao(indice).unidade) }}</strong>
-                  a <strong class="numero">{{ formatarMoeda(conversao(indice).custo) }}</strong> por
-                  {{ conversao(indice).unidade }}.
+                  <strong class="numero">{{ formatarQuantidade(conversao(indice).quantidade, conversao(indice).unidade) }}</strong><template
+                    v-if="conversao(indice).custo !== null"
+                  >
+                    a <strong class="numero">{{ formatarMoeda(conversao(indice).custo) }}</strong> por
+                    {{ conversao(indice).unidade }}</template>.
                 </p>
               </div>
             </li>

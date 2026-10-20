@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { usuariosApi } from '@/api/administracao'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
@@ -22,11 +22,11 @@ const opcoes = useOpcoesStore()
 const crud = useCrud({
   api: usuariosApi,
   rotuloItem: 'usuário',
-  filtrosIniciais: { perfil: '' },
+  filtrosIniciais: { nivel: '' },
   formVazio: () => ({
     name: '',
     email: '',
-    role: 'operador',
+    role: 'funcionario',
     ativo: true,
     password: '',
     password_confirmation: '',
@@ -36,7 +36,7 @@ const crud = useCrud({
 const colunas = [
   { chave: 'nome', rotulo: 'Nome' },
   { chave: 'email', rotulo: 'E-mail' },
-  { chave: 'perfil_rotulo', rotulo: 'Perfil' },
+  { chave: 'nivel_rotulo', rotulo: 'Nível de acesso' },
   { chave: 'total_lotes', rotulo: 'Lotes', alinhamento: 'direita' },
   { chave: 'ativo', rotulo: 'Situação' },
 ]
@@ -44,10 +44,12 @@ const colunas = [
 const situacoes = [
   { valor: '', rotulo: 'Todos' },
   { valor: '1', rotulo: 'Somente ativos' },
-  { valor: '0', rotulo: 'Somente inativos' },
+  { valor: '0', rotulo: 'Somente desativados' },
 ]
 
-const perfis = computed(() => [{ valor: '', rotulo: 'Todos' }, ...opcoes.perfis])
+const niveis = computed(() => [{ valor: '', rotulo: 'Todos' }, ...opcoes.niveis])
+
+const confirmando = ref(false)
 
 function ehEuMesmo(usuario) {
   return usuario.id === auth.usuario?.id
@@ -56,6 +58,51 @@ function ehEuMesmo(usuario) {
 const editandoASiMesmo = computed(
   () => crud.editando !== null && ehEuMesmo(crud.editando),
 )
+
+function rotuloDoNivel(valor) {
+  return opcoes.niveis.find((nivel) => nivel.valor === valor)?.rotulo ?? valor
+}
+
+function editar(usuario) {
+  crud.abrirEdicao({
+    ...usuario,
+    name: usuario.nome,
+    role: usuario.nivel,
+    password: '',
+    password_confirmation: '',
+  })
+}
+
+const mudancas = computed(() => {
+  const anterior = crud.editando
+  if (!anterior) return []
+
+  const lista = []
+  if (crud.form.role !== anterior.nivel) {
+    lista.push(`O nível de acesso muda de ${anterior.nivel_rotulo} para ${rotuloDoNivel(crud.form.role)}.`)
+  }
+  if (anterior.ativo && !crud.form.ativo) {
+    lista.push('A pessoa fica desativada e não consegue mais entrar no sistema.')
+  }
+  if (crud.form.password) {
+    lista.push('A senha é trocada pela nova.')
+  }
+  return lista
+})
+
+function salvar() {
+  if (mudancas.value.length && !confirmando.value) {
+    confirmando.value = true
+    return
+  }
+  confirmando.value = false
+  crud.salvar()
+}
+
+function fecharFormulario() {
+  confirmando.value = false
+  crud.fecharModal()
+}
 
 onMounted(() => {
   opcoes.carregar()
@@ -67,11 +114,17 @@ onMounted(() => {
     <header class="cabecalho">
       <div class="pilha">
         <h1>Usuários</h1>
-        <p class="texto-secundario">Quem acessa o sistema e com qual perfil.</p>
+        <p class="texto-secundario">Quem acessa o sistema e com qual nível de acesso.</p>
         <ComoFunciona>
           <p>
-            Usuários não são excluídos, apenas inativados, porque cada lote guarda quem o
-            registrou.
+            Cada pessoa tem o próprio login. O nível vem da conta: funcionário registra entradas,
+            lotes e saídas e corrige só o que registrou no mesmo dia; gerente também exclui, vê
+            custos, painel e relatórios e cuida dos cadastros; administrador também cuida dos
+            usuários e dos dados da empresa.
+          </p>
+          <p>
+            Usuários não são excluídos, apenas desativados, porque cada registro guarda quem o
+            fez. Mudar o nível, desativar ou trocar a senha encerra os acessos abertos da pessoa.
           </p>
         </ComoFunciona>
       </div>
@@ -80,7 +133,7 @@ onMounted(() => {
       </button>
     </header>
     <BarraFiltros
-      :ativos="[crud.filtros.perfil, crud.filtros.ativo].filter(Boolean).length"
+      :ativos="[crud.filtros.nivel, crud.filtros.ativo].filter(Boolean).length"
       :pode-limpar="crud.temFiltro"
       @limpar="crud.limparFiltros()"
     >
@@ -92,7 +145,7 @@ onMounted(() => {
           :limite-caracteres="LIMITES.BUSCA"
         />
       </template>
-      <CampoSelecao v-model="crud.filtros.perfil" rotulo="Perfil" :opcoes="perfis" />
+      <CampoSelecao v-model="crud.filtros.nivel" rotulo="Nível de acesso" :opcoes="niveis" />
       <CampoSelecao v-model="crud.filtros.ativo" rotulo="Situação" :opcoes="situacoes" />
     </BarraFiltros>
     <div class="pilha pilha--sm">
@@ -125,7 +178,7 @@ onMounted(() => {
           <DistintivoSituacao :ativo="linha.ativo" />
         </template>
         <template #acoes="{ linha }">
-          <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">
+          <button class="botao-link" type="button" @click="editar(linha)">
             Editar
           </button>
           <button
@@ -134,7 +187,7 @@ onMounted(() => {
             type="button"
             @click="crud.pedirExclusao(linha)"
           >
-            Inativar
+            Desativar
           </button>
         </template>
       </TabelaCadastro>
@@ -144,8 +197,28 @@ onMounted(() => {
         :total="crud.paginacao.total"
       />
     </div>
-    <ModalDialogo :aberto="crud.modalAberto" :titulo="crud.tituloForm" @fechar="crud.fecharModal()">
-      <form id="form-usuario" class="pilha pilha--sm" novalidate @submit.prevent="crud.salvar()">
+    <ModalDialogo
+      :aberto="crud.modalAberto"
+      :titulo="confirmando ? 'Confirmar as mudanças' : crud.tituloForm"
+      @fechar="fecharFormulario"
+    >
+      <div v-if="confirmando" class="pilha pilha--sm">
+        <p>Confira o que muda para <strong>{{ crud.form.name }}</strong>:</p>
+        <ul class="mudancas">
+          <li v-for="mudanca in mudancas" :key="mudanca">{{ mudanca }}</li>
+        </ul>
+        <p class="alerta alerta--info">
+          Os acessos abertos dessa pessoa em qualquer aparelho são encerrados. Ela precisa entrar
+          de novo para continuar.
+        </p>
+      </div>
+      <form
+        v-show="!confirmando"
+        id="form-usuario"
+        class="pilha pilha--sm"
+        novalidate
+        @submit.prevent="salvar"
+      >
         <p v-if="crud.erroForm" class="alerta alerta--erro" role="alert">{{ crud.erroForm }}</p>
         <CampoTexto
           v-model="crud.form.name"
@@ -165,14 +238,14 @@ onMounted(() => {
         />
         <CampoSelecao
           v-model="crud.form.role"
-          rotulo="Perfil de acesso"
+          rotulo="Nível de acesso"
           obrigatorio
-          :opcoes="opcoes.perfis"
+          :opcoes="opcoes.niveis"
           :erro="crud.erros.role"
           :ajuda="
             editandoASiMesmo
-              ? 'Você não pode mudar o próprio perfil: perderia o acesso a esta tela.'
-              : 'Operador registra lotes; gestor administra cadastros; administrador faz tudo'
+              ? 'Ninguém muda o próprio nível de acesso. Peça a outro administrador.'
+              : 'Funcionário registra e corrige só o que fez no dia; gerente também exclui e vê custos; administrador também cuida dos usuários.'
           "
         />
         <CampoTexto
@@ -184,8 +257,8 @@ onMounted(() => {
           :erro="crud.erros.password"
           :ajuda="
             crud.editando
-              ? 'Deixe em branco para manter a senha atual.'
-              : 'Pelo menos 8 caracteres.'
+              ? 'Para redefinir a senha, digite a nova aqui. Em branco, a senha atual continua.'
+              : 'Pelo menos 8 caracteres, com letras e números.'
           "
         />
         <CampoTexto
@@ -202,8 +275,12 @@ onMounted(() => {
         <p v-if="crud.erros.ativo" class="campo__erro" role="alert">{{ crud.erros.ativo }}</p>
       </form>
       <template #acoes>
-        <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
-          Cancelar
+        <button
+          class="botao botao--secundario"
+          type="button"
+          @click="confirmando ? (confirmando = false) : fecharFormulario()"
+        >
+          {{ confirmando ? 'Voltar' : 'Cancelar' }}
         </button>
         <button
           class="botao botao--primario"
@@ -211,13 +288,13 @@ onMounted(() => {
           form="form-usuario"
           :disabled="crud.salvando"
         >
-          {{ crud.salvando ? 'Salvando…' : 'Salvar' }}
+          {{ crud.salvando ? 'Salvando…' : confirmando ? 'Confirmar' : 'Salvar' }}
         </button>
       </template>
     </ModalDialogo>
     <ModalDialogo
       :aberto="Boolean(crud.itemParaExcluir)"
-      titulo="Inativar usuário"
+      titulo="Desativar usuário"
       largura-maxima="460px"
       @fechar="crud.cancelarExclusao()"
     >
@@ -226,7 +303,7 @@ onMounted(() => {
           {{ crud.erroExclusao }}
         </p>
         <p>
-          Inativar <strong>{{ crud.itemParaExcluir?.nome }}</strong>?
+          Desativar <strong>{{ crud.itemParaExcluir?.nome }}</strong>?
         </p>
         <p class="alerta alerta--info">
           A pessoa deixa de entrar no sistema imediatamente e as sessões abertas caem. Os
@@ -244,7 +321,7 @@ onMounted(() => {
           :disabled="crud.excluindo"
           @click="crud.confirmarExclusao()"
         >
-          {{ crud.excluindo ? 'Inativando…' : 'Inativar' }}
+          {{ crud.excluindo ? 'Desativando…' : 'Desativar' }}
         </button>
       </template>
     </ModalDialogo>
@@ -263,6 +340,13 @@ onMounted(() => {
   max-width: 62ch;
 }
 
+
+.mudancas {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding-left: 1.25rem;
+}
 
 .interruptor {
   display: flex;

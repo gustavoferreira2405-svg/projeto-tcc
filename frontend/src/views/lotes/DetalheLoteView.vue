@@ -18,11 +18,9 @@ import {
   formatarQuantidade,
 } from '@/composables/useFormatacao'
 import { useAvisosStore } from '@/stores/avisos'
-import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
 const router = useRouter()
-const auth = useAuthStore()
 
 const lote = ref(null)
 const destinos = ref(null)
@@ -65,6 +63,8 @@ const avisoDeValidade = computed(() => {
   if (diasParaVencer.value === null || saldoProduto.value <= 0 || diasParaVencer.value > 30) return ''
   return formatarPrazo(diasParaVencer.value)
 })
+
+const veCustos = computed(() => Boolean(lote.value?.custos_calculados))
 
 const larguraDoRendimento = computed(() => {
   const pct = lote.value?.indicadores?.rendimento_pct
@@ -122,14 +122,14 @@ onMounted(carregar)
         <div class="cabecalho__acoes">
           <BotaoPdfDoLote :codigo-lote="lote.codigo_lote" secundario />
           <RouterLink
-            v-if="auth.gerenciaCadastros"
+            v-if="lote.acoes?.corrigir"
             class="botao botao--secundario"
             :to="{ name: 'lotes.editar', params: { id: lote.id } }"
           >
             Editar
           </RouterLink>
           <button
-            v-if="auth.usuario?.perfil === 'admin'"
+            v-if="lote.acoes?.excluir"
             class="botao botao--perigo"
             type="button"
             @click="confirmandoExclusao = true"
@@ -184,14 +184,14 @@ onMounted(carregar)
           </div>
           <dl class="regua">
             <div class="regua__linha">
-              <div class="regua__item">
+              <div v-if="veCustos" class="regua__item">
                 <dt>Custo de matéria-prima</dt>
                 <dd class="regua__valor regua__valor--destaque numero">
                   {{ formatarMoeda(lote.custos_calculados?.custo_materia_prima) }}
                 </dd>
                 <dd class="regua__nota">apurado por medição: quantidade consumida × preço pago</dd>
               </div>
-              <div class="regua__item">
+              <div v-if="veCustos" class="regua__item">
                 <dt>Custo de matéria-prima por {{ lote.unidade_medida }}</dt>
                 <dd class="regua__valor regua__valor--destaque numero">
                   {{ formatarMoeda(lote.custos_calculados?.custo_unitario) }}
@@ -239,8 +239,8 @@ onMounted(carregar)
                   <th scope="col">Lote de origem</th>
                   <th scope="col">Origem</th>
                   <th scope="col" class="direita">Quantidade</th>
-                  <th scope="col" class="direita">Custo unitário</th>
-                  <th scope="col" class="direita">Custo</th>
+                  <th v-if="veCustos" scope="col" class="direita">Custo unitário</th>
+                  <th v-if="veCustos" scope="col" class="direita">Custo</th>
                 </tr>
               </thead>
               <tbody>
@@ -264,10 +264,10 @@ onMounted(carregar)
                   <td data-rotulo="Quantidade" class="direita numero">
                     {{ formatarQuantidade(mp.quantidade_utilizada, mp.materia_prima?.unidade_medida) }}
                   </td>
-                  <td data-rotulo="Custo unitário" class="direita numero">
+                  <td v-if="veCustos" data-rotulo="Custo unitário" class="direita numero">
                     {{ formatarMoeda(mp.custo_unitario) }}
                   </td>
-                  <td data-rotulo="Custo" class="direita numero">
+                  <td v-if="veCustos" data-rotulo="Custo" class="direita numero">
                     {{ formatarMoeda(mp.custo_total) }}
                   </td>
                 </tr>

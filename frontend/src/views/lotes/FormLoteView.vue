@@ -19,12 +19,14 @@ import {
   formatarQuantidade,
 } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
+import { useAuthStore } from '@/stores/auth'
 import { useAvisosStore } from '@/stores/avisos'
 import { useCadastrosStore } from '@/stores/cadastros'
 
 const route = useRoute()
 const router = useRouter()
 const cadastros = useCadastrosStore()
+const veCustos = computed(() => useAuthStore().pode('custos.ver'))
 
 const editandoId = computed(() => route.params.id ?? null)
 
@@ -343,7 +345,7 @@ onMounted(async () => {
                   <dt>Fornecedor</dt>
                   <dd>{{ recebimentoDaLinha(linha).fornecedor?.nome ?? 'Não informado' }}</dd>
                 </div>
-                <div>
+                <div v-if="veCustos">
                   <dt>Preço pago</dt>
                   <dd class="numero">{{ formatarMoeda(custoUnitarioDaLinha(linha)) }}</dd>
                 </div>
@@ -369,7 +371,7 @@ onMounted(async () => {
                       : undefined
                   "
                 />
-                <div class="calculado">
+                <div v-if="veCustos" class="calculado">
                   <span class="campo__rotulo">Custo desta linha</span>
                   <strong class="numero">{{ formatarMoeda(custoTotalDaLinha(linha)) }}</strong>
                   <span class="campo__ajuda">quantidade × preço da entrega</span>
@@ -411,11 +413,11 @@ onMounted(async () => {
               Calculado enquanto você digita. Nenhum destes valores é digitado.
             </p>
             <dl class="indicadores">
-              <div class="indicador">
+              <div v-if="veCustos" class="indicador">
                 <dt>Custo de matéria-prima</dt>
                 <dd class="numero">{{ formatarMoeda(derivados.custoMateriaPrima.value) }}</dd>
               </div>
-              <div class="indicador">
+              <div v-if="veCustos" class="indicador">
                 <dt>Custo de matéria-prima por {{ unidadeProduto || 'unidade' }}</dt>
                 <dd class="numero">{{ formatarMoeda(derivados.custoUnitario.value) }}</dd>
               </div>
