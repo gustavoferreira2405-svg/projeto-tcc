@@ -38,7 +38,7 @@ class ImportacaoNfeTest extends TestCase
             'cnpj' => '11222333000181',
         ]);
 
-        $this->operador = User::factory()->operador()->for($this->empresa)->create();
+        $this->operador = User::factory()->funcionario()->for($this->empresa)->create();
 
         $this->manga = MateriaPrima::factory()->for($this->empresa)->create(['nome' => 'Manga Tommy in natura', 'unidade_medida' => 'kg']);
         $this->acerola = MateriaPrima::factory()->for($this->empresa)->create(['nome' => 'Acerola in natura', 'unidade_medida' => 'kg']);
@@ -304,7 +304,7 @@ class ImportacaoNfeTest extends TestCase
 
     public function test_outra_empresa_nao_enxerga_o_fornecedor_nem_as_materias_primas(): void
     {
-        $intruso = User::factory()->operador()->for(Empresa::factory())->create();
+        $intruso = User::factory()->funcionario()->for(Empresa::factory())->create();
 
         $this->lerNota($this->xml(), $intruso)
             ->assertOk()

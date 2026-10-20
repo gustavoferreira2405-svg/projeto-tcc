@@ -9,26 +9,26 @@ class FornecedorPolicy
 {
     public function viewAny(User $usuario): bool
     {
-        return true;
+        return $usuario->pode('cadastros.consultar');
     }
 
     public function view(User $usuario, Fornecedor $registro): bool
     {
-        return true;
+        return $usuario->pode('cadastros.consultar');
     }
 
     public function create(User $usuario): bool
     {
-        return $usuario->gerenciaCadastros();
+        return $usuario->pode('cadastros.gerenciar');
     }
 
     public function update(User $usuario, Fornecedor $registro): bool
     {
-        return $usuario->gerenciaCadastros();
+        return $usuario->pode('cadastros.gerenciar');
     }
 
     public function delete(User $usuario, Fornecedor $registro): bool
     {
-        return $usuario->gerenciaCadastros();
+        return $usuario->pode('cadastros.gerenciar');
     }
 }

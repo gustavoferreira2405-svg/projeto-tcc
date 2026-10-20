@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Enums\PerfilUsuario;
+use App\Enums\Role;
 use App\Models\Empresa;
 use App\Models\Produto;
 use App\Models\User;
@@ -53,7 +53,7 @@ class ContaTest extends TestCase
     {
         $resposta = $this->postJson('/api/auth/registrar', $this->payload())
             ->assertCreated()
-            ->assertJsonPath('usuario.perfil', 'admin')
+            ->assertJsonPath('usuario.nivel', 'administrador')
             ->assertJsonPath('usuario.email', 'rafael@serraazul.com.br')
             ->assertJsonPath('usuario.empresa.cnpj_formatado', '11.444.777/0001-61')
             ->assertJsonPath('usuario.empresa.uf', 'PI');
@@ -89,11 +89,11 @@ class ContaTest extends TestCase
 
     public function test_perfil_enviado_pelo_cliente_e_ignorado(): void
     {
-        $this->postJson('/api/auth/registrar', $this->payload(usuario: ['role' => 'operador']))
+        $this->postJson('/api/auth/registrar', $this->payload(usuario: ['role' => 'funcionario']))
             ->assertCreated();
 
         $this->assertSame(
-            PerfilUsuario::Admin,
+            Role::Administrador,
             User::where('email', 'rafael@serraazul.com.br')->firstOrFail()->role,
         );
     }

@@ -23,7 +23,7 @@ class RastreabilidadeDestinoTest extends TestCase
     {
         parent::setUp();
 
-        $this->gestor = User::factory()->gestor()->create();
+        $this->gestor = User::factory()->gerente()->create();
     }
 
     private function entregar(Lote $lote, Cliente $cliente, float $quantidade, string $nota): Expedicao

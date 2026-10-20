@@ -57,7 +57,7 @@ class PainelApiTest extends TestCase
 
         $this->lote('PMA-20260601-001', 300, 500, 2.0, $produto, '2026-06-01', 100);
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/indicadores');
 
         $resposta->assertOk()
@@ -79,7 +79,7 @@ class PainelApiTest extends TestCase
     {
         $this->lote('PMA-20260601-001', 300, 500, 2.0, null, '2026-06-01', 100);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/indicadores')
             ->assertOk()
             ->assertJsonPath('data.materia_prima_principal', '500.0000')
@@ -96,7 +96,7 @@ class PainelApiTest extends TestCase
         $lote = $this->lote('SUC-20260601-001', 200, 400, 2.0, $emLitros);
         $lote->update(['unidade_medida' => 'L']);
 
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $this->actingAs($gestor, 'sanctum')->getJson('/api/indicadores')
             ->assertOk()
@@ -111,7 +111,7 @@ class PainelApiTest extends TestCase
 
     public function test_periodo_sem_lotes_devolve_zeros_sem_dividir_por_zero(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/indicadores?data_inicio=2030-01-01')
             ->assertOk()
             ->assertJsonPath('data.quantidade_lotes', 0)
@@ -127,7 +127,7 @@ class PainelApiTest extends TestCase
         $this->lote('PMA-20260601-001', 300, 500, 2.0, $produto, '2026-06-01');
         $this->lote('PMA-20260715-001', 200, 400, 3.0, $produto, '2026-07-15');
 
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
         $consulta = '?data_inicio=2026-06-01&data_fim=2026-06-30';
 
         $painel = $this->actingAs($gestor, 'sanctum')->getJson("/api/indicadores{$consulta}");
@@ -150,7 +150,7 @@ class PainelApiTest extends TestCase
         $this->lote('PMA-20260620-001', 100, 200, 2.0, $produto, '2026-06-20');
         $this->lote('PMA-20260715-001', 300, 500, 2.0, $produto, '2026-07-15');
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/indicadores/series?agrupar_por=mes');
 
         $resposta->assertOk()
@@ -173,7 +173,7 @@ class PainelApiTest extends TestCase
         $this->lote('PMA-20260615-001', 100, 200, 2.0, $produto, '2026-06-15');
         $this->lote('PMA-20260620-001', 100, 200, 2.0, $produto, '2026-06-20');
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/indicadores/series?agrupar_por=dia')
             ->assertOk()
             ->assertJsonCount(2, 'data')
@@ -182,7 +182,7 @@ class PainelApiTest extends TestCase
 
     public function test_agrupamento_invalido_e_rejeitado(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/indicadores/series?agrupar_por=trimestre')
             ->assertStatus(422)
             ->assertJsonValidationErrors('agrupar_por');
@@ -196,7 +196,7 @@ class PainelApiTest extends TestCase
         $this->lote('PMA-20260601-001', 300, 500, 2.0, $manga);
         $this->lote('PGO-20260601-001', 340, 500, 2.0, $goiaba);
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/indicadores/comparativo?agrupar_por=produto');
 
         $resposta->assertOk()->assertJsonCount(2, 'data');
@@ -212,7 +212,7 @@ class PainelApiTest extends TestCase
         $this->lote('PMA-20260601-001', 300, 500, 2.0, $produto);
         $this->lote('PMA-20260602-001', 100, 200, 2.0, $produto);
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/indicadores/comparativo?agrupar_por=lote');
 
         $resposta->assertOk()
@@ -228,7 +228,7 @@ class PainelApiTest extends TestCase
         $lote = $this->lote('PMA-20260601-001', 300, 500);
         $lote->materiasPrimas()->update(['materia_prima_id' => $materiaPrima->id]);
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/indicadores/comparativo?agrupar_por=materia_prima');
 
         $resposta->assertOk()
@@ -243,7 +243,7 @@ class PainelApiTest extends TestCase
     {
         $this->lote('PMA-20260601-001', 300, 500, 2.0, null, '2026-06-01', 100);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/relatorios/producao')
             ->assertOk()
             ->assertJsonCount(1, 'data')
@@ -257,7 +257,7 @@ class PainelApiTest extends TestCase
     {
         $this->lote('PMA-20260601-001', 300, 500, 2.0, null, '2026-06-01');
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->get('/api/relatorios/custos?formato=csv');
 
         $resposta->assertOk()
@@ -275,7 +275,7 @@ class PainelApiTest extends TestCase
 
     public function test_formato_invalido_e_rejeitado(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/relatorios/producao?formato=pdf')
             ->assertStatus(422)
             ->assertJsonValidationErrors('formato');
@@ -287,18 +287,23 @@ class PainelApiTest extends TestCase
         $this->getJson('/api/relatorios/producao')->assertUnauthorized();
     }
 
-    public function test_operador_pode_ver_o_painel(): void
+    public function test_funcionario_nao_ve_o_painel_nem_os_relatorios(): void
     {
         $this->lote('PMA-20260601-001', 300, 500);
+        $funcionario = User::factory()->funcionario()->create();
 
-        $this->actingAs(User::factory()->operador()->create(), 'sanctum')
+        foreach (['/api/indicadores', '/api/indicadores/series', '/api/indicadores/comparativo', '/api/relatorios/producao', '/api/relatorios/custos', '/api/relatorios/periodo/pdf'] as $rota) {
+            $this->actingAs($funcionario, 'sanctum')->getJson($rota)->assertForbidden();
+        }
+
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/indicadores')
             ->assertOk();
     }
 
     public function test_painel_nao_aceita_lancamento(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
 
         $this->actingAs($admin, 'sanctum')->postJson('/api/indicadores', [])->assertStatus(405);
         $this->actingAs($admin, 'sanctum')->postJson('/api/relatorios/producao', [])->assertStatus(405);
@@ -310,7 +315,7 @@ class PainelApiTest extends TestCase
         $this->lote('PMA-20260601-001', 300, 500, 2.0, $produto);
         $this->lote('PMA-20260602-001', 300, 500, 2.0, $produto)->delete();
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/indicadores')
             ->assertOk()
             ->assertJsonPath('data.quantidade_lotes', 1)

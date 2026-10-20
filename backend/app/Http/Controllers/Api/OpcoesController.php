@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\PerfilUsuario;
+use App\Enums\Role;
 use App\Enums\UnidadeMedida;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -14,9 +14,9 @@ class OpcoesController extends Controller
         return response()->json([
             'data' => [
                 'unidades_medida' => UnidadeMedida::paraSelecao(),
-                'perfis' => array_map(
-                    fn (PerfilUsuario $perfil) => ['valor' => $perfil->value, 'rotulo' => $perfil->rotulo()],
-                    PerfilUsuario::cases(),
+                'niveis' => array_map(
+                    fn (Role $nivel) => ['valor' => $nivel->value, 'rotulo' => $nivel->rotulo()],
+                    Role::cases(),
                 ),
             ],
         ]);

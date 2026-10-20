@@ -101,7 +101,7 @@ class RastreabilidadeApiTest extends TestCase
     {
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001');
 
-        $this->actingAs(User::factory()->operador()->create(), 'sanctum')
+        $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
             ->getJson('/api/rastreabilidade/lote/PMA-20260301-001')
             ->assertOk();
     }
@@ -110,7 +110,7 @@ class RastreabilidadeApiTest extends TestCase
     {
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001', 'EMB-202603');
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/rastreabilidade/lote/PMA-20260301-001');
 
         $resposta->assertOk()
@@ -133,7 +133,7 @@ class RastreabilidadeApiTest extends TestCase
         $this->loteCom('PMA-20260302-001', 'MA-2026-0002', 'EMB-202603');
         $this->loteCom('PMA-20260303-001', 'MA-2026-0003', 'EMB-202603');
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/rastreabilidade/lote/PMA-20260301-001');
 
         $resposta->assertOk()
@@ -150,7 +150,7 @@ class RastreabilidadeApiTest extends TestCase
         $descartado = $this->loteCom('PMA-20260302-001', 'MA-2026-0002', 'EMB-202603');
         $descartado->delete();
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/rastreabilidade/lote/PMA-20260301-001')
             ->assertOk()
             ->assertJsonPath('data.origens.1.outros_lotes_afetados', 0)
@@ -159,7 +159,7 @@ class RastreabilidadeApiTest extends TestCase
 
     public function test_montante_devolve_404_para_codigo_inexistente(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/rastreabilidade/lote/NAO-EXISTE-001')
             ->assertNotFound();
     }
@@ -170,7 +170,7 @@ class RastreabilidadeApiTest extends TestCase
         $this->loteCom('PMA-20260302-001', 'MA-2026-0002', 'EMB-202603');
         $this->loteCom('PMA-20260303-001', 'MA-2026-0003', 'OUTRA-EMB');
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson("/api/rastreabilidade/jusante?materia_prima_id={$this->embalagem->id}&lote_mp=EMB-202603");
 
         $resposta->assertOk()
@@ -191,7 +191,7 @@ class RastreabilidadeApiTest extends TestCase
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001', 'EMB-202603');
         $this->loteCom('PMA-20260302-001', 'MA-2026-0002', 'EMB-202603')->delete();
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson("/api/rastreabilidade/jusante?materia_prima_id={$this->embalagem->id}&lote_mp=EMB-202603")
             ->assertOk()
             ->assertJsonPath('data.resumo.lotes_afetados', 1);
@@ -201,7 +201,7 @@ class RastreabilidadeApiTest extends TestCase
     {
         $this->loteCom('PMA-20260301-001', '0345/2026');
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson("/api/rastreabilidade/jusante?materia_prima_id={$this->fruta->id}&lote_mp=".urlencode('0345/2026'))
             ->assertOk()
             ->assertJsonPath('data.lote_mp', '0345/2026')
@@ -212,7 +212,7 @@ class RastreabilidadeApiTest extends TestCase
     {
         $this->recebimento($this->fruta, 'MA-2026-9999', $this->fazenda, 'Fazenda Santa Rita');
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson("/api/rastreabilidade/jusante?materia_prima_id={$this->fruta->id}&lote_mp=MA-2026-9999")
             ->assertOk()
             ->assertJsonPath('data.resumo.lotes_afetados', 0)
@@ -223,14 +223,14 @@ class RastreabilidadeApiTest extends TestCase
 
     public function test_jusante_de_origem_inexistente_devolve_404(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson("/api/rastreabilidade/jusante?materia_prima_id={$this->fruta->id}&lote_mp=NUNCA-RECEBIDO")
             ->assertNotFound();
     }
 
     public function test_jusante_exige_a_identificacao_da_origem(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/rastreabilidade/jusante')
             ->assertStatus(422)
             ->assertJsonValidationErrors('lote_mp');
@@ -241,7 +241,7 @@ class RastreabilidadeApiTest extends TestCase
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001');
         $recebimento = Recebimento::where('numero_lote', 'MA-2026-0001')->firstOrFail();
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson("/api/rastreabilidade/jusante?recebimento_id={$recebimento->id}")
             ->assertOk()
             ->assertJsonPath('data.lote_mp', 'MA-2026-0001')
@@ -253,7 +253,7 @@ class RastreabilidadeApiTest extends TestCase
         $lote = $this->loteCom('PMA-20260301-001', 'MA-2026-0001');
         $recebimento = Recebimento::where('numero_lote', 'MA-2026-0001')->firstOrFail();
         $recebimento->update(['documento_fiscal' => 'NF-e 4521']);
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $this->actingAs($gestor, 'sanctum')
             ->getJson('/api/rastreabilidade/lote/PMA-20260301-001')
@@ -276,7 +276,7 @@ class RastreabilidadeApiTest extends TestCase
     {
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001');
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/rastreabilidade/lote/PMA-20260301-001')
             ->assertOk()
             ->assertJsonPath('data.origens.0.documento_fiscal', null);
@@ -285,7 +285,7 @@ class RastreabilidadeApiTest extends TestCase
     public function test_busca_encontra_por_lote_de_origem_e_por_procedencia(): void
     {
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001', 'EMB-202603');
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $this->actingAs($gestor, 'sanctum')
             ->getJson('/api/rastreabilidade/busca?lote_mp=MA-2026')
@@ -307,7 +307,7 @@ class RastreabilidadeApiTest extends TestCase
         $recente = $this->loteCom('PMA-20260710-001', 'MA-2026-0002');
         $recente->update(['data_fabricacao' => '2026-07-10']);
 
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $this->actingAs($gestor, 'sanctum')
             ->getJson("/api/rastreabilidade/busca?fornecedor_id={$this->fazenda->id}")
@@ -325,7 +325,7 @@ class RastreabilidadeApiTest extends TestCase
     {
         $this->loteCom('PMA-20260301-001', 'MA-2026-0001')->delete();
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/rastreabilidade/busca?lote_mp=MA-2026')
             ->assertOk()
             ->assertJsonCount(0, 'data');
@@ -333,7 +333,7 @@ class RastreabilidadeApiTest extends TestCase
 
     public function test_rastreabilidade_nao_aceita_escrita(): void
     {
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $this->actingAs($gestor, 'sanctum')
             ->postJson('/api/rastreabilidade/busca', [])

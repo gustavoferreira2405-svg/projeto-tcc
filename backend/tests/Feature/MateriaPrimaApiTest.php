@@ -12,14 +12,14 @@ class MateriaPrimaApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function gestor(): User
+    private function gerente(): User
     {
-        return User::factory()->gestor()->create();
+        return User::factory()->gerente()->create();
     }
 
     public function test_operador_consulta_mas_nao_altera(): void
     {
-        $operador = User::factory()->operador()->create();
+        $operador = User::factory()->funcionario()->create();
         MateriaPrima::factory()->count(2)->create();
 
         $this->actingAs($operador, 'sanctum')->getJson('/api/materias-primas')
@@ -33,7 +33,7 @@ class MateriaPrimaApiTest extends TestCase
 
     public function test_gestor_cria_com_custo_de_referencia(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/materias-primas', [
                 'nome' => 'Manga Tommy in natura',
                 'unidade_medida' => 'kg',
@@ -48,7 +48,7 @@ class MateriaPrimaApiTest extends TestCase
 
     public function test_estoque_minimo_e_gravado_e_devolvido(): void
     {
-        $resposta = $this->actingAs($this->gestor(), 'sanctum')
+        $resposta = $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/materias-primas', [
                 'nome' => 'Acido citrico',
                 'unidade_medida' => 'kg',
@@ -65,7 +65,7 @@ class MateriaPrimaApiTest extends TestCase
 
     public function test_estoque_minimo_e_opcional(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/materias-primas', [
                 'nome' => 'Manga Tommy in natura',
                 'unidade_medida' => 'kg',
@@ -76,7 +76,7 @@ class MateriaPrimaApiTest extends TestCase
 
     public function test_estoque_minimo_negativo_e_rejeitado(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/materias-primas', [
                 'nome' => 'Acido citrico',
                 'unidade_medida' => 'kg',
@@ -88,7 +88,7 @@ class MateriaPrimaApiTest extends TestCase
 
     public function test_custo_de_referencia_e_opcional(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/materias-primas', ['nome' => 'Agua tratada', 'unidade_medida' => 'L'])
             ->assertCreated()
             ->assertJsonPath('data.custo_unitario_referencia', null);
@@ -96,7 +96,7 @@ class MateriaPrimaApiTest extends TestCase
 
     public function test_custo_de_referencia_negativo_e_rejeitado(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/materias-primas', [
                 'nome' => 'Manga',
                 'unidade_medida' => 'kg',
@@ -110,7 +110,7 @@ class MateriaPrimaApiTest extends TestCase
     {
         MateriaPrima::factory()->create(['nome' => 'Manga Tommy in natura']);
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/materias-primas', ['nome' => 'Manga Tommy in natura', 'unidade_medida' => 'kg'])
             ->assertStatus(422)
             ->assertJsonPath('errors.nome.0', 'Já existe uma matéria-prima com este nome.');
@@ -120,7 +120,7 @@ class MateriaPrimaApiTest extends TestCase
     {
         $materiaPrima = MateriaPrima::factory()->create();
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->deleteJson("/api/materias-primas/{$materiaPrima->id}")
             ->assertNoContent();
 
@@ -132,7 +132,7 @@ class MateriaPrimaApiTest extends TestCase
         $materiaPrima = MateriaPrima::factory()->create();
         LoteMateriaPrima::factory()->create(['materia_prima_id' => $materiaPrima->id]);
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->deleteJson("/api/materias-primas/{$materiaPrima->id}")
             ->assertStatus(422)
             ->assertJsonPath(
@@ -148,7 +148,7 @@ class MateriaPrimaApiTest extends TestCase
         $materiaPrima = MateriaPrima::factory()->create();
         LoteMateriaPrima::factory()->count(3)->create(['materia_prima_id' => $materiaPrima->id]);
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->getJson("/api/materias-primas/{$materiaPrima->id}")
             ->assertOk()
             ->assertJsonPath('data.total_consumos', 3);

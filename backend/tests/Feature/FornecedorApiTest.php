@@ -12,14 +12,14 @@ class FornecedorApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function gestor(): User
+    private function gerente(): User
     {
-        return User::factory()->gestor()->create();
+        return User::factory()->gerente()->create();
     }
 
     public function test_operador_consulta_mas_nao_altera(): void
     {
-        $operador = User::factory()->operador()->create();
+        $operador = User::factory()->funcionario()->create();
         Fornecedor::factory()->count(2)->create();
 
         $this->actingAs($operador, 'sanctum')->getJson('/api/fornecedores')
@@ -33,7 +33,7 @@ class FornecedorApiTest extends TestCase
 
     public function test_gestor_cria_fornecedor(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/fornecedores', [
                 'nome' => 'Sitio Boa Esperanca',
                 'documento' => '12.345.678/0001-90',
@@ -45,7 +45,7 @@ class FornecedorApiTest extends TestCase
 
     public function test_documento_e_contato_sao_opcionais(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/fornecedores', ['nome' => 'Cooperativa do Vale'])
             ->assertCreated()
             ->assertJsonPath('data.documento', null)
@@ -54,7 +54,7 @@ class FornecedorApiTest extends TestCase
 
     public function test_varios_fornecedores_podem_ficar_sem_documento(): void
     {
-        $gestor = $this->gestor();
+        $gestor = $this->gerente();
 
         $this->actingAs($gestor, 'sanctum')
             ->postJson('/api/fornecedores', ['nome' => 'Fornecedor A', 'documento' => ''])
@@ -72,7 +72,7 @@ class FornecedorApiTest extends TestCase
     {
         Fornecedor::factory()->create(['documento' => '12.345.678/0001-90']);
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/fornecedores', [
                 'nome' => 'Outro Fornecedor',
                 'documento' => '12.345.678/0001-90',
@@ -86,10 +86,10 @@ class FornecedorApiTest extends TestCase
         Fornecedor::factory()->create(['nome' => 'Sitio Boa Esperanca', 'documento' => '11.111.111/0001-11']);
         Fornecedor::factory()->create(['nome' => 'Fazenda Santa Rita', 'documento' => '22.222.222/0001-22']);
 
-        $porNome = $this->actingAs($this->gestor(), 'sanctum')->getJson('/api/fornecedores?busca=santa');
+        $porNome = $this->actingAs($this->gerente(), 'sanctum')->getJson('/api/fornecedores?busca=santa');
         $porNome->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.nome', 'Fazenda Santa Rita');
 
-        $porDocumento = $this->actingAs($this->gestor(), 'sanctum')->getJson('/api/fornecedores?busca=11.111');
+        $porDocumento = $this->actingAs($this->gerente(), 'sanctum')->getJson('/api/fornecedores?busca=11.111');
         $porDocumento->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.nome', 'Sitio Boa Esperanca');
     }
 
@@ -97,7 +97,7 @@ class FornecedorApiTest extends TestCase
     {
         $fornecedor = Fornecedor::factory()->create();
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->deleteJson("/api/fornecedores/{$fornecedor->id}")
             ->assertNoContent();
 
@@ -109,7 +109,7 @@ class FornecedorApiTest extends TestCase
         $fornecedor = Fornecedor::factory()->create();
         Recebimento::factory()->create(['fornecedor_id' => $fornecedor->id]);
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->deleteJson("/api/fornecedores/{$fornecedor->id}")
             ->assertStatus(422)
             ->assertJsonPath(

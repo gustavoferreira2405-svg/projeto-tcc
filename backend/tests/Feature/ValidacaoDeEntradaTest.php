@@ -50,14 +50,14 @@ class ValidacaoDeEntradaTest extends TestCase
         ], $sobrescrever);
     }
 
-    private function gestor(): User
+    private function gerente(): User
     {
-        return User::factory()->gestor()->create();
+        return User::factory()->gerente()->create();
     }
 
     public function test_quantidade_que_estouraria_a_coluna_de_custo_e_recusada(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', $this->lote([
                 'materias_primas' => [[
                     'recebimento_id' => $this->recebimento->id,
@@ -71,7 +71,7 @@ class ValidacaoDeEntradaTest extends TestCase
 
     public function test_preco_alem_do_teto_e_recusado_no_recebimento(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/recebimentos', [
                 'materia_prima_id' => $this->recebimento->materia_prima_id,
                 'numero_lote' => 'CARO-001',
@@ -94,7 +94,7 @@ class ValidacaoDeEntradaTest extends TestCase
 
     public function test_quantidade_abaixo_da_precisao_da_coluna_e_recusada(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', $this->lote(['quantidade_produzida' => 0.00001]))
             ->assertStatus(422)
             ->assertJsonValidationErrors('quantidade_produzida');
@@ -102,7 +102,7 @@ class ValidacaoDeEntradaTest extends TestCase
 
     public function test_quantidade_negativa_e_recusada(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', $this->lote(['quantidade_produzida' => -50]))
             ->assertStatus(422)
             ->assertJsonValidationErrors('quantidade_produzida');
@@ -110,7 +110,7 @@ class ValidacaoDeEntradaTest extends TestCase
 
     public function test_data_de_fabricacao_muito_antiga_e_recusada(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', $this->lote(['data_fabricacao' => '1500-01-01']))
             ->assertStatus(422)
             ->assertJsonValidationErrors('data_fabricacao');
@@ -118,7 +118,7 @@ class ValidacaoDeEntradaTest extends TestCase
 
     public function test_data_de_fabricacao_no_futuro_e_recusada(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', $this->lote([
                 'data_fabricacao' => now()->addDay()->toDateString(),
             ]))
@@ -128,7 +128,7 @@ class ValidacaoDeEntradaTest extends TestCase
 
     public function test_validade_distante_demais_e_recusada(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', $this->lote(['data_validade' => '9999-12-31']))
             ->assertStatus(422)
             ->assertJsonValidationErrors('data_validade');
@@ -136,7 +136,7 @@ class ValidacaoDeEntradaTest extends TestCase
 
     public function test_data_dentro_da_faixa_e_aceita(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', $this->lote([
                 'data_fabricacao' => now()->subYears(2)->toDateString(),
                 'data_validade' => now()->addYears(2)->toDateString(),
@@ -146,7 +146,7 @@ class ValidacaoDeEntradaTest extends TestCase
 
     public function test_texto_longo_demais_e_recusado(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', $this->lote([
                 'observacoes' => str_repeat('a', Limites::TEXTO_LONGO_MAXIMO + 1),
             ]))
@@ -156,7 +156,7 @@ class ValidacaoDeEntradaTest extends TestCase
 
     public function test_nome_de_produto_longo_demais_e_recusado(): void
     {
-        $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
             ->postJson('/api/produtos', [
                 'nome' => str_repeat('A', Limites::NOME_MAXIMO + 1),
                 'unidade_medida' => 'kg',
@@ -167,7 +167,7 @@ class ValidacaoDeEntradaTest extends TestCase
 
     public function test_busca_com_termo_gigante_nao_derruba_a_listagem(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->getJson('/api/produtos?busca='.str_repeat('x', 20000))
             ->assertOk();
     }
@@ -214,7 +214,7 @@ class ValidacaoDeEntradaTest extends TestCase
 
     public function test_erro_de_banco_nao_vaza_sql_na_resposta(): void
     {
-        $resposta = $this->actingAs($this->gestor(), 'sanctum')
+        $resposta = $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', $this->lote([
                 'materias_primas' => [[
                     'recebimento_id' => $this->recebimento->id,

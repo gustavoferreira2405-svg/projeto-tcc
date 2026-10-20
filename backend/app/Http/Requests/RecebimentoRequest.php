@@ -5,18 +5,20 @@ namespace App\Http\Requests;
 use App\Models\Recebimento;
 use App\Support\EmpresaAtual;
 use App\Support\Limites;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Validator;
 
 class RecebimentoRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize(): Response
     {
         $recebimento = $this->route('recebimento');
 
         return $recebimento instanceof Recebimento
-            ? $this->user()->can('update', $recebimento)
-            : $this->user()->can('create', Recebimento::class);
+            ? Gate::forUser($this->user())->inspect('update', $recebimento)
+            : Gate::forUser($this->user())->inspect('create', Recebimento::class);
     }
 
     /** @return array<string, mixed> */

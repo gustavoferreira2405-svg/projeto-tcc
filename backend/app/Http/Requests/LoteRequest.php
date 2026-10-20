@@ -8,19 +8,21 @@ use App\Models\Recebimento;
 use App\Services\ProdutoAcabadoService;
 use App\Support\EmpresaAtual;
 use App\Support\Limites;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Validator;
 
 class LoteRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize(): Response
     {
         $lote = $this->route('lote');
 
         return $lote instanceof Lote
-            ? $this->user()->can('update', $lote)
-            : $this->user()->can('create', Lote::class);
+            ? Gate::forUser($this->user())->inspect('update', $lote)
+            : Gate::forUser($this->user())->inspect('create', Lote::class);
     }
 
     private function loteEmEdicao(): ?Lote

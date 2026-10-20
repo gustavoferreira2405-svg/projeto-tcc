@@ -33,8 +33,8 @@ class IsolamentoEntreEmpresasTest extends TestCase
 
         $this->empresaA = Empresa::factory()->create();
         $this->empresaB = Empresa::factory()->create();
-        $this->gestorA = User::factory()->gestor()->for($this->empresaA)->create();
-        $this->gestorB = User::factory()->gestor()->for($this->empresaB)->create();
+        $this->gestorA = User::factory()->gerente()->for($this->empresaA)->create();
+        $this->gestorB = User::factory()->gerente()->for($this->empresaB)->create();
     }
 
     public function test_listagem_mostra_so_os_registros_da_propria_empresa(): void
@@ -169,7 +169,7 @@ class IsolamentoEntreEmpresasTest extends TestCase
 
     public function test_usuario_de_outra_empresa_nao_aparece_nem_pode_ser_alterado(): void
     {
-        $adminA = User::factory()->admin()->for($this->empresaA)->create();
+        $adminA = User::factory()->administrador()->for($this->empresaA)->create();
 
         $emails = collect(
             $this->actingAs($adminA, 'sanctum')->getJson('/api/usuarios')->assertOk()->json('data')
@@ -193,7 +193,7 @@ class IsolamentoEntreEmpresasTest extends TestCase
 
     public function test_auditoria_mostra_so_eventos_da_propria_empresa(): void
     {
-        $adminA = User::factory()->admin()->for($this->empresaA)->create();
+        $adminA = User::factory()->administrador()->for($this->empresaA)->create();
 
         $this->actingAs($this->gestorB, 'sanctum')
             ->postJson('/api/fornecedores', ['nome' => 'Fornecedor da B'])

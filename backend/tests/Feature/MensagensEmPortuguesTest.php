@@ -11,14 +11,14 @@ class MensagensEmPortuguesTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function gestor(): User
+    private function gerente(): User
     {
-        return User::factory()->gestor()->create();
+        return User::factory()->gerente()->create();
     }
 
     public function test_registro_inexistente_responde_em_portugues(): void
     {
-        $resposta = $this->actingAs($this->gestor(), 'sanctum')
+        $resposta = $this->actingAs($this->gerente(), 'sanctum')
             ->getJson('/api/rastreabilidade/lote/CODIGO-QUE-NAO-EXISTE')
             ->assertStatus(404);
 
@@ -27,7 +27,7 @@ class MensagensEmPortuguesTest extends TestCase
 
     public function test_registro_inexistente_nao_expoe_estrutura_interna(): void
     {
-        $corpo = $this->actingAs($this->gestor(), 'sanctum')
+        $corpo = $this->actingAs($this->gerente(), 'sanctum')
             ->getJson('/api/lotes/999999')
             ->assertStatus(404)
             ->getContent();
@@ -39,7 +39,7 @@ class MensagensEmPortuguesTest extends TestCase
 
     public function test_endereco_inexistente_responde_em_portugues(): void
     {
-        $resposta = $this->actingAs($this->gestor(), 'sanctum')
+        $resposta = $this->actingAs($this->gerente(), 'sanctum')
             ->getJson('/api/rota-que-nao-existe')
             ->assertStatus(404);
 
@@ -49,7 +49,7 @@ class MensagensEmPortuguesTest extends TestCase
 
     public function test_metodo_nao_permitido_responde_em_portugues(): void
     {
-        $resposta = $this->actingAs($this->gestor(), 'sanctum')
+        $resposta = $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/indicadores', [])
             ->assertStatus(405);
 
@@ -66,7 +66,7 @@ class MensagensEmPortuguesTest extends TestCase
 
     public function test_resumo_de_varios_erros_vem_todo_em_portugues(): void
     {
-        $resposta = $this->actingAs($this->gestor(), 'sanctum')
+        $resposta = $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', [])
             ->assertStatus(422);
 
@@ -95,7 +95,7 @@ class MensagensEmPortuguesTest extends TestCase
     {
         $lote = Lote::factory()->create();
 
-        $resposta = $this->actingAs($this->gestor(), 'sanctum')
+        $resposta = $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', ['quantidade_produzida' => -1])
             ->assertStatus(422);
 

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Enums\PerfilUsuario;
+use App\Enums\Role;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,7 +17,7 @@ class AutenticacaoTest extends TestCase
         $usuario = User::factory()->create([
             'email' => 'gestor@exemplo.com.br',
             'password' => 'senha123',
-            'role' => PerfilUsuario::Gestor,
+            'role' => Role::Gerente,
         ]);
 
         $resposta = $this->postJson('/api/auth/login', [
@@ -27,9 +27,9 @@ class AutenticacaoTest extends TestCase
 
         $resposta->assertOk()
             ->assertJsonPath('usuario.id', $usuario->id)
-            ->assertJsonPath('usuario.perfil', 'gestor')
-            ->assertJsonPath('usuario.permissoes.gerencia_cadastros', true)
-            ->assertJsonPath('usuario.permissoes.gerencia_usuarios', false)
+            ->assertJsonPath('usuario.nivel', 'gerente')
+            ->assertJsonPath('usuario.permissoes', fn (array $lista) => in_array('cadastros.gerenciar', $lista, true)
+                && ! in_array('usuarios.gerenciar', $lista, true))
             ->assertJsonStructure(['token']);
     }
 
@@ -80,13 +80,13 @@ class AutenticacaoTest extends TestCase
 
     public function test_me_devolve_o_usuario_do_token(): void
     {
-        $usuario = User::factory()->create(['role' => PerfilUsuario::Operador]);
+        $usuario = User::factory()->create(['role' => Role::Funcionario]);
 
         $this->actingAs($usuario, 'sanctum')
             ->getJson('/api/auth/me')
             ->assertOk()
             ->assertJsonPath('data.id', $usuario->id)
-            ->assertJsonPath('data.permissoes.gerencia_cadastros', false);
+            ->assertJsonPath('data.permissoes', fn (array $lista) => ! in_array('cadastros.gerenciar', $lista, true));
     }
 
     public function test_login_e_registrado_na_auditoria(): void

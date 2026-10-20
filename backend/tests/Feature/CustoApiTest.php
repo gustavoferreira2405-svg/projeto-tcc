@@ -51,7 +51,7 @@ class CustoApiTest extends TestCase
 
         ]);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson("/api/custos/lote/{$lote->id}")
             ->assertOk()
             ->assertJsonPath('data.custos_calculados.custo_materia_prima', '1877.85')
@@ -67,7 +67,7 @@ class CustoApiTest extends TestCase
             ['quantidade' => 200, 'custo_unitario' => 3.0],
         ]);
 
-        $resposta = $this->actingAs(User::factory()->operador()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson("/api/custos/lote/{$lote->id}")
             ->assertOk()
             ->assertJsonPath('data.custos_calculados.custo_materia_prima', '600.00')
@@ -93,7 +93,7 @@ class CustoApiTest extends TestCase
             );
         }
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/custos?por_pagina=2');
 
         $resposta->assertOk()
@@ -118,7 +118,7 @@ class CustoApiTest extends TestCase
             ['quantidade' => 10, 'custo_unitario' => 10.0],
         ], $produto);
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/custos');
 
         $resposta->assertOk()
@@ -137,7 +137,7 @@ class CustoApiTest extends TestCase
         $this->lote('PMA-20260602-001', 100, [['quantidade' => 160, 'custo_unitario' => 5.0]], $manga);
         $this->lote('PGO-20260601-001', 200, [['quantidade' => 300, 'custo_unitario' => 2.0]], $goiaba);
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/custos');
 
         $resposta->assertOk()->assertJsonCount(2, 'por_produto');
@@ -160,7 +160,7 @@ class CustoApiTest extends TestCase
         $this->lote('PMA-20260715-001', 100, [['quantidade' => 200, 'custo_unitario' => 3.0]], $manga, '2026-07-15');
         $this->lote('PGO-20260715-001', 100, [['quantidade' => 200, 'custo_unitario' => 1.0]], $goiaba, '2026-07-15');
 
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $this->actingAs($gestor, 'sanctum')
             ->getJson('/api/custos?data_inicio=2026-07-01')
@@ -178,7 +178,7 @@ class CustoApiTest extends TestCase
 
     public function test_periodo_invertido_e_rejeitado(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/custos?data_inicio=2026-07-01&data_fim=2026-06-01')
             ->assertStatus(422)
             ->assertJsonValidationErrors('data_fim');
@@ -190,7 +190,7 @@ class CustoApiTest extends TestCase
         $this->lote('PMA-20260601-001', 100, [['quantidade' => 200, 'custo_unitario' => 2.0]], $produto);
         $this->lote('PMA-20260602-001', 100, [['quantidade' => 200, 'custo_unitario' => 2.0]], $produto)->delete();
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/custos')
             ->assertOk()
             ->assertJsonPath('resumo.quantidade_lotes', 1)
@@ -200,7 +200,7 @@ class CustoApiTest extends TestCase
 
     public function test_periodo_sem_lotes_nao_divide_por_zero(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/custos?data_inicio=2030-01-01')
             ->assertOk()
             ->assertJsonPath('resumo.quantidade_lotes', 0)
@@ -216,7 +216,7 @@ class CustoApiTest extends TestCase
 
         ]);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/custos')
             ->assertOk()
             ->assertJsonPath('data.0.custo_materia_prima', '900.00')
@@ -229,18 +229,24 @@ class CustoApiTest extends TestCase
         $this->getJson('/api/custos')->assertUnauthorized();
     }
 
-    public function test_operador_pode_consultar_custos(): void
+    public function test_funcionario_nao_consulta_custos(): void
     {
-        $this->lote('PMA-20260601-001', 100, [['quantidade' => 200, 'custo_unitario' => 2.0]]);
+        $lote = $this->lote('PMA-20260601-001', 100, [['quantidade' => 200, 'custo_unitario' => 2.0]]);
+        $funcionario = User::factory()->funcionario()->create();
 
-        $this->actingAs(User::factory()->operador()->create(), 'sanctum')
+        $this->actingAs($funcionario, 'sanctum')
             ->getJson('/api/custos')
-            ->assertOk();
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Você não tem permissão para esta ação.');
+
+        $this->actingAs($funcionario, 'sanctum')
+            ->getJson("/api/custos/lote/{$lote->id}")
+            ->assertForbidden();
     }
 
     public function test_nao_existe_lancamento_de_custo(): void
     {
-        $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
             ->postJson('/api/custos', ['valor' => 100])
             ->assertStatus(405);
     }

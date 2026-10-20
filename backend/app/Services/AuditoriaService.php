@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\EmpresaAtual;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class AuditoriaService
 {
@@ -15,6 +16,17 @@ class AuditoriaService
     public function registrarLogin(User $usuario): void
     {
         $this->registrar('login', 'User', $usuario->id, usuario: $usuario);
+    }
+
+    public function registrarFalhaDeLogin(string $email, ?User $usuario, string $motivo): void
+    {
+        if (! $usuario) {
+            Log::warning('Tentativa de login com e-mail não cadastrado.', ['email' => $email, 'ip' => $this->request->ip()]);
+
+            return;
+        }
+
+        $this->registrar('login_falhou', 'User', $usuario->id, novos: ['email' => $email, 'motivo' => $motivo], usuario: $usuario);
     }
 
     public function registrarLogout(User $usuario): void

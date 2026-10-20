@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\OrgaoDeRegistro;
-use App\Enums\PerfilUsuario;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegistroRequest;
 use App\Http\Resources\UserResource;
@@ -49,9 +49,8 @@ class ContaController extends Controller
                 'name' => $dados['usuario']['nome'],
                 'email' => $dados['usuario']['email'],
                 'password' => $dados['usuario']['password'],
-                'role' => PerfilUsuario::Admin,
-                'ativo' => true,
             ]);
+            $usuario->forceFill(['role' => Role::Administrador, 'ativo' => true]);
             $usuario->empresa_id = $empresa->id;
             $usuario->save();
 

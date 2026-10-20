@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\ExpedicaoController;
 use App\Http\Controllers\Api\FornecedorController;
 use App\Http\Controllers\Api\ImportacaoNfeController;
 use App\Http\Controllers\Api\IndicadorController;
+use App\Http\Controllers\Api\InicioController;
 use App\Http\Controllers\Api\LoteController;
 use App\Http\Controllers\Api\MateriaPrimaController;
 use App\Http\Controllers\Api\OpcoesController;
@@ -22,7 +23,7 @@ use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
-    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     Route::get('opcoes-de-cadastro', [ContaController::class, 'opcoes']);
     Route::post('registrar', [ContaController::class, 'registrar'])->middleware('throttle:5,1');
@@ -38,44 +39,61 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('opcoes', OpcoesController::class);
+    Route::get('opcoes', OpcoesController::class)->middleware('permissao:cadastros.consultar');
+    Route::get('inicio', InicioController::class)->middleware('permissao:inicio.ver');
 
     Route::get('empresa', [EmpresaController::class, 'show']);
-    Route::put('empresa', [EmpresaController::class, 'update']);
+    Route::put('empresa', [EmpresaController::class, 'update'])->middleware('permissao:configuracoes.editar');
 
-    Route::apiResource('usuarios', UsuarioController::class)
-        ->parameters(['usuarios' => 'usuario']);
-    Route::get('auditoria', [AuditoriaController::class, 'index']);
+    Route::middleware('permissao:usuarios.gerenciar')->group(function () {
+        Route::apiResource('usuarios', UsuarioController::class)
+            ->parameters(['usuarios' => 'usuario']);
+    });
 
-    Route::apiResource('produtos', ProdutoController::class);
+    Route::get('auditoria', [AuditoriaController::class, 'index'])->middleware('permissao:auditoria.ver');
 
-    Route::apiResource('materias-primas', MateriaPrimaController::class)
-        ->parameters(['materias-primas' => 'materiaPrima']);
+    foreach ([
+        'produtos' => [ProdutoController::class, 'produto'],
+        'materias-primas' => [MateriaPrimaController::class, 'materiaPrima'],
+        'fornecedores' => [FornecedorController::class, 'fornecedor'],
+        'clientes' => [ClienteController::class, 'cliente'],
+    ] as $caminho => [$controller, $parametro]) {
+        Route::apiResource($caminho, $controller)
+            ->parameters([$caminho => $parametro])
+            ->middlewareFor(['index', 'show'], 'permissao:cadastros.consultar')
+            ->middlewareFor(['store', 'update', 'destroy'], 'permissao:cadastros.gerenciar');
+    }
 
-    Route::apiResource('fornecedores', FornecedorController::class)
-        ->parameters(['fornecedores' => 'fornecedor']);
-
-    Route::post('recebimentos/nfe/leitura', [ImportacaoNfeController::class, 'leitura'])
-        ->middleware('throttle:30,1');
-    Route::post('recebimentos/nfe', [ImportacaoNfeController::class, 'store']);
-    Route::apiResource('recebimentos', RecebimentoController::class);
-
-    Route::apiResource('clientes', ClienteController::class);
+    Route::middleware('permissao:entradas.registrar')->group(function () {
+        Route::post('recebimentos/nfe/leitura', [ImportacaoNfeController::class, 'leitura'])
+            ->middleware('throttle:30,1');
+        Route::post('recebimentos/nfe', [ImportacaoNfeController::class, 'store']);
+    });
+    Route::apiResource('recebimentos', RecebimentoController::class)
+        ->middlewareFor(['index', 'show'], 'permissao:entradas.consultar')
+        ->middlewareFor(['store', 'update'], 'permissao:entradas.registrar')
+        ->middlewareFor('destroy', 'permissao:entradas.excluir');
 
     Route::apiResource('expedicoes', ExpedicaoController::class)
-        ->parameters(['expedicoes' => 'expedicao']);
+        ->parameters(['expedicoes' => 'expedicao'])
+        ->middlewareFor(['index', 'show'], 'permissao:saidas.consultar')
+        ->middlewareFor(['store', 'update'], 'permissao:saidas.registrar')
+        ->middlewareFor('destroy', 'permissao:saidas.excluir');
 
-    Route::prefix('estoque')->group(function () {
+    Route::get('lotes/proximo-codigo', [LoteController::class, 'proximoCodigo'])->middleware('permissao:lotes.registrar');
+    Route::apiResource('lotes', LoteController::class)
+        ->middlewareFor(['index', 'show'], 'permissao:lotes.consultar')
+        ->middlewareFor(['store', 'update'], 'permissao:lotes.registrar')
+        ->middlewareFor('destroy', 'permissao:lotes.excluir');
+
+    Route::prefix('estoque')->middleware('permissao:estoque.consultar')->group(function () {
         Route::get('alertas', [EstoqueController::class, 'alertas']);
         Route::get('lotes', [EstoqueController::class, 'porLote']);
         Route::get('produtos', [EstoqueController::class, 'produtos']);
         Route::get('/', [EstoqueController::class, 'index']);
     });
 
-    Route::get('lotes/proximo-codigo', [LoteController::class, 'proximoCodigo']);
-    Route::apiResource('lotes', LoteController::class);
-
-    Route::prefix('rastreabilidade')->group(function () {
+    Route::prefix('rastreabilidade')->middleware('permissao:rastreabilidade.consultar')->group(function () {
         Route::get('jusante', [RastreabilidadeController::class, 'jusante']);
         Route::get('busca', [RastreabilidadeController::class, 'busca']);
 
@@ -85,16 +103,18 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('cliente/{cliente}', [RastreabilidadeController::class, 'cliente']);
     });
 
-    Route::get('custos', [CustoController::class, 'index']);
-    Route::get('custos/lote/{lote}', [CustoController::class, 'doLote']);
+    Route::middleware('permissao:custos.ver')->group(function () {
+        Route::get('custos', [CustoController::class, 'index']);
+        Route::get('custos/lote/{lote}', [CustoController::class, 'doLote']);
+    });
 
-    Route::prefix('indicadores')->group(function () {
+    Route::prefix('indicadores')->middleware('permissao:painel.ver')->group(function () {
         Route::get('series', [IndicadorController::class, 'series']);
         Route::get('comparativo', [IndicadorController::class, 'comparativo']);
         Route::get('/', [IndicadorController::class, 'index']);
     });
 
-    Route::prefix('relatorios')->group(function () {
+    Route::prefix('relatorios')->middleware('permissao:relatorios.ver')->group(function () {
         Route::get('producao', [RelatorioController::class, 'producao']);
         Route::get('custos', [RelatorioController::class, 'custos']);
         Route::get('periodo/pdf', [RelatorioController::class, 'pdfDoPeriodo'])

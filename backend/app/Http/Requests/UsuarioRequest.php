@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\PerfilUsuario;
+use App\Enums\Role;
 use App\Models\User;
 use App\Support\Limites;
 use App\Support\RegrasDeConta;
@@ -14,9 +14,9 @@ class UsuarioRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $alvo = $this->route('usuario');
+        $alvo = $this->alvo();
 
-        return $alvo instanceof User
+        return $alvo
             ? $this->user()->can('update', $alvo)
             : $this->user()->can('create', User::class);
     }
@@ -43,7 +43,7 @@ class UsuarioRequest extends FormRequest
             ],
 
             'password' => RegrasDeConta::senhaNova(obrigatoria: $alvo === null),
-            'role' => ['required', Rule::in(PerfilUsuario::valores())],
+            'role' => ['required', Rule::enum(Role::class)],
             'ativo' => ['boolean'],
         ];
     }
@@ -64,15 +64,12 @@ class UsuarioRequest extends FormRequest
             return;
         }
 
-        if ($this->input('role') !== PerfilUsuario::Admin->value) {
-            $validator->errors()->add(
-                'role',
-                'Você não pode mudar o próprio perfil de administrador. Perderia o acesso a esta tela.',
-            );
+        if ($this->input('role') !== $alvo->role->value) {
+            $validator->errors()->add('role', 'Você não pode mudar o próprio nível de acesso.');
         }
 
         if ($this->has('ativo') && ! $this->boolean('ativo')) {
-            $validator->errors()->add('ativo', 'Você não pode inativar a si mesmo.');
+            $validator->errors()->add('ativo', 'Você não pode desativar a si mesmo.');
         }
     }
 
@@ -80,24 +77,24 @@ class UsuarioRequest extends FormRequest
     {
         $alvo = $this->alvo();
 
-        if (! $alvo || ! $alvo->ehAdmin() || ! $alvo->ativo) {
+        if (! $alvo || ! $alvo->ehAdministrador() || ! $alvo->ativo) {
             return;
         }
 
-        $deixaDeSerAdmin = $this->input('role') !== PerfilUsuario::Admin->value;
-        $seraInativado = $this->has('ativo') && ! $this->boolean('ativo');
+        $deixaDeSerAdministrador = $this->input('role') !== Role::Administrador->value;
+        $seraDesativado = $this->has('ativo') && ! $this->boolean('ativo');
 
-        if (! $deixaDeSerAdmin && ! $seraInativado) {
+        if (! $deixaDeSerAdministrador && ! $seraDesativado) {
             return;
         }
 
-        $outrosAdmins = User::where('empresa_id', $alvo->empresa_id)
-            ->where('role', PerfilUsuario::Admin)
+        $outrosAdministradores = User::where('empresa_id', $alvo->empresa_id)
+            ->where('role', Role::Administrador)
             ->where('ativo', true)
             ->whereKeyNot($alvo->getKey())
             ->count();
 
-        if ($outrosAdmins === 0) {
+        if ($outrosAdministradores === 0) {
             $validator->errors()->add(
                 'role',
                 'Este é o último administrador ativo. Promova outro usuário antes de alterar este.',
@@ -124,7 +121,8 @@ class UsuarioRequest extends FormRequest
             'password.min' => 'A senha deve ter pelo menos 8 caracteres.',
             'password.regex' => 'A senha precisa ter letras e números.',
             'password.confirmed' => 'A confirmação da senha não confere.',
-            'role.in' => 'Escolha um perfil de acesso da lista.',
+            'role.required' => 'Escolha o nível de acesso.',
+            'role.enum' => 'Escolha um nível de acesso da lista.',
         ];
     }
 }

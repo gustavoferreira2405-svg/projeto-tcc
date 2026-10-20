@@ -2,35 +2,48 @@
 
 namespace Database\Seeders;
 
-use App\Enums\PerfilUsuario;
+use App\Enums\Role;
 use App\Models\User;
 use App\Support\EmpresaAtual;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class UsuarioSeeder extends Seeder
 {
     public function run(): void
     {
-        $usuarios = [
-            ['name' => 'Gustavo', 'email' => 'administrador@polpadovale.com.br', 'role' => PerfilUsuario::Admin],
-            ['name' => 'Carlos Menezes', 'email' => 'gestor@polpadovale.com.br', 'role' => PerfilUsuario::Gestor],
-            ['name' => 'Joana Batista', 'email' => 'operador@polpadovale.com.br', 'role' => PerfilUsuario::Operador],
-        ];
+        if (! app()->environment('local')) {
+            $this->command?->warn('Usuários de exemplo só são criados no ambiente local.');
 
-        foreach ($usuarios as $dados) {
-            $usuario = User::firstOrNew(['email' => $dados['email']]);
+            return;
+        }
 
-            $usuario->fill([
-                'name' => $dados['name'],
-                'role' => $dados['role'],
-                'password' => Hash::make('senha123'),
-                'ativo' => true,
+        foreach (config('acesso.usuarios_de_exemplo') as $nivel => $dados) {
+            if (blank($dados['senha'])) {
+                $this->command?->warn("Defina SEED_SENHA_".mb_strtoupper($nivel)." no .env para criar o usuário de exemplo {$nivel}.");
+
+                continue;
+            }
+
+            if (User::where('email', $dados['email'])->exists()) {
+                $this->command?->info("{$dados['email']} já existe e não foi alterado.");
+
+                continue;
+            }
+
+            $usuario = new User([
+                'name' => $dados['nome'],
+                'email' => $dados['email'],
+                'password' => $dados['senha'],
             ]);
-
+            $usuario->forceFill([
+                'role' => Role::from($nivel),
+                'ativo' => true,
+                'email_verified_at' => now(),
+            ]);
             $usuario->empresa_id = EmpresaAtual::id();
-            $usuario->email_verified_at ??= now();
             $usuario->save();
+
+            $this->command?->info("Criado {$dados['email']} como ".Role::from($nivel)->rotulo().'.');
         }
     }
 }

@@ -18,17 +18,22 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $usuario = User::where('email', $request->string('email'))->first();
+        $email = (string) $request->string('email');
+        $usuario = User::where('email', $email)->first();
 
         if (! $usuario || ! Hash::check($request->string('password'), $usuario->password)) {
+            $this->auditoria->registrarFalhaDeLogin($email, $usuario, 'senha incorreta');
+
             throw ValidationException::withMessages([
                 'email' => 'E-mail ou senha incorretos.',
             ]);
         }
 
         if (! $usuario->ativo) {
+            $this->auditoria->registrarFalhaDeLogin($email, $usuario, 'usuário desativado');
+
             throw ValidationException::withMessages([
-                'email' => 'Este usuário está inativo. Procure o administrador da empresa.',
+                'email' => 'Este usuário está desativado. Procure o administrador da empresa.',
             ]);
         }
 

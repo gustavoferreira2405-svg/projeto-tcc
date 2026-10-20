@@ -9,26 +9,26 @@ class MateriaPrimaPolicy
 {
     public function viewAny(User $usuario): bool
     {
-        return true;
+        return $usuario->pode('cadastros.consultar');
     }
 
     public function view(User $usuario, MateriaPrima $registro): bool
     {
-        return true;
+        return $usuario->pode('cadastros.consultar');
     }
 
     public function create(User $usuario): bool
     {
-        return $usuario->gerenciaCadastros();
+        return $usuario->pode('cadastros.gerenciar');
     }
 
     public function update(User $usuario, MateriaPrima $registro): bool
     {
-        return $usuario->gerenciaCadastros();
+        return $usuario->pode('cadastros.gerenciar');
     }
 
     public function delete(User $usuario, MateriaPrima $registro): bool
     {
-        return $usuario->gerenciaCadastros();
+        return $usuario->pode('cadastros.gerenciar');
     }
 }

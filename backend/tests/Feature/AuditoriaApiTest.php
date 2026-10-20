@@ -16,19 +16,19 @@ class AuditoriaApiTest extends TestCase
     {
         $this->getJson('/api/auditoria')->assertUnauthorized();
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/auditoria')->assertForbidden();
 
-        $this->actingAs(User::factory()->operador()->create(), 'sanctum')
+        $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
             ->getJson('/api/auditoria')->assertForbidden();
 
-        $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
             ->getJson('/api/auditoria')->assertOk();
     }
 
     public function test_lista_o_que_foi_registrado_com_o_autor(): void
     {
-        $admin = User::factory()->admin()->create(['name' => 'Ana Ribeiro']);
+        $admin = User::factory()->administrador()->create(['name' => 'Ana Ribeiro']);
 
         $this->actingAs($admin, 'sanctum')
             ->postJson('/api/produtos', ['nome' => 'Polpa de Caja', 'unidade_medida' => 'kg'])
@@ -45,7 +45,7 @@ class AuditoriaApiTest extends TestCase
 
     public function test_traz_apenas_os_campos_que_mudaram(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
         $produto = Produto::factory()->create(['nome' => 'Polpa de Manga', 'unidade_medida' => 'kg']);
 
         $this->actingAs($admin, 'sanctum')
@@ -73,8 +73,8 @@ class AuditoriaApiTest extends TestCase
 
     public function test_filtra_por_acao_entidade_e_autor(): void
     {
-        $admin = User::factory()->admin()->create();
-        $outro = User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
+        $outro = User::factory()->administrador()->create();
 
         $this->actingAs($admin, 'sanctum')
             ->postJson('/api/produtos', ['nome' => 'Polpa de Caja', 'unidade_medida' => 'kg']);
@@ -93,7 +93,7 @@ class AuditoriaApiTest extends TestCase
 
     public function test_devolve_as_acoes_e_entidades_realmente_registradas(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
 
         $this->actingAs($admin, 'sanctum')
             ->postJson('/api/produtos', ['nome' => 'Polpa de Caja', 'unidade_medida' => 'kg']);
@@ -107,7 +107,7 @@ class AuditoriaApiTest extends TestCase
 
     public function test_auditoria_nao_aceita_escrita_nem_exclusao(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
         AuditLog::create([
             'user_id' => $admin->id, 'acao' => 'criou', 'entidade' => 'Produto',
             'entidade_id' => 1, 'ip' => '127.0.0.1', 'created_at' => now(),
@@ -121,7 +121,7 @@ class AuditoriaApiTest extends TestCase
 
     public function test_periodo_invertido_e_rejeitado(): void
     {
-        $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
             ->getJson('/api/auditoria?data_inicio=2026-07-01&data_fim=2026-06-01')
             ->assertStatus(422)
             ->assertJsonValidationErrors('data_fim');

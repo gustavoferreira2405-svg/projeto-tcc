@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Enums\PerfilUsuario;
+use App\Enums\Role;
 use App\Models\AuditLog;
 use App\Models\Lote;
 use App\Models\User;
@@ -22,16 +22,16 @@ class UsuarioApiTest extends TestCase
             'email' => 'maria@polpadovale.com.br',
             'password' => 'senha12345',
             'password_confirmation' => 'senha12345',
-            'role' => 'operador',
+            'role' => 'funcionario',
             'ativo' => true,
         ], $sobrescrever);
     }
 
     public function test_apenas_administrador_gerencia_usuarios(): void
     {
-        $alvo = User::factory()->operador()->create();
+        $alvo = User::factory()->funcionario()->create();
 
-        foreach ([User::factory()->gestor()->create(), User::factory()->operador()->create()] as $usuario) {
+        foreach ([User::factory()->gerente()->create(), User::factory()->funcionario()->create()] as $usuario) {
             $this->actingAs($usuario, 'sanctum')->getJson('/api/usuarios')->assertForbidden();
             $this->actingAs($usuario, 'sanctum')->postJson('/api/usuarios', $this->payload())->assertForbidden();
             $this->actingAs($usuario, 'sanctum')
@@ -48,12 +48,12 @@ class UsuarioApiTest extends TestCase
 
     public function test_administrador_cria_usuario(): void
     {
-        $resposta = $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
             ->postJson('/api/usuarios', $this->payload());
 
         $resposta->assertCreated()
             ->assertJsonPath('data.nome', 'Maria Souza')
-            ->assertJsonPath('data.perfil', 'operador')
+            ->assertJsonPath('data.nivel', 'funcionario')
             ->assertJsonPath('data.ativo', true);
 
         $this->assertDatabaseHas('users', ['email' => 'maria@polpadovale.com.br']);
@@ -61,7 +61,7 @@ class UsuarioApiTest extends TestCase
 
     public function test_senha_e_gravada_com_hash_e_nunca_devolvida(): void
     {
-        $resposta = $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
             ->postJson('/api/usuarios', $this->payload());
 
         $criado = User::where('email', 'maria@polpadovale.com.br')->firstOrFail();
@@ -73,7 +73,7 @@ class UsuarioApiTest extends TestCase
 
     public function test_email_e_normalizado_para_minusculas(): void
     {
-        $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
             ->postJson('/api/usuarios', $this->payload(['email' => '  MARIA@Polpadovale.COM.BR ']))
             ->assertCreated()
             ->assertJsonPath('data.email', 'maria@polpadovale.com.br');
@@ -83,7 +83,7 @@ class UsuarioApiTest extends TestCase
     {
         User::factory()->create(['email' => 'maria@polpadovale.com.br']);
 
-        $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
             ->postJson('/api/usuarios', $this->payload())
             ->assertStatus(422)
             ->assertJsonPath('errors.email.0', 'Já existe um usuário com este e-mail.');
@@ -91,7 +91,7 @@ class UsuarioApiTest extends TestCase
 
     public function test_senha_curta_e_sem_confirmacao_sao_rejeitadas(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
 
         $this->actingAs($admin, 'sanctum')
             ->postJson('/api/usuarios', $this->payload(['password' => 'abc', 'password_confirmation' => 'abc']))
@@ -106,49 +106,49 @@ class UsuarioApiTest extends TestCase
 
     public function test_senha_em_branco_na_edicao_mantem_a_atual(): void
     {
-        $admin = User::factory()->admin()->create();
-        $alvo = User::factory()->operador()->create(['password' => 'senhaoriginal']);
+        $admin = User::factory()->administrador()->create();
+        $alvo = User::factory()->funcionario()->create(['password' => 'senhaoriginal']);
         $hashOriginal = $alvo->password;
 
         $this->actingAs($admin, 'sanctum')
             ->putJson("/api/usuarios/{$alvo->id}", [
                 'name' => 'Nome Alterado',
                 'email' => $alvo->email,
-                'role' => 'gestor',
+                'role' => 'gerente',
                 'password' => null,
             ])
             ->assertOk()
             ->assertJsonPath('data.nome', 'Nome Alterado')
-            ->assertJsonPath('data.perfil', 'gestor');
+            ->assertJsonPath('data.nivel', 'gerente');
 
         $this->assertSame($hashOriginal, $alvo->fresh()->password);
     }
 
     public function test_administrador_nao_pode_rebaixar_a_si_mesmo(): void
     {
-        $admin = User::factory()->admin()->create();
-        User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
+        User::factory()->administrador()->create();
 
         $this->actingAs($admin, 'sanctum')
             ->putJson("/api/usuarios/{$admin->id}", [
                 'name' => $admin->name,
                 'email' => $admin->email,
-                'role' => 'gestor',
+                'role' => 'gerente',
             ])
             ->assertStatus(422)
-            ->assertJsonPath('errors.role.0', fn (string $m) => str_contains($m, 'próprio perfil'));
+            ->assertJsonPath('errors.role.0', fn (string $m) => str_contains($m, 'próprio nível'));
     }
 
     public function test_administrador_nao_pode_inativar_a_si_mesmo(): void
     {
-        $admin = User::factory()->admin()->create();
-        User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
+        User::factory()->administrador()->create();
 
         $this->actingAs($admin, 'sanctum')
             ->putJson("/api/usuarios/{$admin->id}", [
                 'name' => $admin->name,
                 'email' => $admin->email,
-                'role' => 'admin',
+                'role' => 'administrador',
                 'ativo' => false,
             ])
             ->assertStatus(422)
@@ -161,12 +161,12 @@ class UsuarioApiTest extends TestCase
 
     public function test_o_ultimo_administrador_ativo_nao_pode_ser_rebaixado(): void
     {
-        $primeiro = User::factory()->admin()->create();
-        $ultimo = User::factory()->admin()->create();
+        $primeiro = User::factory()->administrador()->create();
+        $ultimo = User::factory()->administrador()->create();
 
         $this->actingAs($primeiro, 'sanctum')
             ->putJson("/api/usuarios/{$ultimo->id}", [
-                'name' => $ultimo->name, 'email' => $ultimo->email, 'role' => 'gestor',
+                'name' => $ultimo->name, 'email' => $ultimo->email, 'role' => 'gerente',
             ])
             ->assertOk();
 
@@ -174,13 +174,13 @@ class UsuarioApiTest extends TestCase
             ->deleteJson("/api/usuarios/{$primeiro->id}")
             ->assertForbidden();
 
-        $this->assertSame(1, User::where('role', PerfilUsuario::Admin)->where('ativo', true)->count());
+        $this->assertSame(1, User::where('role', Role::Administrador)->where('ativo', true)->count());
     }
 
     public function test_ultimo_administrador_ativo_nao_pode_ser_inativado_por_outro(): void
     {
-        $admin = User::factory()->admin()->create();
-        $gestorQueViraAdmin = User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
+        $gestorQueViraAdmin = User::factory()->administrador()->create();
 
         $this->actingAs($admin, 'sanctum')
             ->deleteJson("/api/usuarios/{$gestorQueViraAdmin->id}")
@@ -191,8 +191,8 @@ class UsuarioApiTest extends TestCase
 
     public function test_exclusao_inativa_e_preserva_o_historico(): void
     {
-        $admin = User::factory()->admin()->create();
-        $operador = User::factory()->operador()->create();
+        $admin = User::factory()->administrador()->create();
+        $operador = User::factory()->funcionario()->create();
         Lote::factory()->create(['user_id' => $operador->id]);
 
         $this->actingAs($admin, 'sanctum')
@@ -207,8 +207,8 @@ class UsuarioApiTest extends TestCase
 
     public function test_inativar_revoga_os_tokens_do_usuario(): void
     {
-        $admin = User::factory()->admin()->create();
-        $operador = User::factory()->operador()->create();
+        $admin = User::factory()->administrador()->create();
+        $operador = User::factory()->funcionario()->create();
         $operador->createToken('spa');
 
         $this->assertSame(1, $operador->tokens()->count());
@@ -222,8 +222,8 @@ class UsuarioApiTest extends TestCase
 
     public function test_usuario_inativado_nao_consegue_mais_entrar(): void
     {
-        $admin = User::factory()->admin()->create();
-        $operador = User::factory()->operador()->create([
+        $admin = User::factory()->administrador()->create();
+        $operador = User::factory()->funcionario()->create([
             'email' => 'operador@exemplo.com.br',
             'password' => 'senha12345',
         ]);
@@ -238,14 +238,14 @@ class UsuarioApiTest extends TestCase
 
     public function test_listagem_filtra_por_busca_perfil_e_situacao(): void
     {
-        $admin = User::factory()->admin()->create(['name' => 'Ana Ribeiro']);
-        User::factory()->gestor()->create(['name' => 'Carlos Menezes']);
-        User::factory()->operador()->create(['name' => 'Joana Batista', 'ativo' => false]);
+        $admin = User::factory()->administrador()->create(['name' => 'Ana Ribeiro']);
+        User::factory()->gerente()->create(['name' => 'Carlos Menezes']);
+        User::factory()->funcionario()->create(['name' => 'Joana Batista', 'ativo' => false]);
 
         $this->actingAs($admin, 'sanctum')->getJson('/api/usuarios?busca=carlos')
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.nome', 'Carlos Menezes');
 
-        $this->actingAs($admin, 'sanctum')->getJson('/api/usuarios?perfil=operador')
+        $this->actingAs($admin, 'sanctum')->getJson('/api/usuarios?nivel=funcionario')
             ->assertOk()->assertJsonCount(1, 'data');
 
         $this->actingAs($admin, 'sanctum')->getJson('/api/usuarios?ativo=0')
@@ -254,7 +254,7 @@ class UsuarioApiTest extends TestCase
 
     public function test_operacoes_sobre_usuarios_sao_auditadas(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
 
         $id = $this->actingAs($admin, 'sanctum')
             ->postJson('/api/usuarios', $this->payload())->json('data.id');
@@ -266,7 +266,7 @@ class UsuarioApiTest extends TestCase
 
     public function test_auditoria_nao_guarda_a_senha(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
 
         $this->actingAs($admin, 'sanctum')->postJson('/api/usuarios', $this->payload())->assertCreated();
 

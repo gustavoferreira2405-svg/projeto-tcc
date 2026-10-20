@@ -16,14 +16,12 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'nome' => $this->name,
             'email' => $this->email,
-            'perfil' => $this->role->value,
-            'perfil_rotulo' => $this->role->rotulo(),
+            'nivel' => $this->role->value,
+            'nivel_rotulo' => $this->role->rotulo(),
             'ativo' => $this->ativo,
             'empresa' => EmpresaResource::make($this->whenLoaded('empresa')),
-            'permissoes' => [
-                'gerencia_cadastros' => $this->gerenciaCadastros(),
-                'gerencia_usuarios' => $this->gerenciaUsuarios(),
-            ],
+            'permissoes' => $this->role->permissoes(),
+            'tela_inicial' => $this->role->telaInicial(),
 
             'total_lotes' => $this->whenCounted('lotes'),
             'criado_em' => $this->created_at?->toIso8601String(),

@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\PerfilUsuario;
+use App\Enums\Role;
 use App\Notifications\RedefinicaoDeSenha;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,8 +21,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
-        'ativo',
     ];
 
     protected $hidden = [
@@ -30,12 +28,17 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    protected $attributes = [
+        'role' => 'funcionario',
+        'ativo' => true,
+    ];
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'role' => PerfilUsuario::class,
+            'role' => Role::class,
             'ativo' => 'boolean',
         ];
     }
@@ -62,18 +65,18 @@ class User extends Authenticatable
         return $this->empresa_id !== null && $this->empresa_id === $outro->empresa_id;
     }
 
-    public function ehAdmin(): bool
+    public function pode(string $permissao): bool
     {
-        return $this->role === PerfilUsuario::Admin;
+        return $this->ativo && $this->role->pode($permissao);
     }
 
-    public function gerenciaCadastros(): bool
+    public function ehAdministrador(): bool
     {
-        return $this->role->gerenciaCadastros();
+        return $this->role === Role::Administrador;
     }
 
-    public function gerenciaUsuarios(): bool
+    public function encerrarAcessos(): void
     {
-        return $this->role->gerenciaUsuarios();
+        $this->tokens()->delete();
     }
 }

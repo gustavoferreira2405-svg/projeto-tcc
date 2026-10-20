@@ -4,31 +4,33 @@ namespace App\Policies;
 
 use App\Models\Recebimento;
 use App\Models\User;
+use App\Support\JanelaDeCorrecao;
+use Illuminate\Auth\Access\Response;
 
 class RecebimentoPolicy
 {
     public function viewAny(User $usuario): bool
     {
-        return true;
+        return $usuario->pode('entradas.consultar');
     }
 
     public function view(User $usuario, Recebimento $recebimento): bool
     {
-        return true;
+        return $usuario->pode('entradas.consultar');
     }
 
     public function create(User $usuario): bool
     {
-        return true;
+        return $usuario->pode('entradas.registrar');
     }
 
-    public function update(User $usuario, Recebimento $recebimento): bool
+    public function update(User $usuario, Recebimento $recebimento): Response
     {
-        return $usuario->gerenciaCadastros();
+        return JanelaDeCorrecao::decidir($usuario, $recebimento, 'entradas', fn () => $recebimento->consumos()->exists());
     }
 
     public function delete(User $usuario, Recebimento $recebimento): bool
     {
-        return $usuario->gerenciaCadastros();
+        return $usuario->pode('entradas.excluir');
     }
 }

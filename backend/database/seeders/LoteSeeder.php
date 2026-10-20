@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Enums\PerfilUsuario;
+use App\Enums\Role;
 use App\Models\Fornecedor;
 use App\Models\Lote;
 use App\Models\MateriaPrima;
@@ -41,7 +41,7 @@ class LoteSeeder extends Seeder
         mt_srand(20260828);
 
         $registrantes = User::where('empresa_id', EmpresaAtual::id())
-            ->whereIn('role', [PerfilUsuario::Operador, PerfilUsuario::Gestor])
+            ->whereIn('role', [Role::Funcionario, Role::Gerente])
             ->get();
         $produtos = Produto::all()->keyBy('nome');
         $materiasPrimas = MateriaPrima::all()->keyBy('nome');

@@ -37,7 +37,7 @@ class DocumentoRastreabilidadeTest extends TestCase
             'municipio' => 'União',
         ]);
 
-        $this->gestor = User::factory()->gestor()->for($empresa)->create(['name' => 'Gustavo']);
+        $this->gestor = User::factory()->gerente()->for($empresa)->create(['name' => 'Gustavo']);
 
         $fornecedor = Fornecedor::factory()->for($empresa)->create(['nome' => 'Fazenda Santa Rita']);
         $recebimento = Recebimento::factory()->for($empresa)->create([
@@ -111,7 +111,7 @@ class DocumentoRastreabilidadeTest extends TestCase
 
     public function test_lote_de_outra_empresa_nao_gera_documento(): void
     {
-        $intruso = User::factory()->gestor()->for(Empresa::factory())->create();
+        $intruso = User::factory()->gerente()->for(Empresa::factory())->create();
 
         $this->actingAs($intruso, 'sanctum')
             ->get('/api/rastreabilidade/lote/PMA-20260703-001/pdf')

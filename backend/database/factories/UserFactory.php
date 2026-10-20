@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\PerfilUsuario;
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -20,25 +20,25 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
 
             'password' => 'password',
-            'role' => PerfilUsuario::Operador,
+            'role' => Role::Funcionario,
             'ativo' => true,
             'remember_token' => Str::random(10),
         ];
     }
 
-    public function admin(): static
+    public function administrador(): static
     {
-        return $this->state(fn (array $attributes) => ['role' => PerfilUsuario::Admin]);
+        return $this->state(fn (array $attributes) => ['role' => Role::Administrador]);
     }
 
-    public function gestor(): static
+    public function gerente(): static
     {
-        return $this->state(fn (array $attributes) => ['role' => PerfilUsuario::Gestor]);
+        return $this->state(fn (array $attributes) => ['role' => Role::Gerente]);
     }
 
-    public function operador(): static
+    public function funcionario(): static
     {
-        return $this->state(fn (array $attributes) => ['role' => PerfilUsuario::Operador]);
+        return $this->state(fn (array $attributes) => ['role' => Role::Funcionario]);
     }
 
     public function inativo(): static

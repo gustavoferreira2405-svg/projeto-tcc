@@ -30,7 +30,7 @@ class ExpedicaoApiTest extends TestCase
 
         $this->produto = Produto::factory()->create(['nome' => 'Polpa de Manga']);
         $this->cliente = Cliente::factory()->create(['nome' => 'Sorveteria do Parque']);
-        $this->gestor = User::factory()->gestor()->create();
+        $this->gestor = User::factory()->gerente()->create();
     }
 
     private function lote(float $quantidade = 100, array $sobrescrever = []): Lote
@@ -185,16 +185,16 @@ class ExpedicaoApiTest extends TestCase
             ->assertJsonPath('data.itens.0.quantidade', '100.0000');
     }
 
-    public function test_so_admin_exclui_e_a_exclusao_devolve_o_saldo(): void
+    public function test_gerente_exclui_funcionario_nao_e_a_exclusao_devolve_o_saldo(): void
     {
         $lote = $this->lote(100);
         $expedicao = $this->expedido($lote, 60);
 
-        $this->actingAs($this->gestor, 'sanctum')
+        $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
             ->deleteJson("/api/expedicoes/{$expedicao->id}")
             ->assertForbidden();
 
-        $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $this->actingAs($this->gestor, 'sanctum')
             ->deleteJson("/api/expedicoes/{$expedicao->id}")
             ->assertNoContent();
 
@@ -202,19 +202,24 @@ class ExpedicaoApiTest extends TestCase
         $this->assertSoftDeleted($expedicao);
     }
 
-    public function test_operador_registra_mas_nao_altera(): void
+    public function test_funcionario_corrige_a_propria_saida_do_dia_mas_nao_a_de_outra_pessoa(): void
     {
-        $operador = User::factory()->operador()->create();
+        $funcionario = User::factory()->funcionario()->create();
         $lote = $this->lote(100);
 
-        $id = $this->actingAs($operador, 'sanctum')
+        $id = $this->actingAs($funcionario, 'sanctum')
             ->postJson('/api/expedicoes', $this->payload([['lote_id' => $lote->id, 'quantidade' => 10]]))
             ->assertCreated()
             ->json('data.id');
 
-        $this->actingAs($operador, 'sanctum')
+        $this->actingAs($funcionario, 'sanctum')
             ->putJson("/api/expedicoes/{$id}", $this->payload([['lote_id' => $lote->id, 'quantidade' => 5]]))
-            ->assertForbidden();
+            ->assertOk();
+
+        $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
+            ->putJson("/api/expedicoes/{$id}", $this->payload([['lote_id' => $lote->id, 'quantidade' => 4]]))
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Este registro não pode mais ser alterado por você. Peça a correção ao gerente.');
     }
 
     public function test_lote_ja_expedido_nao_pode_ser_excluido(): void
@@ -222,7 +227,7 @@ class ExpedicaoApiTest extends TestCase
         $lote = $this->lote(100);
         $this->expedido($lote, 10);
 
-        $resposta = $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
             ->deleteJson("/api/lotes/{$lote->id}")
             ->assertStatus(422);
 
@@ -285,7 +290,7 @@ class ExpedicaoApiTest extends TestCase
 
     public function test_crud_de_cliente_respeita_perfil_e_nome_unico(): void
     {
-        $this->actingAs(User::factory()->operador()->create(), 'sanctum')
+        $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
             ->postJson('/api/clientes', ['nome' => 'Mercadinho Novo'])
             ->assertForbidden();
 

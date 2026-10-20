@@ -9,19 +9,21 @@ use App\Services\ProdutoAcabadoService;
 use App\Support\EmpresaAtual;
 use App\Support\Formato;
 use App\Support\Limites;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Validator;
 
 class ExpedicaoRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize(): Response
     {
         $expedicao = $this->emEdicao();
 
         return $expedicao
-            ? $this->user()->can('update', $expedicao)
-            : $this->user()->can('create', Expedicao::class);
+            ? Gate::forUser($this->user())->inspect('update', $expedicao)
+            : Gate::forUser($this->user())->inspect('create', Expedicao::class);
     }
 
     private function emEdicao(): ?Expedicao

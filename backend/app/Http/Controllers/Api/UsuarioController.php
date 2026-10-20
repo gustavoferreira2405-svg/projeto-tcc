@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\PerfilUsuario;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UsuarioRequest;
 use App\Http\Resources\UserResource;
@@ -28,7 +28,7 @@ class UsuarioController extends Controller
                     ->where('name', 'ilike', '%'.$this->termoDeBusca($request).'%')
                     ->orWhere('email', 'ilike', '%'.$this->termoDeBusca($request).'%')
             ))
-            ->when($request->filled('perfil'), fn ($q) => $q->where('role', $request->query('perfil')))
+            ->when($request->filled('nivel'), fn ($q) => $q->where('role', $request->query('nivel')))
             ->when($request->filled('ativo'), fn ($q) => $q->where('ativo', $request->boolean('ativo')))
             ->withCount('lotes')
             ->orderBy('name')
@@ -40,7 +40,17 @@ class UsuarioController extends Controller
 
     public function store(UsuarioRequest $request): JsonResponse
     {
-        $usuario = new User($request->validated());
+        $dados = $request->validated();
+
+        $usuario = new User([
+            'name' => $dados['name'],
+            'email' => $dados['email'],
+            'password' => $dados['password'],
+        ]);
+        $usuario->forceFill([
+            'role' => Role::from($dados['role']),
+            'ativo' => $dados['ativo'] ?? true,
+        ]);
         $usuario->empresa_id = $request->user()->empresa_id;
         $usuario->save();
 
@@ -63,11 +73,26 @@ class UsuarioController extends Controller
         $anteriores = $usuario->getOriginal();
         $dados = $request->validated();
 
-        if (blank($dados['password'] ?? null)) {
-            unset($dados['password']);
+        $usuario->fill(['name' => $dados['name'], 'email' => $dados['email']]);
+
+        if (filled($dados['password'] ?? null)) {
+            $usuario->password = $dados['password'];
         }
 
-        $usuario->update($dados);
+        $usuario->forceFill(['role' => Role::from($dados['role'])]);
+
+        if (array_key_exists('ativo', $dados)) {
+            $usuario->forceFill(['ativo' => (bool) $dados['ativo']]);
+        }
+
+        $perdeAcessosAntigos = $usuario->isDirty(['role', 'password']) || ($usuario->isDirty('ativo') && ! $usuario->ativo);
+
+        $usuario->save();
+
+        if ($perdeAcessosAntigos) {
+            $usuario->encerrarAcessos();
+        }
+
         $this->auditoria->registrarAtualizacao($usuario, $anteriores);
 
         return UserResource::make($usuario->loadCount('lotes'));
@@ -77,20 +102,20 @@ class UsuarioController extends Controller
     {
         $this->authorize('delete', $usuario);
 
-        if ($usuario->ehAdmin() && $usuario->ativo && $this->ultimoAdministradorAtivo($usuario)) {
+        if ($usuario->ehAdministrador() && $usuario->ativo && $this->ultimoAdministradorAtivo($usuario)) {
             throw ValidationException::withMessages([
-                'usuario' => 'Este é o último administrador ativo. Promova outro usuário antes de inativá-lo.',
+                'usuario' => 'Este é o último administrador ativo. Promova outro usuário antes de desativá-lo.',
             ]);
         }
 
         $anteriores = $usuario->getOriginal();
-        $usuario->update(['ativo' => false]);
+        $usuario->forceFill(['ativo' => false])->save();
 
-        $usuario->tokens()->delete();
+        $usuario->encerrarAcessos();
         $this->auditoria->registrarAtualizacao($usuario, $anteriores);
 
         return response()->json([
-            'mensagem' => 'Usuário inativado. O histórico de lotes registrado por ele foi preservado.',
+            'mensagem' => 'Usuário desativado. O histórico de registros feitos por ele foi preservado.',
             'data' => UserResource::make($usuario->loadCount('lotes'))->resolve(),
         ]);
     }
@@ -98,7 +123,7 @@ class UsuarioController extends Controller
     private function ultimoAdministradorAtivo(User $usuario): bool
     {
         return User::where('empresa_id', $usuario->empresa_id)
-            ->where('role', PerfilUsuario::Admin)
+            ->where('role', Role::Administrador)
             ->where('ativo', true)
             ->whereKeyNot($usuario->getKey())
             ->doesntExist();

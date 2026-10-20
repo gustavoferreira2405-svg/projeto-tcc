@@ -13,14 +13,14 @@ class ProdutoApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function gestor(): User
+    private function gerente(): User
     {
-        return User::factory()->gestor()->create();
+        return User::factory()->gerente()->create();
     }
 
-    private function operador(): User
+    private function funcionario(): User
     {
-        return User::factory()->operador()->create();
+        return User::factory()->funcionario()->create();
     }
 
     public function test_listagem_exige_autenticacao(): void
@@ -32,7 +32,7 @@ class ProdutoApiTest extends TestCase
     {
         Produto::factory()->count(3)->create();
 
-        $this->actingAs($this->operador(), 'sanctum')
+        $this->actingAs($this->funcionario(), 'sanctum')
             ->getJson('/api/produtos')
             ->assertOk()
             ->assertJsonCount(3, 'data')
@@ -45,10 +45,10 @@ class ProdutoApiTest extends TestCase
         Produto::factory()->create(['nome' => 'Polpa de Acerola']);
         Produto::factory()->inativo()->create(['nome' => 'Polpa de Cupuacu']);
 
-        $ativos = $this->actingAs($this->gestor(), 'sanctum')->getJson('/api/produtos?ativo=1');
+        $ativos = $this->actingAs($this->gerente(), 'sanctum')->getJson('/api/produtos?ativo=1');
         $ativos->assertOk()->assertJsonCount(2, 'data');
 
-        $busca = $this->actingAs($this->gestor(), 'sanctum')->getJson('/api/produtos?busca=manga');
+        $busca = $this->actingAs($this->gerente(), 'sanctum')->getJson('/api/produtos?busca=manga');
         $busca->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.nome', 'Polpa de Manga');
@@ -58,7 +58,7 @@ class ProdutoApiTest extends TestCase
     {
         Produto::factory()->create(['nome' => 'Polpa de Manga']);
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->getJson('/api/produtos?busca=MANGA')
             ->assertOk()
             ->assertJsonCount(1, 'data');
@@ -66,7 +66,7 @@ class ProdutoApiTest extends TestCase
 
     public function test_operador_nao_pode_criar_produto(): void
     {
-        $this->actingAs($this->operador(), 'sanctum')
+        $this->actingAs($this->funcionario(), 'sanctum')
             ->postJson('/api/produtos', ['nome' => 'Polpa de Caja', 'unidade_medida' => 'kg'])
             ->assertForbidden();
 
@@ -75,7 +75,7 @@ class ProdutoApiTest extends TestCase
 
     public function test_falta_de_permissao_vence_erro_de_validacao(): void
     {
-        $this->actingAs($this->operador(), 'sanctum')
+        $this->actingAs($this->funcionario(), 'sanctum')
             ->postJson('/api/produtos', [])
 
             ->assertForbidden();
@@ -85,18 +85,18 @@ class ProdutoApiTest extends TestCase
     {
         $produto = Produto::factory()->create();
 
-        $this->actingAs($this->operador(), 'sanctum')
+        $this->actingAs($this->funcionario(), 'sanctum')
             ->putJson("/api/produtos/{$produto->id}", ['nome' => 'Outro', 'unidade_medida' => 'kg'])
             ->assertForbidden();
 
-        $this->actingAs($this->operador(), 'sanctum')
+        $this->actingAs($this->funcionario(), 'sanctum')
             ->deleteJson("/api/produtos/{$produto->id}")
             ->assertForbidden();
     }
 
     public function test_gestor_cria_produto_ativo_por_padrao(): void
     {
-        $resposta = $this->actingAs($this->gestor(), 'sanctum')->postJson('/api/produtos', [
+        $resposta = $this->actingAs($this->gerente(), 'sanctum')->postJson('/api/produtos', [
             'nome' => 'Polpa de Caja',
             'unidade_medida' => 'kg',
             'descricao' => 'Polpa integral congelada.',
@@ -115,7 +115,7 @@ class ProdutoApiTest extends TestCase
     {
         Produto::factory()->create(['nome' => 'Polpa de Manga']);
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/produtos', ['nome' => 'Polpa de Manga', 'unidade_medida' => 'kg'])
             ->assertStatus(422)
             ->assertJsonPath('errors.nome.0', 'Já existe um produto com este nome.');
@@ -123,7 +123,7 @@ class ProdutoApiTest extends TestCase
 
     public function test_espacos_em_volta_do_nome_sao_removidos(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/produtos', ['nome' => '   Polpa de Caja   ', 'unidade_medida' => 'kg'])
             ->assertCreated()
             ->assertJsonPath('data.nome', 'Polpa de Caja');
@@ -131,7 +131,7 @@ class ProdutoApiTest extends TestCase
 
     public function test_unidade_de_medida_fora_da_lista_e_rejeitada(): void
     {
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/produtos', ['nome' => 'Polpa de Caja', 'unidade_medida' => 'arroba'])
             ->assertStatus(422)
             ->assertJsonPath('errors.unidade_medida.0', 'Escolha uma unidade de medida da lista.');
@@ -141,7 +141,7 @@ class ProdutoApiTest extends TestCase
     {
         $produto = Produto::factory()->create(['nome' => 'Polpa de Manga']);
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->putJson("/api/produtos/{$produto->id}", [
                 'nome' => 'Polpa de Manga',
                 'unidade_medida' => 'kg',
@@ -155,7 +155,7 @@ class ProdutoApiTest extends TestCase
     {
         $produto = Produto::factory()->create();
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->deleteJson("/api/produtos/{$produto->id}")
             ->assertNoContent();
 
@@ -167,7 +167,7 @@ class ProdutoApiTest extends TestCase
         $produto = Produto::factory()->create();
         Lote::factory()->create(['produto_id' => $produto->id]);
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->deleteJson("/api/produtos/{$produto->id}")
             ->assertStatus(422)
             ->assertJsonPath('errors.produto.0', fn (string $mensagem) => str_contains($mensagem, 'não pode ser excluído'));
@@ -180,7 +180,7 @@ class ProdutoApiTest extends TestCase
         $produto = Produto::factory()->create();
         Lote::factory()->create(['produto_id' => $produto->id]);
 
-        $this->actingAs($this->gestor(), 'sanctum')
+        $this->actingAs($this->gerente(), 'sanctum')
             ->putJson("/api/produtos/{$produto->id}", [
                 'nome' => $produto->nome,
                 'unidade_medida' => $produto->unidade_medida,
@@ -193,7 +193,7 @@ class ProdutoApiTest extends TestCase
 
     public function test_criacao_e_edicao_sao_auditadas(): void
     {
-        $gestor = $this->gestor();
+        $gestor = $this->gerente();
 
         $criado = $this->actingAs($gestor, 'sanctum')->postJson('/api/produtos', [
             'nome' => 'Polpa de Caja',

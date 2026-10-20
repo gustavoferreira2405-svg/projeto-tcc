@@ -88,7 +88,7 @@ class LoteApiTest extends TestCase
 
     public function test_operador_pode_registrar_lote(): void
     {
-        $this->actingAs(User::factory()->operador()->create(), 'sanctum')
+        $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload())
             ->assertCreated();
 
@@ -97,7 +97,7 @@ class LoteApiTest extends TestCase
 
     public function test_codigo_do_lote_e_gerado_pelo_servidor_e_nao_aceito_do_cliente(): void
     {
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload(['codigo_lote' => 'CODIGO-FALSIFICADO']));
 
         $resposta->assertCreated()
@@ -106,7 +106,7 @@ class LoteApiTest extends TestCase
 
     public function test_sequencial_do_codigo_avanca_no_mesmo_dia(): void
     {
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $primeiro = $this->actingAs($gestor, 'sanctum')->postJson('/api/lotes', $this->payload());
         $segundo = $this->actingAs($gestor, 'sanctum')->postJson('/api/lotes', $this->payload([
@@ -123,7 +123,7 @@ class LoteApiTest extends TestCase
 
     public function test_unidade_de_medida_e_herdada_do_produto(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
 
             ->postJson('/api/lotes', $this->payload(['unidade_medida' => 't']))
             ->assertCreated()
@@ -132,8 +132,8 @@ class LoteApiTest extends TestCase
 
     public function test_registrante_vem_do_token_e_nao_do_payload(): void
     {
-        $operador = User::factory()->operador()->create();
-        $outro = User::factory()->gestor()->create();
+        $operador = User::factory()->funcionario()->create();
+        $outro = User::factory()->gerente()->create();
 
         $this->actingAs($operador, 'sanctum')
             ->postJson('/api/lotes', $this->payload(['user_id' => $outro->id]))
@@ -147,7 +147,7 @@ class LoteApiTest extends TestCase
         $payload['materias_primas'][0]['custo_unitario'] = 999.99;
         $payload['materias_primas'][0]['custo_total'] = 999999;
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $payload)
             ->assertCreated()
 
@@ -157,7 +157,7 @@ class LoteApiTest extends TestCase
 
     public function test_origem_do_consumo_vem_do_recebimento(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload())
             ->assertCreated()
             ->assertJsonPath('data.materias_primas.0.lote_mp', 'MA-2026-9001')
@@ -171,7 +171,7 @@ class LoteApiTest extends TestCase
 
         $payload['materias_primas'][0]['quantidade_utilizada'] = 1200;
 
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $payload);
 
         $resposta->assertStatus(422)
@@ -186,7 +186,7 @@ class LoteApiTest extends TestCase
 
     public function test_saldo_considera_o_que_outros_lotes_ja_consumiram(): void
     {
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $this->actingAs($gestor, 'sanctum')->postJson('/api/lotes', $this->payload())->assertCreated();
 
@@ -201,7 +201,7 @@ class LoteApiTest extends TestCase
 
     public function test_edicao_nao_faz_o_lote_competir_com_a_propria_versao(): void
     {
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $id = $this->actingAs($gestor, 'sanctum')
             ->postJson('/api/lotes', $this->payload())->json('data.id');
@@ -218,14 +218,14 @@ class LoteApiTest extends TestCase
         $payload = $this->payload();
         $payload['materias_primas'][0]['quantidade_utilizada'] = 999999;
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $payload)
             ->assertCreated();
     }
 
     public function test_custos_e_indicadores_sao_derivados_do_lote(): void
     {
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload());
 
         $resposta->assertCreated()
@@ -241,7 +241,7 @@ class LoteApiTest extends TestCase
 
     public function test_decimais_derivados_sao_serializados_como_string(): void
     {
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload());
 
         $custos = $resposta->json('data.custos_calculados');
@@ -253,7 +253,7 @@ class LoteApiTest extends TestCase
 
     public function test_rendimento_e_desperdicio_sempre_somam_cem(): void
     {
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload(['quantidade_produzida' => 386.61]));
 
         $rendimento = (float) $resposta->json('data.indicadores.rendimento_pct');
@@ -264,7 +264,7 @@ class LoteApiTest extends TestCase
 
     public function test_nenhum_indicador_e_persistido(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload())
             ->assertCreated();
 
@@ -280,7 +280,7 @@ class LoteApiTest extends TestCase
         $payload = $this->payload();
         $payload['materias_primas'] = [array_replace($payload['materias_primas'][0], ['principal' => false])];
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $payload)
             ->assertCreated()
             ->assertJsonPath('data.materias_primas.0.principal', true);
@@ -291,7 +291,7 @@ class LoteApiTest extends TestCase
         $payload = $this->payload();
         $payload['materias_primas'][0]['principal'] = false;
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $payload)
             ->assertStatus(422)
             ->assertJsonPath(
@@ -307,7 +307,7 @@ class LoteApiTest extends TestCase
         $payload = $this->payload();
         $payload['materias_primas'][1]['principal'] = true;
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $payload)
             ->assertStatus(422)
             ->assertJsonPath('errors.materias_primas.0', 'Apenas uma matéria-prima pode ser a principal.');
@@ -321,7 +321,7 @@ class LoteApiTest extends TestCase
             ['principal' => false],
         );
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $payload)
             ->assertStatus(422)
             ->assertJsonValidationErrors('materias_primas.1.recebimento_id');
@@ -329,7 +329,7 @@ class LoteApiTest extends TestCase
 
     public function test_lote_sem_materia_prima_e_rejeitado(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload(['materias_primas' => []]))
             ->assertStatus(422)
             ->assertJsonValidationErrors('materias_primas');
@@ -337,7 +337,7 @@ class LoteApiTest extends TestCase
 
     public function test_data_de_fabricacao_no_futuro_e_rejeitada(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload([
                 'data_fabricacao' => now()->addDay()->toDateString(),
             ]))
@@ -347,7 +347,7 @@ class LoteApiTest extends TestCase
 
     public function test_validade_anterior_a_fabricacao_e_rejeitada(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload([
                 'data_fabricacao' => now()->toDateString(),
                 'data_validade' => now()->subDay()->toDateString(),
@@ -358,7 +358,7 @@ class LoteApiTest extends TestCase
 
     public function test_quantidade_produzida_deve_ser_maior_que_zero(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload(['quantidade_produzida' => 0]))
             ->assertStatus(422)
             ->assertJsonPath('errors.quantidade_produzida.0', 'A quantidade produzida deve ser maior que zero.');
@@ -368,7 +368,7 @@ class LoteApiTest extends TestCase
     {
         $this->produto->update(['ativo' => false]);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload())
             ->assertStatus(422)
             ->assertJsonPath('errors.produto_id.0', 'Este produto está inativo e não pode receber novos lotes.');
@@ -378,7 +378,7 @@ class LoteApiTest extends TestCase
     {
         $this->recebimentoDaFruta->materiaPrima->update(['ativo' => false]);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload())
             ->assertStatus(422)
             ->assertJsonValidationErrors('materias_primas.0.recebimento_id');
@@ -386,7 +386,7 @@ class LoteApiTest extends TestCase
 
     public function test_custos_enviados_pelo_cliente_sao_ignorados(): void
     {
-        $resposta = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload([
                 'custos' => [['tipo' => 'mao_de_obra', 'descricao' => 'Equipe', 'valor' => 9999]],
             ]));
@@ -398,7 +398,7 @@ class LoteApiTest extends TestCase
 
     public function test_payload_invalido_nao_grava_nada(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload(['quantidade_produzida' => -5]))
             ->assertStatus(422);
 
@@ -408,7 +408,7 @@ class LoteApiTest extends TestCase
 
     public function test_listagem_filtra_por_periodo_produto_e_codigo(): void
     {
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
         $outroProduto = Produto::factory()->create(['nome' => 'Polpa de Caju']);
 
         Lote::factory()->create([
@@ -441,7 +441,7 @@ class LoteApiTest extends TestCase
 
     public function test_previa_do_codigo_nao_grava_lote(): void
     {
-        $this->actingAs(User::factory()->operador()->create(), 'sanctum')
+        $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
             ->getJson("/api/lotes/proximo-codigo?produto_id={$this->produto->id}&data_fabricacao=".now()->toDateString())
             ->assertOk()
             ->assertJsonPath('data.codigo_lote', 'PMA-'.now()->format('Ymd').'-001')
@@ -454,14 +454,14 @@ class LoteApiTest extends TestCase
     {
         $lote = Lote::factory()->create(['produto_id' => $this->produto->id]);
 
-        $this->actingAs(User::factory()->operador()->create(), 'sanctum')
+        $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
             ->putJson("/api/lotes/{$lote->id}", $this->payload())
             ->assertForbidden();
     }
 
     public function test_edicao_substitui_as_materias_primas(): void
     {
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $id = $this->actingAs($gestor, 'sanctum')
             ->postJson('/api/lotes', $this->payload())->json('data.id');
@@ -480,7 +480,7 @@ class LoteApiTest extends TestCase
 
     public function test_codigo_do_lote_e_imutavel(): void
     {
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
         $criado = $this->actingAs($gestor, 'sanctum')->postJson('/api/lotes', $this->payload());
         $codigoOriginal = $criado->json('data.codigo_lote');
 
@@ -490,16 +490,21 @@ class LoteApiTest extends TestCase
             ->assertJsonPath('data.codigo_lote', $codigoOriginal);
     }
 
-    public function test_apenas_administrador_exclui_lote(): void
+    public function test_gerente_e_administrador_excluem_lote_funcionario_nao(): void
     {
         $lote = Lote::factory()->create(['produto_id' => $this->produto->id]);
+        $outro = Lote::factory()->create(['produto_id' => $this->produto->id]);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
             ->deleteJson("/api/lotes/{$lote->id}")
             ->assertForbidden();
 
-        $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->deleteJson("/api/lotes/{$lote->id}")
+            ->assertNoContent();
+
+        $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
+            ->deleteJson("/api/lotes/{$outro->id}")
             ->assertNoContent();
     }
 
@@ -507,11 +512,11 @@ class LoteApiTest extends TestCase
     {
         $lote = Lote::factory()->create(['produto_id' => $this->produto->id]);
 
-        $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+        $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
             ->deleteJson("/api/lotes/{$lote->id}")
             ->assertNoContent();
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/lotes')
             ->assertOk()
             ->assertJsonCount(0, 'data');
@@ -521,7 +526,7 @@ class LoteApiTest extends TestCase
 
     public function test_registro_do_lote_e_auditado(): void
     {
-        $operador = User::factory()->operador()->create();
+        $operador = User::factory()->funcionario()->create();
 
         $id = $this->actingAs($operador, 'sanctum')
             ->postJson('/api/lotes', $this->payload())->json('data.id');

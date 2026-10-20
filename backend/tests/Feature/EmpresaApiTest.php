@@ -41,7 +41,7 @@ class EmpresaApiTest extends TestCase
 
     public function test_qualquer_perfil_ve_os_dados_da_propria_empresa(): void
     {
-        $operador = User::factory()->operador()->for($this->empresa)->create();
+        $operador = User::factory()->funcionario()->for($this->empresa)->create();
 
         $this->actingAs($operador, 'sanctum')
             ->getJson('/api/empresa')
@@ -51,8 +51,8 @@ class EmpresaApiTest extends TestCase
 
     public function test_so_o_administrador_altera_os_dados(): void
     {
-        $gestor = User::factory()->gestor()->for($this->empresa)->create();
-        $admin = User::factory()->admin()->for($this->empresa)->create();
+        $gestor = User::factory()->gerente()->for($this->empresa)->create();
+        $admin = User::factory()->administrador()->for($this->empresa)->create();
 
         $this->actingAs($gestor, 'sanctum')
             ->putJson('/api/empresa', $this->dados())
@@ -71,7 +71,7 @@ class EmpresaApiTest extends TestCase
     public function test_nao_pode_assumir_o_cnpj_de_outra_empresa(): void
     {
         Empresa::factory()->create(['cnpj' => '11444777000161']);
-        $admin = User::factory()->admin()->for($this->empresa)->create();
+        $admin = User::factory()->administrador()->for($this->empresa)->create();
 
         $this->actingAs($admin, 'sanctum')
             ->putJson('/api/empresa', $this->dados(['cnpj' => '11.444.777/0001-61']))

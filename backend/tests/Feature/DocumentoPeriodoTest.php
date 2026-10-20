@@ -30,7 +30,7 @@ class DocumentoPeriodoTest extends TestCase
             'cnpj' => '11222333000181',
         ]);
 
-        $this->gestor = User::factory()->gestor()->for($empresa)->create(['name' => 'Gustavo']);
+        $this->gestor = User::factory()->gerente()->for($empresa)->create(['name' => 'Gustavo']);
         $this->manga = Produto::factory()->for($empresa)->create(['nome' => 'Polpa de Manga']);
         $goiaba = Produto::factory()->for($empresa)->create(['nome' => 'Polpa de Goiaba']);
 
@@ -117,7 +117,7 @@ class DocumentoPeriodoTest extends TestCase
 
     public function test_outra_empresa_recebe_o_documento_so_com_os_proprios_lotes(): void
     {
-        $intruso = User::factory()->gestor()->for(Empresa::factory())->create();
+        $intruso = User::factory()->gerente()->for(Empresa::factory())->create();
         $this->actingAs($intruso);
 
         $html = app(DocumentoPeriodoService::class)->html(FiltroDeLotes::de([]), $intruso);

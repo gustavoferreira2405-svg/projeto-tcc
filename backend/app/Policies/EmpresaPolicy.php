@@ -14,6 +14,6 @@ class EmpresaPolicy
 
     public function update(User $usuario, Empresa $empresa): bool
     {
-        return $usuario->empresa_id === $empresa->id && $usuario->ehAdmin();
+        return $usuario->empresa_id === $empresa->id && $usuario->pode('configuracoes.editar');
     }
 }

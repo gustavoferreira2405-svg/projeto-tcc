@@ -51,7 +51,7 @@ class EstoqueApiTest extends TestCase
 
     public function test_operador_pode_registrar_recebimento(): void
     {
-        $this->actingAs(User::factory()->operador()->create(), 'sanctum')
+        $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
             ->postJson('/api/recebimentos', [
                 'materia_prima_id' => $this->fruta->id,
                 'numero_lote' => 'MA-2026-0001',
@@ -67,7 +67,7 @@ class EstoqueApiTest extends TestCase
 
     public function test_registrante_vem_do_token(): void
     {
-        $operador = User::factory()->operador()->create();
+        $operador = User::factory()->funcionario()->create();
 
         $this->actingAs($operador, 'sanctum')
             ->postJson('/api/recebimentos', [
@@ -86,7 +86,7 @@ class EstoqueApiTest extends TestCase
     {
         $this->recebimento(['numero_lote' => 'MA-2026-0001']);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/recebimentos', [
                 'materia_prima_id' => $this->fruta->id,
                 'numero_lote' => 'MA-2026-0001',
@@ -102,7 +102,7 @@ class EstoqueApiTest extends TestCase
         $this->recebimento(['numero_lote' => 'L-001']);
         $outra = MateriaPrima::factory()->create();
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/recebimentos', [
                 'materia_prima_id' => $outra->id,
                 'numero_lote' => 'L-001',
@@ -117,7 +117,7 @@ class EstoqueApiTest extends TestCase
         $recebimento = $this->recebimento(['numero_lote' => 'MA-2026-0001']);
         $this->consumir($recebimento, 700);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->putJson("/api/recebimentos/{$recebimento->id}", [
                 'materia_prima_id' => $this->fruta->id,
                 'numero_lote' => 'MA-2026-0001',
@@ -134,7 +134,7 @@ class EstoqueApiTest extends TestCase
         $recebimento = $this->recebimento();
         $this->consumir($recebimento, 100);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->deleteJson("/api/recebimentos/{$recebimento->id}")
             ->assertStatus(422)
             ->assertJsonPath(
@@ -147,14 +147,14 @@ class EstoqueApiTest extends TestCase
     {
         $recebimento = $this->recebimento();
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->deleteJson("/api/recebimentos/{$recebimento->id}")
             ->assertNoContent();
     }
 
     public function test_validade_anterior_ao_recebimento_e_rejeitada(): void
     {
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/recebimentos', [
                 'materia_prima_id' => $this->fruta->id,
                 'numero_lote' => 'MA-2026-0001',
@@ -173,7 +173,7 @@ class EstoqueApiTest extends TestCase
         $this->consumir($recebimento, 300);
         $this->consumir($recebimento, 250);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/estoque')
             ->assertOk()
             ->assertJsonPath('data.0.nome', 'Manga Tommy in natura')
@@ -189,7 +189,7 @@ class EstoqueApiTest extends TestCase
         $this->consumir($primeira, 600);
         $this->consumir($segunda, 100);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/estoque')
             ->assertOk()
             ->assertJsonPath('data.0.saldo', '300.0000');
@@ -199,7 +199,7 @@ class EstoqueApiTest extends TestCase
     {
         $this->recebimento(['numero_lote' => 'L-001', 'quantidade_recebida' => null]);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/estoque')
             ->assertOk()
             ->assertJsonPath('data.0.saldo_incompleto', true)
@@ -212,7 +212,7 @@ class EstoqueApiTest extends TestCase
         $this->recebimento(['numero_lote' => 'L-002', 'quantidade_recebida' => 400]);
         $this->consumir($vazia, 500);
 
-        $comSaldo = $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $comSaldo = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/estoque/lotes?com_saldo=1');
 
         $comSaldo->assertOk()
@@ -230,7 +230,7 @@ class EstoqueApiTest extends TestCase
             'quantidade_utilizada' => 400,
         ]);
 
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $this->actingAs($gestor, 'sanctum')->getJson('/api/estoque')
             ->assertJsonPath('data.0.saldo', '600.0000');
@@ -248,7 +248,7 @@ class EstoqueApiTest extends TestCase
 
         $this->consumir($recebimento, 900);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/estoque/alertas')
             ->assertOk()
             ->assertJsonCount(1, 'data.abaixo_do_minimo')
@@ -262,7 +262,7 @@ class EstoqueApiTest extends TestCase
         $recebimento = $this->recebimento(['quantidade_recebida' => 1000]);
         $this->consumir($recebimento, 999);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/estoque/alertas')
             ->assertOk()
             ->assertJsonCount(0, 'data.abaixo_do_minimo');
@@ -276,7 +276,7 @@ class EstoqueApiTest extends TestCase
             'data_validade' => now()->addDays(10)->toDateString(),
         ]);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/estoque/alertas')
             ->assertOk()
             ->assertJsonCount(1, 'data.vencendo')
@@ -291,7 +291,7 @@ class EstoqueApiTest extends TestCase
             'data_validade' => now()->addDays(45)->toDateString(),
         ]);
 
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $this->actingAs($gestor, 'sanctum')
             ->getJson('/api/estoque/alertas')
@@ -309,7 +309,7 @@ class EstoqueApiTest extends TestCase
 
     public function test_prazo_de_alerta_invalido_e_recusado(): void
     {
-        $gestor = User::factory()->gestor()->create();
+        $gestor = User::factory()->gerente()->create();
 
         $this->actingAs($gestor, 'sanctum')
             ->getJson('/api/estoque/alertas?dias=0')
@@ -330,7 +330,7 @@ class EstoqueApiTest extends TestCase
         ]);
         $this->consumir($recebimento, 500);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/estoque/alertas')
             ->assertOk()
             ->assertJsonCount(0, 'data.vencendo');
@@ -356,7 +356,7 @@ class EstoqueApiTest extends TestCase
             'data_validade' => now()->addDays(200)->toDateString(),
         ]);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/estoque/alertas')
             ->assertOk()
             ->assertJsonCount(2, 'data.produto_vencendo')
@@ -380,7 +380,7 @@ class EstoqueApiTest extends TestCase
             'quantidade' => 100,
         ]);
 
-        $this->actingAs(User::factory()->gestor()->create(), 'sanctum')
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->getJson('/api/estoque/alertas')
             ->assertOk()
             ->assertJsonCount(0, 'data.produto_vencendo');
@@ -394,7 +394,7 @@ class EstoqueApiTest extends TestCase
 
     public function test_estoque_nao_aceita_lancamento_de_movimentacao(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->administrador()->create();
 
         $this->actingAs($admin, 'sanctum')->postJson('/api/estoque', [])->assertStatus(405);
         $this->actingAs($admin, 'sanctum')->postJson('/api/estoque/alertas', [])->assertStatus(405);
