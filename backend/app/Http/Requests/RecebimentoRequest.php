@@ -45,7 +45,12 @@ class RecebimentoRequest extends FormRequest
                 'max:'.Limites::QUANTIDADE_MAXIMA,
             ],
 
-            'custo_unitario' => ['required', 'numeric', 'min:0', 'max:'.Limites::VALOR_MAXIMO],
+            'custo_unitario' => [
+                $this->route('recebimento') && $this->user()->cannot('ver-custos') ? 'sometimes' : 'required',
+                'numeric',
+                'min:0',
+                'max:'.Limites::VALOR_MAXIMO,
+            ],
             'data_recebimento' => [
                 'nullable',
                 'date',

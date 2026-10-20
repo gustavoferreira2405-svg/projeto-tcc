@@ -491,5 +491,23 @@ class NiveisDeAcessoTest extends TestCase
         $this->assertNotContains('lotes.excluir', $permissoes);
         $this->assertNotContains('custos.ver', $permissoes);
         $this->assertNotContains('usuarios.gerenciar', $permissoes);
+
+        $this->actingAs($funcionario, 'sanctum')->getJson('/api/auth/me')
+            ->assertJsonPath('sessao.inatividade_minutos', (int) config('acesso.inatividade_minutos'));
+    }
+
+    public function test_funcionario_corrige_a_entrada_sem_mandar_o_custo_e_o_custo_gravado_continua(): void
+    {
+        $funcionario = User::factory()->funcionario()->create();
+        $entrada = Recebimento::factory()->create(['user_id' => $funcionario->id, 'custo_unitario' => 4.25]);
+
+        $dados = $this->dadosDeEntrada($entrada, ['procedencia' => 'Sítio Boa Esperança']);
+        unset($dados['custo_unitario']);
+
+        $this->actingAs($funcionario, 'sanctum')
+            ->putJson("/api/recebimentos/{$entrada->id}", $dados)
+            ->assertOk();
+
+        $this->assertEquals(4.25, (float) $entrada->fresh()->custo_unitario);
     }
 }
