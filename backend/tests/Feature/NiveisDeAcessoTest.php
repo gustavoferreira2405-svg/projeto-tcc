@@ -508,6 +508,14 @@ class NiveisDeAcessoTest extends TestCase
             ->putJson("/api/recebimentos/{$entrada->id}", $dados)
             ->assertOk();
 
+        $this->actingAs($funcionario, 'sanctum')
+            ->putJson("/api/recebimentos/{$entrada->id}", [...$dados, 'custo_unitario' => ''])
+            ->assertOk();
+
+        $this->actingAs($funcionario, 'sanctum')
+            ->putJson("/api/recebimentos/{$entrada->id}", [...$dados, 'custo_unitario' => 0.01])
+            ->assertOk();
+
         $this->assertEquals(4.25, (float) $entrada->fresh()->custo_unitario);
     }
 }

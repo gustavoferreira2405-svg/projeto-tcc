@@ -50,11 +50,14 @@ class InicioController extends Controller
         $diasParada = (int) config('acesso.entrada_parada_dias');
         $limiteParada = $agora->subDays($diasParada)->toDateString();
 
+        $jaAvisadas = array_column($alertas['vencendo'], 'recebimento_id');
+
         $paradas = array_values(array_filter(
             $this->estoque->saldoPorLote(somenteComSaldo: true),
             fn (array $linha) => (float) $linha['quantidade_consumida'] === 0.0
                 && $linha['data_recebimento'] !== null
-                && $linha['data_recebimento'] <= $limiteParada,
+                && $linha['data_recebimento'] <= $limiteParada
+                && ! in_array($linha['recebimento_id'], $jaAvisadas, true),
         ));
 
         return [
