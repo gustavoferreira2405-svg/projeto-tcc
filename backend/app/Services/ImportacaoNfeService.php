@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Support\Cnpj;
 use App\Support\Formato;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -97,6 +98,36 @@ class ImportacaoNfeService
                 'materia_prima_sugerida' => $this->sugerirMateriaPrima($item['descricao'], $materiasPrimas),
             ], $nota['itens']),
         ];
+    }
+
+    /** @param  array<int, array<string, mixed>>  $itens */
+    public function guardarLeitura(array $itens, User $usuario): string
+    {
+        $leitura = Str::random(40);
+
+        Cache::put(
+            self::chaveDaLeitura($usuario, $leitura),
+            array_map(fn (array $item) => [
+                'quantidade' => (float) $item['quantidade'],
+                'valor_total' => (float) $item['valor_total'],
+            ], array_values($itens)),
+            now()->addMinutes((int) config('acesso.nfe_leitura_minutos')),
+        );
+
+        return $leitura;
+    }
+
+    /** @return array<int, array{quantidade: float, valor_total: float}>|null */
+    public function valoresDaLeitura(User $usuario, string $leitura): ?array
+    {
+        $valores = Cache::get(self::chaveDaLeitura($usuario, $leitura));
+
+        return is_array($valores) ? $valores : null;
+    }
+
+    private static function chaveDaLeitura(User $usuario, string $leitura): string
+    {
+        return "nfe-leitura:{$usuario->id}:{$leitura}";
     }
 
     /**

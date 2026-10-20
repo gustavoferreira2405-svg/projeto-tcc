@@ -54,8 +54,10 @@ class LoteMateriaPrimaResource extends JsonResource
             ),
             'principal' => $this->principal,
             'quantidade_utilizada' => $this->quantidade_utilizada,
-            'custo_unitario' => $this->custo_unitario,
-            'custo_total' => $this->custo_total,
+            $this->mergeWhen((bool) $request->user()?->can('ver-custos'), fn () => [
+                'custo_unitario' => $this->custo_unitario,
+                'custo_total' => $this->custo_total,
+            ]),
         ];
     }
 }

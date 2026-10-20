@@ -16,7 +16,7 @@ class MateriaPrimaResource extends JsonResource
             'id' => $this->id,
             'nome' => $this->nome,
             'unidade_medida' => $this->unidade_medida,
-            'custo_unitario_referencia' => $this->custo_unitario_referencia,
+            'custo_unitario_referencia' => $this->when((bool) $request->user()?->can('ver-custos'), fn () => $this->custo_unitario_referencia),
             'estoque_minimo' => $this->estoque_minimo,
             'ativo' => $this->ativo,
             'total_consumos' => $this->whenCounted('consumos'),

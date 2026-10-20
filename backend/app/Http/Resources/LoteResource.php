@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Resources\Concerns\InformaAcoes;
 use App\Models\Lote;
 use App\Services\CustoService;
 use App\Services\IndicadorService;
@@ -12,6 +13,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin Lote */
 class LoteResource extends JsonResource
 {
+    use InformaAcoes;
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -34,6 +37,7 @@ class LoteResource extends JsonResource
                 'nome' => $this->usuario->name,
             ]),
             'criado_em' => $this->created_at?->toIso8601String(),
+            'acoes' => $this->acoesPermitidas($request),
 
             $this->mergeWhen(
                 array_key_exists('quantidade_expedida', $this->resource->getAttributes()),
@@ -48,7 +52,7 @@ class LoteResource extends JsonResource
             ),
 
             $this->mergeWhen(
-                $this->relationLoaded('materiasPrimas'),
+                $this->relationLoaded('materiasPrimas') && $request->user()?->can('ver-custos'),
                 fn () => ['custos_calculados' => $this->custosCalculados()],
             ),
             $this->mergeWhen(

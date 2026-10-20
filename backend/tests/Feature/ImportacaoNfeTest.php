@@ -19,7 +19,7 @@ class ImportacaoNfeTest extends TestCase
 
     private Empresa $empresa;
 
-    private User $operador;
+    private User $gerente;
 
     private MateriaPrima $manga;
 
@@ -38,7 +38,7 @@ class ImportacaoNfeTest extends TestCase
             'cnpj' => '11222333000181',
         ]);
 
-        $this->operador = User::factory()->funcionario()->for($this->empresa)->create();
+        $this->gerente = User::factory()->gerente()->for($this->empresa)->create();
 
         $this->manga = MateriaPrima::factory()->for($this->empresa)->create(['nome' => 'Manga Tommy in natura', 'unidade_medida' => 'kg']);
         $this->acerola = MateriaPrima::factory()->for($this->empresa)->create(['nome' => 'Acerola in natura', 'unidade_medida' => 'kg']);
@@ -91,7 +91,7 @@ class ImportacaoNfeTest extends TestCase
 
     private function lerNota(string $xml, ?User $usuario = null, string $nome = 'nota.xml')
     {
-        return $this->actingAs($usuario ?? $this->operador, 'sanctum')
+        return $this->actingAs($usuario ?? $this->gerente, 'sanctum')
             ->post('/api/recebimentos/nfe/leitura', [
                 'arquivo' => UploadedFile::fake()->createWithContent($nome, $xml),
             ], ['Accept' => 'application/json']);
@@ -236,7 +236,7 @@ class ImportacaoNfeTest extends TestCase
 
     public function test_importa_os_itens_com_a_nota_e_a_chave(): void
     {
-        $this->actingAs($this->operador, 'sanctum')
+        $this->actingAs($this->gerente, 'sanctum')
             ->postJson('/api/recebimentos/nfe', $this->importacao())
             ->assertCreated()
             ->assertJsonCount(2, 'data')
@@ -249,13 +249,13 @@ class ImportacaoNfeTest extends TestCase
         $this->assertSame($this->cooperativa->id, $acerola->fornecedor_id);
         $this->assertSame($this->empresa->id, $acerola->empresa_id);
         $this->assertEquals(300, $acerola->quantidade_recebida);
-        $this->assertSame($this->operador->id, $acerola->user_id);
+        $this->assertSame($this->gerente->id, $acerola->user_id);
 
         $this->lerNota($this->xml())
             ->assertOk()
             ->assertJsonPath('data.ja_importada.recebimentos', 2);
 
-        $this->actingAs($this->operador, 'sanctum')
+        $this->actingAs($this->gerente, 'sanctum')
             ->getJson('/api/recebimentos?busca=NF-e 4871')
             ->assertOk()
             ->assertJsonCount(2, 'data');
@@ -268,7 +268,7 @@ class ImportacaoNfeTest extends TestCase
             'fornecedor_novo' => ['nome' => 'Jose Ribamar da Silva', 'documento' => '52998224725'],
         ]);
 
-        $this->actingAs($this->operador, 'sanctum')
+        $this->actingAs($this->gerente, 'sanctum')
             ->postJson('/api/recebimentos/nfe', $dados)
             ->assertCreated();
 
@@ -285,7 +285,7 @@ class ImportacaoNfeTest extends TestCase
             'numero_lote' => 'MA-202610-221',
         ]);
 
-        $this->actingAs($this->operador, 'sanctum')
+        $this->actingAs($this->gerente, 'sanctum')
             ->postJson('/api/recebimentos/nfe', $this->importacao())
             ->assertStatus(422)
             ->assertJsonValidationErrors('itens.0.numero_lote');
@@ -294,7 +294,7 @@ class ImportacaoNfeTest extends TestCase
         $repetido['itens'][1] = [...$repetido['itens'][0], 'numero_lote' => 'MA-NOVO'];
         $repetido['itens'][0]['numero_lote'] = 'MA-NOVO';
 
-        $this->actingAs($this->operador, 'sanctum')
+        $this->actingAs($this->gerente, 'sanctum')
             ->postJson('/api/recebimentos/nfe', $repetido)
             ->assertStatus(422)
             ->assertJsonValidationErrors('itens.1.numero_lote');
@@ -321,5 +321,64 @@ class ImportacaoNfeTest extends TestCase
     {
         $this->postJson('/api/recebimentos/nfe/leitura')->assertUnauthorized();
         $this->postJson('/api/recebimentos/nfe', [])->assertUnauthorized();
+    }
+
+    /** @return array<string, mixed> */
+    private function importacaoDoFuncionario(string $leitura): array
+    {
+        $dados = $this->importacao(['leitura' => $leitura]);
+
+        foreach ($dados['itens'] as $posicao => $item) {
+            unset($item['custo_unitario']);
+            $dados['itens'][$posicao] = [...$item, 'indice' => $posicao];
+        }
+
+        return $dados;
+    }
+
+    public function test_funcionario_le_a_nota_sem_ver_valores(): void
+    {
+        $funcionario = User::factory()->funcionario()->for($this->empresa)->create();
+
+        $resposta = $this->lerNota($this->xml(), $funcionario)->assertOk();
+
+        $this->assertIsString($resposta->json('data.leitura'));
+        $this->assertSame('MANGA TOMMY ATKINS IN NATURA', $resposta->json('data.itens.0.descricao'));
+        $this->assertSame(850, (int) $resposta->json('data.itens.0.quantidade'));
+
+        foreach ($resposta->json('data.itens') as $item) {
+            $this->assertArrayNotHasKey('valor_unitario', $item);
+            $this->assertArrayNotHasKey('valor_total', $item);
+        }
+    }
+
+    public function test_funcionario_importa_e_o_custo_vem_da_nota_mesmo_que_ele_mande_outro(): void
+    {
+        $funcionario = User::factory()->funcionario()->for($this->empresa)->create();
+        $leitura = $this->lerNota($this->xml(), $funcionario)->json('data.leitura');
+
+        $dados = $this->importacaoDoFuncionario($leitura);
+        $dados['itens'][0]['custo_unitario'] = 0.01;
+
+        $resposta = $this->actingAs($funcionario, 'sanctum')
+            ->postJson('/api/recebimentos/nfe', $dados)
+            ->assertCreated();
+
+        $this->assertArrayNotHasKey('custo_unitario', $resposta->json('data.0'));
+        $this->assertEquals(2.9, (float) Recebimento::where('numero_lote', 'MA-202610-221')->value('custo_unitario'));
+        $this->assertEquals(5.2, (float) Recebimento::where('numero_lote', 'AC-202610-087')->value('custo_unitario'));
+    }
+
+    public function test_leitura_de_outra_pessoa_nao_serve_para_o_funcionario(): void
+    {
+        $funcionario = User::factory()->funcionario()->for($this->empresa)->create();
+        $leitura = $this->lerNota($this->xml(), $funcionario)->json('data.leitura');
+
+        $this->actingAs(User::factory()->funcionario()->for($this->empresa)->create(), 'sanctum')
+            ->postJson('/api/recebimentos/nfe', $this->importacaoDoFuncionario($leitura))
+            ->assertStatus(422)
+            ->assertJsonPath('errors.leitura.0', 'A leitura da nota expirou. Envie o arquivo XML de novo.');
+
+        $this->assertSame(0, Recebimento::count());
     }
 }

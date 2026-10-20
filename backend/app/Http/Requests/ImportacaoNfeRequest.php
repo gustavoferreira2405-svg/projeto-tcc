@@ -3,9 +3,12 @@
 namespace App\Http\Requests;
 
 use App\Models\Recebimento;
+use App\Services\ImportacaoNfeService;
 use App\Support\EmpresaAtual;
 use App\Support\Limites;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 
 class ImportacaoNfeRequest extends FormRequest
@@ -15,6 +18,44 @@ class ImportacaoNfeRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user()->can('create', Recebimento::class);
+    }
+
+    private function informaCusto(): bool
+    {
+        return $this->user()->can('ver-custos');
+    }
+
+    /** @return array<string, mixed> */
+    public function dadosParaGravar(): array
+    {
+        $dados = $this->validated();
+
+        if (! $this->informaCusto()) {
+            $lidos = app(ImportacaoNfeService::class)->valoresDaLeitura($this->user(), $dados['leitura']);
+
+            if ($lidos === null) {
+                throw ValidationException::withMessages([
+                    'leitura' => 'A leitura da nota expirou. Envie o arquivo XML de novo.',
+                ]);
+            }
+
+            foreach ($dados['itens'] as $posicao => $item) {
+                $lido = $lidos[$item['indice']] ?? null;
+
+                if ($lido === null) {
+                    throw ValidationException::withMessages([
+                        "itens.{$posicao}.indice" => 'Este item não faz parte da nota lida. Envie o arquivo XML de novo.',
+                    ]);
+                }
+
+                $dados['itens'][$posicao]['custo_unitario'] = round($lido['valor_total'] / (float) $item['quantidade_recebida'], 4);
+            }
+        }
+
+        unset($dados['leitura']);
+        $dados['itens'] = array_map(fn (array $item) => Arr::except($item, ['indice']), $dados['itens']);
+
+        return $dados;
     }
 
     /** @return array<string, mixed> */
@@ -44,7 +85,11 @@ class ImportacaoNfeRequest extends FormRequest
                 'min:'.Limites::QUANTIDADE_MINIMA,
                 'max:'.Limites::QUANTIDADE_MAXIMA,
             ],
-            'itens.*.custo_unitario' => ['required', 'numeric', 'min:0', 'max:'.Limites::VALOR_MAXIMO],
+            'leitura' => [$this->informaCusto() ? 'nullable' : 'required', 'string', 'max:64'],
+            'itens.*.indice' => [$this->informaCusto() ? 'nullable' : 'required', 'integer', 'min:0'],
+            'itens.*.custo_unitario' => $this->informaCusto()
+                ? ['required', 'numeric', 'min:0', 'max:'.Limites::VALOR_MAXIMO]
+                : ['exclude'],
             'itens.*.data_validade' => [
                 'nullable',
                 'date',
