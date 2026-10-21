@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" width="1000" height="300" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#404040"/>
+    </marker>
+    <g id="icone-qr" fill="#404040">
+      <rect x="1" y="1" width="12" height="12" fill="none" stroke="#404040" stroke-width="2.2"/>
+      <rect x="4.5" y="4.5" width="5" height="5"/>
+      <rect x="23" y="1" width="12" height="12" fill="none" stroke="#404040" stroke-width="2.2"/>
+      <rect x="26.5" y="4.5" width="5" height="5"/>
+      <rect x="1" y="23" width="12" height="12" fill="none" stroke="#404040" stroke-width="2.2"/>
+      <rect x="4.5" y="26.5" width="5" height="5"/>
+      <rect x="17" y="17" width="4" height="4"/>
+      <rect x="25" y="19" width="4" height="4"/>
+      <rect x="31" y="25" width="4" height="4"/>
+      <rect x="19" y="27" width="4" height="4"/>
+      <rect x="25" y="31" width="4" height="4"/>
+    </g>
+  </defs>
+  <rect width="1000" height="300" fill="#FFFFFF"/>
+
+  <g fill="#EAF3EC" stroke="#1F6B3B" stroke-width="3">
+    <rect x="20" y="30" width="260" height="100" rx="6"/>
+    <rect x="370" y="30" width="260" height="100" rx="6"/>
+    <rect x="720" y="30" width="260" height="100" rx="6"/>
+  </g>
+  <g fill="#123F24" text-anchor="middle">
+    <text x="150" y="74" font-size="18" font-weight="bold">Recebimento de</text>
+    <text x="150" y="96" font-size="18" font-weight="bold">matéria-prima</text>
+    <text x="500" y="86" font-size="18" font-weight="bold">Lote de produção</text>
+    <text x="850" y="76" font-size="18" font-weight="bold">Expedição</text>
+    <text x="850" y="102" font-size="15">sem etiqueta</text>
+  </g>
+  <g stroke="#404040" stroke-width="2" fill="none">
+    <path d="M280 80H368" marker-end="url(#seta)"/>
+    <path d="M630 80H718" marker-end="url(#seta)"/>
+    <path d="M150 130V200"/>
+    <path d="M520 130V200"/>
+  </g>
+
+  <g fill="#FFFFFF" stroke="#404040" stroke-width="2">
+    <rect x="50" y="200" width="200" height="64" rx="4"/>
+    <rect x="420" y="200" width="200" height="64" rx="4"/>
+  </g>
+  <use href="#icone-qr" x="64" y="214"/>
+  <use href="#icone-qr" x="434" y="214"/>
+  <g fill="#222222" font-size="16" font-weight="bold">
+    <text x="114" y="227">Etiqueta do</text>
+    <text x="114" y="248">recebimento</text>
+    <text x="484" y="227">Etiqueta</text>
+    <text x="484" y="248">do lote</text>
+  </g>
+
+  <g stroke="#404040" stroke-width="2" fill="none" stroke-dasharray="7 5">
+    <path d="M250 232H395V133" marker-end="url(#seta)"/>
+    <path d="M620 232H745V133" marker-end="url(#seta)"/>
+  </g>
+  <g fill="#222222" font-size="15">
+    <text x="262" y="256">lida no</text>
+    <text x="262" y="276">registro do lote</text>
+    <text x="632" y="256">lida na</text>
+    <text x="632" y="276">expedição</text>
+  </g>
+</svg>

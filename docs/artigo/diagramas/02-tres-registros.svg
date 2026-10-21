@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 670" width="1000" height="670" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#404040"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="670" fill="#FFFFFF"/>
+
+  <g fill="#EAF3EC" stroke="#1F6B3B" stroke-width="3">
+    <rect x="20" y="20" width="230" height="110" rx="6"/>
+    <rect x="290" y="20" width="230" height="110" rx="6"/>
+    <rect x="560" y="20" width="230" height="110" rx="6"/>
+  </g>
+  <g fill="#123F24" text-anchor="middle">
+    <text x="135" y="52" font-size="18" font-weight="bold">Recebimento de</text>
+    <text x="135" y="74" font-size="18" font-weight="bold">matéria-prima</text>
+    <text x="135" y="104" font-size="15">manual ou pelo XML da NF-e</text>
+    <text x="405" y="66" font-size="18" font-weight="bold">Lote de produção</text>
+    <text x="405" y="94" font-size="15">consome os recebimentos</text>
+    <text x="675" y="66" font-size="18" font-weight="bold">Expedição</text>
+    <text x="675" y="94" font-size="15">leva os lotes ao cliente</text>
+  </g>
+  <g stroke="#404040" stroke-width="2" fill="none">
+    <path d="M250 75H288" marker-end="url(#seta)"/>
+    <path d="M520 75H558" marker-end="url(#seta)"/>
+  </g>
+
+  <rect x="10" y="160" width="980" height="490" rx="8" fill="#F4F4F4" stroke="#6B6B6B" stroke-width="1.5"/>
+  <g font-size="16" font-weight="bold" fill="#222222" text-anchor="middle">
+    <text x="907" y="190">Calculado a cada</text>
+    <text x="907" y="210">consulta, nada</text>
+    <text x="907" y="230">é gravado</text>
+  </g>
+
+  <g stroke="#404040" stroke-width="2" fill="none">
+    <path d="M135 130V467"/>
+    <path d="M405 130V541"/>
+    <path d="M675 130V541"/>
+  </g>
+
+  <g fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2">
+    <rect x="20" y="245" width="770" height="56" rx="6"/>
+    <rect x="20" y="319" width="500" height="56" rx="6"/>
+    <rect x="20" y="393" width="500" height="56" rx="6"/>
+    <rect x="20" y="467" width="500" height="56" rx="6"/>
+    <rect x="290" y="541" width="500" height="56" rx="6"/>
+    <rect x="830" y="245" width="155" height="204" rx="6"/>
+    <rect x="830" y="467" width="155" height="130" rx="6"/>
+  </g>
+
+  <g fill="#222222">
+    <text x="38" y="269" font-size="17" font-weight="bold">Rastreabilidade</text>
+    <text x="38" y="290" font-size="15">origem, destino e <tspan font-style="italic">recall</tspan></text>
+    <text x="38" y="343" font-size="17" font-weight="bold">Custo de matéria-prima</text>
+    <text x="38" y="364" font-size="15">consumo × preço pago no recebimento</text>
+    <text x="38" y="417" font-size="17" font-weight="bold">Indicadores do painel</text>
+    <text x="38" y="438" font-size="15">lotes, com o preço pago no recebimento</text>
+    <text x="38" y="491" font-size="17" font-weight="bold">Estoque de matéria-prima</text>
+    <text x="38" y="512" font-size="15">recebido menos consumido</text>
+    <text x="308" y="565" font-size="17" font-weight="bold">Estoque de produto acabado</text>
+    <text x="308" y="586" font-size="15">produzido menos expedido</text>
+  </g>
+  <g fill="#222222" text-anchor="middle">
+    <text x="907" y="318" font-size="17" font-weight="bold">Relatórios</text>
+    <text x="907" y="340" font-size="17" font-weight="bold">em PDF e CSV</text>
+    <text x="907" y="370" font-size="15">rastreabilidade,</text>
+    <text x="907" y="390" font-size="15">custo e painel</text>
+    <text x="907" y="516" font-size="17" font-weight="bold">Alertas</text>
+    <text x="907" y="542" font-size="15">estoque mínimo</text>
+    <text x="907" y="562" font-size="15">e validade</text>
+  </g>
+
+  <g fill="#404040">
+    <circle cx="135" cy="245" r="6"/>
+    <circle cx="405" cy="245" r="6"/>
+    <circle cx="675" cy="245" r="6"/>
+    <circle cx="135" cy="319" r="6"/>
+    <circle cx="405" cy="319" r="6"/>
+    <circle cx="135" cy="393" r="6"/>
+    <circle cx="405" cy="393" r="6"/>
+    <circle cx="135" cy="467" r="6"/>
+    <circle cx="405" cy="467" r="6"/>
+    <circle cx="405" cy="541" r="6"/>
+    <circle cx="675" cy="541" r="6"/>
+  </g>
+
+  <g fill="none" stroke="#F4F4F4" stroke-width="9">
+    <path d="M520 347H822"/>
+    <path d="M520 421H822"/>
+    <path d="M520 495H822"/>
+  </g>
+  <g stroke="#404040" stroke-width="2" fill="none">
+    <path d="M790 273H828" marker-end="url(#seta)"/>
+    <path d="M520 347H828" marker-end="url(#seta)"/>
+    <path d="M520 421H828" marker-end="url(#seta)"/>
+    <path d="M520 495H828" marker-end="url(#seta)"/>
+    <path d="M790 569H828" marker-end="url(#seta)"/>
+  </g>
+
+  <text x="28" y="630" font-size="15" fill="#222222">Os pontos mostram de quais registros cada informação depende.</text>
+</svg>

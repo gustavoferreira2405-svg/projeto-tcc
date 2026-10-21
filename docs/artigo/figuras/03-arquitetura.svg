@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 990" width="1000" height="990" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#404040"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="990" fill="#FFFFFF"/>
+
+  <rect x="300" y="20" width="400" height="96" rx="6" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2"/>
+  <g fill="#222222" text-anchor="middle">
+    <text x="500" y="48" font-size="18" font-weight="bold">Usuário</text>
+    <text x="500" y="74" font-size="15">navegador no computador do escritório</text>
+    <text x="500" y="96" font-size="15">e no celular ou <tspan font-style="italic">tablet</tspan> da produção</text>
+  </g>
+
+  <rect x="10" y="150" width="980" height="150" rx="8" fill="#F4F4F4" stroke="#6B6B6B" stroke-width="1.5"/>
+  <text x="28" y="180" font-size="18" fill="#222222"><tspan font-weight="bold" font-style="italic">Front-end</tspan>, aplicação de página única em Vue</text>
+  <g fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2">
+    <rect x="30" y="198" width="176" height="84" rx="6"/>
+    <rect x="221" y="198" width="176" height="84" rx="6"/>
+    <rect x="412" y="198" width="176" height="84" rx="6"/>
+    <rect x="603" y="198" width="176" height="84" rx="6"/>
+    <rect x="794" y="198" width="176" height="84" rx="6"/>
+  </g>
+  <g fill="#222222" text-anchor="middle">
+    <text x="118" y="234" font-size="17" font-weight="bold">Telas</text>
+    <text x="118" y="258" font-size="15">componentes Vue</text>
+    <text x="309" y="224" font-size="17" font-weight="bold">Vue Router</text>
+    <text x="309" y="248" font-size="15">guarda de rota</text>
+    <text x="309" y="268" font-size="15">por permissão</text>
+    <text x="500" y="224" font-size="17" font-weight="bold">Pinia</text>
+    <text x="500" y="248" font-size="15">sessão e</text>
+    <text x="500" y="268" font-size="15">permissões</text>
+    <text x="691" y="234" font-size="17" font-weight="bold">Axios</text>
+    <text x="691" y="258" font-size="15">chamadas à API</text>
+    <text x="882" y="234" font-size="17" font-weight="bold">Chart.js</text>
+    <text x="882" y="258" font-size="15">gráficos do painel</text>
+  </g>
+
+  <g stroke="#404040" stroke-width="2" fill="none">
+    <path d="M500 116V148" marker-end="url(#seta)"/>
+    <path d="M480 300V378" marker-end="url(#seta)"/>
+    <path d="M520 378V302" marker-end="url(#seta)"/>
+  </g>
+  <g fill="#222222">
+    <text x="546" y="333" font-size="16" font-weight="bold">API REST em JSON, com <tspan font-style="italic">token</tspan> do Laravel Sanctum</text>
+    <text x="546" y="356" font-size="15">entram pedidos e o XML da NF-e; saem JSON, PDF e CSV</text>
+  </g>
+
+  <rect x="10" y="380" width="980" height="480" rx="8" fill="#F4F4F4" stroke="#6B6B6B" stroke-width="1.5"/>
+  <text x="28" y="410" font-size="18" fill="#222222"><tspan font-weight="bold" font-style="italic">Back-end</tspan> em Laravel</text>
+
+  <g fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2">
+    <rect x="30" y="425" width="600" height="56" rx="6"/>
+    <rect x="30" y="503" width="600" height="56" rx="6"/>
+    <rect x="30" y="581" width="600" height="56" rx="6"/>
+    <rect x="30" y="659" width="600" height="100" rx="6"/>
+    <rect x="30" y="781" width="600" height="56" rx="6"/>
+    <rect x="670" y="425" width="300" height="134" rx="6"/>
+    <rect x="670" y="581" width="300" height="106" rx="6"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="16">
+    <text x="330" y="459"><tspan font-weight="bold">Rotas</tspan>, com <tspan font-style="italic">middleware</tspan> de autenticação e de permissão</text>
+    <text x="330" y="537"><tspan font-weight="bold">Validação</tspan> (<tspan font-style="italic">Form Requests</tspan>) e <tspan font-weight="bold">autorização</tspan> (<tspan font-style="italic">Policies</tspan> e <tspan font-style="italic">Gates</tspan>)</text>
+    <text x="330" y="615"><tspan font-weight="bold" font-style="italic">Controllers</tspan>: recebem o pedido e devolvem a resposta</text>
+    <text x="330" y="689" font-weight="bold">Serviços de domínio</text>
+    <text x="330" y="715" font-size="15">lote e expedição; estoque e produto acabado; custo e indicadores;</text>
+    <text x="330" y="737" font-size="15">rastreabilidade; importação da NF-e; documentos em PDF (dompdf); auditoria</text>
+    <text x="330" y="815"><tspan font-weight="bold" font-style="italic">Models</tspan>, com escopo global da empresa</text>
+  </g>
+  <g fill="#222222" text-anchor="middle">
+    <text x="820" y="455" font-size="16" font-weight="bold">Matriz única de permissões</text>
+    <text x="820" y="481" font-size="15" font-family="Consolas, 'Courier New', monospace">config/permissoes.php</text>
+    <text x="820" y="506" font-size="15">lida pelo <tspan font-style="italic">middleware</tspan> de permissão,</text>
+    <text x="820" y="526" font-size="15">pelas <tspan font-style="italic">Policies</tspan> e pelos <tspan font-style="italic">Gates</tspan></text>
+    <text x="820" y="610" font-size="16" font-weight="bold" font-style="italic">API Resources</text>
+    <text x="820" y="634" font-size="15">montam o JSON e retiram</text>
+    <text x="820" y="654" font-size="15">os custos de quem</text>
+    <text x="820" y="674" font-size="15">não pode vê-los</text>
+  </g>
+  <g stroke="#404040" stroke-width="2" fill="none">
+    <path d="M330 481V501" marker-end="url(#seta)"/>
+    <path d="M330 559V579" marker-end="url(#seta)"/>
+    <path d="M330 637V657" marker-end="url(#seta)"/>
+    <path d="M330 759V779" marker-end="url(#seta)"/>
+    <path d="M670 453H632" marker-end="url(#seta)"/>
+    <path d="M670 531H632" marker-end="url(#seta)"/>
+    <path d="M630 609H668" marker-end="url(#seta)"/>
+    <path d="M330 839V888" marker-start="url(#seta)" marker-end="url(#seta)"/>
+  </g>
+
+  <rect x="180" y="890" width="300" height="76" rx="6" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2"/>
+  <g fill="#222222" text-anchor="middle">
+    <text x="330" y="922" font-size="17" font-weight="bold">PostgreSQL</text>
+    <text x="330" y="946" font-size="15">dados isolados por empresa</text>
+  </g>
+</svg>
