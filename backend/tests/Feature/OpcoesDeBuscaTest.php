@@ -218,6 +218,30 @@ class OpcoesDeBuscaTest extends TestCase
             ->assertJsonPath('total', 207);
     }
 
+    public function test_lotes_informam_quantos_vencidos_ficaram_de_fora(): void
+    {
+        $goiaba = Produto::factory()->create(['nome' => 'Polpa de Goiaba']);
+        $manga = Produto::factory()->create(['nome' => 'Polpa de Manga']);
+        Lote::factory()->create(['produto_id' => $goiaba->id, 'quantidade_produzida' => 10, 'data_validade' => '2026-12-31']);
+        Lote::factory()->count(2)->create(['produto_id' => $goiaba->id, 'quantidade_produzida' => 10, 'data_validade' => '2026-09-30']);
+        Lote::factory()->create(['produto_id' => $manga->id, 'quantidade_produzida' => 10, 'data_validade' => '2026-10-20']);
+        Lote::factory()->create(['produto_id' => $manga->id, 'quantidade_produzida' => 10, 'data_validade' => '2026-10-21']);
+        $esgotado = Lote::factory()->create(['produto_id' => $manga->id, 'quantidade_produzida' => 10, 'data_validade' => '2026-01-31']);
+        ExpedicaoItem::factory()->create(['expedicao_id' => Expedicao::factory()->create()->id, 'lote_id' => $esgotado->id, 'quantidade' => 10]);
+
+        $this->actingAs($this->funcionario, 'sanctum')->getJson('/api/lotes/opcoes?com_saldo=1&validos_em=2026-10-21')
+            ->assertJsonPath('total', 2)
+            ->assertJsonPath('vencidos', 3);
+
+        $this->actingAs($this->funcionario, 'sanctum')->getJson('/api/lotes/opcoes?com_saldo=1&validos_em=2026-10-21&busca=manga')
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('vencidos', 1);
+
+        $this->actingAs($this->funcionario, 'sanctum')->getJson('/api/lotes/opcoes?com_saldo=1')
+            ->assertJsonPath('total', 5)
+            ->assertJsonMissingPath('vencidos');
+    }
+
     public function test_lotes_mais_recentes_primeiro_na_rastreabilidade(): void
     {
         Lote::factory()->create(['codigo_lote' => 'PAC-20260101-001', 'data_fabricacao' => '2026-01-01']);

@@ -194,11 +194,6 @@ class OpcoesDeBuscaController extends Controller
                 ->with('produto'),
             fn (Builder $q) => $q
                 ->when($comSaldo, fn (Builder $s) => $s->where('lotes.quantidade_produzida', '>', $expedido))
-                ->when($filtros['validos_em'] ?? null, fn (Builder $v, $data) => $v->where(
-                    fn (Builder $validade) => $validade
-                        ->whereNull('lotes.data_validade')
-                        ->orWhereDate('lotes.data_validade', '>=', $data),
-                ))
                 ->when($filtros['excluir'] ?? [], fn (Builder $e, array $ids) => $e->whereNotIn('lotes.id', $ids)),
             ['codigo_lote', 'produto.nome'],
             fn (Builder $q) => $comSaldo
@@ -214,12 +209,14 @@ class OpcoesDeBuscaController extends Controller
                 'saldo' => Decimal::quantidade(round((float) $lote->quantidade_produzida - (float) $lote->getAttribute('expedido'), 4)),
             ],
             'codigo_lote',
+            ['lotes.data_validade', $filtros['validos_em'] ?? null],
         );
     }
 
     /**
      * @param  Builder<Model>  $consulta
      * @param  list<string>  $colunas
+     * @param  array{0: string, 1: ?string}|null  $validade
      */
     private function responder(
         Request $request,
@@ -229,6 +226,7 @@ class OpcoesDeBuscaController extends Controller
         callable $ordenar,
         callable $formatar,
         ?string $colunaDeInicio = null,
+        ?array $validade = null,
     ): JsonResponse {
         $parametros = $request->validate([
             'busca' => ['nullable', 'string', 'max:'.Limites::BUSCA_MAXIMA],
@@ -246,6 +244,14 @@ class OpcoesDeBuscaController extends Controller
         $filtrar($consulta);
         BuscaSemAcento::aplicar($consulta, $colunas, $termo);
 
+        [$colunaDeValidade, $validosEm] = $validade ?? [null, null];
+        $vencidos = null;
+
+        if ($colunaDeValidade !== null && $validosEm !== null) {
+            $vencidos = (clone $consulta)->whereDate($colunaDeValidade, '<', $validosEm)->toBase()->getCountForPagination();
+            $consulta->where(fn (Builder $q) => $q->whereNull($colunaDeValidade)->orWhereDate($colunaDeValidade, '>=', $validosEm));
+        }
+
         $total = $consulta->toBase()->getCountForPagination();
 
         BuscaSemAcento::ordenarPeloInicio($consulta, $colunaDeInicio ?? $colunas[0], $termo);
@@ -253,6 +259,10 @@ class OpcoesDeBuscaController extends Controller
 
         $registros = $consulta->limit($parametros['limite'] ?? self::LIMITE_PADRAO)->get();
 
-        return response()->json(['data' => $registros->map($formatar)->values(), 'total' => $total]);
+        return response()->json([
+            'data' => $registros->map($formatar)->values(),
+            'total' => $total,
+            ...($vencidos === null ? [] : ['vencidos' => $vencidos]),
+        ]);
     }
 }
