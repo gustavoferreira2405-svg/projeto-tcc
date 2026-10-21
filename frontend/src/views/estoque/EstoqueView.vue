@@ -13,6 +13,7 @@ import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
+import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { formatarData, formatarPrazo, formatarQuantidade, plural } from '@/composables/useFormatacao'
@@ -96,6 +97,7 @@ const abas = [
 ]
 const aba = ref(route.query.aba === 'produto' ? 'produto' : 'materia')
 const produtoAcabado = ref(null)
+const paginaDeProduto = ref(1)
 
 const colunasProduto = [
   { chave: 'produto', rotulo: 'Produto' },
@@ -114,11 +116,13 @@ const colunasLoteProduto = [
 
 async function carregarProdutoAcabado() {
   try {
-    produtoAcabado.value = await produtoAcabadoApi.lotesComSaldo()
+    produtoAcabado.value = await produtoAcabadoApi.lotesComSaldo({ page: paginaDeProduto.value })
   } catch (e) {
     erro.value = mensagemDeErro(e, 'Não foi possível carregar o estoque de produto acabado.')
   }
 }
+
+watch(paginaDeProduto, carregarProdutoAcabado)
 
 watch(aba, (valor) => {
   router.replace({ query: valor === 'produto' ? { aba: 'produto' } : {} })
@@ -230,7 +234,10 @@ onMounted(async () => {
           <div class="cartao__corpo pilha pilha--sm">
             <div class="pilha">
               <h2>Lotes à disposição para expedir</h2>
-              <p class="texto-secundario">Do que vence primeiro para o último. É nesta ordem que devem sair.</p>
+              <p class="texto-secundario">
+                {{ plural(produtoAcabado.meta.total, 'lote com saldo', 'lotes com saldo') }}, do que vence
+                primeiro para o último. É nesta ordem que devem sair.
+              </p>
             </div>
             <TabelaCadastro
               :colunas="colunasLoteProduto"
@@ -268,6 +275,11 @@ onMounted(async () => {
                 <span v-else class="etiqueta etiqueta--erro">descartar</span>
               </template>
             </TabelaCadastro>
+            <PaginacaoSimples
+              v-model="paginaDeProduto"
+              :ultima-pagina="produtoAcabado.meta.last_page"
+              :total="produtoAcabado.meta.total"
+            />
           </div>
         </div>
       </template>

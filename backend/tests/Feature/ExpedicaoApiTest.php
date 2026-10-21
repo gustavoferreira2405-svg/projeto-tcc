@@ -288,6 +288,27 @@ class ExpedicaoApiTest extends TestCase
         $this->assertSame('175.0000', $resposta->json('resumo.0.saldo'));
     }
 
+    public function test_estoque_de_produto_pagina_sem_cortar_lotes(): void
+    {
+        foreach (range(1, 230) as $numero) {
+            $this->lote(10, ['codigo_lote' => sprintf('PMA-%03d', $numero), 'data_validade' => now()->addDays($numero)->toDateString()]);
+        }
+
+        $this->actingAs($this->gestor, 'sanctum')
+            ->getJson('/api/estoque/produtos')
+            ->assertOk()
+            ->assertJsonCount(25, 'data')
+            ->assertJsonPath('meta.total', 230)
+            ->assertJsonPath('meta.last_page', 10)
+            ->assertJsonPath('data.0.codigo_lote', 'PMA-001');
+
+        $this->actingAs($this->gestor, 'sanctum')
+            ->getJson('/api/estoque/produtos?page=10')
+            ->assertOk()
+            ->assertJsonCount(5, 'data')
+            ->assertJsonPath('data.4.codigo_lote', 'PMA-230');
+    }
+
     public function test_crud_de_cliente_respeita_perfil_e_nome_unico(): void
     {
         $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')

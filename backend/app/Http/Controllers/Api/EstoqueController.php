@@ -96,9 +96,10 @@ class EstoqueController extends Controller
 
         $hoje = Carbon::today();
 
-        $lotes = $produtoAcabado->lotesComSaldo($parametros['produto_id'] ?? null)
-            ->limit(200)
-            ->get()
+        $pagina = $produtoAcabado->lotesComSaldo($parametros['produto_id'] ?? null)
+            ->paginate($this->porPagina($request));
+
+        $lotes = $pagina->getCollection()
             ->map(fn (Lote $lote) => [
                 'id' => $lote->id,
                 'codigo_lote' => $lote->codigo_lote,
@@ -123,6 +124,12 @@ class EstoqueController extends Controller
 
         return response()->json([
             'data' => $lotes->values(),
+            'meta' => [
+                'current_page' => $pagina->currentPage(),
+                'last_page' => $pagina->lastPage(),
+                'per_page' => $pagina->perPage(),
+                'total' => $pagina->total(),
+            ],
             'resumo' => $resumo,
         ]);
     }
