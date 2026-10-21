@@ -62,6 +62,26 @@ defineProps({
         <path d="M2.5 9.5h15L16 3.5H4z" />
         <path d="M8 17.5v-4h4v4" />
       </template>
+      <template v-else-if="nome === 'inicio'">
+        <path d="M3 9.2 10 3.5l7 5.7" />
+        <path d="M5 8v8.5h10V8" />
+        <path d="M8.5 16.5v-4.5h3v4.5" />
+      </template>
+      <template v-else-if="nome === 'usuarios'">
+        <circle cx="7.5" cy="7" r="2.8" />
+        <path d="M2.5 16.5c.6-2.8 2.6-4.3 5-4.3s4.4 1.5 5 4.3" />
+        <path d="M13 4.6a2.6 2.6 0 0 1 0 5" />
+        <path d="M14.5 12.4c1.5.5 2.6 1.9 3 4.1" />
+      </template>
+      <template v-else-if="nome === 'auditoria'">
+        <rect x="4" y="3" width="12" height="14.5" rx="1.5" />
+        <path d="M7.5 7.5h5M7.5 10.5h5M7.5 13.5h3" />
+      </template>
+      <template v-else-if="nome === 'empresa'">
+        <path d="M3.5 17.5v-11l6.5-3 6.5 3v11" />
+        <path d="M2.5 17.5h15" />
+        <path d="M7.5 9.5h1.5M11 9.5h1.5M7.5 13h1.5M11 13h1.5" />
+      </template>
       <template v-else-if="nome === 'lancar'">
         <path d="M10 4v12M4 10h12" stroke-width="2.2" />
       </template>

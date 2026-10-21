@@ -7,7 +7,7 @@ import SimboloMarca from '@/components/marca/SimboloMarca.vue'
 import MenuLancar from '@/components/navegacao/MenuLancar.vue'
 import MenuUsuario from '@/components/navegacao/MenuUsuario.vue'
 import IconeNavegacao from '@/components/ui/IconeNavegacao.vue'
-import { podeAbrir } from '@/router'
+import { atalhosPermitidos, gruposPermitidos, itensDaContaPermitidos } from '@/navegacao'
 import { useAlertasStore } from '@/stores/alertas'
 import { useAuthStore } from '@/stores/auth'
 import { useAvisosStore } from '@/stores/avisos'
@@ -35,60 +35,11 @@ const rotuloAlertas = computed(() => {
 const menuAberto = ref(false)
 const navegacao = ref(null)
 
-const inicio = computed(() =>
-  auth.pode('painel.ver')
-    ? { rota: 'painel', rotulo: 'Painel', icone: 'painel' }
-    : { rota: 'inicio', rotulo: 'Início', icone: 'painel' },
-)
+const grupos = computed(() => gruposPermitidos(auth.pode))
 
-const permitidos = (itens) => itens.filter((item) => podeAbrir({ name: item.rota }))
+const conta = computed(() => itensDaContaPermitidos(auth.pode))
 
-const grupos = computed(() => [
-  {
-    id: 'consultar',
-    titulo: 'Consultar',
-    itens: [
-      inicio.value,
-      { rota: 'estoque', rotulo: 'Estoque', icone: 'estoque' },
-      { rota: 'rastreabilidade', rotulo: 'Rastreabilidade', icone: 'rastreabilidade' },
-      { rota: 'custos', rotulo: 'Custo de matéria-prima', icone: 'custos' },
-    ],
-  },
-  {
-    id: 'registros',
-    titulo: 'Registros',
-    itens: [
-      { rota: 'recebimentos', rotulo: 'Recebimentos', icone: 'recebimentos' },
-      { rota: 'lotes', rotulo: 'Lotes de produção', icone: 'lotes' },
-      { rota: 'expedicoes', rotulo: 'Expedições', icone: 'expedicoes' },
-    ],
-  },
-  {
-    id: 'cadastros',
-    titulo: 'Cadastros',
-    itens: [
-      { rota: 'cadastros.produtos', rotulo: 'Produtos', icone: 'produtos' },
-      { rota: 'cadastros.materias-primas', rotulo: 'Matérias-primas', icone: 'materias-primas' },
-      { rota: 'cadastros.fornecedores', rotulo: 'Fornecedores', icone: 'fornecedores' },
-      { rota: 'cadastros.clientes', rotulo: 'Clientes', icone: 'clientes' },
-    ],
-  },
-].map((grupo) => ({ ...grupo, itens: permitidos(grupo.itens) })).filter((grupo) => grupo.itens.length))
-
-const conta = computed(() =>
-  permitidos([
-    { rota: 'minha-conta', rotulo: 'Minha conta' },
-    { rota: 'empresa', rotulo: 'Empresa' },
-    { rota: 'admin.usuarios', rotulo: 'Usuários' },
-    { rota: 'admin.auditoria', rotulo: 'Auditoria' },
-  ]),
-)
-
-const barra = computed(() => [
-  inicio.value,
-  { rota: 'lotes', rotulo: 'Lotes', icone: 'lotes' },
-  { rota: 'estoque', rotulo: 'Estoque', icone: 'estoque' },
-])
+const barra = computed(() => atalhosPermitidos(auth.pode, auth.telaInicial))
 
 const identidade = computed(() =>
   [auth.usuario?.nome, auth.nivelRotulo].filter(Boolean).join(', '),
@@ -174,40 +125,41 @@ async function sair() {
         aria-label="Navegação principal"
         @keydown.esc="fecharMenu"
       >
-        <MenuLancar class="navegacao__lancar" />
+        <div class="navegacao__fixa">
+          <MenuLancar class="navegacao__lancar" />
 
-        <template v-for="grupo in grupos" :key="grupo.id">
-          <p :id="`navegacao-${grupo.id}`" class="navegacao__titulo">{{ grupo.titulo }}</p>
-          <ul class="navegacao__lista" :aria-labelledby="`navegacao-${grupo.id}`">
-            <li v-for="item in grupo.itens" :key="item.rota">
-              <RouterLink
-                class="navegacao__item"
-                :class="{ 'navegacao__item--atual': ativo(item.rota) }"
-                :aria-current="ativo(item.rota) ? 'page' : undefined"
-                :to="{ name: item.rota }"
-              >
-                <IconeNavegacao :nome="item.icone" />
-                {{ item.rotulo }}
-              </RouterLink>
-            </li>
-          </ul>
-        </template>
+          <template v-for="grupo in grupos" :key="grupo.id">
+            <p :id="`navegacao-${grupo.id}`" class="navegacao__titulo">{{ grupo.titulo }}</p>
+            <ul class="navegacao__lista" :aria-labelledby="`navegacao-${grupo.id}`">
+              <li v-for="item in grupo.itens" :key="item.rota">
+                <RouterLink
+                  class="navegacao__item"
+                  :class="{ 'navegacao__item--atual': ativo(item.rota) }"
+                  :aria-current="ativo(item.rota) ? 'page' : undefined"
+                  :to="{ name: item.rota }"
+                >
+                  <IconeNavegacao :nome="item.icone" />
+                  {{ item.rotulo }}
+                </RouterLink>
+              </li>
+            </ul>
+          </template>
 
-        <div class="navegacao__conta">
-          <p id="navegacao-conta" class="navegacao__titulo">Conta</p>
-          <ul class="navegacao__lista" aria-labelledby="navegacao-conta">
-            <li v-for="item in conta" :key="item.rota">
-              <RouterLink
-                class="navegacao__item navegacao__item--simples"
-                :class="{ 'navegacao__item--atual': ativo(item.rota) }"
-                :aria-current="ativo(item.rota) ? 'page' : undefined"
-                :to="{ name: item.rota }"
-              >
-                {{ item.rotulo }}
-              </RouterLink>
-            </li>
-          </ul>
-          <button class="navegacao__sair" type="button" @click="sair">Sair</button>
+          <div class="navegacao__conta">
+            <p id="navegacao-conta" class="navegacao__titulo">Conta</p>
+            <ul class="navegacao__lista" aria-labelledby="navegacao-conta">
+              <li v-for="item in conta" :key="item.rota">
+                <RouterLink
+                  class="navegacao__item navegacao__item--simples"
+                  :class="{ 'navegacao__item--atual': ativo(item.rota) }"
+                  :aria-current="ativo(item.rota) ? 'page' : undefined"
+                  :to="{ name: item.rota }"
+                >
+                  {{ item.rotulo }}
+                </RouterLink>
+              </li>
+            </ul>
+          </div>
         </div>
       </nav>
 
@@ -226,17 +178,19 @@ async function sair() {
         :to="{ name: item.rota }"
       >
         <IconeNavegacao :nome="item.icone" />
-        {{ item.rotulo }}
+        {{ item.rotuloCurto ?? item.rotulo }}
       </RouterLink>
       <MenuLancar variante="barra" />
       <RouterLink
+        v-for="item in barra.slice(2)"
+        :key="item.rota"
         class="atalhos__item"
-        :class="{ 'atalhos__item--atual': ativo(barra[2].rota) }"
-        :aria-current="ativo(barra[2].rota) ? 'page' : undefined"
-        :to="{ name: barra[2].rota }"
+        :class="{ 'atalhos__item--atual': ativo(item.rota) }"
+        :aria-current="ativo(item.rota) ? 'page' : undefined"
+        :to="{ name: item.rota }"
       >
-        <IconeNavegacao :nome="barra[2].icone" />
-        {{ barra[2].rotulo }}
+        <IconeNavegacao :nome="item.icone" />
+        {{ item.rotuloCurto ?? item.rotulo }}
       </RouterLink>
       <button
         class="atalhos__item atalhos__mais"
@@ -406,14 +360,20 @@ async function sair() {
 }
 
 .navegacao {
-  position: sticky;
-  top: var(--altura-topo);
   align-self: stretch;
   width: var(--largura-menu);
   flex-shrink: 0;
-  padding: var(--espaco-4) var(--espaco-3) var(--espaco-6);
   background: var(--casco);
   color: var(--casco-texto);
+}
+
+.navegacao__fixa {
+  position: sticky;
+  top: var(--altura-topo);
+  max-height: calc(100vh - var(--altura-topo));
+  overflow-y: auto;
+  padding: var(--espaco-4) var(--espaco-3) var(--espaco-6);
+  scrollbar-width: thin;
 }
 
 .navegacao :focus-visible {
@@ -468,19 +428,6 @@ async function sair() {
 
 .navegacao__conta {
   display: none;
-}
-
-.navegacao__sair {
-  width: 100%;
-  min-height: var(--alvo);
-  margin-top: var(--espaco-4);
-  border: 1px solid var(--casco-apagado);
-  border-radius: var(--raio-sm);
-  background: transparent;
-  color: var(--branco);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .conteudo {
@@ -557,6 +504,12 @@ async function sair() {
     display: none;
     width: auto;
     overflow-y: auto;
+  }
+
+  .navegacao__fixa {
+    position: static;
+    max-height: none;
+    overflow: visible;
     padding: var(--espaco-4) var(--espaco-4) var(--espaco-6);
   }
 
