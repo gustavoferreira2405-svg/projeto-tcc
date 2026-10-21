@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\PertenceAEmpresa;
+use App\Support\BuscaSemAcento;
 use Database\Factories\MateriaPrimaFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -58,6 +59,6 @@ class MateriaPrima extends Model
     /** @param Builder<MateriaPrima> $query */
     public function scopeBusca(Builder $query, ?string $termo): void
     {
-        $query->when($termo, fn (Builder $q) => $q->where('nome', 'ilike', '%'.$termo.'%'));
+        BuscaSemAcento::aplicar($query, ['nome'], $termo);
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Requests\UsuarioRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\AuditoriaService;
+use App\Support\BuscaSemAcento;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -23,11 +24,7 @@ class UsuarioController extends Controller
 
         $usuarios = User::query()
             ->where('empresa_id', $request->user()->empresa_id)
-            ->when($request->filled('busca'), fn ($q) => $q->where(
-                fn ($grupo) => $grupo
-                    ->where('name', 'ilike', '%'.$this->termoDeBusca($request).'%')
-                    ->orWhere('email', 'ilike', '%'.$this->termoDeBusca($request).'%')
-            ))
+            ->tap(fn ($q) => BuscaSemAcento::aplicar($q, ['name', 'email'], $this->termoDeBusca($request)))
             ->when($request->filled('nivel'), fn ($q) => $q->where('role', $request->query('nivel')))
             ->when($request->filled('ativo'), fn ($q) => $q->where('ativo', $request->boolean('ativo')))
             ->withCount('lotes')

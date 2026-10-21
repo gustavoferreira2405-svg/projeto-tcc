@@ -8,6 +8,7 @@ use App\Http\Resources\ExpedicaoResource;
 use App\Models\Expedicao;
 use App\Services\AuditoriaService;
 use App\Services\ExpedicaoService;
+use App\Support\BuscaSemAcento;
 use App\Support\EmpresaAtual;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -45,11 +46,7 @@ class ExpedicaoController extends Controller
                     fn (Builder $l) => $l->where('codigo_lote', 'ilike', '%'.$codigo.'%'),
                 ),
             )
-            ->when($this->termoDeBusca($request), fn (Builder $q, $termo) => $q->where(
-                fn (Builder $grupo) => $grupo
-                    ->where('documento_fiscal', 'ilike', '%'.$termo.'%')
-                    ->orWhereHas('cliente', fn (Builder $c) => $c->where('nome', 'ilike', '%'.$termo.'%'))
-            ))
+            ->tap(fn (Builder $q) => BuscaSemAcento::aplicar($q, ['documento_fiscal', 'cliente.nome'], $this->termoDeBusca($request)))
             ->with(self::RELACOES)
             ->orderByDesc('data_expedicao')
             ->orderByDesc('id')

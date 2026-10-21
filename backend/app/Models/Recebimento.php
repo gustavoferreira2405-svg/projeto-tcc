@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\PertenceAEmpresa;
+use App\Support\BuscaSemAcento;
 use Database\Factories\RecebimentoFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -87,12 +88,7 @@ class Recebimento extends Model
     /** @param Builder<Recebimento> $query */
     public function scopeBusca(Builder $query, ?string $termo): void
     {
-        $query->when($termo, fn (Builder $q) => $q->where(
-            fn (Builder $grupo) => $grupo
-                ->where('numero_lote', 'ilike', '%'.$termo.'%')
-                ->orWhere('procedencia', 'ilike', '%'.$termo.'%')
-                ->orWhere('documento_fiscal', 'ilike', '%'.$termo.'%')
-        ));
+        BuscaSemAcento::aplicar($query, ['numero_lote', 'procedencia', 'documento_fiscal'], $termo);
     }
 
     /** @param Builder<Recebimento> $query */

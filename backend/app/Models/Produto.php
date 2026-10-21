@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\PertenceAEmpresa;
+use App\Support\BuscaSemAcento;
 use Database\Factories\ProdutoFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -50,7 +51,7 @@ class Produto extends Model
     /** @param Builder<Produto> $query */
     public function scopeBusca(Builder $query, ?string $termo): void
     {
-        $query->when($termo, fn (Builder $q) => $q->where('nome', 'ilike', '%'.$termo.'%'));
+        BuscaSemAcento::aplicar($query, ['nome'], $termo);
     }
 
     public function sigla(): string

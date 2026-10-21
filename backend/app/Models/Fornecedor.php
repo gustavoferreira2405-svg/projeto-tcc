@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\PertenceAEmpresa;
+use App\Support\BuscaSemAcento;
 use Database\Factories\FornecedorFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,10 +32,6 @@ class Fornecedor extends Model
     /** @param Builder<Fornecedor> $query */
     public function scopeBusca(Builder $query, ?string $termo): void
     {
-        $query->when($termo, fn (Builder $q) => $q->where(
-            fn (Builder $grupo) => $grupo
-                ->where('nome', 'ilike', '%'.$termo.'%')
-                ->orWhere('documento', 'ilike', '%'.$termo.'%')
-        ));
+        BuscaSemAcento::aplicar($query, ['nome', 'documento'], $termo);
     }
 }
