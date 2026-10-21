@@ -26,4 +26,8 @@ export default defineConfig({
     strictPort: true,
     allowedHosts: ['.trycloudflare.com'],
   },
+  test: {
+    environment: 'happy-dom',
+    include: ['tests/**/*.spec.js'],
+  },
 })
