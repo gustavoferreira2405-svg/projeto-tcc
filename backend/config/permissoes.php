@@ -61,6 +61,15 @@ return [
         'gerenciar' => $gestao,
     ],
 
+    'opcoes' => [
+        'produtos' => $todos,
+        'materias_primas' => $todos,
+        'fornecedores' => $todos,
+        'clientes' => $todos,
+        'recebimentos' => $todos,
+        'lotes' => $todos,
+    ],
+
     'usuarios' => [
         'gerenciar' => $administracao,
     ],

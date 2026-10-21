@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\InicioController;
 use App\Http\Controllers\Api\LoteController;
 use App\Http\Controllers\Api\MateriaPrimaController;
 use App\Http\Controllers\Api\OpcoesController;
+use App\Http\Controllers\Api\OpcoesDeBuscaController;
 use App\Http\Controllers\Api\ProdutoController;
 use App\Http\Controllers\Api\RastreabilidadeController;
 use App\Http\Controllers\Api\RecebimentoController;
@@ -51,6 +52,15 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::get('auditoria', [AuditoriaController::class, 'index'])->middleware('permissao:auditoria.ver');
+
+    Route::controller(OpcoesDeBuscaController::class)->group(function () {
+        Route::get('produtos/opcoes', 'produtos')->middleware('permissao:opcoes.produtos');
+        Route::get('materias-primas/opcoes', 'materiasPrimas')->middleware('permissao:opcoes.materias_primas');
+        Route::get('fornecedores/opcoes', 'fornecedores')->middleware('permissao:opcoes.fornecedores');
+        Route::get('clientes/opcoes', 'clientes')->middleware('permissao:opcoes.clientes');
+        Route::get('recebimentos/opcoes', 'recebimentos')->middleware('permissao:opcoes.recebimentos');
+        Route::get('lotes/opcoes', 'lotes')->middleware('permissao:opcoes.lotes');
+    });
 
     foreach ([
         'produtos' => [ProdutoController::class, 'produto'],

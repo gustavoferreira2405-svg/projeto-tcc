@@ -128,6 +128,13 @@ class NiveisDeAcessoTest extends TestCase
             ['GET', '/api/relatorios/producao', self::GESTAO, 200],
             ['GET', '/api/relatorios/custos', self::GESTAO, 200],
             ['GET', '/api/relatorios/periodo/pdf', self::GESTAO, 200],
+
+            ['GET', '/api/produtos/opcoes?busca=polpa', self::TODOS, 200],
+            ['GET', '/api/materias-primas/opcoes?busca=a', self::TODOS, 200],
+            ['GET', '/api/fornecedores/opcoes', self::TODOS, 200],
+            ['GET', '/api/clientes/opcoes?ativos=1', self::TODOS, 200],
+            ['GET', '/api/recebimentos/opcoes?com_saldo=1', self::TODOS, 200],
+            ['GET', '/api/lotes/opcoes?com_saldo=1&validos_em={hoje}', self::TODOS, 200],
         ];
 
         foreach (['produtos' => 'produto', 'materias-primas' => 'materia_prima', 'fornecedores' => 'fornecedor', 'clientes' => 'cliente'] as $caminho => $chave) {
