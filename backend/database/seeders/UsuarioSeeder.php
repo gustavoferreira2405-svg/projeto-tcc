@@ -17,6 +17,8 @@ class UsuarioSeeder extends Seeder
             return;
         }
 
+        $empresaId = EmpresaAtual::id() ?? EmpresaSeeder::empresa()->id;
+
         foreach (config('acesso.usuarios_de_exemplo') as $nivel => $dados) {
             if (blank($dados['senha'])) {
                 $this->command?->warn("Defina SEED_SENHA_".mb_strtoupper($nivel)." no .env para criar o usuário de exemplo {$nivel}.");
@@ -40,7 +42,7 @@ class UsuarioSeeder extends Seeder
                 'ativo' => true,
                 'email_verified_at' => now(),
             ]);
-            $usuario->empresa_id = EmpresaAtual::id();
+            $usuario->empresa_id = $empresaId;
             $usuario->save();
 
             $this->command?->info("Criado {$dados['email']} como ".Role::from($nivel)->rotulo().'.');
