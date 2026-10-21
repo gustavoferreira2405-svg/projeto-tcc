@@ -2,16 +2,15 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { buscarClientes, buscarFornecedores, buscarLotes, buscarMateriasPrimas, buscarRecebimentos } from '@/api/busca'
 import { mensagemDeErro } from '@/api/http'
-import { lotesApi } from '@/api/lotes'
 import { rastreabilidadeApi } from '@/api/rastreabilidade'
-import { clientesApi } from '@/api/cadastros'
 import BotaoPdfDoLote from '@/components/rastreabilidade/BotaoPdfDoLote.vue'
 import CadeiaMontante from '@/components/rastreabilidade/CadeiaMontante.vue'
 import ListaCliente from '@/components/rastreabilidade/ListaCliente.vue'
 import ListaJusante from '@/components/rastreabilidade/ListaJusante.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
-import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
@@ -20,11 +19,21 @@ import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
-import { useCadastrosStore } from '@/stores/cadastros'
 
 const route = useRoute()
 const router = useRouter()
-const cadastros = useCadastrosStore()
+
+const materiasPrimasDaConsulta = buscarMateriasPrimas()
+const fornecedoresDaConsulta = buscarFornecedores()
+const clientesDaConsulta = buscarClientes()
+
+const peloCodigo = (buscar) => async (termo, opcoes) => {
+  const resposta = await buscar(termo, opcoes)
+  return { ...resposta, opcoes: resposta.opcoes.map((opcao) => ({ ...opcao, valor: opcao.codigo })) }
+}
+
+const lotesPeloCodigo = peloCodigo(buscarLotes())
+const opcaoPeloCodigo = (codigo) => (codigo ? { valor: codigo, rotulo: codigo } : null)
 
 const modos = [
   { valor: 'montante', rotulo: 'Por lote de produção' },
@@ -37,7 +46,6 @@ const modo = ref(route.query.modo ?? 'montante')
 
 const carregando = ref(false)
 const erro = ref('')
-const codigosDeLote = ref([])
 
 const codigoLote = ref(route.query.codigo ?? '')
 const percursoMontante = ref(null)
@@ -67,6 +75,12 @@ const jusante = reactive({
   lote_mp: route.query.lote_mp ?? '',
 })
 const percursoJusante = ref(null)
+const entregasPeloCodigo = peloCodigo(buscarRecebimentos(() => ({ materia_prima_id: jusante.materia_prima_id })))
+
+function trocarMateriaPrimaDoRecall(valor) {
+  if (String(valor) !== String(jusante.materia_prima_id)) jusante.lote_mp = ''
+  jusante.materia_prima_id = valor
+}
 
 async function consultarJusante() {
   if (!jusante.materia_prima_id || !jusante.lote_mp.trim()) return
@@ -96,12 +110,7 @@ function verJusante({ materiaPrimaId, loteMp }) {
 }
 
 const clienteId = ref(route.query.cliente_id ? Number(route.query.cliente_id) : '')
-const clientes = ref([])
 const percursoCliente = ref(null)
-
-const opcoesCliente = computed(() =>
-  clientes.value.map((c) => ({ valor: c.id, rotulo: c.localidade ? `${c.nome} (${c.localidade})` : c.nome })),
-)
 
 async function consultarCliente() {
   if (!clienteId.value) return
@@ -242,22 +251,7 @@ watch(modo, (novo) => {
   if (novo === 'busca' && !resultadosBusca.value.length) consultarBusca()
 })
 
-async function carregarCodigosDeLote() {
-  try {
-    const resposta = await lotesApi.listar({ por_pagina: 100 })
-    codigosDeLote.value = resposta.data.map((lote) => lote.codigo_lote)
-  } catch {
-    codigosDeLote.value = []
-  }
-}
-
-onMounted(async () => {
-  await cadastros.carregar()
-  carregarCodigosDeLote()
-  clientesApi
-    .listar({ por_pagina: 100 })
-    .then((r) => (clientes.value = r.data))
-    .catch(() => (clientes.value = []))
+onMounted(() => {
   if (modo.value === 'cliente' && clienteId.value) consultarCliente()
   if (modo.value === 'montante' && codigoLote.value) consultarMontante()
   if (modo.value === 'jusante' && jusante.materia_prima_id) consultarJusante()
@@ -292,12 +286,14 @@ onMounted(async () => {
             </p>
           </div>
           <form class="consulta" @submit.prevent="consultarMontante">
-            <CampoTexto
+            <CampoBusca
               v-model="codigoLote"
               rotulo="Código do lote de produção"
-              :limite-caracteres="LIMITES.BUSCA"
-              :sugestoes="codigosDeLote"
+              placeholder="Digite o código ou o produto"
+              :buscar="lotesPeloCodigo"
+              :opcao-atual="opcaoPeloCodigo(codigoLote)"
               ajuda="Escolha na lista ou digite o código impresso na embalagem."
+              @escolher="$event && consultarMontante()"
             />
             <button class="botao botao--primario" type="submit" :disabled="carregando">
               {{ carregando ? 'Consultando…' : 'Rastrear' }}
@@ -313,17 +309,22 @@ onMounted(async () => {
             </p>
           </div>
           <form class="consulta consulta--jusante" @submit.prevent="consultarJusante">
-            <CampoSelecao
-              v-model="jusante.materia_prima_id"
+            <CampoBusca
+              :model-value="jusante.materia_prima_id"
               rotulo="Matéria-prima"
-              placeholder="Selecione"
-              :opcoes="cadastros.materiasPrimasParaSelecao"
+              placeholder="Digite o nome"
+              :buscar="materiasPrimasDaConsulta"
+              @update:model-value="trocarMateriaPrimaDoRecall"
             />
-            <CampoTexto
+            <CampoBusca
               v-model="jusante.lote_mp"
               rotulo="Lote da matéria-prima"
-              :limite-caracteres="LIMITES.NUMERO_LOTE"
+              :placeholder="jusante.materia_prima_id ? 'Digite o lote do fornecedor' : 'Escolha a matéria-prima primeiro'"
+              :desabilitado="!jusante.materia_prima_id"
+              :buscar="entregasPeloCodigo"
+              :opcao-atual="opcaoPeloCodigo(jusante.lote_mp)"
               ajuda="Número que veio na nota ou na embalagem do fornecedor"
+              @escolher="$event && consultarJusante()"
             />
             <button class="botao botao--primario" type="submit" :disabled="carregando">
               {{ carregando ? 'Consultando…' : 'Rastrear' }}
@@ -338,11 +339,12 @@ onMounted(async () => {
             </p>
           </div>
           <form class="consulta" @submit.prevent="consultarCliente">
-            <CampoSelecao
+            <CampoBusca
               v-model="clienteId"
               rotulo="Cliente"
-              placeholder="Selecione"
-              :opcoes="opcoesCliente"
+              placeholder="Digite o nome, a cidade ou o CNPJ"
+              :buscar="clientesDaConsulta"
+              @escolher="$event && consultarCliente()"
             />
             <button class="botao botao--primario" type="submit" :disabled="carregando">
               {{ carregando ? 'Consultando…' : 'Consultar' }}
@@ -372,17 +374,17 @@ onMounted(async () => {
               tipo="search"
               :limite-caracteres="LIMITES.PROCEDENCIA"
             />
-            <CampoSelecao
+            <CampoBusca
               v-model="filtrosBusca.materia_prima_id"
               rotulo="Matéria-prima"
-              placeholder="Todas"
-              :opcoes="cadastros.materiasPrimasParaSelecao"
+              opcao-todos="Todas"
+              :buscar="materiasPrimasDaConsulta"
             />
-            <CampoSelecao
+            <CampoBusca
               v-model="filtrosBusca.fornecedor_id"
               rotulo="Fornecedor"
-              placeholder="Todos"
-              :opcoes="cadastros.fornecedoresParaSelecao"
+              opcao-todos="Todos"
+              :buscar="fornecedoresDaConsulta"
             />
             <CampoTexto
               v-model="filtrosBusca.data_inicio"

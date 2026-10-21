@@ -2,9 +2,10 @@
 import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { buscarFornecedores, buscarMateriasPrimas, opcaoDeFornecedor, opcaoDeMateriaPrima } from '@/api/busca'
 import { recebimentosApi } from '@/api/estoque'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
-import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
@@ -14,13 +15,12 @@ import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
+import { useEscolhidas } from '@/composables/useEscolhidas'
 import { formatarData, formatarMoeda, formatarPrazo, formatarQuantidade, plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
-import { useCadastrosStore } from '@/stores/cadastros'
 
 const auth = useAuthStore()
-const cadastros = useCadastrosStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -40,7 +40,6 @@ const crud = useCrud({
     data_validade: '',
     observacoes: '',
   }),
-  aoMudar: () => cadastros.invalidar(),
 })
 
 const colunas = [
@@ -53,15 +52,19 @@ const colunas = [
   { chave: 'data_validade', rotulo: 'Validade' },
 ]
 
-const materiasPrimas = computed(() => [
-  { valor: '', rotulo: 'Todas' },
-  ...cadastros.materiasPrimasParaSelecao,
-])
+const materiasPrimasDoFiltro = buscarMateriasPrimas()
+const fornecedoresDoFiltro = buscarFornecedores()
+const buscarMateriasPrimasAtivas = buscarMateriasPrimas(() => ({ ativos: true }))
+const materiasPrimas = useEscolhidas(buscarMateriasPrimasAtivas, opcaoDeMateriaPrima)
+const fornecedores = useEscolhidas(fornecedoresDoFiltro, opcaoDeFornecedor)
 
-const fornecedores = computed(() => [
-  { valor: '', rotulo: 'Todos' },
-  ...cadastros.fornecedoresParaSelecao,
-])
+watch(
+  () => crud.editando,
+  (registro) => {
+    materiasPrimas.guardarRegistro(registro?.materia_prima)
+    fornecedores.guardarRegistro(registro?.fornecedor)
+  },
+)
 
 const filtrosExtras = computed(
   () => [crud.filtros.materia_prima_id, crud.filtros.fornecedor_id].filter(Boolean).length,
@@ -72,7 +75,7 @@ const temErroNoFormulario = computed(
 )
 
 const unidadeDoFormulario = computed(
-  () => cadastros.materiaPrimaPorId(crud.form.materia_prima_id)?.unidade_medida ?? '',
+  () => materiasPrimas.registro(crud.form.materia_prima_id)?.unidade_medida ?? '',
 )
 
 function diasParaVencer(recebimento) {
@@ -105,7 +108,6 @@ watch(() => route.query.novo, abrirPedidoDeRegistro)
 watch(() => route.query.editar, abrirPedidoDeCorrecao)
 
 onMounted(() => {
-  cadastros.carregar()
   crud.carregar()
   abrirPedidoDeRegistro()
   abrirPedidoDeCorrecao()
@@ -145,15 +147,17 @@ onMounted(() => {
           :limite-caracteres="LIMITES.BUSCA"
         />
       </template>
-      <CampoSelecao
+      <CampoBusca
         v-model="crud.filtros.materia_prima_id"
         rotulo="Matéria-prima"
-        :opcoes="materiasPrimas"
+        opcao-todos="Todas"
+        :buscar="materiasPrimasDoFiltro"
       />
-      <CampoSelecao
+      <CampoBusca
         v-model="crud.filtros.fornecedor_id"
         rotulo="Fornecedor"
-        :opcoes="fornecedores"
+        opcao-todos="Todos"
+        :buscar="fornecedoresDoFiltro"
       />
     </BarraFiltros>
     <div class="pilha pilha--sm">
@@ -255,13 +259,15 @@ onMounted(() => {
           seletor="#form-recebimento"
         />
         <div class="grade">
-          <CampoSelecao
+          <CampoBusca
             v-model="crud.form.materia_prima_id"
             rotulo="Matéria-prima"
             obrigatorio
-            placeholder="Selecione"
-            :opcoes="cadastros.materiasPrimasParaSelecao"
+            placeholder="Digite o nome"
+            :buscar="buscarMateriasPrimasAtivas"
+            :opcao-atual="materiasPrimas.opcao(crud.form.materia_prima_id)"
             :erro="crud.erros.materia_prima_id"
+            @escolher="materiasPrimas.guardar"
           />
           <CampoTexto
             v-model="crud.form.numero_lote"
@@ -273,12 +279,15 @@ onMounted(() => {
           />
         </div>
         <div class="grade">
-          <CampoSelecao
+          <CampoBusca
             v-model="crud.form.fornecedor_id"
             rotulo="Fornecedor"
             placeholder="Não informado"
-            :opcoes="cadastros.fornecedoresParaSelecao"
+            :buscar="fornecedoresDoFiltro"
+            :opcao-atual="fornecedores.opcao(crud.form.fornecedor_id)"
             :erro="crud.erros.fornecedor_id"
+            ajuda="Opcional. O × deixa sem fornecedor."
+            @escolher="fornecedores.guardar"
           />
           <CampoTexto
             v-model="crud.form.procedencia"

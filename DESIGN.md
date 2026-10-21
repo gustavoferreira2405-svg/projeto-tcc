@@ -274,6 +274,9 @@ Linhas de 52 px (`--altura-linha`), para caber o botão de 44 px; Archivo estrei
 ### Barra de filtros (`components/ui/BarraFiltros.vue`)
 Busca principal sempre visível (slot `principal`) e os demais filtros ao lado. No celular, os demais filtros se recolhem atrás do botão Filtrar, que mostra quantos estão ligados. "Limpar filtros" só aparece quando há filtro.
 
+### Campo com busca (`components/ui/CampoBusca.vue`)
+Mesma caixa de 44 px do campo comum, com a seta ▼ à direita e o × quando há valor. Digitar filtra sem diferenciar acento nem maiúsculas e destaca o trecho que combina. Na lista, o código vai em negrito antes do nome, e o detalhe (unidade, saldo, validade) fica numa segunda linha em cinza; item inativo leva o selo cinza "inativo". A lista abre sobre a página, com itens de 44 px (48 px no celular), e termina em "Mostrando N de T. Continue digitando para refinar." quando há mais, ou numa nota quando algo ficou de fora por um motivo, como os vencidos. Só aceita uma opção da lista: texto que não existe volta ao valor anterior com aviso logo abaixo. No celular, o campo sobe para o alto da tela ao abrir, para o teclado não cobrir a lista.
+
 ### Lançar (`components/navegacao/MenuLancar.vue`)
 Abre "O que você vai registrar?" com os três registros numerados na ordem real do produto: Recebimento, Lote de produção, Expedição. No computador é um menu flutuante sob o botão; no celular, uma folha que sobe da barra inferior.
 

@@ -240,4 +240,26 @@ describe('CampoBusca com busca no servidor', () => {
     await nextTick()
     expect(campo.text()).toContain('Mostrando 1 de 230. Continue digitando para refinar.')
   })
+
+  it('mostra a nota da busca, como os itens vencidos que ficaram de fora', async () => {
+    const pedidos = []
+    const buscar = vi.fn((termo) => new Promise((resolver) => pedidos.push({ termo, resolver })))
+    const { campo, entrada } = guardar(montar({ opcoes: null, buscar }))
+
+    await campo.get('button[aria-label="Abrir a lista de Produto"]').trigger('click')
+    pedidos[0].resolver({ opcoes: [], total: 0, nota: '2 entregas vencidas em 21/10/2026 não aparecem.' })
+    await vi.advanceTimersByTimeAsync(0)
+    await nextTick()
+    expect(campo.text()).toContain('Nenhuma opção disponível.')
+    expect(campo.text()).toContain('2 entregas vencidas em 21/10/2026 não aparecem.')
+
+    await entrada.setValue('ac')
+    expect(campo.text()).not.toContain('não aparecem')
+    await vi.advanceTimersByTimeAsync(300)
+    pedidos[1].resolver({ opcoes: [{ valor: 1, rotulo: 'Polpa de Acerola' }], total: 1 })
+    await vi.advanceTimersByTimeAsync(0)
+    await nextTick()
+    expect(opcoes(campo)).toEqual(['Polpa de Acerola'])
+    expect(campo.text()).not.toContain('não aparecem')
+  })
 })

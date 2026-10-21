@@ -1,12 +1,13 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
+import { buscarProdutos } from '@/api/busca'
 import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
-import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ConfirmarExclusao from '@/components/ui/ConfirmarExclusao.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
@@ -23,10 +24,9 @@ import {
 } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
-import { useCadastrosStore } from '@/stores/cadastros'
 
 const auth = useAuthStore()
-const cadastros = useCadastrosStore()
+const produtosDoFiltro = buscarProdutos()
 
 const lotes = ref([])
 const paginacao = ref({ ultimaPagina: 1, total: 0 })
@@ -122,10 +122,7 @@ const exclusao = reactive(
   }),
 )
 
-onMounted(() => {
-  cadastros.carregar()
-  carregar()
-})
+onMounted(carregar)
 </script>
 
 <template>
@@ -162,11 +159,11 @@ onMounted(() => {
           :limite-caracteres="LIMITES.BUSCA"
         />
       </template>
-      <CampoSelecao
+      <CampoBusca
         v-model="filtros.produto_id"
         rotulo="Produto"
-        placeholder="Todos"
-        :opcoes="cadastros.produtosParaSelecao"
+        opcao-todos="Todos"
+        :buscar="produtosDoFiltro"
       />
       <CampoTexto
         v-model="filtros.data_inicio"

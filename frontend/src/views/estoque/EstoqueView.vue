@@ -1,12 +1,14 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
 
+import { buscarMateriasPrimas } from '@/api/busca'
 import { estoqueApi } from '@/api/estoque'
 import { produtoAcabadoApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
 import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
+import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
@@ -15,9 +17,7 @@ import SeletorDeAbas from '@/components/ui/SeletorDeAbas.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { formatarData, formatarPrazo, formatarQuantidade, plural } from '@/composables/useFormatacao'
 import { useAlertasStore } from '@/stores/alertas'
-import { useCadastrosStore } from '@/stores/cadastros'
 
-const cadastros = useCadastrosStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -60,10 +60,7 @@ const colunasLotes = [
   { chave: 'data_validade', rotulo: 'Validade' },
 ]
 
-const opcoesMateriaPrima = computed(() => [
-  { valor: '', rotulo: 'Todas' },
-  ...cadastros.materiasPrimasParaSelecao,
-])
+const materiasPrimasDoFiltro = buscarMateriasPrimas()
 
 const opcoesSaldo = [
   { valor: true, rotulo: 'Só com saldo' },
@@ -130,7 +127,6 @@ watch(aba, (valor) => {
 
 onMounted(async () => {
   if (aba.value === 'produto') carregarProdutoAcabado()
-  await cadastros.carregar()
   await carregar()
 })
 </script>
@@ -333,10 +329,11 @@ onMounted(async () => {
               </p>
             </div>
             <div class="controles">
-              <CampoSelecao
+              <CampoBusca
                 v-model="materiaPrimaSelecionada"
                 rotulo="Matéria-prima"
-                :opcoes="opcoesMateriaPrima"
+                opcao-todos="Todas"
+                :buscar="materiasPrimasDoFiltro"
                 @update:model-value="carregarLotes"
               />
               <CampoSelecao

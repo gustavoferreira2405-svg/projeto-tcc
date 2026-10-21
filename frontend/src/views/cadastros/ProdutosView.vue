@@ -16,18 +16,15 @@ import { useCrud } from '@/composables/useCrud'
 import { plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
-import { useCadastrosStore } from '@/stores/cadastros'
 import { useOpcoesStore } from '@/stores/opcoes'
 
 const auth = useAuthStore()
 const opcoes = useOpcoesStore()
-const cadastros = useCadastrosStore()
 
 const crud = useCrud({
   api: produtosApi,
   rotuloItem: 'produto',
   formVazio: () => ({ nome: '', unidade_medida: 'kg', descricao: '', ativo: true }),
-  aoMudar: () => cadastros.invalidar(),
 })
 
 const colunas = [

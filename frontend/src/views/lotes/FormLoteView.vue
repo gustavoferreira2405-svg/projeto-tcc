@@ -2,9 +2,10 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { buscarProdutos, buscarRecebimentos, opcaoDeProduto, opcaoDeRecebimento } from '@/api/busca'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
-import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
@@ -12,6 +13,7 @@ import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { useDerivacao } from '@/composables/useDerivacao'
+import { useEscolhidas } from '@/composables/useEscolhidas'
 import {
   formatarData,
   formatarMoeda,
@@ -21,11 +23,9 @@ import {
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useAvisosStore } from '@/stores/avisos'
-import { useCadastrosStore } from '@/stores/cadastros'
 
 const route = useRoute()
 const router = useRouter()
-const cadastros = useCadastrosStore()
 const veCustos = computed(() => useAuthStore().pode('custos.ver'))
 
 const editandoId = computed(() => route.params.id ?? null)
@@ -67,8 +67,9 @@ const derivados = useDerivacao(
   computed(() => form.value.quantidade_produzida),
 )
 
-const produtoSelecionado = computed(() => cadastros.produtoPorId(form.value.produto_id))
-const unidadeProduto = computed(() => produtoSelecionado.value?.unidade_medida ?? '')
+const buscarProdutosAtivos = buscarProdutos(() => ({ ativos: true }))
+const produtos = useEscolhidas(buscarProdutosAtivos, opcaoDeProduto)
+const unidadeProduto = computed(() => produtos.registro(form.value.produto_id)?.unidade_medida ?? '')
 
 const indicePrincipal = computed({
   get: () => form.value.materias_primas.findIndex((linha) => linha.principal),
@@ -79,8 +80,11 @@ const indicePrincipal = computed({
   },
 })
 
+const buscarEntregas = buscarRecebimentos(() => ({ com_saldo: true, lote_id: editandoId.value }))
+const entregas = useEscolhidas(buscarEntregas, opcaoDeRecebimento)
+
 function recebimentoDaLinha(linha) {
-  return cadastros.recebimentoPorId(linha.recebimento_id)
+  return entregas.registro(linha.recebimento_id)
 }
 
 const materiaPrimaPrincipal = computed(
@@ -155,7 +159,6 @@ async function salvar() {
       ? await lotesApi.atualizar(editandoId.value, dados)
       : await lotesApi.criar(dados)
 
-    cadastros.invalidar()
     marcarComoSalvo()
 
     useAvisosStore().avisar(editandoId.value ? `Lote ${lote.codigo_lote} atualizado.` : `Lote ${lote.codigo_lote} registrado.`)
@@ -191,6 +194,8 @@ async function carregarParaEdicao() {
       })),
     }
     codigoPrevisto.value = lote.codigo_lote
+    produtos.guardarRegistro(lote.produto)
+    await entregas.carregar(lote.materias_primas.map((mp) => mp.recebimento_id))
     marcarComoSalvo()
   } catch (erro) {
     erroGeral.value = mensagemDeErro(erro, 'Não foi possível carregar o lote.')
@@ -199,9 +204,8 @@ async function carregarParaEdicao() {
   }
 }
 
-onMounted(async () => {
-  await cadastros.carregar()
-  if (editandoId.value) await carregarParaEdicao()
+onMounted(() => {
+  if (editandoId.value) carregarParaEdicao()
 })
 </script>
 <template>
@@ -228,13 +232,15 @@ onMounted(async () => {
           <div class="cartao__corpo pilha pilha--sm">
             <h2>1. Dados do lote</h2>
             <div class="grade grade--2">
-              <CampoSelecao
+              <CampoBusca
                 v-model="form.produto_id"
                 rotulo="Produto"
                 obrigatorio
-                placeholder="Selecione o produto"
-                :opcoes="cadastros.produtosParaSelecao"
+                placeholder="Digite o nome do produto"
+                :buscar="buscarProdutosAtivos"
+                :opcao-atual="produtos.opcao(form.produto_id)"
                 :erro="erros.produto_id"
+                @escolher="produtos.guardar"
               />
               <CampoTexto
                 v-model="form.quantidade_produzida"
@@ -327,14 +333,16 @@ onMounted(async () => {
                   Remover
                 </button>
               </div>
-              <CampoSelecao
+              <CampoBusca
                 v-model="linha.recebimento_id"
                 rotulo="Lote de matéria-prima recebido"
                 obrigatorio
-                placeholder="Selecione a entrega consumida"
-                :opcoes="cadastros.recebimentosParaSelecao"
+                placeholder="Digite a matéria-prima ou o lote do fornecedor"
+                :buscar="buscarEntregas"
+                :opcao-atual="entregas.opcao(linha.recebimento_id)"
                 :erro="erros[`materias_primas.${indice}.recebimento_id`]"
-                ajuda="A origem, o fornecedor e o preço vêm da entrega. Você não redigita nada disso."
+                ajuda="Só aparecem entregas com saldo, as que vencem primeiro no alto. A origem, o fornecedor e o preço vêm da entrega."
+                @escolher="entregas.guardar"
               />
               <dl v-if="recebimentoDaLinha(linha)" class="origem">
                 <div>

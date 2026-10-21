@@ -18,7 +18,6 @@ const props = defineProps({
   limiteCaracteres: { type: Number, default: undefined },
   minimo: { type: [String, Number], default: undefined },
   maximo: { type: [String, Number], default: undefined },
-  sugestoes: { type: Array, default: () => [] },
   mascara: { type: String, default: undefined },
   placeholder: { type: String, default: undefined },
 })
@@ -39,7 +38,6 @@ const id = useId()
 const idErro = computed(() => `${id}-erro`)
 const idAjuda = computed(() => `${id}-ajuda`)
 const idContador = computed(() => `${id}-contador`)
-const idLista = computed(() => `${id}-lista`)
 
 const usados = computed(() => String(modelo.value ?? '').length)
 
@@ -105,15 +103,11 @@ function aoColar(evento) {
       :autocomplete="autocomplete"
       :placeholder="placeholder"
       @input="aoEntrar"
-      :list="sugestoes.length ? idLista : undefined"
       :aria-invalid="Boolean(erro)"
       :aria-describedby="descrito"
       @keydown="aoDigitar"
       @paste="aoColar"
     />
-    <datalist v-if="sugestoes.length" :id="idLista">
-      <option v-for="sugestao in sugestoes" :key="sugestao" :value="sugestao" />
-    </datalist>
     <span v-if="ajuda" :id="idAjuda" class="campo__ajuda">{{ ajuda }}</span>
     <span
       v-if="mostrarContador"

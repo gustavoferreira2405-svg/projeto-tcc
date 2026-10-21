@@ -1,13 +1,13 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
-import { clientesApi } from '@/api/cadastros'
+import { buscarClientes } from '@/api/busca'
 import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
 import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
-import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ConfirmarExclusao from '@/components/ui/ConfirmarExclusao.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
@@ -21,7 +21,7 @@ import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()
 
 const expedicoes = ref([])
-const clientes = ref([])
+const clientesDoFiltro = buscarClientes()
 const paginacao = ref({ ultimaPagina: 1, total: 0 })
 const carregando = ref(false)
 const erro = ref('')
@@ -34,8 +34,6 @@ const filtros = reactive({
   data_fim: '',
   pagina: 1,
 })
-
-const opcoesCliente = computed(() => clientes.value.map((c) => ({ valor: c.id, rotulo: c.nome })))
 
 const colunas = [
   { chave: 'data_expedicao', rotulo: 'Data' },
@@ -109,14 +107,7 @@ const exclusao = reactive(
   }),
 )
 
-onMounted(async () => {
-  carregar()
-  try {
-    clientes.value = (await clientesApi.listar({ por_pagina: 100 })).data
-  } catch {
-    clientes.value = []
-  }
-})
+onMounted(carregar)
 </script>
 
 <template>
@@ -148,7 +139,7 @@ onMounted(async () => {
           :limite-caracteres="LIMITES.BUSCA"
         />
       </template>
-      <CampoSelecao v-model="filtros.cliente_id" rotulo="Cliente" placeholder="Todos" :opcoes="opcoesCliente" />
+      <CampoBusca v-model="filtros.cliente_id" rotulo="Cliente" opcao-todos="Todos" :buscar="clientesDoFiltro" />
       <CampoTexto
         v-model="filtros.data_inicio"
         rotulo="Saídas de"

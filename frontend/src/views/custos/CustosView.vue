@@ -1,10 +1,11 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
+import { buscarProdutos } from '@/api/busca'
 import { custosApi } from '@/api/custos'
 import { mensagemDeErro } from '@/api/http'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
-import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
@@ -18,9 +19,8 @@ import {
   plural,
 } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
-import { useCadastrosStore } from '@/stores/cadastros'
 
-const cadastros = useCadastrosStore()
+const produtosDoFiltro = buscarProdutos()
 
 const filtros = reactive({
   data_inicio: '',
@@ -124,10 +124,7 @@ function limparFiltros() {
   Object.assign(filtros, { data_inicio: '', data_fim: '', produto_id: '', pagina: 1 })
 }
 
-onMounted(() => {
-  cadastros.carregar()
-  carregar()
-})
+onMounted(carregar)
 </script>
 <template>
   <section class="pilha pilha--md">
@@ -159,12 +156,7 @@ onMounted(() => {
         :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
         :maximo="LIMITES.HOJE"
       />
-      <CampoSelecao
-        v-model="filtros.produto_id"
-        rotulo="Produto"
-        placeholder="Todos"
-        :opcoes="cadastros.produtosParaSelecao"
-      />
+      <CampoBusca v-model="filtros.produto_id" rotulo="Produto" opcao-todos="Todos" :buscar="produtosDoFiltro" />
     </BarraFiltros>
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
     <template v-if="resumo">

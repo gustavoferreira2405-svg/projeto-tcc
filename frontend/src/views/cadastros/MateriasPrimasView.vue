@@ -16,12 +16,10 @@ import { useCrud } from '@/composables/useCrud'
 import { formatarMoeda, formatarQuantidade, plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
-import { useCadastrosStore } from '@/stores/cadastros'
 import { useOpcoesStore } from '@/stores/opcoes'
 
 const auth = useAuthStore()
 const opcoes = useOpcoesStore()
-const cadastros = useCadastrosStore()
 
 const crud = useCrud({
   api: materiasPrimasApi,
@@ -33,7 +31,6 @@ const crud = useCrud({
     estoque_minimo: '',
     ativo: true,
   }),
-  aoMudar: () => cadastros.invalidar(),
 })
 
 const colunas = computed(() => [

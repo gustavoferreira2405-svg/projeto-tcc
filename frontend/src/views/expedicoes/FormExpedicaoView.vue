@@ -1,16 +1,17 @@
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { clientesApi } from '@/api/cadastros'
-import { expedicoesApi, produtoAcabadoApi } from '@/api/expedicoes'
+import { buscarClientes, buscarLotes, opcaoDeCliente, opcaoDeLote } from '@/api/busca'
+import { expedicoesApi } from '@/api/expedicoes'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
-import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import LinkVoltar from '@/components/ui/LinkVoltar.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
+import { useEscolhidas } from '@/composables/useEscolhidas'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAvisosStore } from '@/stores/avisos'
@@ -22,9 +23,7 @@ const props = defineProps({
 const router = useRouter()
 const editando = computed(() => props.id !== null)
 
-const clientes = ref([])
-const lotesDisponiveis = ref([])
-const carregando = ref(true)
+const carregando = ref(false)
 const salvando = ref(false)
 const erroGeral = ref('')
 const erros = ref({})
@@ -43,45 +42,79 @@ const form = ref({
 
 const { marcarComoSalvo } = useAlteracoesPendentes(() => form.value)
 
-const opcoesCliente = computed(() =>
-  clientes.value
-    .filter((c) => c.ativo || c.id === form.value.cliente_id)
-    .map((c) => ({ valor: c.id, rotulo: c.localidade ? `${c.nome} (${c.localidade})` : c.nome })),
-)
+const buscarClientesAtivos = buscarClientes(() => ({ ativos: true }))
+const clientes = useEscolhidas(buscarClientesAtivos, opcaoDeCliente)
 
-const lotePorId = computed(() => Object.fromEntries(lotesDisponiveis.value.map((l) => [l.id, l])))
+const filtrosDeLote = () => ({
+  com_saldo: true,
+  validos_em: form.value.data_expedicao,
+  expedicao_id: props.id ?? undefined,
+})
+const buscarLotesDisponiveis = buscarLotes(filtrosDeLote)
+const lotes = useEscolhidas(buscarLotesDisponiveis, opcaoDeLote)
+
+const buscasPorLinha = new Map()
+
+function buscarLotesDaLinha(item) {
+  if (!buscasPorLinha.has(item.chave)) {
+    buscasPorLinha.set(
+      item.chave,
+      buscarLotes(() => ({
+        ...filtrosDeLote(),
+        excluir: form.value.itens
+          .filter((outro) => outro.chave !== item.chave)
+          .map((outro) => outro.lote_id)
+          .filter(Boolean),
+      })),
+    )
+  }
+  return buscasPorLinha.get(item.chave)
+}
+
+const disponiveis = ref({ total: null, vencidos: 0 })
+let pedidoDeContagem = 0
+
+async function contarLotes() {
+  const numero = ++pedidoDeContagem
+  try {
+    const resposta = await buscarLotesDisponiveis('', { limite: 1 })
+    if (numero === pedidoDeContagem) disponiveis.value = { total: resposta.total, vencidos: resposta.vencidos }
+  } catch {
+    if (numero === pedidoDeContagem) disponiveis.value = { total: null, vencidos: 0 }
+  }
+}
+
+watch(() => form.value.data_expedicao, contarLotes)
 
 const vencidoNaData = (lote) =>
-  Boolean(lote.data_validade && form.value.data_expedicao && lote.data_validade < form.value.data_expedicao)
+  Boolean(lote?.data_validade && form.value.data_expedicao && lote.data_validade < form.value.data_expedicao)
 
-const lotesExpediveis = computed(() => lotesDisponiveis.value.filter((l) => !vencidoNaData(l)))
-const lotesVencidos = computed(() => lotesDisponiveis.value.length - lotesExpediveis.value.length)
-
-function opcoesDoLote(indice) {
-  const usadosEmOutrasLinhas = new Set(
-    form.value.itens.filter((_, i) => i !== indice).map((item) => Number(item.lote_id)).filter(Boolean),
-  )
-
-  return lotesExpediveis.value
-    .filter((l) => !usadosEmOutrasLinhas.has(l.id))
-    .map((l) => ({
-      valor: l.id,
-      rotulo: `${l.codigo_lote}, ${l.produto.nome}, ${formatarQuantidade(l.saldo, l.unidade_medida)} disponíveis`,
-    }))
+function diasParaVencer(lote) {
+  if (!lote?.data_validade) return null
+  const [ano, mes, dia] = lote.data_validade.split('-').map(Number)
+  const hoje = new Date()
+  hoje.setHours(0, 0, 0, 0)
+  return Math.round((new Date(ano, mes - 1, dia) - hoje) / 86400000)
 }
 
 function detalheDoLote(item) {
-  const lote = lotePorId.value[Number(item.lote_id)]
+  const lote = lotes.registro(item.lote_id)
   if (!lote) return ''
   const partes = [`Fabricado em ${formatarData(lote.data_fabricacao)}`]
   if (lote.data_validade) partes.push(`vence em ${formatarData(lote.data_validade)}`)
+  partes.push(`${formatarQuantidade(lote.saldo, lote.unidade_medida)} disponíveis`)
   return partes.join(', ')
 }
 
+function loteVencido(item) {
+  return vencidoNaData(lotes.registro(item.lote_id))
+}
+
 function venceLogo(item) {
-  const lote = lotePorId.value[Number(item.lote_id)]
-  if (!lote?.data_validade || vencidoNaData(lote)) return false
-  return lote.dias_para_vencer !== null && lote.dias_para_vencer <= 30
+  const lote = lotes.registro(item.lote_id)
+  if (!lote || vencidoNaData(lote)) return false
+  const dias = diasParaVencer(lote)
+  return dias !== null && dias <= 30
 }
 
 function adicionarLinha() {
@@ -99,7 +132,7 @@ function validar() {
   if (!form.value.data_expedicao) encontrados.data_expedicao = 'Informe a data da expedição.'
 
   form.value.itens.forEach((item, i) => {
-    const lote = lotePorId.value[Number(item.lote_id)]
+    const lote = lotes.registro(item.lote_id)
     const quantidade = Number(item.quantidade)
     if (!lote) encontrados[`itens.${i}.lote_id`] = 'Escolha o lote.'
     if (!(quantidade > 0)) encontrados[`itens.${i}.quantidade`] = 'Informe uma quantidade maior que zero.'
@@ -152,60 +185,35 @@ async function salvar() {
   }
 }
 
-async function carregar() {
+async function carregarParaEdicao() {
   carregando.value = true
   try {
-    const [respostaClientes, respostaLotes] = await Promise.all([
-      clientesApi.listar({ por_pagina: 100 }),
-      produtoAcabadoApi.lotesComSaldo(),
-    ])
-    clientes.value = respostaClientes.data
-    lotesDisponiveis.value = respostaLotes.data
-
-    if (editando.value) {
-      const expedicao = await expedicoesApi.obter(props.id)
-      const disponiveis = new Map(lotesDisponiveis.value.map((l) => [l.id, { ...l }]))
-
-      for (const item of expedicao.itens) {
-        const existente = disponiveis.get(item.lote_id)
-        if (existente) {
-          existente.saldo = String(Number(existente.saldo) + Number(item.quantidade))
-        } else {
-          disponiveis.set(item.lote_id, {
-            id: item.lote_id,
-            codigo_lote: item.lote.codigo_lote,
-            produto: { nome: item.lote.produto },
-            unidade_medida: item.lote.unidade_medida,
-            data_fabricacao: item.lote.data_fabricacao,
-            data_validade: item.lote.data_validade,
-            dias_para_vencer: null,
-            saldo: item.quantidade,
-          })
-        }
-      }
-
-      lotesDisponiveis.value = [...disponiveis.values()]
-      form.value = {
-        cliente_id: expedicao.cliente_id,
-        data_expedicao: expedicao.data_expedicao,
-        documento_fiscal: expedicao.documento_fiscal ?? '',
-        observacoes: expedicao.observacoes ?? '',
-        itens: expedicao.itens.map((item) => ({
-          chave: proximaChave++,
-          lote_id: item.lote_id,
-          quantidade: String(Number(item.quantidade)),
-        })),
-      }
-      marcarComoSalvo()
+    const expedicao = await expedicoesApi.obter(props.id)
+    clientes.guardarRegistro(expedicao.cliente)
+    await lotes.carregar(expedicao.itens.map((item) => item.lote_id))
+    form.value = {
+      cliente_id: expedicao.cliente_id,
+      data_expedicao: expedicao.data_expedicao,
+      documento_fiscal: expedicao.documento_fiscal ?? '',
+      observacoes: expedicao.observacoes ?? '',
+      itens: expedicao.itens.map((item) => ({
+        chave: proximaChave++,
+        lote_id: item.lote_id,
+        quantidade: String(Number(item.quantidade)),
+      })),
     }
+    marcarComoSalvo()
   } catch (erro) {
-    erroGeral.value = mensagemDeErro(erro, 'Não foi possível carregar os dados do formulário.')
+    erroGeral.value = mensagemDeErro(erro, 'Não foi possível carregar a expedição.')
   } finally {
     carregando.value = false
   }
 }
 
-onMounted(carregar)
+onMounted(async () => {
+  if (editando.value) await carregarParaEdicao()
+  contarLotes()
+})
 </script>
 
 <template>
@@ -220,7 +228,7 @@ onMounted(carregar)
       </p>
     </header>
 
-    <EstadoCarregando v-if="carregando" forma="pagina" rotulo="Carregando clientes e lotes disponíveis…" />
+    <EstadoCarregando v-if="carregando" forma="pagina" rotulo="Carregando a expedição…" />
 
     <form v-else ref="formulario" class="pilha pilha--md" novalidate @submit.prevent="salvar">
       <ResumoErros v-if="erroGeral" :erros="erros" :mensagem="erroGeral" />
@@ -229,15 +237,17 @@ onMounted(carregar)
         <div class="cartao__corpo pilha pilha--sm">
           <h2>Destino</h2>
           <div class="grade">
-            <CampoSelecao
+            <CampoBusca
               v-model="form.cliente_id"
               class="grade__larga"
               rotulo="Cliente"
               obrigatorio
-              placeholder="Escolha o cliente"
-              :opcoes="opcoesCliente"
+              placeholder="Digite o nome, a cidade ou o CNPJ"
+              :buscar="buscarClientesAtivos"
+              :opcao-atual="clientes.opcao(form.cliente_id)"
               :erro="erros.cliente_id"
               ajuda="Não está na lista? Cadastre em Cadastros, Clientes."
+              @escolher="clientes.guardar"
             />
             <CampoTexto
               v-model="form.data_expedicao"
@@ -268,12 +278,12 @@ onMounted(carregar)
             </p>
           </div>
 
-          <p v-if="!lotesExpediveis.length" class="alerta alerta--info">
+          <p v-if="disponiveis.total === 0" class="alerta alerta--info">
             Nenhum lote com saldo disponível nesta data. Registre a produção antes de expedir.
           </p>
-          <p v-if="lotesVencidos" class="texto-secundario">
-            {{ lotesVencidos }} {{ lotesVencidos === 1 ? 'lote com saldo está vencido' : 'lotes com saldo estão vencidos' }}
-            nesta data e não {{ lotesVencidos === 1 ? 'aparece' : 'aparecem' }} na lista.
+          <p v-if="disponiveis.vencidos" class="texto-secundario">
+            {{ disponiveis.vencidos }} {{ disponiveis.vencidos === 1 ? 'lote com saldo está vencido' : 'lotes com saldo estão vencidos' }}
+            nesta data e não {{ disponiveis.vencidos === 1 ? 'aparece' : 'aparecem' }} na lista.
             <RouterLink :to="{ name: 'estoque', query: { aba: 'produto' } }">Ver no estoque</RouterLink>
           </p>
 
@@ -281,14 +291,16 @@ onMounted(carregar)
 
           <ol class="linhas">
             <li v-for="(item, indice) in form.itens" :key="item.chave" class="linha">
-              <CampoSelecao
+              <CampoBusca
                 v-model="item.lote_id"
                 class="linha__lote"
                 :rotulo="`Lote ${indice + 1}`"
-                placeholder="Escolha o lote"
-                :opcoes="opcoesDoLote(indice)"
+                placeholder="Digite o código do lote ou o produto"
+                :buscar="buscarLotesDaLinha(item)"
+                :opcao-atual="lotes.opcao(item.lote_id)"
                 :erro="erros[`itens.${indice}.lote_id`]"
                 :ajuda="detalheDoLote(item)"
+                @escolher="lotes.guardar"
               />
               <CampoTexto
                 v-model="item.quantidade"
@@ -297,7 +309,7 @@ onMounted(carregar)
                 tipo="number"
                 passo="0.0001"
                 minimo="0"
-                :maximo="lotePorId[Number(item.lote_id)]?.saldo"
+                :maximo="lotes.registro(item.lote_id)?.saldo"
                 inputmode="decimal"
                 :erro="erros[`itens.${indice}.quantidade`]"
               />
@@ -310,7 +322,12 @@ onMounted(carregar)
               >
                 Remover
               </button>
-              <p v-if="venceLogo(item)" class="linha__aviso">
+              <p v-if="loteVencido(item)" class="alerta alerta--atencao linha__alerta">
+                <strong class="alerta__rotulo">Atenção.</strong>
+                Este lote venceu em {{ formatarData(lotes.registro(item.lote_id).data_validade) }}, antes da
+                data da expedição. Produto vencido não pode ser expedido.
+              </p>
+              <p v-else-if="venceLogo(item)" class="linha__aviso">
                 Este lote vence em menos de 30 dias.
               </p>
             </li>
@@ -381,8 +398,12 @@ onMounted(carregar)
   margin-top: 1.6rem;
 }
 
-.linha__aviso {
+.linha__aviso,
+.linha__alerta {
   grid-column: 1 / -1;
+}
+
+.linha__aviso {
   margin: -0.5rem 0 0;
   font-size: var(--tipo-rotulo);
   color: var(--laranja-600);

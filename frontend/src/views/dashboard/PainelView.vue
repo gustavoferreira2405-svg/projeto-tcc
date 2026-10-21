@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { buscarProdutos } from '@/api/busca'
 import { mensagemDeErro } from '@/api/http'
 import { painelApi } from '@/api/painel'
 import GraficoBarras from '@/components/charts/GraficoBarras.vue'
@@ -10,6 +11,7 @@ import PrimeirosPassos from '@/components/conta/PrimeirosPassos.vue'
 import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
 import MenuExportar from '@/components/painel/MenuExportar.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
+import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
@@ -25,9 +27,9 @@ import {
 import { mensagemDeErroEmArquivo, salvarArquivo } from '@/composables/useDownload'
 import { LIMITES } from '@/limites'
 import { useAlertasStore } from '@/stores/alertas'
-import { useCadastrosStore } from '@/stores/cadastros'
 
-const cadastros = useCadastrosStore()
+const produtosDoFiltro = buscarProdutos()
+const produtoEscolhido = ref(null)
 const alertas = useAlertasStore()
 const route = useRoute()
 
@@ -107,8 +109,10 @@ const periodo = computed(() => {
   return primeiro === ultimo ? `Todo o histórico, ${primeiro}` : `Todo o histórico, de ${primeiro} a ${ultimo}`
 })
 
-const produtoFiltrado = computed(
-  () => cadastros.produtosParaSelecao.find((p) => String(p.valor) === String(filtros.produto_id))?.rotulo ?? '',
+const produtoFiltrado = computed(() =>
+  filtros.produto_id && produtoEscolhido.value && String(produtoEscolhido.value.valor) === String(filtros.produto_id)
+    ? produtoEscolhido.value.rotulo
+    : '',
 )
 const mostrarPrimeirosPassos = computed(
   () =>
@@ -266,10 +270,7 @@ function limparFiltros() {
   Object.assign(filtros, { data_inicio: '', data_fim: '', produto_id: '' })
 }
 
-onMounted(() => {
-  cadastros.carregar()
-  carregar()
-})
+onMounted(carregar)
 </script>
 <template>
   <section class="pilha pilha--md">
@@ -311,11 +312,12 @@ onMounted(() => {
         :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
         :maximo="LIMITES.HOJE"
       />
-      <CampoSelecao
+      <CampoBusca
         v-model="filtros.produto_id"
         rotulo="Produto"
-        placeholder="Todos"
-        :opcoes="cadastros.produtosParaSelecao"
+        opcao-todos="Todos"
+        :buscar="produtosDoFiltro"
+        @escolher="produtoEscolhido = $event"
       />
     </BarraFiltros>
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>

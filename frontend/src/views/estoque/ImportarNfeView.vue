@@ -1,21 +1,23 @@
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { buscarMateriasPrimas, opcaoDeMateriaPrima } from '@/api/busca'
 import { recebimentosApi } from '@/api/estoque'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
-import CampoSelecao from '@/components/ui/CampoSelecao.vue'
+import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import LinkVoltar from '@/components/ui/LinkVoltar.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
+import { useEscolhidas } from '@/composables/useEscolhidas'
 import { formatarData, formatarMoeda, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAvisosStore } from '@/stores/avisos'
-import { useCadastrosStore } from '@/stores/cadastros'
 
 const router = useRouter()
-const cadastros = useCadastrosStore()
+const buscarMateriasPrimasAtivas = buscarMateriasPrimas(() => ({ ativos: true }))
+const materiasPrimas = useEscolhidas(buscarMateriasPrimasAtivas, opcaoDeMateriaPrima)
 
 const entrada = ref(null)
 const arrastando = ref(false)
@@ -56,7 +58,7 @@ async function lerArquivo(arquivo) {
 
   try {
     const dados = await recebimentosApi.lerNfe(arquivo)
-    await cadastros.carregar()
+    await materiasPrimas.carregar(dados.itens.map((item) => item.materia_prima_sugerida))
     previa.value = dados
     montarFormulario(dados)
     await nextTick()
@@ -83,7 +85,7 @@ function recomecar() {
 }
 
 function materiaPrimaDoItem(linha) {
-  return cadastros.materiaPrimaPorId(linha.materia_prima_id) ?? null
+  return materiasPrimas.registro(linha.materia_prima_id)
 }
 
 function precisaConverter(indice) {
@@ -195,7 +197,6 @@ async function registrar() {
   try {
     const resposta = await recebimentosApi.importarNfe(dados)
     marcarComoSalvo()
-    cadastros.invalidar()
     useAvisosStore().avisar(resposta.mensagem)
     router.push({ name: 'recebimentos' })
   } catch (erro) {
@@ -209,8 +210,6 @@ async function registrar() {
     salvando.value = false
   }
 }
-
-onMounted(() => cadastros.carregar())
 </script>
 
 <template>
@@ -365,18 +364,20 @@ onMounted(() => cadastros.carregar())
               </div>
 
               <div v-if="linha.incluir" class="item__campos">
-                <CampoSelecao
+                <CampoBusca
                   v-model="linha.materia_prima_id"
                   rotulo="Matéria-prima"
                   obrigatorio
-                  placeholder="Escolha"
-                  :opcoes="cadastros.materiasPrimasParaSelecao"
+                  placeholder="Digite o nome"
+                  :buscar="buscarMateriasPrimasAtivas"
+                  :opcao-atual="materiasPrimas.opcao(linha.materia_prima_id)"
                   :erro="erros[`${indice}.materia_prima_id`]"
                   :ajuda="
                     linha.materia_prima_id && linha.materia_prima_id === previa.itens[indice].materia_prima_sugerida
                       ? 'Sugerida pela descrição da nota. Confira.'
                       : ''
                   "
+                  @escolher="materiasPrimas.guardar"
                 />
                 <CampoTexto
                   v-if="precisaConverter(indice)"

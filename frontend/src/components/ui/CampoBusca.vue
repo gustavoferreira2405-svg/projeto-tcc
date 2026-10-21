@@ -49,6 +49,7 @@ const posicao = ref({})
 
 const resultados = ref([])
 const totalNoServidor = ref(0)
+const nota = ref('')
 const carregando = ref(false)
 const falhou = ref(false)
 const anuncio = ref('')
@@ -82,6 +83,7 @@ const cortada = computed(() => total.value > mostrados.value)
 const semResultado = computed(() => !carregando.value && !falhou.value && total.value === 0 && Boolean(normalizarBusca(termo.value)))
 const descrito = computed(() => [props.erro && idErro, aviso.value && idAviso, props.ajuda && idAjuda].filter(Boolean).join(' ') || undefined)
 const textoDeExemplo = computed(() => props.placeholder || props.opcaoTodos || undefined)
+const notaVisivel = computed(() => noServidor.value && Boolean(nota.value) && !carregando.value && !falhou.value)
 
 const mesmoValor = (a, b) => String(a ?? '') === String(b ?? '')
 const idOpcao = (indice) => `${id}-opcao-${indice}`
@@ -151,6 +153,7 @@ async function executarBusca() {
     resposta.opcoes.forEach(lembrar)
     resultados.value = resposta.opcoes
     totalNoServidor.value = resposta.total ?? resposta.opcoes.length
+    nota.value = resposta.nota ?? ''
     if (escolherAoCarregar) {
       escolherAoCarregar = false
       const encontrada = resolverDigitado()
@@ -161,6 +164,7 @@ async function executarBusca() {
     falhou.value = true
     resultados.value = []
     totalNoServidor.value = 0
+    nota.value = ''
   } finally {
     if (numero === numeroDoPedido) carregando.value = false
   }
@@ -180,9 +184,16 @@ watch([aberta, carregando, total, () => termo.value], () => {
     if (!aberta.value) return
     if (carregando.value) anuncio.value = 'Buscando opções.'
     else if (falhou.value) anuncio.value = 'Não foi possível buscar as opções.'
-    else if (semResultado.value) anuncio.value = `Nenhum resultado para ${termo.value.trim()}.`
-    else if (cortada.value) anuncio.value = `Mostrando ${mostrados.value} de ${total.value} opções. Continue digitando para refinar.`
-    else anuncio.value = total.value === 1 ? '1 opção disponível.' : `${total.value} opções disponíveis.`
+    else {
+      const situacao = semResultado.value
+        ? `Nenhum resultado para ${termo.value.trim()}.`
+        : cortada.value
+          ? `Mostrando ${mostrados.value} de ${total.value} opções. Continue digitando para refinar.`
+          : total.value === 1
+            ? '1 opção disponível.'
+            : `${total.value} opções disponíveis.`
+      anuncio.value = notaVisivel.value ? `${situacao} ${nota.value}` : situacao
+    }
   }, 450)
 })
 
@@ -556,10 +567,11 @@ defineExpose({ focar: () => entrada.value?.focus() })
       <p v-else-if="semResultado" class="campo-busca__estado">
         Nenhum resultado para “{{ termo.trim() }}”.
       </p>
-      <p v-else-if="!total && !itens.length" class="campo-busca__estado">Nenhuma opção cadastrada.</p>
+      <p v-else-if="!total && !itens.length" class="campo-busca__estado">Nenhuma opção disponível.</p>
       <p v-else-if="cortada" class="campo-busca__dica">
         Mostrando {{ mostrados }} de {{ total }}. Continue digitando para refinar.
       </p>
+      <p v-if="notaVisivel" class="campo-busca__dica">{{ nota }}</p>
     </div>
 
     <span v-if="ajuda" :id="idAjuda" class="campo__ajuda">{{ ajuda }}</span>

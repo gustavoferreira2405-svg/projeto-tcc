@@ -14,16 +14,13 @@ import { useCrud } from '@/composables/useCrud'
 import { plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
-import { useCadastrosStore } from '@/stores/cadastros'
 
 const auth = useAuthStore()
-const cadastros = useCadastrosStore()
 
 const crud = useCrud({
   api: fornecedoresApi,
   rotuloItem: 'fornecedor',
   formVazio: () => ({ nome: '', documento: '', contato: '' }),
-  aoMudar: () => cadastros.invalidar(),
 })
 
 const colunas = [
