@@ -31,13 +31,13 @@ const routes = [
     path: '/minha-conta',
     name: 'minha-conta',
     component: () => import('@/views/conta/MinhaContaView.vue'),
-    meta: { titulo: 'Minha conta' },
+    meta: { titulo: 'Minha conta', largura: 'formulario' },
   },
   {
     path: '/empresa',
     name: 'empresa',
     component: () => import('@/views/conta/EmpresaView.vue'),
-    meta: { titulo: 'Empresa' },
+    meta: { titulo: 'Empresa', largura: 'formulario' },
   },
   {
     path: '/admin/usuarios',
@@ -80,7 +80,7 @@ const routes = [
     path: '/recebimentos/importar',
     name: 'recebimentos.importar',
     component: () => import('@/views/estoque/ImportarNfeView.vue'),
-    meta: { titulo: 'Importar nota fiscal', permissao: 'entradas.registrar' },
+    meta: { titulo: 'Importar nota fiscal', permissao: 'entradas.registrar', largura: 'formulario' },
   },
   {
     path: '/estoque',
@@ -99,14 +99,14 @@ const routes = [
     path: '/lotes/novo',
     name: 'lotes.novo',
     component: () => import('@/views/lotes/FormLoteView.vue'),
-    meta: { titulo: 'Registrar lote', permissao: 'lotes.registrar' },
+    meta: { titulo: 'Registrar lote', permissao: 'lotes.registrar', largura: 'formulario' },
   },
   {
     path: '/lotes/:id/editar',
     name: 'lotes.editar',
     component: () => import('@/views/lotes/FormLoteView.vue'),
     props: true,
-    meta: { titulo: 'Editar lote', permissao: 'lotes.registrar' },
+    meta: { titulo: 'Editar lote', permissao: 'lotes.registrar', largura: 'formulario' },
   },
   {
     path: '/lotes/:id',
@@ -126,14 +126,14 @@ const routes = [
     path: '/expedicoes/nova',
     name: 'expedicoes.nova',
     component: () => import('@/views/expedicoes/FormExpedicaoView.vue'),
-    meta: { titulo: 'Registrar expedição', permissao: 'saidas.registrar' },
+    meta: { titulo: 'Registrar expedição', permissao: 'saidas.registrar', largura: 'formulario' },
   },
   {
     path: '/expedicoes/:id/editar',
     name: 'expedicoes.editar',
     component: () => import('@/views/expedicoes/FormExpedicaoView.vue'),
     props: true,
-    meta: { titulo: 'Editar expedição', permissao: 'saidas.registrar' },
+    meta: { titulo: 'Editar expedição', permissao: 'saidas.registrar', largura: 'formulario' },
   },
   {
     path: '/expedicoes/:id',

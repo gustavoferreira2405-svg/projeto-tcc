@@ -10,10 +10,12 @@ defineProps({
   temAcoes: { type: Boolean, default: false },
   recarregar: { type: Function, default: null },
   colunasCelular: { type: Number, default: 2 },
+  destaque: { type: String, default: '' },
+  cabecalhoFixo: { type: Boolean, default: false },
 })
 </script>
 <template>
-  <div class="tabela-area">
+  <div class="tabela-area" :class="{ 'tabela-area--cabecalho-fixo': cabecalhoFixo }">
     <div v-if="erro" class="alerta alerta--erro falha" role="alert">
       <p>{{ erro }}</p>
       <button v-if="recarregar" class="botao botao--secundario" type="button" @click="recarregar()">
@@ -30,7 +32,7 @@ defineProps({
     <table
       v-else
       class="tabela"
-      :class="{ 'tabela--atualizando': carregando }"
+      :class="{ 'tabela--atualizando': carregando, 'tabela--com-acoes': temAcoes }"
       :style="{ '--colunas-celular': colunasCelular }"
       :aria-busy="carregando"
     >
@@ -44,9 +46,7 @@ defineProps({
           >
             {{ coluna.rotulo }}
           </th>
-          <th v-if="temAcoes" scope="col" class="tabela__celula--direita">
-            <span class="apenas-leitor">Ações</span>
-          </th>
+          <th v-if="temAcoes" scope="col" class="tabela__acoes">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -55,7 +55,10 @@ defineProps({
             v-for="coluna in colunas"
             :key="coluna.chave"
             :data-rotulo="coluna.rotulo"
-            :class="`tabela__celula--${coluna.alinhamento || 'esquerda'}`"
+            :class="[
+              `tabela__celula--${coluna.alinhamento || 'esquerda'}`,
+              { tabela__destaque: coluna.chave === destaque },
+            ]"
           >
             <slot :name="`celula-${coluna.chave}`" :linha="linha">
               {{ linha[coluna.chave] }}

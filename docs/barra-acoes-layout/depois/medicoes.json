@@ -1,0 +1,464 @@
+{
+  "lotes-gerente-desktop": {
+    "largura_janela": 1440,
+    "conteudo_esquerda": 284,
+    "conteudo_largura": 1124,
+    "sobra_direita": 32,
+    "colunas": [
+      "Lote",
+      "Produto",
+      "Fabricação",
+      "Produzido",
+      "Rendimento",
+      "Custo por unidade",
+      "Ações"
+    ],
+    "altura_linhas": [
+      53,
+      53,
+      53,
+      53,
+      53
+    ],
+    "linhas": 25,
+    "altura_pagina": 1831,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Painel",
+      "Custo de matéria-prima",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Auditoria",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  },
+  "produtos-gerente-desktop": {
+    "largura_janela": 1440,
+    "conteudo_esquerda": 284,
+    "conteudo_largura": 1124,
+    "sobra_direita": 32,
+    "colunas": [
+      "Produto",
+      "Unidade",
+      "Lotes",
+      "Situação",
+      "Ações"
+    ],
+    "altura_linhas": [
+      53,
+      53,
+      53,
+      53
+    ],
+    "linhas": 4,
+    "altura_pagina": 900,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Painel",
+      "Custo de matéria-prima",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Auditoria",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  },
+  "lotes-gerente-largo": {
+    "largura_janela": 1920,
+    "conteudo_esquerda": 466,
+    "conteudo_largura": 1240,
+    "sobra_direita": 214,
+    "colunas": [
+      "Lote",
+      "Produto",
+      "Fabricação",
+      "Produzido",
+      "Rendimento",
+      "Custo por unidade",
+      "Ações"
+    ],
+    "altura_linhas": [
+      53,
+      53,
+      53,
+      53,
+      53
+    ],
+    "linhas": 25,
+    "altura_pagina": 1831,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Painel",
+      "Custo de matéria-prima",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Auditoria",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  },
+  "produtos-gerente-largo": {
+    "largura_janela": 1920,
+    "conteudo_esquerda": 466,
+    "conteudo_largura": 1240,
+    "sobra_direita": 214,
+    "colunas": [
+      "Produto",
+      "Unidade",
+      "Lotes",
+      "Situação",
+      "Ações"
+    ],
+    "altura_linhas": [
+      53,
+      53,
+      53,
+      53
+    ],
+    "linhas": 4,
+    "altura_pagina": 1080,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Painel",
+      "Custo de matéria-prima",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Auditoria",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  },
+  "lotes-gerente-celular": {
+    "largura_janela": 390,
+    "conteudo_esquerda": 16,
+    "conteudo_largura": 358,
+    "sobra_direita": 16,
+    "colunas": [
+      "Lote",
+      "Produto",
+      "Fabricação",
+      "Produzido",
+      "Rendimento",
+      "Custo por unidade",
+      "Ações"
+    ],
+    "altura_linhas": [
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "linhas": 25,
+    "altura_pagina": 5641,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Painel",
+      "Custo de matéria-prima",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Auditoria",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  },
+  "produtos-gerente-celular": {
+    "largura_janela": 390,
+    "conteudo_esquerda": 16,
+    "conteudo_largura": 358,
+    "sobra_direita": 16,
+    "colunas": [
+      "Produto",
+      "Unidade",
+      "Lotes",
+      "Situação",
+      "Ações"
+    ],
+    "altura_linhas": [
+      125,
+      125,
+      125,
+      125
+    ],
+    "linhas": 4,
+    "altura_pagina": 998,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Painel",
+      "Custo de matéria-prima",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Auditoria",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  },
+  "lotes-funcionario-desktop": {
+    "largura_janela": 1440,
+    "conteudo_esquerda": 284,
+    "conteudo_largura": 1124,
+    "sobra_direita": 32,
+    "colunas": [
+      "Lote",
+      "Produto",
+      "Fabricação",
+      "Produzido",
+      "Rendimento",
+      "Ações"
+    ],
+    "altura_linhas": [
+      53,
+      53,
+      53,
+      53,
+      53
+    ],
+    "linhas": 25,
+    "altura_pagina": 1831,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  },
+  "produtos-funcionario-desktop": {
+    "largura_janela": 1440,
+    "conteudo_esquerda": 284,
+    "conteudo_largura": 1124,
+    "sobra_direita": 32,
+    "colunas": [
+      "Produto",
+      "Unidade",
+      "Lotes",
+      "Situação"
+    ],
+    "altura_linhas": [
+      52,
+      52,
+      52,
+      52
+    ],
+    "linhas": 4,
+    "altura_pagina": 900,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  },
+  "lotes-funcionario-largo": {
+    "largura_janela": 1920,
+    "conteudo_esquerda": 466,
+    "conteudo_largura": 1240,
+    "sobra_direita": 214,
+    "colunas": [
+      "Lote",
+      "Produto",
+      "Fabricação",
+      "Produzido",
+      "Rendimento",
+      "Ações"
+    ],
+    "altura_linhas": [
+      53,
+      53,
+      53,
+      53,
+      53
+    ],
+    "linhas": 25,
+    "altura_pagina": 1831,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  },
+  "produtos-funcionario-largo": {
+    "largura_janela": 1920,
+    "conteudo_esquerda": 466,
+    "conteudo_largura": 1240,
+    "sobra_direita": 214,
+    "colunas": [
+      "Produto",
+      "Unidade",
+      "Lotes",
+      "Situação"
+    ],
+    "altura_linhas": [
+      52,
+      52,
+      52,
+      52
+    ],
+    "linhas": 4,
+    "altura_pagina": 1080,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  },
+  "lotes-funcionario-celular": {
+    "largura_janela": 390,
+    "conteudo_esquerda": 16,
+    "conteudo_largura": 358,
+    "sobra_direita": 16,
+    "colunas": [
+      "Lote",
+      "Produto",
+      "Fabricação",
+      "Produzido",
+      "Rendimento",
+      "Ações"
+    ],
+    "altura_linhas": [
+      148,
+      148,
+      148,
+      148,
+      148
+    ],
+    "linhas": 25,
+    "altura_pagina": 4341,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  },
+  "produtos-funcionario-celular": {
+    "largura_janela": 390,
+    "conteudo_esquerda": 16,
+    "conteudo_largura": 358,
+    "sobra_direita": 16,
+    "colunas": [
+      "Produto",
+      "Unidade",
+      "Lotes",
+      "Situação"
+    ],
+    "altura_linhas": [
+      105,
+      105,
+      105,
+      105
+    ],
+    "linhas": 4,
+    "altura_pagina": 858,
+    "lateral": false,
+    "menu": [
+      "Início",
+      "Recebimentos",
+      "Lotes de produção",
+      "Expedições",
+      "Estoque",
+      "Rastreabilidade",
+      "Produtos",
+      "Matérias-primas",
+      "Fornecedores",
+      "Clientes",
+      "Minha conta",
+      "Dados da empresa"
+    ]
+  }
+}

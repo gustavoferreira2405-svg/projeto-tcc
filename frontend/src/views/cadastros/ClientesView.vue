@@ -6,8 +6,8 @@ import { contaApi } from '@/api/conta'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
-import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
+import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
@@ -52,26 +52,26 @@ onMounted(async () => {
 
 <template>
   <section class="pilha pilha--md">
-    <header class="cabecalho">
-      <div class="pilha">
-        <h1>Clientes</h1>
-        <p class="texto-secundario">Quem recebe o produto acabado.</p>
-        <ComoFunciona>
-          <p>
-            O cliente informado na expedição fecha a rastreabilidade: é por ele que o sistema sabe a
-            quem avisar num recall.
-          </p>
-        </ComoFunciona>
-      </div>
-      <button
-        v-if="auth.pode('cadastros.gerenciar')"
-        class="botao botao--primario"
-        type="button"
-        @click="crud.abrirCriacao()"
-      >
-        Novo cliente
-      </button>
-    </header>
+    <CabecalhoPagina
+      titulo="Clientes"
+      descricao="Quem recebe o produto acabado."
+    >
+      <template #ajuda>
+        <p>
+          O cliente informado na expedição fecha a rastreabilidade: é por ele que o sistema sabe a
+          quem avisar num recall.
+        </p>
+      </template>
+      <template v-if="auth.pode('cadastros.gerenciar')" #acoes>
+        <button
+          class="botao botao--primario"
+          type="button"
+          @click="crud.abrirCriacao()"
+        >
+          Novo cliente
+        </button>
+      </template>
+    </CabecalhoPagina>
 
     <BarraFiltros :ativos="0" :pode-limpar="crud.temFiltro" @limpar="crud.limparFiltros()">
       <template #principal>
@@ -89,6 +89,7 @@ onMounted(async () => {
         <span class="secao-cab__meta">{{ crud.temFiltro ? 'com os filtros aplicados' : 'todos os cadastrados' }}</span>
       </div>
       <TabelaCadastro
+        cabecalho-fixo
         :colunas="colunas"
         :linhas="crud.itens"
         :carregando="crud.carregando"
@@ -121,16 +122,16 @@ onMounted(async () => {
         <template #celula-total_expedicoes="{ linha }">
           <span class="numero">{{ linha.total_expedicoes }}</span>
         </template>
-          <template #acoes="{ linha }">
-            <AcoesDaLinha
-              :rotulo="`cliente ${linha.nome}`"
-              :acoes="linha.acoes"
-              rotulo-ver="Ver lotes recebidos"
-              :ver="{ name: 'rastreabilidade', query: { modo: 'cliente', cliente_id: linha.id } }"
-              @editar="crud.abrirEdicao(linha)"
-              @excluir="crud.pedirExclusao(linha)"
-            />
-          </template>
+        <template #acoes="{ linha }">
+          <AcoesDaLinha
+            :rotulo="`cliente ${linha.nome}`"
+            :acoes="linha.acoes"
+            rotulo-ver="Ver lotes recebidos"
+            :ver="{ name: 'rastreabilidade', query: { modo: 'cliente', cliente_id: linha.id } }"
+            @editar="crud.abrirEdicao(linha)"
+            @excluir="crud.pedirExclusao(linha)"
+          />
+        </template>
       </TabelaCadastro>
       <PaginacaoSimples
         v-model="crud.filtros.pagina"
@@ -226,29 +227,9 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.cabecalho {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.cabecalho .pilha {
-  max-width: 60ch;
-}
-
-
 .lado-a-lado {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 7rem;
   gap: 1rem;
-}
-
-@media (max-width: 620px) {
-
-  .cabecalho .botao {
-    width: 100%;
-  }
 }
 </style>

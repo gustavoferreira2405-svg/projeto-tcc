@@ -4,9 +4,9 @@ import { computed, onMounted, ref } from 'vue'
 import { usuariosApi } from '@/api/administracao'
 import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
+import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
-import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import DistintivoSituacao from '@/components/ui/DistintivoSituacao.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
@@ -112,27 +112,28 @@ onMounted(() => {
 </script>
 <template>
   <section class="pilha pilha--md">
-    <header class="cabecalho">
-      <div class="pilha">
-        <h1>Usuários</h1>
-        <p class="texto-secundario">Quem acessa o sistema e com qual nível de acesso.</p>
-        <ComoFunciona>
-          <p>
-            Cada pessoa tem o próprio login. O nível vem da conta: funcionário registra entradas,
-            lotes e saídas e corrige só o que registrou no mesmo dia; gerente também exclui, vê
-            custos, painel e relatórios e cuida dos cadastros; administrador também cuida dos
-            usuários e dos dados da empresa.
-          </p>
-          <p>
-            Usuários não são excluídos, apenas desativados, porque cada registro guarda quem o
-            fez. Mudar o nível, desativar ou trocar a senha encerra os acessos abertos da pessoa.
-          </p>
-        </ComoFunciona>
-      </div>
-      <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
-        Novo usuário
-      </button>
-    </header>
+    <CabecalhoPagina
+      titulo="Usuários"
+      descricao="Quem acessa o sistema e com qual nível de acesso."
+    >
+      <template #ajuda>
+        <p>
+          Cada pessoa tem o próprio login. O nível vem da conta: funcionário registra entradas,
+          lotes e saídas e corrige só o que registrou no mesmo dia; gerente também exclui, vê
+          custos, painel e relatórios e cuida dos cadastros; administrador também cuida dos
+          usuários e dos dados da empresa.
+        </p>
+        <p>
+          Usuários não são excluídos, apenas desativados, porque cada registro guarda quem o
+          fez. Mudar o nível, desativar ou trocar a senha encerra os acessos abertos da pessoa.
+        </p>
+      </template>
+      <template #acoes>
+        <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
+          Novo usuário
+        </button>
+      </template>
+    </CabecalhoPagina>
     <BarraFiltros
       :ativos="[crud.filtros.nivel, crud.filtros.ativo].filter(Boolean).length"
       :pode-limpar="crud.temFiltro"
@@ -155,6 +156,7 @@ onMounted(() => {
         <span class="secao-cab__meta">{{ crud.temFiltro ? 'com os filtros aplicados' : 'todos com acesso à conta' }}</span>
       </div>
       <TabelaCadastro
+        cabecalho-fixo
         :colunas="colunas"
         :linhas="crud.itens"
         :carregando="crud.carregando"
@@ -326,19 +328,6 @@ onMounted(() => {
   </section>
 </template>
 <style scoped>
-.cabecalho {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.cabecalho .pilha {
-  max-width: 62ch;
-}
-
-
 .mudancas {
   display: grid;
   gap: var(--espaco-2);
@@ -364,10 +353,6 @@ onMounted(() => {
 @media (max-width: 720px) {
   .filtros {
     grid-template-columns: 1fr;
-  }
-
-  .cabecalho .botao {
-    width: 100%;
   }
 }
 </style>

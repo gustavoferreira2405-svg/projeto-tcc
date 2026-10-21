@@ -233,11 +233,11 @@ Verde da marca contido em três papéis, neutros sem tingimento verde e cores de
 
 ## Layout
 
-**Computador.** Menu verde de 252 px à esquerda e folha branca à direita. O menu abre com o botão Lançar e se divide em Consultar (Painel, Estoque, Rastreabilidade, Custo de matéria-prima), Registros (Recebimentos, Lotes, Expedições) e Cadastros, todos com ícone. Conta, empresa, usuários, auditoria e Sair ficam no menu do usuário, no topo à direita. O item atual fica marcado também nas telas internas (ficha, formulário).
+**Computador.** Menu verde de 252 px à esquerda e folha branca à direita. O menu abre com o botão Lançar e se divide em Operação (Início, Recebimentos, Lotes de produção, Expedições, Estoque, Rastreabilidade), Gestão (Painel, Custo de matéria-prima), Cadastros e Administração (Usuários, Auditoria, Empresa), todos com ícone. Cada nível vê só os itens que pode abrir, e grupo vazio some. O menu do usuário, no topo à direita, guarda Minha conta (e Dados da empresa, só leitura, para quem não edita a empresa); Sair fica ao lado. O item atual fica marcado também nas telas internas (ficha, formulário).
 
 **Celular.** Topo com o símbolo, o nome da empresa e o sino. Barra fixa embaixo com Painel, Lotes, Lançar, Estoque e Mais; Mais abre o menu completo, com a conta e o Sair no fim.
 
-**Telas.** Cada tela abre com título, uma frase e "Como funciona", com a ação principal à direita (embaixo, em largura total, no celular). Em seguida, a barra de filtros, fora das seções. Listas abrem com um título de seção que traz a contagem e o período ("41 lotes", "todo o histórico"). Espaçamento em degraus de 4 px (`--espaco-1` a `--espaco-7`); seções separadas por 24 px. Tabelas viram cartões compactos abaixo de 720 px: a primeira coluna é o título do cartão e as demais ficam em duas ou três colunas de rótulo e valor. Grades de formulário viram uma coluna abaixo de 700 px. Nenhuma rolagem lateral em 390 px.
+**Telas.** O conteúdo fica num contêiner centralizado de até 1240 px (`--largura-pagina`); formulários de página inteira ficam com até 760 px (`--largura-formulario`). Cada tela abre com `CabecalhoPagina`: título, uma frase e "Como funciona", com a ação principal à direita (embaixo, em largura total, no celular). Em seguida, a barra de filtros, fora das seções. Listas abrem com um título de seção que traz a contagem e o período ("41 lotes", "todo o histórico"). Espaçamento em degraus de 4 px (`--espaco-1` a `--espaco-7`); seções separadas por 24 px. Tabelas viram cartões compactos até 768 px: a primeira coluna é o título do cartão, a coluna de destaque (o produto, a matéria-prima, o cliente) vem logo abaixo, o menu de três pontos fica no canto direito e os demais dados ficam em duas ou três colunas de rótulo e valor. Grades de formulário viram uma coluna abaixo de 700 px. Nenhuma rolagem lateral em 390 px.
 
 ## Elevation & Depth
 
@@ -269,7 +269,7 @@ Números lado a lado separados por linhas finas, sobre o traço de seção; segu
 Lista ordenada vertical com três marcos (origem, produção, destino), cada um com círculo verde sobre uma linha contínua na margem. Usada nas três consultas de rastreabilidade.
 
 ### Tabela (`.tabela` em `base.css`, `TabelaCadastro.vue`)
-Linhas de 46 px, Archivo estreita, cabeçalho em 13 px. Coluna de número alinhada à direita, título incluído. Um link por destino: a etiqueta leva à ficha, sem "Ver detalhe" repetido. No celular, cartão compacto (`colunasCelular` define duas ou três colunas).
+Linhas de 52 px (`--altura-linha`), para caber o botão de 44 px; Archivo estreita, cabeçalho em 13 px que fica preso sob o topo ao rolar (`cabecalho-fixo`). Coluna de número alinhada à direita, título incluído. Última coluna "Ações", alinhada à direita. No celular, cartão compacto (`colunasCelular` define duas ou três colunas, `destaque` a coluna que sobe para o alto).
 
 ### Barra de filtros (`components/ui/BarraFiltros.vue`)
 Busca principal sempre visível (slot `principal`) e os demais filtros ao lado. No celular, os demais filtros se recolhem atrás do botão Filtrar, que mostra quantos estão ligados. "Limpar filtros" só aparece quando há filtro.
@@ -277,8 +277,11 @@ Busca principal sempre visível (slot `principal`) e os demais filtros ao lado. 
 ### Lançar (`components/navegacao/MenuLancar.vue`)
 Abre "O que você vai registrar?" com os três registros numerados na ordem real do produto: Recebimento, Lote de produção, Expedição. No computador é um menu flutuante sob o botão; no celular, uma folha que sobe da barra inferior.
 
+### Ações da linha (`components/ui/AcoesDaLinha.vue`)
+Ver, Editar, Inativar/Reativar e Excluir como ícones de 44 px, com dica visível no mouse e no foco e nome completo para leitor de tela ("Editar lote PAC-20260912-001"). Excluir fica por último, em vermelho, depois de uma linha fina. Cada botão só aparece quando o campo `acoes` do registro permite. Até 768 px, os ícones viram o menu de três pontos. A exclusão sempre confirma em `ConfirmarExclusao.vue`, com o código do registro e o que acontece.
+
 ### Mais ações (`components/ui/MenuAcoes.vue`)
-Botão com três pontos ao lado de Editar. Guarda as ações de risco (Inativar, Excluir) longe de Editar e explica quando uma ação não é possível. Abre sobre a página, para não ser cortado pela tabela, e navega por setas e Esc.
+Botão com três pontos. Guarda as ações da linha no celular e as ações de risco nas fichas, e explica quando uma ação não é possível. Abre sobre a página, para não ser cortado pela tabela, e navega por setas e Esc.
 
 ### Quadro de atenção (`.quadro-atencao` em `base.css`)
 O bloco "Precisa de atenção" do Painel e do Estoque, que lista o que repor, usar logo, expedir logo ou descartar. É a única caixa colorida parada na folha, porque é estado: fundo amarelo claro, borda de 1 px em âmbar, canto de 6 px, 24 px de respiro (16 px no celular), sem traço de seção e sem sombra. O título leva o triângulo em âmbar escuro (`.quadro-atencao__titulo`). Dentro dele, as linhas da lista se separam por linha âmbar, os selos "usar logo" e "expedir logo" ficam em fundo branco para aparecer sobre o amarelo, e "descartar" mantém o vermelho do erro. No Estoque, sem nada para conferir, o bloco volta a ser seção comum, sem amarelo e sem triângulo.

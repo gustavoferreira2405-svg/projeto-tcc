@@ -6,9 +6,9 @@ import { recebimentosApi } from '@/api/estoque'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
-import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
+import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
@@ -113,30 +113,29 @@ onMounted(() => {
 </script>
 <template>
   <section class="pilha pilha--md">
-    <header class="cabecalho">
-      <div class="pilha">
-        <h1>Recebimentos de matéria-prima</h1>
-        <p class="texto-secundario">Registre cada entrega de matéria-prima que chega à agroindústria.</p>
-        <ComoFunciona>
-          <p>
-            O recebimento é o primeiro dos três registros do sistema, antes do lote de produção e da
-            expedição. A compra acontece antes e fora da produção, por isso é registrada à parte.
-          </p>
-          <p>
-            O estoque de matéria-prima parte daqui: cada entrega soma ao saldo, e cada lote de
-            produção que a usa desconta dele.
-          </p>
-        </ComoFunciona>
-      </div>
-      <div v-if="auth.pode('entradas.registrar')" class="cabecalho__acoes">
+    <CabecalhoPagina
+      titulo="Recebimentos de matéria-prima"
+      descricao="Registre cada entrega de matéria-prima que chega à agroindústria."
+    >
+      <template #ajuda>
+        <p>
+          O recebimento é o primeiro dos três registros do sistema, antes do lote de produção e da
+          expedição. A compra acontece antes e fora da produção, por isso é registrada à parte.
+        </p>
+        <p>
+          O estoque de matéria-prima parte daqui: cada entrega soma ao saldo, e cada lote de
+          produção que a usa desconta dele.
+        </p>
+      </template>
+      <template v-if="auth.pode('entradas.registrar')" #acoes>
         <RouterLink class="botao botao--secundario" :to="{ name: 'recebimentos.importar' }">
           Importar nota fiscal (XML)
         </RouterLink>
         <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
           Registrar recebimento
         </button>
-      </div>
-    </header>
+      </template>
+    </CabecalhoPagina>
     <BarraFiltros :ativos="filtrosExtras" :pode-limpar="crud.temFiltro" @limpar="crud.limparFiltros()">
       <template #principal>
         <CampoTexto
@@ -163,6 +162,8 @@ onMounted(() => {
         <span class="secao-cab__meta">da mais recente para a mais antiga</span>
       </div>
       <TabelaCadastro
+        cabecalho-fixo
+        destaque="materia_prima"
         :colunas="colunas"
         :linhas="crud.itens"
         :carregando="crud.carregando"
@@ -399,28 +400,6 @@ onMounted(() => {
   </section>
 </template>
 <style scoped>
-.cabecalho {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.cabecalho .pilha {
-  max-width: 68ch;
-}
-
-.cabecalho__acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.cabecalho__acoes .botao {
-  text-decoration: none;
-}
-
 .grade {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -440,12 +419,5 @@ onMounted(() => {
 
 .numero--zerado {
   color: var(--cinza-500);
-}
-
-@media (max-width: 720px) {
-  .cabecalho__acoes,
-  .cabecalho .botao {
-    width: 100%;
-  }
 }
 </style>

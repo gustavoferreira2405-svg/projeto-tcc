@@ -5,9 +5,9 @@ import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
+import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
-import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import ConfirmarExclusao from '@/components/ui/ConfirmarExclusao.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
@@ -130,21 +130,28 @@ onMounted(() => {
 
 <template>
   <section class="pilha pilha--md">
-    <header class="cabecalho">
-      <div class="pilha">
-        <h1>Lotes de produção</h1>
-        <p class="texto-secundario">Todos os lotes produzidos, com rendimento e custo de cada um.</p>
-        <ComoFunciona>
-          <p>
-            Rendimento e custo de matéria-prima são calculados a partir do próprio lote, sem
-            lançamento adicional. Para corrigir um desses números, edite o lote.
-          </p>
-        </ComoFunciona>
-      </div>
-      <RouterLink v-if="auth.pode('lotes.registrar')" class="botao botao--primario" :to="{ name: 'lotes.novo' }">
-        Registrar lote
-      </RouterLink>
-    </header>
+    <CabecalhoPagina
+      titulo="Lotes de produção"
+      :descricao="
+        auth.pode('custos.ver')
+          ? 'Todos os lotes produzidos, com rendimento e custo de cada um.'
+          : 'Todos os lotes produzidos, com o rendimento de cada um.'
+      "
+    >
+      <template #ajuda>
+        <p v-if="auth.pode('custos.ver')">
+          Rendimento e custo de matéria-prima são calculados a partir do próprio lote, sem
+          lançamento adicional. Para corrigir um desses números, edite o lote.
+        </p>
+        <p v-else>
+          O rendimento é calculado a partir do próprio lote, sem lançamento adicional. Para
+          corrigir esse número, edite o lote.
+        </p>
+      </template>
+      <template v-if="auth.pode('lotes.registrar')" #acoes>
+        <RouterLink class="botao botao--primario" :to="{ name: 'lotes.novo' }">Registrar lote</RouterLink>
+      </template>
+    </CabecalhoPagina>
 
     <BarraFiltros :ativos="filtrosExtras" :pode-limpar="temFiltro" @limpar="limparFiltros">
       <template #principal>
@@ -189,7 +196,9 @@ onMounted(() => {
         :carregando="carregando"
         :erro="erro"
         :recarregar="carregar"
-        :colunas-celular="3"
+        :colunas-celular="auth.pode('custos.ver') ? 2 : 3"
+        destaque="produto"
+        cabecalho-fixo
         tem-acoes
         :mensagem-vazia="temFiltro ? 'Nenhum lote para os filtros aplicados.' : 'Nenhum lote de produção registrado ainda.'"
       >
@@ -258,26 +267,3 @@ onMounted(() => {
   </section>
 </template>
 
-<style scoped>
-.cabecalho {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.cabecalho .pilha {
-  max-width: 62ch;
-}
-
-.cabecalho .botao {
-  text-decoration: none;
-}
-
-@media (max-width: 620px) {
-  .cabecalho .botao {
-    width: 100%;
-  }
-}
-</style>

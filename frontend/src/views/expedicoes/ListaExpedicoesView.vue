@@ -6,9 +6,9 @@ import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
 import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
+import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
-import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import ConfirmarExclusao from '@/components/ui/ConfirmarExclusao.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
@@ -121,22 +121,23 @@ onMounted(async () => {
 
 <template>
   <section class="pilha pilha--md">
-    <header class="cabecalho">
-      <div class="pilha">
-        <h1>Expedições</h1>
-        <p class="texto-secundario">Registre cada saída de produto acabado para um cliente.</p>
-        <ComoFunciona>
-          <p>
-            A expedição é o terceiro registro do sistema. É ela que diz para onde foi cada lote e,
-            num recall, a quem avisar.
-          </p>
-          <p>Cada expedição desconta do saldo de produto acabado do lote que saiu.</p>
-        </ComoFunciona>
-      </div>
-      <RouterLink v-if="auth.pode('saidas.registrar')" class="botao botao--primario" :to="{ name: 'expedicoes.nova' }">
-        Registrar expedição
-      </RouterLink>
-    </header>
+    <CabecalhoPagina
+      titulo="Expedições"
+      descricao="Registre cada saída de produto acabado para um cliente."
+    >
+      <template #ajuda>
+        <p>
+          A expedição é o terceiro registro do sistema. É ela que diz para onde foi cada lote e,
+          num recall, a quem avisar.
+        </p>
+        <p>Cada expedição desconta do saldo de produto acabado do lote que saiu.</p>
+      </template>
+      <template v-if="auth.pode('saidas.registrar')" #acoes>
+        <RouterLink class="botao botao--primario" :to="{ name: 'expedicoes.nova' }">
+          Registrar expedição
+        </RouterLink>
+      </template>
+    </CabecalhoPagina>
 
     <BarraFiltros :ativos="filtrosExtras" :pode-limpar="temFiltro" @limpar="limparFiltros">
       <template #principal>
@@ -171,6 +172,8 @@ onMounted(async () => {
       </div>
 
       <TabelaCadastro
+        cabecalho-fixo
+        destaque="cliente"
         :colunas="colunas"
         :linhas="expedicoes"
         :carregando="carregando"
@@ -244,18 +247,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.cabecalho {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.cabecalho .pilha {
-  max-width: 60ch;
-}
-
 .cliente {
   display: flex;
   flex-direction: column;
@@ -279,15 +270,5 @@ onMounted(async () => {
   align-items: baseline;
   gap: 0.5rem;
   flex-wrap: wrap;
-}
-
-.cabecalho .botao {
-  text-decoration: none;
-}
-
-@media (max-width: 620px) {
-  .cabecalho .botao {
-    width: 100%;
-  }
 }
 </style>

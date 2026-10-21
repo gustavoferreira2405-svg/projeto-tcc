@@ -7,6 +7,7 @@ import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import DistintivoSituacao from '@/components/ui/DistintivoSituacao.vue'
 import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
+import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
@@ -54,20 +55,20 @@ async function alternarSituacao(produto) {
 </script>
 <template>
   <section class="pilha pilha--md">
-    <header class="cabecalho">
-      <div class="pilha">
-        <h1>Produtos</h1>
-        <p class="texto-secundario">Produtos fabricados pela agroindústria.</p>
-      </div>
-      <button
-        v-if="auth.pode('cadastros.gerenciar')"
-        class="botao botao--primario"
-        type="button"
-        @click="crud.abrirCriacao()"
-      >
-        Novo produto
-      </button>
-    </header>
+    <CabecalhoPagina
+      titulo="Produtos"
+      descricao="Produtos fabricados pela agroindústria."
+    >
+      <template v-if="auth.pode('cadastros.gerenciar')" #acoes>
+        <button
+          class="botao botao--primario"
+          type="button"
+          @click="crud.abrirCriacao()"
+        >
+          Novo produto
+        </button>
+      </template>
+    </CabecalhoPagina>
     <BarraFiltros :ativos="crud.filtros.ativo ? 1 : 0" :pode-limpar="crud.temFiltro" @limpar="crud.limparFiltros()">
       <template #principal>
         <CampoTexto
@@ -85,6 +86,8 @@ async function alternarSituacao(produto) {
         <span class="secao-cab__meta">{{ crud.temFiltro ? 'com os filtros aplicados' : 'todos os cadastrados' }}</span>
       </div>
       <TabelaCadastro
+        cabecalho-fixo
+        :colunas-celular="3"
         :colunas="colunas"
         :linhas="crud.itens"
         :carregando="crud.carregando"
@@ -107,16 +110,16 @@ async function alternarSituacao(produto) {
         <template #celula-ativo="{ linha }">
           <DistintivoSituacao :ativo="linha.ativo" />
         </template>
-          <template #acoes="{ linha }">
-            <AcoesDaLinha
-              :rotulo="`produto ${linha.nome}`"
-              :acoes="linha.acoes"
-              :ativo="linha.ativo"
-              @editar="crud.abrirEdicao(linha)"
-              @alternar-situacao="alternarSituacao(linha)"
-              @excluir="crud.pedirExclusao(linha)"
-            />
-          </template>
+        <template #acoes="{ linha }">
+          <AcoesDaLinha
+            :rotulo="`produto ${linha.nome}`"
+            :acoes="linha.acoes"
+            :ativo="linha.ativo"
+            @editar="crud.abrirEdicao(linha)"
+            @alternar-situacao="alternarSituacao(linha)"
+            @excluir="crud.pedirExclusao(linha)"
+          />
+        </template>
       </TabelaCadastro>
       <PaginacaoSimples
         v-model="crud.filtros.pagina"
@@ -204,15 +207,6 @@ async function alternarSituacao(produto) {
   </section>
 </template>
 <style scoped>
-.cabecalho {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-
 .interruptor {
   display: flex;
   align-items: center;
@@ -226,12 +220,5 @@ async function alternarSituacao(produto) {
   width: 20px;
   height: 20px;
   accent-color: var(--verde-700);
-}
-
-@media (max-width: 620px) {
-
-  .cabecalho .botao {
-    width: 100%;
-  }
 }
 </style>

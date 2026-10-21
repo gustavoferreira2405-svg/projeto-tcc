@@ -4,9 +4,9 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { auditoriaApi } from '@/api/administracao'
 import { mensagemDeErro } from '@/api/http'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
+import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
-import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import { LIMITES } from '@/limites'
@@ -121,23 +121,30 @@ watch(
 
 watch(() => filtros.pagina, carregar)
 
+const filtrosAtivos = computed(
+  () => [filtros.acao, filtros.entidade, filtros.data_inicio, filtros.data_fim].filter(Boolean).length,
+)
+
+function limparFiltros() {
+  Object.assign(filtros, { acao: '', entidade: '', data_inicio: '', data_fim: '', pagina: 1 })
+}
+
 onMounted(carregar)
 </script>
 <template>
   <section class="pilha pilha--md">
-    <header class="pilha">
-      <h1>Registro de auditoria</h1>
-      <p class="texto-secundario">Quem fez o quê, quando e de onde.</p>
-      <ComoFunciona>
+    <CabecalhoPagina
+      titulo="Registro de auditoria"
+      descricao="Quem fez o quê, quando e de onde."
+    >
+      <template #ajuda>
         <p>
           O registro é somente leitura: o sistema apenas acrescenta linhas, nunca altera nem apaga.
           Se pudesse ser alterado, deixaria de servir como prova do que aconteceu.
         </p>
-      </ComoFunciona>
-    </header>
-    <BarraFiltros
-      :ativos="[filtros.acao, filtros.entidade, filtros.data_inicio, filtros.data_fim].filter(Boolean).length"
-    >
+      </template>
+    </CabecalhoPagina>
+    <BarraFiltros :ativos="filtrosAtivos" :pode-limpar="filtrosAtivos > 0" @limpar="limparFiltros">
       <CampoSelecao v-model="filtros.acao" rotulo="Ação" :opcoes="opcoesAcao" />
       <CampoSelecao v-model="filtros.entidade" rotulo="Registro" :opcoes="opcoesEntidade" />
       <CampoTexto
@@ -160,9 +167,14 @@ onMounted(carregar)
       <button class="botao botao--secundario" type="button" @click="carregar">Tentar de novo</button>
     </div>
     <EstadoCarregando v-else-if="carregando && !registros.length" rotulo="Carregando o registro de auditoria…" />
-    <p v-else-if="!registros.length" class="cartao estado">
-      Nenhuma operação registrada para estes filtros.
-    </p>
+    <div v-else-if="!registros.length" class="cartao estado">
+      <p>
+        {{ filtrosAtivos ? 'Nenhuma operação registrada para estes filtros.' : 'Nenhuma operação registrada ainda.' }}
+      </p>
+      <button v-if="filtrosAtivos" class="botao botao--secundario" type="button" @click="limparFiltros">
+        Limpar filtros
+      </button>
+    </div>
     <ol v-else class="linha-do-tempo">
       <li v-for="registro in registros" :key="registro.id" class="evento">
         <div class="evento__cabecalho">
@@ -220,6 +232,9 @@ onMounted(carregar)
 </template>
 <style scoped>
 .estado {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-3);
   padding: 2.5rem 1rem;
   text-align: center;
   color: var(--cinza-500);

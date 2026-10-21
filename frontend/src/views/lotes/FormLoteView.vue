@@ -463,14 +463,8 @@ onMounted(async () => {
 <style scoped>
 .disposicao {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 1.25rem;
-  align-items: start;
-}
-
-.resumo {
-  position: sticky;
-  top: 84px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-6);
 }
 
 .grade {
@@ -630,16 +624,6 @@ onMounted(async () => {
 
 .resumo__acoes .botao {
   text-decoration: none;
-}
-
-@media (max-width: 1024px) {
-  .disposicao {
-    grid-template-columns: 1fr;
-  }
-
-  .resumo {
-    position: static;
-  }
 }
 
 @media (max-width: 700px) {

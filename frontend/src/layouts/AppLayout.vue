@@ -164,7 +164,9 @@ async function sair() {
       </nav>
 
       <main id="conteudo" class="conteudo" tabindex="-1">
-        <RouterView />
+        <div class="conteudo__pagina" :class="{ 'conteudo__pagina--formulario': route.meta.largura === 'formulario' }">
+          <RouterView />
+        </div>
       </main>
     </div>
 
@@ -433,8 +435,17 @@ async function sair() {
 .conteudo {
   flex: 1;
   min-width: 0;
-  max-width: 1280px;
   padding: var(--espaco-6) var(--espaco-6) var(--espaco-7);
+}
+
+.conteudo__pagina {
+  width: 100%;
+  max-width: var(--largura-pagina);
+  margin-inline: auto;
+}
+
+.conteudo__pagina--formulario {
+  max-width: var(--largura-formulario);
 }
 
 .atalhos {
