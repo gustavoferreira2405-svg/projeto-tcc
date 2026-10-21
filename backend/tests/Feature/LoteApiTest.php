@@ -384,6 +384,52 @@ class LoteApiTest extends TestCase
             ->assertJsonValidationErrors('materias_primas.0.recebimento_id');
     }
 
+    public function test_materia_prima_vencida_na_data_de_fabricacao_e_recusada(): void
+    {
+        $this->recebimentoDaFruta->update(['data_validade' => now()->subDays(10)->toDateString()]);
+        $gerente = User::factory()->gerente()->create();
+
+        $this->actingAs($gerente, 'sanctum')
+            ->postJson('/api/lotes', $this->payload())
+            ->assertStatus(422)
+            ->assertJsonValidationErrors([
+                'materias_primas.0.recebimento_id' => 'O lote MA-2026-9001 venceu em '.now()->subDays(10)->format('d/m/Y')
+                    .', antes da data de fabricação. Matéria-prima vencida não pode ser usada.',
+            ])
+            ->assertJsonMissingValidationErrors('materias_primas.1.recebimento_id');
+
+        $this->assertDatabaseCount('lotes', 0);
+
+        $this->actingAs($gerente, 'sanctum')
+            ->postJson('/api/lotes', $this->payload(['data_fabricacao' => now()->subDays(10)->toDateString()]))
+            ->assertCreated();
+    }
+
+    public function test_materia_prima_que_vence_no_dia_da_fabricacao_ainda_vale(): void
+    {
+        $this->recebimentoDaFruta->update(['data_validade' => now()->toDateString()]);
+
+        $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
+            ->postJson('/api/lotes', $this->payload())
+            ->assertCreated();
+    }
+
+    public function test_edicao_tambem_recusa_materia_prima_vencida_na_data_de_fabricacao(): void
+    {
+        $gerente = User::factory()->gerente()->create();
+        $this->recebimentoDaFruta->update(['data_validade' => now()->subDays(3)->toDateString()]);
+
+        $id = $this->actingAs($gerente, 'sanctum')
+            ->postJson('/api/lotes', $this->payload(['data_fabricacao' => now()->subDays(5)->toDateString()]))
+            ->assertCreated()
+            ->json('data.id');
+
+        $this->actingAs($gerente, 'sanctum')
+            ->putJson("/api/lotes/{$id}", $this->payload(['data_fabricacao' => now()->subDays(2)->toDateString()]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('materias_primas.0.recebimento_id');
+    }
+
     public function test_custos_enviados_pelo_cliente_sao_ignorados(): void
     {
         $resposta = $this->actingAs(User::factory()->gerente()->create(), 'sanctum')

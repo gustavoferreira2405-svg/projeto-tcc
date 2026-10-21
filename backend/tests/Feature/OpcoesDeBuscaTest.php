@@ -169,6 +169,33 @@ class OpcoesDeBuscaTest extends TestCase
             ->assertJsonMissingPath('data.0.custo_unitario');
     }
 
+    public function test_entregas_validas_na_data_de_fabricacao_e_quantas_vencidas_ficaram_de_fora(): void
+    {
+        $manga = MateriaPrima::factory()->create(['nome' => 'Manga Tommy']);
+        $caju = MateriaPrima::factory()->create(['nome' => 'Caju']);
+        Recebimento::factory()->comQuantidade(10)->create(['materia_prima_id' => $manga->id, 'numero_lote' => 'MA-VALE', 'data_validade' => '2026-10-21']);
+        Recebimento::factory()->comQuantidade(10)->create(['materia_prima_id' => $manga->id, 'numero_lote' => 'MA-SEM', 'data_validade' => null]);
+        Recebimento::factory()->comQuantidade(10)->create(['materia_prima_id' => $manga->id, 'numero_lote' => 'MA-VENCEU', 'data_validade' => '2026-10-20']);
+        Recebimento::factory()->comQuantidade(10)->create(['materia_prima_id' => $caju->id, 'numero_lote' => 'CA-VENCEU', 'data_validade' => '2026-09-30']);
+
+        $resposta = $this->actingAs($this->funcionario, 'sanctum')
+            ->getJson('/api/recebimentos/opcoes?com_saldo=1&validos_em=2026-10-21')
+            ->assertOk()
+            ->assertJsonPath('total', 2)
+            ->assertJsonPath('vencidos', 2);
+        $this->assertEqualsCanonicalizing(['MA-VALE', 'MA-SEM'], collect($resposta->json('data'))->pluck('numero_lote')->all());
+
+        $this->actingAs($this->funcionario, 'sanctum')
+            ->getJson('/api/recebimentos/opcoes?com_saldo=1&validos_em=2026-10-21&busca=caju')
+            ->assertJsonPath('total', 0)
+            ->assertJsonPath('vencidos', 1);
+
+        $this->actingAs($this->funcionario, 'sanctum')
+            ->getJson('/api/recebimentos/opcoes?com_saldo=1&validos_em=2026-09-30')
+            ->assertJsonPath('total', 4)
+            ->assertJsonPath('vencidos', 0);
+    }
+
     public function test_recebimento_com_lote_excluido_volta_a_ter_saldo(): void
     {
         $recebimento = Recebimento::factory()->comQuantidade(40)->create(['numero_lote' => 'GO-010']);

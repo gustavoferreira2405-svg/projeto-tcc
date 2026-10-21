@@ -7,9 +7,11 @@ use App\Models\Produto;
 use App\Models\Recebimento;
 use App\Services\ProdutoAcabadoService;
 use App\Support\EmpresaAtual;
+use App\Support\Formato;
 use App\Support\Limites;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Validator;
@@ -87,6 +89,7 @@ class LoteRequest extends FormRequest
         $validator->after(function (Validator $validator) {
             $this->validarMateriaPrimaPrincipal($validator);
             $this->validarLinhasRepetidas($validator);
+            $this->validarValidadeDasEntregas($validator);
             $this->validarSaldoDisponivel($validator);
 
             if ($this->loteEmEdicao() === null) {
@@ -144,6 +147,32 @@ class LoteRequest extends FormRequest
             }
 
             $vistos[$recebimentoId] = true;
+        }
+    }
+
+    private function validarValidadeDasEntregas(Validator $validator): void
+    {
+        $linhas = $this->input('materias_primas');
+        $data = $this->input('data_fabricacao');
+
+        if (! is_array($linhas) || $linhas === [] || ! is_string($data) || strtotime($data) === false) {
+            return;
+        }
+
+        $dataFabricacao = Carbon::parse($data)->startOfDay();
+        $ids = array_values(array_filter(array_map(fn ($l) => $l['recebimento_id'] ?? null, $linhas), 'is_numeric'));
+        $recebimentos = Recebimento::whereIn('id', $ids)->get()->keyBy('id');
+
+        foreach ($linhas as $indice => $linha) {
+            $recebimento = $recebimentos[$linha['recebimento_id'] ?? null] ?? null;
+
+            if ($recebimento?->data_validade !== null && $dataFabricacao->gt($recebimento->data_validade)) {
+                $validator->errors()->add(
+                    "materias_primas.{$indice}.recebimento_id",
+                    "O lote {$recebimento->numero_lote} venceu em ".Formato::data($recebimento->data_validade)
+                        .', antes da data de fabricação. Matéria-prima vencida não pode ser usada.',
+                );
+            }
         }
     }
 

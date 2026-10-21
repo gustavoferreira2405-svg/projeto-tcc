@@ -112,6 +112,7 @@ class OpcoesDeBuscaController extends Controller
             'materia_prima_id' => ['nullable', 'integer', EmpresaAtual::existe('materias_primas')],
             'com_saldo' => ['nullable', 'boolean'],
             'lote_id' => ['nullable', 'integer', EmpresaAtual::existe('lotes')],
+            'validos_em' => ['nullable', 'date'],
         ]);
 
         $loteEmEdicao = $filtros['lote_id'] ?? null;
@@ -163,6 +164,7 @@ class OpcoesDeBuscaController extends Controller
                 ];
             },
             'numero_lote',
+            ['recebimentos.data_validade', $filtros['validos_em'] ?? null],
         );
     }
 

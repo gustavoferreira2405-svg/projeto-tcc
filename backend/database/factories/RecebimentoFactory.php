@@ -14,7 +14,7 @@ class RecebimentoFactory extends Factory
     /** @return array<string, mixed> */
     public function definition(): array
     {
-        $recebimento = fake()->dateTimeBetween('-8 months', 'now');
+        $recebimento = fake()->dateTimeBetween('-4 months', 'now');
 
         return [
             'empresa_id' => fn () => EmpresaFactory::idPadrao(),

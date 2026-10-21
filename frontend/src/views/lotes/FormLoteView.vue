@@ -80,7 +80,11 @@ const indicePrincipal = computed({
   },
 })
 
-const buscarEntregas = buscarRecebimentos(() => ({ com_saldo: true, lote_id: editandoId.value }))
+const buscarEntregas = buscarRecebimentos(() => ({
+  com_saldo: true,
+  lote_id: editandoId.value,
+  validos_em: form.value.data_fabricacao,
+}))
 const entregas = useEscolhidas(buscarEntregas, opcaoDeRecebimento)
 
 function recebimentoDaLinha(linha) {
@@ -107,6 +111,11 @@ function removerMateriaPrima(indice) {
   if (eraPrincipal && form.value.materias_primas.length) {
     form.value.materias_primas[0].principal = true
   }
+}
+
+function vencidaNaFabricacao(linha) {
+  const validade = recebimentoDaLinha(linha)?.data_validade
+  return Boolean(validade && form.value.data_fabricacao && validade < form.value.data_fabricacao)
 }
 
 function custoUnitarioDaLinha(linha) {
@@ -341,9 +350,15 @@ onMounted(() => {
                 :buscar="buscarEntregas"
                 :opcao-atual="entregas.opcao(linha.recebimento_id)"
                 :erro="erros[`materias_primas.${indice}.recebimento_id`]"
-                ajuda="Só aparecem entregas com saldo, as que vencem primeiro no alto. A origem, o fornecedor e o preço vêm da entrega."
+                ajuda="Só aparecem entregas com saldo e dentro da validade na data de fabricação, as que vencem primeiro no alto. A origem, o fornecedor e o preço vêm da entrega."
                 @escolher="entregas.guardar"
               />
+              <p v-if="vencidaNaFabricacao(linha)" class="alerta alerta--atencao">
+                <strong class="alerta__rotulo">Atenção.</strong>
+                Esta entrega venceu em {{ formatarData(recebimentoDaLinha(linha).data_validade) }}, antes
+                da data de fabricação. Matéria-prima vencida não pode ser usada. Escolha outra entrega
+                ou confira a data.
+              </p>
               <dl v-if="recebimentoDaLinha(linha)" class="origem">
                 <div>
                   <dt>Procedência</dt>

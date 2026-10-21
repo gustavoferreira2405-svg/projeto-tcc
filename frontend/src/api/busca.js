@@ -99,5 +99,9 @@ export const buscarProdutos = buscador('/produtos', opcaoDeProduto)
 export const buscarMateriasPrimas = buscador('/materias-primas', opcaoDeMateriaPrima)
 export const buscarFornecedores = buscador('/fornecedores', opcaoDeFornecedor)
 export const buscarClientes = buscador('/clientes', opcaoDeCliente)
-export const buscarRecebimentos = buscador('/recebimentos', opcaoDeRecebimento)
+export const buscarRecebimentos = buscador(
+  '/recebimentos',
+  opcaoDeRecebimento,
+  notaDeVencidos('entrega vencida', 'entregas vencidas'),
+)
 export const buscarLotes = buscador('/lotes', opcaoDeLote, notaDeVencidos('lote vencido', 'lotes vencidos'))
