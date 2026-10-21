@@ -46,6 +46,7 @@ class LoteController extends Controller
 
             ->with(self::RELACOES)
             ->withSum('itensExpedidos as quantidade_expedida', 'quantidade')
+            ->withCount('itensExpedidos')
             ->orderByDesc('data_fabricacao')
             ->orderByDesc('id')
             ->paginate($this->porPagina($request))

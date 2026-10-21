@@ -70,7 +70,7 @@ onMounted(carregar)
         </div>
         <div class="cabecalho__acoes">
           <RouterLink
-            v-if="expedicao.acoes?.corrigir"
+            v-if="expedicao.acoes?.editar"
             class="botao botao--secundario"
             :to="{ name: 'expedicoes.editar', params: { id: expedicao.id } }"
           >

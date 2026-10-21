@@ -8,7 +8,7 @@ import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
-import MenuAcoes from '@/components/ui/MenuAcoes.vue'
+import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
@@ -95,7 +95,7 @@ async function abrirPedidoDeCorrecao() {
   router.replace({ query: { ...route.query, editar: undefined } })
   try {
     const recebimento = await recebimentosApi.obter(id)
-    if (recebimento.acoes?.corrigir) crud.abrirEdicao(recebimento)
+    if (recebimento.acoes?.editar) crud.abrirEdicao(recebimento)
   } catch {
     return
   }
@@ -128,7 +128,7 @@ onMounted(() => {
           </p>
         </ComoFunciona>
       </div>
-      <div class="cabecalho__acoes">
+      <div v-if="auth.pode('entradas.registrar')" class="cabecalho__acoes">
         <RouterLink class="botao botao--secundario" :to="{ name: 'recebimentos.importar' }">
           Importar nota fiscal (XML)
         </RouterLink>
@@ -179,7 +179,7 @@ onMounted(() => {
           <button v-if="crud.temFiltro" class="botao botao--secundario" type="button" @click="crud.limparFiltros()">
             Limpar filtros
           </button>
-          <template v-else>
+          <template v-else-if="auth.pode('entradas.registrar')">
             <button class="botao botao--primario" type="button" @click="crud.abrirCriacao()">
               Registrar o primeiro recebimento
             </button>
@@ -226,21 +226,12 @@ onMounted(() => {
           </span>
         </template>
         <template #acoes="{ linha }">
-          <button v-if="linha.acoes?.corrigir" class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
-          <MenuAcoes v-if="linha.acoes?.excluir" :rotulo="`a entrega ${linha.numero_lote}`">
-            <button
-              v-if="!linha.total_lotes_atendidos"
-              class="menu-acoes__item menu-acoes__item--perigo"
-              type="button"
-              @click="crud.pedirExclusao(linha)"
-            >
-              Excluir entrega
-            </button>
-            <p v-else class="menu-acoes__nota">
-              Não pode ser excluída: já foi usada na produção e é a origem registrada desses
-              lotes. Para corrigir um dado, use Editar.
-            </p>
-          </MenuAcoes>
+          <AcoesDaLinha
+            :rotulo="`entrega ${linha.numero_lote}`"
+            :acoes="linha.acoes"
+            @editar="crud.abrirEdicao(linha)"
+            @excluir="crud.pedirExclusao(linha)"
+          />
         </template>
       </TabelaCadastro>
       <PaginacaoSimples

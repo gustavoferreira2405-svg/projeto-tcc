@@ -122,7 +122,7 @@ onMounted(carregar)
         <div class="cabecalho__acoes">
           <BotaoPdfDoLote :codigo-lote="lote.codigo_lote" secundario />
           <RouterLink
-            v-if="lote.acoes?.corrigir"
+            v-if="lote.acoes?.editar"
             class="botao botao--secundario"
             :to="{ name: 'lotes.editar', params: { id: lote.id } }"
           >

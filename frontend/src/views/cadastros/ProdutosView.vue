@@ -6,7 +6,7 @@ import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import DistintivoSituacao from '@/components/ui/DistintivoSituacao.vue'
-import MenuAcoes from '@/components/ui/MenuAcoes.vue'
+import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
@@ -108,15 +108,14 @@ async function alternarSituacao(produto) {
           <DistintivoSituacao :ativo="linha.ativo" />
         </template>
           <template #acoes="{ linha }">
-            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
-            <MenuAcoes :rotulo="linha.nome">
-              <button class="menu-acoes__item" type="button" @click="alternarSituacao(linha)">
-                {{ linha.ativo ? 'Inativar' : 'Reativar' }}
-              </button>
-              <button class="menu-acoes__item menu-acoes__item--perigo" type="button" @click="crud.pedirExclusao(linha)">
-                Excluir
-              </button>
-            </MenuAcoes>
+            <AcoesDaLinha
+              :rotulo="`produto ${linha.nome}`"
+              :acoes="linha.acoes"
+              :ativo="linha.ativo"
+              @editar="crud.abrirEdicao(linha)"
+              @alternar-situacao="alternarSituacao(linha)"
+              @excluir="crud.pedirExclusao(linha)"
+            />
           </template>
       </TabelaCadastro>
       <PaginacaoSimples

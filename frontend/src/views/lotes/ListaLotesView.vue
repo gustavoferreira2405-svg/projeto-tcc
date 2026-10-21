@@ -3,13 +3,16 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
+import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
+import ConfirmarExclusao from '@/components/ui/ConfirmarExclusao.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
+import { useExclusao } from '@/composables/useExclusao'
 import {
   descreverPeriodo,
   formatarData,
@@ -111,6 +114,14 @@ function limparFiltros() {
   })
 }
 
+const exclusao = reactive(
+  useExclusao({
+    excluir: (lote) => lotesApi.excluir(lote.id),
+    mensagemDeSucesso: (lote) => `Lote ${lote.codigo_lote} excluído das consultas.`,
+    aoExcluir: carregar,
+  }),
+)
+
 onMounted(() => {
   cadastros.carregar()
   carregar()
@@ -130,7 +141,7 @@ onMounted(() => {
           </p>
         </ComoFunciona>
       </div>
-      <RouterLink class="botao botao--primario" :to="{ name: 'lotes.novo' }">
+      <RouterLink v-if="auth.pode('lotes.registrar')" class="botao botao--primario" :to="{ name: 'lotes.novo' }">
         Registrar lote
       </RouterLink>
     </header>
@@ -179,15 +190,25 @@ onMounted(() => {
         :erro="erro"
         :recarregar="carregar"
         :colunas-celular="3"
+        tem-acoes
         :mensagem-vazia="temFiltro ? 'Nenhum lote para os filtros aplicados.' : 'Nenhum lote de produção registrado ainda.'"
       >
         <template #vazio>
           <button v-if="temFiltro" class="botao botao--secundario" type="button" @click="limparFiltros">
             Limpar filtros
           </button>
-          <RouterLink v-else class="botao botao--primario" :to="{ name: 'lotes.novo' }">
+          <RouterLink v-else-if="auth.pode('lotes.registrar')" class="botao botao--primario" :to="{ name: 'lotes.novo' }">
             Registrar o primeiro lote
           </RouterLink>
+        </template>
+        <template #acoes="{ linha }">
+          <AcoesDaLinha
+            :rotulo="`lote ${linha.codigo_lote}`"
+            :acoes="linha.acoes"
+            :ver="{ name: 'lotes.detalhe', params: { id: linha.id } }"
+            :editar="{ name: 'lotes.editar', params: { id: linha.id } }"
+            @excluir="exclusao.pedir(linha)"
+          />
         </template>
         <template #celula-codigo_lote="{ linha }">
           <EtiquetaLote :codigo="linha.codigo_lote" :lote-id="linha.id" />
@@ -222,6 +243,18 @@ onMounted(() => {
         :total="paginacao.total"
       />
     </div>
+
+    <ConfirmarExclusao
+      :aberto="Boolean(exclusao.alvo)"
+      titulo="Excluir lote"
+      pergunta="Excluir o lote"
+      :registro="exclusao.alvo?.codigo_lote"
+      consequencia="O lote sai das listagens e dos indicadores, mas fica guardado no banco de dados e na auditoria. Lote que já saiu numa expedição não pode ser excluído."
+      :erro="exclusao.erro"
+      :excluindo="exclusao.excluindo"
+      @confirmar="exclusao.confirmar()"
+      @cancelar="exclusao.cancelar()"
+    />
   </section>
 </template>
 

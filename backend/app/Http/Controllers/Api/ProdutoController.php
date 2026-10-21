@@ -26,7 +26,7 @@ class ProdutoController extends Controller
                 $request->filled('ativo'),
                 fn ($q) => $q->where('ativo', $request->boolean('ativo')),
             )
-            ->withCount('lotes')
+            ->withCount(['lotes', 'lotes as lotes_no_historico' => fn ($q) => $q->withTrashed()])
             ->orderBy('nome')
             ->paginate($this->porPagina($request))
             ->withQueryString();
@@ -64,11 +64,11 @@ class ProdutoController extends Controller
     {
         $this->authorize('delete', $produto);
 
-        $totalLotes = $produto->lotes()->count();
+        $totalLotes = $produto->lotes()->withTrashed()->count();
 
         if ($totalLotes > 0) {
             throw ValidationException::withMessages([
-                'produto' => "Este produto já foi usado em {$totalLotes} lote(s) e não pode ser excluído. "
+                'produto' => "Este produto tem {$totalLotes} lote(s) no histórico e não pode ser excluído. "
                     .'Inative-o para tirá-lo da lista de opções sem perder o histórico.',
             ]);
         }

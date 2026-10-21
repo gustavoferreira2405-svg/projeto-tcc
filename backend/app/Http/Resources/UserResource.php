@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Resources\Concerns\InformaAcoes;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -9,6 +10,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin User */
 class UserResource extends JsonResource
 {
+    use InformaAcoes;
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -25,6 +28,7 @@ class UserResource extends JsonResource
 
             'total_lotes' => $this->whenCounted('lotes'),
             'criado_em' => $this->created_at?->toIso8601String(),
+            'acoes' => $this->acoesPermitidas($request, podeSerExcluido: (bool) $this->ativo),
         ];
     }
 }

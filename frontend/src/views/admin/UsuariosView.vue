@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import { usuariosApi } from '@/api/administracao'
+import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
@@ -178,17 +179,14 @@ onMounted(() => {
           <DistintivoSituacao :ativo="linha.ativo" />
         </template>
         <template #acoes="{ linha }">
-          <button class="botao-link" type="button" @click="editar(linha)">
-            Editar
-          </button>
-          <button
-            v-if="!ehEuMesmo(linha) && linha.ativo"
-            class="botao-link botao-link--perigo"
-            type="button"
-            @click="crud.pedirExclusao(linha)"
-          >
-            Desativar
-          </button>
+          <AcoesDaLinha
+            :rotulo="`usuário ${linha.nome}`"
+            :acoes="linha.acoes"
+            rotulo-excluir="Desativar"
+            icone-excluir="bloquear"
+            @editar="editar(linha)"
+            @excluir="crud.pedirExclusao(linha)"
+          />
         </template>
       </TabelaCadastro>
       <PaginacaoSimples

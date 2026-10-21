@@ -4,15 +4,21 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { clientesApi } from '@/api/cadastros'
 import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
+import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
+import ConfirmarExclusao from '@/components/ui/ConfirmarExclusao.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
+import { useExclusao } from '@/composables/useExclusao'
 import { descreverPeriodo, formatarData, formatarQuantidade, plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
 
 const expedicoes = ref([])
 const clientes = ref([])
@@ -93,6 +99,16 @@ function limparFiltros() {
   Object.assign(filtros, { busca: '', cliente_id: '', codigo_lote: '', data_inicio: '', data_fim: '', pagina: 1 })
 }
 
+const nomeDaExpedicao = (expedicao) => expedicao.documento_fiscal || `Expedição ${expedicao.id}`
+
+const exclusao = reactive(
+  useExclusao({
+    excluir: (expedicao) => expedicoesApi.excluir(expedicao.id),
+    mensagemDeSucesso: () => 'Expedição excluída. As quantidades voltaram ao saldo dos lotes.',
+    aoExcluir: carregar,
+  }),
+)
+
 onMounted(async () => {
   carregar()
   try {
@@ -117,7 +133,7 @@ onMounted(async () => {
           <p>Cada expedição desconta do saldo de produto acabado do lote que saiu.</p>
         </ComoFunciona>
       </div>
-      <RouterLink class="botao botao--primario" :to="{ name: 'expedicoes.nova' }">
+      <RouterLink v-if="auth.pode('saidas.registrar')" class="botao botao--primario" :to="{ name: 'expedicoes.nova' }">
         Registrar expedição
       </RouterLink>
     </header>
@@ -160,15 +176,25 @@ onMounted(async () => {
         :carregando="carregando"
         :erro="erro"
         :recarregar="carregar"
+        tem-acoes
         :mensagem-vazia="temFiltro ? 'Nenhuma expedição para os filtros aplicados.' : 'Nenhuma expedição registrada ainda.'"
       >
         <template #vazio>
           <button v-if="temFiltro" class="botao botao--secundario" type="button" @click="limparFiltros">
             Limpar filtros
           </button>
-          <RouterLink v-else class="botao botao--primario" :to="{ name: 'expedicoes.nova' }">
+          <RouterLink v-else-if="auth.pode('saidas.registrar')" class="botao botao--primario" :to="{ name: 'expedicoes.nova' }">
             Registrar a primeira expedição
           </RouterLink>
+        </template>
+        <template #acoes="{ linha }">
+          <AcoesDaLinha
+            :rotulo="`expedição ${nomeDaExpedicao(linha)}`"
+            :acoes="linha.acoes"
+            :ver="{ name: 'expedicoes.detalhe', params: { id: linha.id } }"
+            :editar="{ name: 'expedicoes.editar', params: { id: linha.id } }"
+            @excluir="exclusao.pedir(linha)"
+          />
         </template>
         <template #celula-data_expedicao="{ linha }">
           <span class="numero">{{ formatarData(linha.data_expedicao) }}</span>
@@ -202,6 +228,18 @@ onMounted(async () => {
         :total="paginacao.total"
       />
     </div>
+
+    <ConfirmarExclusao
+      :aberto="Boolean(exclusao.alvo)"
+      titulo="Excluir expedição"
+      pergunta="Excluir a expedição"
+      :registro="exclusao.alvo ? nomeDaExpedicao(exclusao.alvo) : ''"
+      consequencia="As quantidades voltam ao saldo dos lotes, e o cliente deixa de aparecer como destino deles. O registro fica guardado na auditoria."
+      :erro="exclusao.erro"
+      :excluindo="exclusao.excluindo"
+      @confirmar="exclusao.confirmar()"
+      @cancelar="exclusao.cancelar()"
+    />
   </section>
 </template>
 

@@ -26,7 +26,9 @@ class LotePolicy
 
     public function update(User $usuario, Lote $lote): Response
     {
-        return JanelaDeCorrecao::decidir($usuario, $lote, 'lotes', fn () => $lote->itensExpedidos()->exists());
+        return JanelaDeCorrecao::decidir($usuario, $lote, 'lotes', fn () => array_key_exists('itens_expedidos_count', $lote->getAttributes())
+            ? (int) $lote->itens_expedidos_count > 0
+            : $lote->itensExpedidos()->exists());
     }
 
     public function delete(User $usuario, Lote $lote): bool

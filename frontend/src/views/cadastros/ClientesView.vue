@@ -7,7 +7,7 @@ import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
-import MenuAcoes from '@/components/ui/MenuAcoes.vue'
+import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
@@ -122,20 +122,14 @@ onMounted(async () => {
           <span class="numero">{{ linha.total_expedicoes }}</span>
         </template>
           <template #acoes="{ linha }">
-            <RouterLink
-              class="botao-link"
-              :to="{ name: 'rastreabilidade', query: { modo: 'cliente', cliente_id: linha.id } }"
-            >
-              Lotes recebidos
-            </RouterLink>
-            <template v-if="auth.pode('cadastros.gerenciar')">
-              <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
-              <MenuAcoes :rotulo="linha.nome">
-                <button class="menu-acoes__item menu-acoes__item--perigo" type="button" @click="crud.pedirExclusao(linha)">
-                  Excluir
-                </button>
-              </MenuAcoes>
-            </template>
+            <AcoesDaLinha
+              :rotulo="`cliente ${linha.nome}`"
+              :acoes="linha.acoes"
+              rotulo-ver="Ver lotes recebidos"
+              :ver="{ name: 'rastreabilidade', query: { modo: 'cliente', cliente_id: linha.id } }"
+              @editar="crud.abrirEdicao(linha)"
+              @excluir="crud.pedirExclusao(linha)"
+            />
           </template>
       </TabelaCadastro>
       <PaginacaoSimples

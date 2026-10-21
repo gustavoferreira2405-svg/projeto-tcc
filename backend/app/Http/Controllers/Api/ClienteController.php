@@ -61,7 +61,7 @@ class ClienteController extends Controller
     {
         $this->authorize('delete', $cliente);
 
-        $total = $cliente->expedicoes()->count();
+        $total = $cliente->expedicoes()->withTrashed()->count();
 
         if ($total > 0) {
             throw ValidationException::withMessages([

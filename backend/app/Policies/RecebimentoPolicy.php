@@ -26,7 +26,9 @@ class RecebimentoPolicy
 
     public function update(User $usuario, Recebimento $recebimento): Response
     {
-        return JanelaDeCorrecao::decidir($usuario, $recebimento, 'entradas', fn () => $recebimento->consumos()->exists());
+        return JanelaDeCorrecao::decidir($usuario, $recebimento, 'entradas', fn () => array_key_exists('consumos_count', $recebimento->getAttributes())
+            ? (int) $recebimento->consumos_count > 0
+            : $recebimento->consumos()->exists());
     }
 
     public function delete(User $usuario, Recebimento $recebimento): bool

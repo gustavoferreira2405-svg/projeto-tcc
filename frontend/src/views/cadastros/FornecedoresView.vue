@@ -5,7 +5,7 @@ import { fornecedoresApi } from '@/api/cadastros'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
-import MenuAcoes from '@/components/ui/MenuAcoes.vue'
+import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
@@ -99,12 +99,12 @@ onMounted(() => crud.carregar())
           <span class="numero">{{ linha.total_fornecimentos }}</span>
         </template>
           <template #acoes="{ linha }">
-            <button class="botao-link" type="button" @click="crud.abrirEdicao(linha)">Editar</button>
-            <MenuAcoes :rotulo="linha.nome">
-              <button class="menu-acoes__item menu-acoes__item--perigo" type="button" @click="crud.pedirExclusao(linha)">
-                Excluir
-              </button>
-            </MenuAcoes>
+            <AcoesDaLinha
+              :rotulo="`fornecedor ${linha.nome}`"
+              :acoes="linha.acoes"
+              @editar="crud.abrirEdicao(linha)"
+              @excluir="crud.pedirExclusao(linha)"
+            />
           </template>
       </TabelaCadastro>
       <PaginacaoSimples

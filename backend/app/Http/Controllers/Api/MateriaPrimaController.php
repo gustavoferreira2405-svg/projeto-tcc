@@ -26,7 +26,7 @@ class MateriaPrimaController extends Controller
                 $request->filled('ativo'),
                 fn ($q) => $q->where('ativo', $request->boolean('ativo')),
             )
-            ->withCount('consumos')
+            ->withCount(['consumos', 'recebimentos'])
             ->orderBy('nome')
             ->paginate($this->porPagina($request))
             ->withQueryString();
@@ -69,6 +69,15 @@ class MateriaPrimaController extends Controller
         if ($totalConsumos > 0) {
             throw ValidationException::withMessages([
                 'materia_prima' => "Esta matéria-prima já foi usada em {$totalConsumos} lote(s) e não pode ser excluída. "
+                    .'Inative-a para tirá-la da lista de opções sem perder o histórico.',
+            ]);
+        }
+
+        $totalRecebimentos = $materiaPrima->recebimentos()->count();
+
+        if ($totalRecebimentos > 0) {
+            throw ValidationException::withMessages([
+                'materia_prima' => "Esta matéria-prima tem {$totalRecebimentos} recebimento(s) registrado(s) e não pode ser excluída. "
                     .'Inative-a para tirá-la da lista de opções sem perder o histórico.',
             ]);
         }
