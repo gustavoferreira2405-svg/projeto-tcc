@@ -12,15 +12,15 @@ class AuditoriaApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_apenas_administrador_consulta_a_auditoria(): void
+    public function test_gerente_e_administrador_consultam_a_auditoria_funcionario_nao(): void
     {
         $this->getJson('/api/auditoria')->assertUnauthorized();
 
-        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
-            ->getJson('/api/auditoria')->assertForbidden();
-
         $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
             ->getJson('/api/auditoria')->assertForbidden();
+
+        $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
+            ->getJson('/api/auditoria')->assertOk();
 
         $this->actingAs(User::factory()->administrador()->create(), 'sanctum')
             ->getJson('/api/auditoria')->assertOk();

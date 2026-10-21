@@ -86,7 +86,7 @@ class NiveisDeAcessoTest extends TestCase
             ['GET', '/api/usuarios/{usuario}', self::ADMINISTRACAO, 200],
             ['PUT', '/api/usuarios/{usuario}', self::ADMINISTRACAO, 422],
             ['DELETE', '/api/usuarios/{usuario}', self::ADMINISTRACAO, 200],
-            ['GET', '/api/auditoria', self::ADMINISTRACAO, 200],
+            ['GET', '/api/auditoria', self::GESTAO, 200],
 
             ['GET', '/api/recebimentos', self::TODOS, 200],
             ['GET', '/api/recebimentos/{recebimento}', self::TODOS, 200],
@@ -336,8 +336,9 @@ class NiveisDeAcessoTest extends TestCase
     {
         config(['acesso.entrada_parada_dias' => 10]);
         $funcionario = User::factory()->funcionario()->create();
-        $parada = Recebimento::factory()->create(['data_recebimento' => now()->subDays(15), 'data_validade' => now()->addYear()]);
-        $recente = Recebimento::factory()->create(['data_recebimento' => now()->subDays(2), 'data_validade' => now()->addYear()]);
+        $hoje = now('America/Sao_Paulo');
+        $parada = Recebimento::factory()->create(['data_recebimento' => $hoje->copy()->subDays(15)->toDateString(), 'data_validade' => $hoje->copy()->addYear()->toDateString()]);
+        $recente = Recebimento::factory()->create(['data_recebimento' => $hoje->copy()->subDays(2)->toDateString(), 'data_validade' => $hoje->copy()->addYear()->toDateString()]);
 
         $paradas = collect($this->actingAs($funcionario, 'sanctum')->getJson('/api/inicio')
             ->assertOk()

@@ -10,7 +10,7 @@ web
 Pequenas e médias agroindústrias: polpa de frutas, laticínios, açúcar mascavo. Cada conta é uma agroindústria, e cada pessoa tem o próprio login, com um de três níveis de acesso (exigência de segurança do orientador, implementada em 20/10/2026; matriz completa em `backend/config/permissoes.php`):
 
 - Administrador: o dono ou responsável. Cuida dos usuários e dos dados da empresa e faz tudo o que os outros fazem.
-- Gerente: cuida dos cadastros, corrige e exclui registros, vê custos, painel gerencial e relatórios.
+- Gerente: cuida dos cadastros, corrige e exclui registros, vê custos, painel gerencial, relatórios e a auditoria (só consulta).
 - Funcionário: registra entradas, lotes e saídas, consulta e corrige só o que registrou no mesmo dia. Não vê valores em dinheiro e começa pela tela Início.
 
 Quem mais usa tem pouca familiaridade com computador (confirmado em 06/10/2026). O uso se divide igualmente entre o computador do escritório, onde gerentes e proprietários consultam e emitem relatórios, e o celular ou tablet no chão de fábrica, muitas vezes compartilhado, onde o funcionário lança o que acabou de acontecer, quase sempre com pressa (confirmado em 06/10/2026 e em 16/10/2026).

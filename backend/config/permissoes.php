@@ -66,7 +66,7 @@ return [
     ],
 
     'auditoria' => [
-        'ver' => $administracao,
+        'ver' => $gestao,
     ],
 
     'configuracoes' => [

@@ -5,16 +5,16 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AuditLogResource;
 use App\Models\AuditLog;
-use App\Models\User;
 use App\Support\EmpresaAtual;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class AuditoriaController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $this->authorize('viewAny', User::class);
+        Gate::authorize('ver-auditoria');
 
         $filtros = $request->validate([
             'user_id' => ['nullable', 'integer', EmpresaAtual::existe('users')],
