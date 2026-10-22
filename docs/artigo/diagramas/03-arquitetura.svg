@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 990" width="1000" height="990" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1010" width="1000" height="1010" font-family="Arial, Helvetica, sans-serif">
   <defs>
     <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
       <path d="M0 0L10 5L0 10z" fill="#404040"/>
     </marker>
   </defs>
-  <rect width="1000" height="990" fill="#FFFFFF"/>
+  <rect width="1000" height="1010" fill="#FFFFFF"/>
 
   <rect x="300" y="20" width="400" height="96" rx="6" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2"/>
   <g fill="#222222" text-anchor="middle">
@@ -14,7 +14,7 @@
   </g>
 
   <rect x="10" y="150" width="980" height="150" rx="8" fill="#F4F4F4" stroke="#6B6B6B" stroke-width="1.5"/>
-  <text x="28" y="180" font-size="18" fill="#222222"><tspan font-weight="bold" font-style="italic">Front-end</tspan>, aplicação de página única em Vue</text>
+  <text x="28" y="180" font-size="18" fill="#222222"><tspan font-weight="bold" font-style="italic">Front-end</tspan>, aplicação de página única em Vue, servida pelo contêiner web</text>
   <g fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2">
     <rect x="30" y="198" width="176" height="84" rx="6"/>
     <rect x="221" y="198" width="176" height="84" rx="6"/>
@@ -48,7 +48,7 @@
   </g>
 
   <rect x="10" y="380" width="980" height="480" rx="8" fill="#F4F4F4" stroke="#6B6B6B" stroke-width="1.5"/>
-  <text x="28" y="410" font-size="18" fill="#222222"><tspan font-weight="bold" font-style="italic">Back-end</tspan> em Laravel</text>
+  <text x="28" y="410" font-size="18" fill="#222222"><tspan font-weight="bold" font-style="italic">Back-end</tspan> em Laravel, no contêiner api</text>
 
   <g fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2">
     <rect x="30" y="425" width="600" height="56" rx="6"/>
@@ -94,9 +94,14 @@
     <path d="M330 839V888" marker-start="url(#seta)" marker-end="url(#seta)"/>
   </g>
 
-  <rect x="180" y="890" width="300" height="76" rx="6" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2"/>
+  <rect x="180" y="890" width="300" height="96" rx="6" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2"/>
   <g fill="#222222" text-anchor="middle">
     <text x="330" y="922" font-size="17" font-weight="bold">PostgreSQL</text>
-    <text x="330" y="946" font-size="15">dados isolados por empresa</text>
+    <text x="330" y="946" font-size="15">dados isolados por empresa,</text>
+    <text x="330" y="968" font-size="15">no contêiner banco, com volume</text>
+  </g>
+  <g fill="#222222" font-size="15">
+    <text x="520" y="926">Os contêineres web, api e banco são</text>
+    <text x="520" y="948">orquestrados pelo Docker Compose.</text>
   </g>
 </svg>

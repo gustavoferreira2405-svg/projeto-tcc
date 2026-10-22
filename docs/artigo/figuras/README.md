@@ -12,7 +12,7 @@ PNG com 2000 px de largura e SVG editável. Textos em Arial, com corpo entre 2,4
 | --- | --- | --- | --- | --- |
 | `01-dsr-incremental.png` | Seção 4 (metodologia), no lugar da Figura 1 atual | Figura 1 – Etapas da DSR com o desenvolvimento incremental inspirado no Scrum | Fonte: elaborado pelo autor (2026). | As cinco fases da DSR, com "Projeto e desenvolvimento" em destaque e detalhado num ciclo de *Backlog*, etapa curta e incremento testado, que volta ao *Backlog* e é avaliado pelo orientador e pela banca. |
 | `02-tres-registros.png` | Onde o texto apresenta a ideia central dos três registros | Figura N – Três registros operacionais e as informações calculadas a partir deles | Fonte: elaborado pelo autor (2026). | Recebimento, lote de produção e expedição em cima; embaixo, numa faixa calculada a cada consulta, cada informação cruza as linhas dos registros de que depende, e os alertas e os relatórios saem dessas informações. |
-| `03-arquitetura.png` | 5.2 Arquitetura | Figura N – Arquitetura do sistema | Fonte: elaborado pelo autor (2026). | O usuário, o *front-end* em Vue, a API REST com *token* do Sanctum e as camadas do *back-end* em Laravel, na ordem do pedido. Ao lado, a matriz de permissões, as *Policies* e os *Gates*, consultados pela validação e pelos *controllers*, e os *API Resources*. |
+| `03-arquitetura.png` | 5.2 Arquitetura | Figura N – Arquitetura do sistema | Fonte: elaborado pelo autor (2026). | O usuário, o *front-end* em Vue, a API REST com *token* do Sanctum e as camadas do *back-end* em Laravel, na ordem do pedido. Ao lado, a matriz de permissões, as *Policies* e os *Gates*, consultados pela validação e pelos *controllers*, e os *API Resources*. Cada bloco indica o contêiner Docker em que roda (web, api e banco), orquestrados pelo Docker Compose. |
 | `04-modelo-de-dados.png` | 5.2, depois da arquitetura | Figura N – Modelo de dados do domínio | Fonte: elaborado pelo autor (2026). | As 12 tabelas do domínio em notação pé de galinha, só com as chaves e os atributos citados no texto; as ligações com `users` (quem registrou) estão descritas na nota. |
 | `04b-modelo-de-dados-completo.png` | Apêndice, se houver | Figura N – Modelo de dados do domínio com as ligações de quem registrou | Fonte: elaborado pelo autor (2026). | O mesmo diagrama, com as ligações de recebimentos, lotes e expedições com `users` desenhadas. |
 | `08-etiquetas-qrcode.png` | 6.2 Rastreabilidade dos lotes, depois dos parágrafos do QR Code | Figura N – Etiquetas com QR Code no fluxo dos três registros operacionais | Fonte: elaborado pelo autor (2026). | A etiqueta do recebimento, lida no registro do lote, e a etiqueta do lote, lida na expedição; a expedição sem etiqueta. O ícone é genérico, sem código de exemplo, porque a funcionalidade ainda está em desenvolvimento. |
@@ -36,7 +36,7 @@ Todas feitas sem salvar nada (ver "O que o script faz com o banco"). Computador:
 | --- | --- | --- |
 | `01-dsr-incremental.png` | 2000 × 856 | 6,8 cm |
 | `02-tres-registros.png` | 2000 × 1340 | 10,7 cm |
-| `03-arquitetura.png` | 2000 × 1980 | 15,8 cm |
+| `03-arquitetura.png` | 2000 × 2020 | 16,2 cm |
 | `04-modelo-de-dados.png` | 2000 × 1684 | 13,5 cm |
 | `04b-modelo-de-dados-completo.png` | 2000 × 1684 | 13,5 cm |
 | `05-registros-celular.png` | 3624 × 3894 | 17,2 cm |
