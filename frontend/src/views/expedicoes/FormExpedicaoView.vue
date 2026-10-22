@@ -14,6 +14,7 @@ import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { useEscolhidas } from '@/composables/useEscolhidas'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
+import { useAuthStore } from '@/stores/auth'
 import { useAvisosStore } from '@/stores/avisos'
 
 const props = defineProps({
@@ -21,6 +22,7 @@ const props = defineProps({
 })
 
 const router = useRouter()
+const auth = useAuthStore()
 const editando = computed(() => props.id !== null)
 
 const carregando = ref(false)
@@ -246,7 +248,11 @@ onMounted(async () => {
               :buscar="buscarClientesAtivos"
               :opcao-atual="clientes.opcao(form.cliente_id)"
               :erro="erros.cliente_id"
-              ajuda="Não está na lista? Cadastre em Cadastros, Clientes."
+              :ajuda="
+                auth.pode('cadastros.gerenciar')
+                  ? 'Não está na lista? Cadastre em Cadastros, Clientes.'
+                  : 'Não está na lista? Peça ao gerente para cadastrar o cliente.'
+              "
               @escolher="clientes.guardar"
             />
             <CampoTexto
