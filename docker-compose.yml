@@ -1,0 +1,41 @@
+name: agroindustria
+
+services:
+  banco:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-agroindustria_tcc}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD em backend/.env e suba com --env-file backend/.env}
+    volumes:
+      - dados-do-banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DB_HOST: banco
+      DB_PORT: "5432"
+      APP_URL: http://localhost:8080
+      APP_DEBUG: "false"
+    depends_on:
+      banco:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  dados-do-banco:

@@ -62,6 +62,7 @@ cada um tem um teste que confirma que `POST` devolve 405.
 | Banco de dados | PostgreSQL 17 |
 | Autenticação | Laravel Sanctum (token para SPA) |
 | Gráficos | Chart.js via vue-chartjs |
+| Contêineres | Docker e Docker Compose |
 
 As duas camadas são desacopladas: o front conversa com o back **apenas** pela
 API REST.
@@ -109,6 +110,28 @@ Se `winget install PHP.PHP.8.4` falhar com erro 404, baixe o ZIP
 PATH do usuário.
 
 </details>
+
+## Rodar com Docker
+
+O sistema roda em três contêineres, descritos em `docker-compose.yml`:
+
+| Contêiner | O que roda |
+|---|---|
+| `banco` | PostgreSQL 17, com os dados num volume (`dados-do-banco`) |
+| `api` | A API Laravel em PHP 8.4 com Apache |
+| `web` | A interface Vue já compilada, servida pelo Nginx, que também repassa `/api` para a API |
+
+Com o Docker Desktop instalado e aberto, e o `backend/.env` preenchido:
+
+```bash
+docker compose --env-file backend/.env up -d --build
+```
+
+Ou dê dois cliques em `iniciar-docker.bat`. O sistema abre em <http://localhost:8080>.
+
+Na primeira subida, a API cria as tabelas e, se o banco estiver vazio, carrega os dados de demonstração. As senhas e a chave do Laravel vêm do `backend/.env` na hora de rodar; o arquivo não entra nas imagens.
+
+Para desligar: `docker compose --env-file backend/.env down`. Os dados continuam no volume; `down -v` apaga o volume e recomeça do zero.
 
 ## Setup
 
