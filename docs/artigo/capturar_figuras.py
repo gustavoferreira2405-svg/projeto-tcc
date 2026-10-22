@@ -152,7 +152,7 @@ def escolher(pagina, campo, texto):
     campo.click()
     campo.fill("")
     campo.type(texto, delay=30)
-    expect(pagina.locator(".campo-busca__painel:visible [role=option]").first).to_be_visible(timeout=8000)
+    expect(pagina.locator(".campo-busca__painel:visible [role=option]").first).to_contain_text(re.compile(re.escape(texto), re.IGNORECASE), timeout=8000)
     campo.press("ArrowDown")
     campo.press("Enter")
     pagina.wait_for_timeout(300)
@@ -260,10 +260,10 @@ def figura_registros_celular(navegador, token, pasta):
 
     abrir(pagina, "/lotes/novo")
     escolher(pagina, combo(pagina, "Produto"), "polpa de manga")
-    pagina.get_by_label("Quantidade produzida").fill("186")
+    pagina.get_by_label("Quantidade produzida").fill("93")
     pagina.get_by_label("Data de fabricação").fill("2026-09-18")
-    escolher(pagina, combo(pagina, "Lote de matéria-prima recebido").first, "202609-118")
-    pagina.get_by_label("Quantidade utilizada").first.fill("300")
+    escolher(pagina, combo(pagina, "Lote de matéria-prima recebido").first, "202609-478")
+    pagina.get_by_label("Quantidade utilizada").first.fill("150")
     desfocar(pagina)
     tela_alta(pagina, rolar_ate=pagina.locator("section.cartao").nth(1))
     conferir_sem_dinheiro(pagina, "lote de produção")
@@ -326,10 +326,12 @@ def figura_rastreabilidade(navegador, token, pasta):
     abrir(pagina, f"/rastreabilidade?modo=montante&codigo={quote(LOTE_RASTREADO)}")
     expect(pagina.locator(".ficha__lote")).to_be_visible(timeout=15000)
     origem, destino = marco(pagina, "Origem"), marco(pagina, "Destino")
+    cliente = destino.locator("ul.linhas > li").first
     faixas = [
         (pagina.locator(".ficha__lote"), pagina.locator(".ficha__lote")),
         (origem.locator("h3"), origem.locator("ul.linhas > li").first),
-        (destino.locator("h3"), destino.locator("ul.linhas > li").first),
+        (destino.locator("h3"), cliente.locator(".linha__principal")),
+        (cliente.locator("table"), cliente),
     ]
     painel_a = recortar(pagina, faixas, pasta, "07-a")
 
@@ -338,12 +340,14 @@ def figura_rastreabilidade(navegador, token, pasta):
     abrir(pagina, f"/rastreabilidade?modo=jusante&materia_prima_id={opcoes[0]['id']}&lote_mp={quote(lote_mp)}")
     expect(pagina.locator(".ficha__lote")).to_be_visible(timeout=15000)
     lotes, clientes = marco(pagina, "Lotes de produção"), marco(pagina, "Clientes a avisar")
+    cliente = clientes.locator("ul > li").first
     consulta = pagina.locator("form.consulta").first
     faixas = [
         (consulta, consulta),
         (pagina.locator(".ficha .regua"), pagina.locator(".ficha .regua")),
         (lotes, lotes),
-        (clientes.locator("h3"), clientes.locator("ul > li").first),
+        (clientes.locator("h3"), cliente.locator(".linha__principal")),
+        (cliente.locator(".recebidos"), cliente),
     ]
     painel_b = recortar(pagina, faixas, pasta, "07-b")
     contexto.close()

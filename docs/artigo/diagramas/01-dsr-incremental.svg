@@ -37,7 +37,7 @@
   </g>
 
   <rect x="100" y="190" width="800" height="218" rx="8" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2"/>
-  <text x="120" y="222" font-size="18" font-weight="bold" fill="#222222">Desenvolvimento incremental inspirado no <tspan font-style="italic">Scrum</tspan></text>
+  <text x="120" y="222" font-size="18" font-weight="bold" fill="#222222">Desenvolvimento incremental inspirado no Scrum</text>
 
   <g fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2">
     <rect x="130" y="250" width="210" height="80" rx="6"/>

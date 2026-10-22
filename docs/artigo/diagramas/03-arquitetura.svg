@@ -56,12 +56,13 @@
     <rect x="30" y="581" width="600" height="56" rx="6"/>
     <rect x="30" y="659" width="600" height="100" rx="6"/>
     <rect x="30" y="781" width="600" height="56" rx="6"/>
-    <rect x="670" y="425" width="300" height="134" rx="6"/>
-    <rect x="670" y="581" width="300" height="106" rx="6"/>
+    <rect x="670" y="425" width="300" height="60" rx="6"/>
+    <rect x="670" y="503" width="300" height="134" rx="6"/>
+    <rect x="670" y="659" width="300" height="100" rx="6"/>
   </g>
   <g fill="#222222" text-anchor="middle" font-size="16">
     <text x="330" y="459"><tspan font-weight="bold">Rotas</tspan>, com <tspan font-style="italic">middleware</tspan> de autenticação e de permissão</text>
-    <text x="330" y="537"><tspan font-weight="bold">Validação</tspan> (<tspan font-style="italic">Form Requests</tspan>) e <tspan font-weight="bold">autorização</tspan> (<tspan font-style="italic">Policies</tspan> e <tspan font-style="italic">Gates</tspan>)</text>
+    <text x="330" y="537"><tspan font-weight="bold">Validação</tspan> dos campos (<tspan font-style="italic">Form Requests</tspan>)</text>
     <text x="330" y="615"><tspan font-weight="bold" font-style="italic">Controllers</tspan>: recebem o pedido e devolvem a resposta</text>
     <text x="330" y="689" font-weight="bold">Serviços de domínio</text>
     <text x="330" y="715" font-size="15">lote e expedição; estoque e produto acabado; custo e indicadores;</text>
@@ -69,14 +70,16 @@
     <text x="330" y="815"><tspan font-weight="bold" font-style="italic">Models</tspan>, com escopo global da empresa</text>
   </g>
   <g fill="#222222" text-anchor="middle">
-    <text x="820" y="455" font-size="16" font-weight="bold">Matriz única de permissões</text>
-    <text x="820" y="481" font-size="15" font-family="Consolas, 'Courier New', monospace">config/permissoes.php</text>
-    <text x="820" y="506" font-size="15">lida pelo <tspan font-style="italic">middleware</tspan> de permissão,</text>
-    <text x="820" y="526" font-size="15">pelas <tspan font-style="italic">Policies</tspan> e pelos <tspan font-style="italic">Gates</tspan></text>
-    <text x="820" y="610" font-size="16" font-weight="bold" font-style="italic">API Resources</text>
-    <text x="820" y="634" font-size="15">montam o JSON e retiram</text>
-    <text x="820" y="654" font-size="15">os custos de quem</text>
-    <text x="820" y="674" font-size="15">não pode vê-los</text>
+    <text x="820" y="449" font-size="16" font-weight="bold">Matriz única de permissões</text>
+    <text x="820" y="473" font-size="15" font-family="Consolas, 'Courier New', monospace">config/permissoes.php</text>
+    <text x="820" y="531" font-size="16" font-weight="bold" font-style="italic">Policies e Gates</text>
+    <text x="820" y="557" font-size="15">leem a matriz e conferem</text>
+    <text x="820" y="577" font-size="15">o nível e o registro, na</text>
+    <text x="820" y="597" font-size="15">validação e nos <tspan font-style="italic">controllers</tspan></text>
+    <text x="820" y="687" font-size="16" font-weight="bold" font-style="italic">API Resources</text>
+    <text x="820" y="711" font-size="15">montam o JSON e retiram</text>
+    <text x="820" y="731" font-size="15">os custos de quem</text>
+    <text x="820" y="751" font-size="15">não pode vê-los</text>
   </g>
   <g stroke="#404040" stroke-width="2" fill="none">
     <path d="M330 481V501" marker-end="url(#seta)"/>
@@ -84,8 +87,10 @@
     <path d="M330 637V657" marker-end="url(#seta)"/>
     <path d="M330 759V779" marker-end="url(#seta)"/>
     <path d="M670 453H632" marker-end="url(#seta)"/>
+    <path d="M820 485V501" marker-end="url(#seta)"/>
     <path d="M670 531H632" marker-end="url(#seta)"/>
-    <path d="M630 609H668" marker-end="url(#seta)"/>
+    <path d="M670 609H632" marker-end="url(#seta)"/>
+    <path d="M630 625H650V709H668" marker-end="url(#seta)"/>
     <path d="M330 839V888" marker-start="url(#seta)" marker-end="url(#seta)"/>
   </g>
 
