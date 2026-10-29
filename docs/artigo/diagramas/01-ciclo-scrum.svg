@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 484" width="1000" height="484" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#404040"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="484" fill="#FFFFFF"/>
+
+  <g fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2">
+    <rect x="10" y="14" width="172" height="70" rx="6"/>
+    <rect x="212" y="14" width="172" height="70" rx="6"/>
+    <rect x="818" y="14" width="172" height="70" rx="6"/>
+  </g>
+  <g fill="#EDEDED" stroke="#404040" stroke-width="3">
+    <rect x="414" y="14" width="172" height="70" rx="6"/>
+    <rect x="616" y="14" width="172" height="70" rx="6"/>
+  </g>
+
+  <g font-size="15" fill="#222222" text-anchor="middle">
+    <text x="96" y="45">Conscientização</text>
+    <text x="96" y="64">do problema</text>
+    <text x="298" y="45">Revisão da literatura</text>
+    <text x="298" y="64">e objetivos</text>
+    <text x="500" y="45" font-weight="bold">Projeto e</text>
+    <text x="500" y="64" font-weight="bold">desenvolvimento</text>
+    <text x="702" y="45" font-weight="bold">Demonstração</text>
+    <text x="702" y="64" font-weight="bold">e avaliação</text>
+    <text x="904" y="45">Comunicação</text>
+    <text x="904" y="64">dos resultados</text>
+  </g>
+
+  <g stroke="#404040" stroke-width="2" fill="none">
+    <path d="M182 49H210" marker-end="url(#seta)"/>
+    <path d="M384 49H412" marker-end="url(#seta)"/>
+    <path d="M586 49H614" marker-end="url(#seta)"/>
+    <path d="M788 49H816" marker-end="url(#seta)"/>
+    <path d="M414 90V98H788V90"/>
+    <path d="M601 98V133" marker-end="url(#seta)"/>
+  </g>
+  <text x="612" y="122" font-size="13" fill="#222222">repetidas a cada <tspan font-style="italic">sprint</tspan></text>
+
+  <rect x="20" y="135" width="960" height="194" rx="8" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2"/>
+  <text x="37" y="161" font-size="16" font-weight="bold" fill="#222222">Scrum adaptado a um trabalho individual</text>
+
+  <g fill="#FFFFFF" stroke="#6B6B6B" stroke-width="2">
+    <rect x="37" y="190" width="136" height="80" rx="6"/>
+    <rect x="195" y="190" width="136" height="80" rx="6"/>
+    <rect x="353" y="190" width="136" height="80" rx="6"/>
+    <rect x="511" y="190" width="136" height="80" rx="6"/>
+    <rect x="669" y="190" width="136" height="80" rx="6"/>
+    <rect x="827" y="190" width="136" height="80" rx="6"/>
+  </g>
+
+  <g fill="#222222" text-anchor="middle">
+    <text x="105" y="220" font-size="15" font-weight="bold" font-style="italic">Product Backlog</text>
+    <text x="105" y="240" font-size="12.5">requisitos</text>
+    <text x="105" y="256" font-size="12.5">ordenados</text>
+
+    <text x="263" y="220" font-size="15" font-weight="bold" font-style="italic">Sprint Planning</text>
+    <text x="263" y="240" font-size="12.5">meta e itens</text>
+    <text x="263" y="256" font-size="12.5">da <tspan font-style="italic">sprint</tspan></text>
+
+    <text x="421" y="220" font-size="15" font-weight="bold" font-style="italic">Sprint</text>
+    <text x="421" y="240" font-size="12.5">até duas semanas:</text>
+    <text x="421" y="256" font-size="12.5">implementar e testar</text>
+
+    <text x="579" y="220" font-size="15" font-weight="bold">Incremento</text>
+    <text x="579" y="240" font-size="12.5">Definição de Pronto:</text>
+    <text x="579" y="256" font-size="12.5">testes, telas e Git</text>
+
+    <text x="737" y="220" font-size="15" font-weight="bold" font-style="italic">Sprint Review</text>
+    <text x="737" y="240" font-size="12.5">orientador, banca e</text>
+    <text x="737" y="256" font-size="12.5">profissionais do setor</text>
+
+    <text x="895" y="214" font-size="15" font-weight="bold" font-style="italic">Sprint</text>
+    <text x="895" y="232" font-size="15" font-weight="bold" font-style="italic">Retrospective</text>
+    <text x="895" y="254" font-size="12.5">revisão do processo</text>
+  </g>
+
+  <g stroke="#404040" stroke-width="2" fill="none">
+    <path d="M173 230H193" marker-end="url(#seta)"/>
+    <path d="M331 230H351" marker-end="url(#seta)"/>
+    <path d="M489 230H509" marker-end="url(#seta)"/>
+    <path d="M647 230H667" marker-end="url(#seta)"/>
+    <path d="M805 230H825" marker-end="url(#seta)"/>
+    <path d="M895 190V178H263V188" marker-end="url(#seta)"/>
+    <path d="M737 270V296H105V272" marker-end="url(#seta)"/>
+  </g>
+  <g font-size="13" fill="#222222" text-anchor="middle">
+    <text x="579" y="173">próxima <tspan font-style="italic">sprint</tspan></text>
+    <text x="421" y="315">novos itens e ajustes</text>
+  </g>
+
+  <text x="22" y="357" font-size="15" font-weight="bold" fill="#222222">As nove <tspan font-style="italic">sprints</tspan>, entre agosto e outubro de 2026</text>
+
+  <g fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1.6">
+    <rect x="22" y="368" width="101" height="68" rx="5"/>
+    <rect x="129" y="368" width="101" height="68" rx="5"/>
+    <rect x="236" y="368" width="101" height="68" rx="5"/>
+    <rect x="343" y="368" width="101" height="68" rx="5"/>
+    <rect x="450" y="368" width="101" height="68" rx="5"/>
+    <rect x="557" y="368" width="101" height="68" rx="5"/>
+    <rect x="664" y="368" width="101" height="68" rx="5"/>
+    <rect x="771" y="368" width="101" height="68" rx="5"/>
+    <rect x="878" y="368" width="101" height="68" rx="5"/>
+  </g>
+
+  <g fill="#222222" text-anchor="middle" font-size="12">
+    <text x="72.5" y="389" font-size="13" font-weight="bold"><tspan font-style="italic">Sprint</tspan> 1</text>
+    <text x="72.5" y="408">Primeira</text>
+    <text x="72.5" y="423">versão</text>
+
+    <text x="179.5" y="389" font-size="13" font-weight="bold"><tspan font-style="italic">Sprint</tspan> 2</text>
+    <text x="179.5" y="408">Recebimento</text>
+    <text x="179.5" y="423">e custeio</text>
+
+    <text x="286.5" y="389" font-size="13" font-weight="bold"><tspan font-style="italic">Sprint</tspan> 3</text>
+    <text x="286.5" y="408">Pedidos da 1ª</text>
+    <text x="286.5" y="423">apresentação</text>
+
+    <text x="393.5" y="389" font-size="13" font-weight="bold"><tspan font-style="italic">Sprint</tspan> 4</text>
+    <text x="393.5" y="408">Rastreabilidade</text>
+    <text x="393.5" y="423">até o cliente</text>
+
+    <text x="500.5" y="389" font-size="13" font-weight="bold"><tspan font-style="italic">Sprint</tspan> 5</text>
+    <text x="500.5" y="408">Respostas</text>
+    <text x="500.5" y="423">à banca</text>
+
+    <text x="607.5" y="389" font-size="13" font-weight="bold"><tspan font-style="italic">Sprint</tspan> 6</text>
+    <text x="607.5" y="408">Revisão da</text>
+    <text x="607.5" y="423">interface</text>
+
+    <text x="714.5" y="389" font-size="13" font-weight="bold"><tspan font-style="italic">Sprint</tspan> 7</text>
+    <text x="714.5" y="408">Níveis de</text>
+    <text x="714.5" y="423">acesso</text>
+
+    <text x="821.5" y="389" font-size="13" font-weight="bold"><tspan font-style="italic">Sprint</tspan> 8</text>
+    <text x="821.5" y="408">Campos</text>
+    <text x="821.5" y="423">com busca</text>
+
+    <text x="928.5" y="389" font-size="13" font-weight="bold"><tspan font-style="italic">Sprint</tspan> 9</text>
+    <text x="928.5" y="408">Etiquetas e</text>
+    <text x="928.5" y="423">central de ajuda</text>
+  </g>
+
+  <path d="M22 452H976" stroke="#404040" stroke-width="2" fill="none" marker-end="url(#seta)"/>
+  <g fill="#404040">
+    <circle cx="233" cy="452" r="5"/>
+    <circle cx="340" cy="452" r="5"/>
+  </g>
+  <g font-size="12" fill="#222222" text-anchor="middle">
+    <text x="233" y="474">1ª apresentação</text>
+    <text x="340" y="474">2ª apresentação</text>
+  </g>
+</svg>

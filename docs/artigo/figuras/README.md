@@ -10,6 +10,7 @@ PNG com 2000 px de largura e SVG editável. Textos em Arial, com corpo entre 2,4
 
 | Arquivo | Onde entra | Legenda sugerida | Fonte | O que mostra |
 | --- | --- | --- | --- | --- |
+| `01-ciclo-scrum.png` | 4.2 Desenvolvimento com Scrum | Figura N – Ciclo do Scrum adaptado e as nove *sprints* do desenvolvimento | Fonte: elaborado pelo autor (2026). | Em cima, as cinco fases da DSR, com projeto e desenvolvimento e demonstração e avaliação repetidas a cada *sprint*. No meio, o Scrum adaptado a um trabalho individual: *Product Backlog*, *Sprint Planning*, *sprint* de até duas semanas, incremento com a Definição de Pronto, *Sprint Review* e *Sprint Retrospective*, com a volta para a próxima *sprint* e os novos itens no *Product Backlog*. Embaixo, as nove *sprints* em ordem, com as duas apresentações à banca na linha do tempo. |
 | `01-dsr-incremental.png` | Seção 4 (metodologia), no lugar da Figura 1 atual | Figura 1 – Etapas da DSR com o desenvolvimento incremental inspirado no Scrum | Fonte: elaborado pelo autor (2026). | As cinco fases da DSR, com "Projeto e desenvolvimento" em destaque e detalhado num ciclo de *Backlog*, etapa curta e incremento testado, que volta ao *Backlog* e é avaliado pelo orientador e pela banca. |
 | `02-tres-registros.png` | Onde o texto apresenta a ideia central dos três registros | Figura N – Três registros operacionais e as informações calculadas a partir deles | Fonte: elaborado pelo autor (2026). | Recebimento, lote de produção e expedição em cima; embaixo, numa faixa calculada a cada consulta, cada informação cruza as linhas dos registros de que depende, e os alertas e os relatórios saem dessas informações. |
 | `03-arquitetura.png` | 5.2 Arquitetura | Figura N – Arquitetura do sistema | Fonte: elaborado pelo autor (2026). | O usuário, o *front-end* em Vue, a API REST com *token* do Sanctum e as camadas do *back-end* em Laravel, na ordem do pedido. Ao lado, a matriz de permissões, as *Policies* e os *Gates*, consultados pela validação e pelos *controllers*, e os *API Resources*. Cada bloco indica o contêiner Docker em que roda (web, api e banco), orquestrados pelo Docker Compose. |
@@ -34,6 +35,7 @@ Todas feitas sem salvar nada (ver "O que o script faz com o banco"). Computador:
 
 | Arquivo | Pixels | Altura impressa a 16 cm de largura |
 | --- | --- | --- |
+| `01-ciclo-scrum.png` | 2000 × 968 | 7,7 cm |
 | `01-dsr-incremental.png` | 2000 × 856 | 6,8 cm |
 | `02-tres-registros.png` | 2000 × 1340 | 10,7 cm |
 | `03-arquitetura.png` | 2000 × 2020 | 16,2 cm |
