@@ -346,7 +346,7 @@ onMounted(() => {
                 v-model="linha.recebimento_id"
                 rotulo="Lote de matéria-prima recebido"
                 obrigatorio
-                placeholder="Digite a matéria-prima ou o lote do fornecedor"
+                placeholder="Digite a matéria-prima, o código ou o lote do fornecedor"
                 :buscar="buscarEntregas"
                 :opcao-atual="entregas.opcao(linha.recebimento_id)"
                 :erro="erros[`materias_primas.${indice}.recebimento_id`]"

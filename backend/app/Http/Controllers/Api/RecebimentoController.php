@@ -10,6 +10,7 @@ use App\Services\AuditoriaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class RecebimentoController extends Controller
@@ -46,13 +47,17 @@ class RecebimentoController extends Controller
 
     public function store(RecebimentoRequest $request): JsonResponse
     {
-        $recebimento = Recebimento::create([
-            ...$request->validated(),
+        $recebimento = DB::transaction(function () use ($request) {
+            $recebimento = Recebimento::create([
+                ...$request->validated(),
 
-            'user_id' => $request->user()->id,
-        ]);
+                'user_id' => $request->user()->id,
+            ]);
 
-        $this->auditoria->registrarCriacao($recebimento);
+            $this->auditoria->registrarCriacao($recebimento);
+
+            return $recebimento;
+        });
 
         return RecebimentoResource::make($this->carregar($recebimento))
             ->response()

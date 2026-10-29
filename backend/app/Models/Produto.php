@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\PertenceAEmpresa;
+use App\Services\CodigoRecebimentoService;
 use App\Support\BuscaSemAcento;
 use Database\Factories\ProdutoFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -71,6 +72,8 @@ class Produto extends Model
             ? substr($palavras->first(), 0, 3)
             : substr($palavras->first(), 0, 1).substr($palavras->last(), 0, 2);
 
-        return strtoupper(str_pad($sigla, 3, 'X'));
+        $sigla = strtoupper(str_pad($sigla, 3, 'X'));
+
+        return $sigla === CodigoRecebimentoService::PREFIXO ? 'ENX' : $sigla;
     }
 }

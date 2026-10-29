@@ -75,7 +75,10 @@ const jusante = reactive({
   lote_mp: route.query.lote_mp ?? '',
 })
 const percursoJusante = ref(null)
-const entregasPeloCodigo = peloCodigo(buscarRecebimentos(() => ({ materia_prima_id: jusante.materia_prima_id })))
+const entregasPeloLoteDoFornecedor = async (termo, opcoes) => {
+  const resposta = await buscarRecebimentos(() => ({ materia_prima_id: jusante.materia_prima_id }))(termo, opcoes)
+  return { ...resposta, opcoes: resposta.opcoes.map((opcao) => ({ ...opcao, valor: opcao.dados.numero_lote })) }
+}
 
 function trocarMateriaPrimaDoRecall(valor) {
   if (String(valor) !== String(jusante.materia_prima_id)) jusante.lote_mp = ''
@@ -321,9 +324,9 @@ onMounted(() => {
               rotulo="Lote da matéria-prima"
               :placeholder="jusante.materia_prima_id ? 'Digite o lote do fornecedor' : 'Escolha a matéria-prima primeiro'"
               :desabilitado="!jusante.materia_prima_id"
-              :buscar="entregasPeloCodigo"
+              :buscar="entregasPeloLoteDoFornecedor"
               :opcao-atual="opcaoPeloCodigo(jusante.lote_mp)"
-              ajuda="Número que veio na nota ou na embalagem do fornecedor"
+              ajuda="Número que veio na nota ou na embalagem do fornecedor. O código do recebimento, que começa com ENT, também serve."
               @escolher="$event && consultarJusante()"
             />
             <button class="botao botao--primario" type="submit" :disabled="carregando">
@@ -442,6 +445,7 @@ onMounted(() => {
           </template>
           <template #celula-lote_mp="{ linha }">
             <EtiquetaLote :codigo="linha.lote_mp" origem />
+            <span class="texto-secundario numero"> {{ linha.recebimento_codigo }}</span>
           </template>
           <template #celula-fornecedor="{ linha }">
             {{ linha.fornecedor?.nome ?? '—' }}

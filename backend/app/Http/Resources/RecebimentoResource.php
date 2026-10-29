@@ -23,6 +23,7 @@ class RecebimentoResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'codigo' => $this->codigo,
             'numero_lote' => $this->numero_lote,
             'materia_prima_id' => $this->materia_prima_id,
             'materia_prima' => $this->whenLoaded('materiaPrima', fn () => [

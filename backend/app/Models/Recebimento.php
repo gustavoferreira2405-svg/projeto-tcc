@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\PertenceAEmpresa;
+use App\Services\CodigoRecebimentoService;
 use App\Support\BuscaSemAcento;
 use Database\Factories\RecebimentoFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -41,6 +42,19 @@ class Recebimento extends Model
             'data_recebimento' => 'date',
             'data_validade' => 'date',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Recebimento $recebimento): void {
+            $recebimento->setAttribute('codigo', app(CodigoRecebimentoService::class)->gerar($recebimento));
+        });
+
+        static::updating(function (Recebimento $recebimento): void {
+            if ($recebimento->isDirty('codigo') && $recebimento->getOriginal('codigo') !== null) {
+                throw new \LogicException('O código do recebimento não muda depois de gerado.');
+            }
+        });
     }
 
     public function empresaHerdada(): ?int
@@ -88,7 +102,7 @@ class Recebimento extends Model
     /** @param Builder<Recebimento> $query */
     public function scopeBusca(Builder $query, ?string $termo): void
     {
-        BuscaSemAcento::aplicar($query, ['numero_lote', 'procedencia', 'documento_fiscal'], $termo);
+        BuscaSemAcento::aplicar($query, ['codigo', 'numero_lote', 'procedencia', 'documento_fiscal'], $termo);
     }
 
     /** @param Builder<Recebimento> $query */

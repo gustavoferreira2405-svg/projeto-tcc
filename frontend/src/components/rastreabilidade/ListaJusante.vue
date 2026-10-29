@@ -28,6 +28,7 @@ const unidadeDosLotes = computed(() => {
         Procedência: {{ percurso.procedencias.join('; ') }}
       </p>
       <p class="texto-secundario">
+        Recebimento <span class="numero">{{ percurso.recebimento_codigo }}</span>.
         <template v-if="percurso.data_recebimento">
           Recebido em <span class="numero">{{ formatarData(percurso.data_recebimento) }}</span>.
         </template>

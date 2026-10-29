@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { opcaoDeRecebimento } from '@/api/busca'
 import {
   filtrarOpcoes,
   normalizarBusca,
@@ -60,5 +61,29 @@ describe('busca sem acento', () => {
     expect(opcaoPeloTexto(frutas, 'pac-20260912-001')?.valor).toBe(5)
     expect(opcaoPeloTexto(frutas, 'maca')).toBeNull()
     expect(opcaoPeloTexto([...frutas, { valor: 9, rotulo: 'Acerola' }], 'acerola')).toBeNull()
+  })
+})
+
+describe('opção de recebimento', () => {
+  const opcao = opcaoDeRecebimento({
+    id: 7,
+    codigo: 'ENT-20260912-003',
+    numero_lote: 'MA-202609-478',
+    materia_prima: { nome: 'Manga Tommy in natura', unidade_medida: 'kg' },
+    fornecedor: { nome: 'Sítio Boa Esperança' },
+    saldo: '150.0000',
+    data_validade: null,
+  })
+
+  it('mostra o código do recebimento antes do nome e o lote do fornecedor no detalhe', () => {
+    expect(opcao.valor).toBe(7)
+    expect(opcao.codigo).toBe('ENT-20260912-003')
+    expect(opcao.detalhe).toContain('lote do fornecedor MA-202609-478')
+    expect(textoDaOpcao(opcao)).toBe('ENT-20260912-003, Manga Tommy in natura')
+  })
+
+  it('é encontrada pelo código do recebimento ou pelo lote do fornecedor', () => {
+    expect(filtrarOpcoes([opcao], 'ent-20260912').itens).toHaveLength(1)
+    expect(filtrarOpcoes([opcao], 'ma-202609-478').itens).toHaveLength(1)
   })
 })

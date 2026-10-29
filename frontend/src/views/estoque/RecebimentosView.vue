@@ -43,7 +43,8 @@ const crud = useCrud({
 })
 
 const colunas = [
-  { chave: 'numero_lote', rotulo: 'Lote' },
+  { chave: 'codigo', rotulo: 'Código' },
+  { chave: 'numero_lote', rotulo: 'Lote do fornecedor' },
   { chave: 'materia_prima', rotulo: 'Matéria-prima' },
   { chave: 'fornecedor', rotulo: 'Fornecedor' },
   { chave: 'data_recebimento', rotulo: 'Recebido em' },
@@ -142,7 +143,7 @@ onMounted(() => {
       <template #principal>
         <CampoTexto
           v-model="crud.filtros.busca"
-          rotulo="Buscar lote, procedência ou nota"
+          rotulo="Buscar código, lote, procedência ou nota"
           tipo="search"
           :limite-caracteres="LIMITES.BUSCA"
         />
@@ -193,6 +194,9 @@ onMounted(() => {
             </RouterLink>
           </template>
         </template>
+        <template #celula-codigo="{ linha }">
+          <strong class="numero">{{ linha.codigo }}</strong>
+        </template>
         <template #celula-numero_lote="{ linha }">
           <EtiquetaLote :codigo="linha.numero_lote" origem />
         </template>
@@ -232,7 +236,7 @@ onMounted(() => {
         </template>
         <template #acoes="{ linha }">
           <AcoesDaLinha
-            :rotulo="`entrega ${linha.numero_lote}`"
+            :rotulo="`entrega ${linha.codigo}`"
             :acoes="linha.acoes"
             @editar="crud.abrirEdicao(linha)"
             @excluir="crud.pedirExclusao(linha)"
@@ -383,8 +387,8 @@ onMounted(() => {
           {{ crud.erroExclusao }}
         </p>
         <p>
-          Excluir a entrega <strong class="numero">{{ crud.itemParaExcluir?.numero_lote }}</strong
-          >?
+          Excluir a entrega <strong class="numero">{{ crud.itemParaExcluir?.codigo }}</strong>, do lote do
+          fornecedor <strong class="numero">{{ crud.itemParaExcluir?.numero_lote }}</strong>?
         </p>
         <p class="alerta alerta--info">
           Só é possível excluir entregas que ainda não foram usadas na produção. Uma entrega já

@@ -34,6 +34,7 @@ class RastreabilidadeService
             return [
                 'id' => $linha->id,
                 'recebimento_id' => $recebimento->id,
+                'recebimento_codigo' => $recebimento->codigo,
                 'materia_prima' => [
                     'id' => $linha->materiaPrima->id,
                     'nome' => $linha->materiaPrima->nome,
@@ -230,6 +231,7 @@ class RastreabilidadeService
                 'unidade_medida' => $recebimento->materiaPrima->unidade_medida,
             ],
             'recebimento_id' => $recebimento->id,
+            'recebimento_codigo' => $recebimento->codigo,
             'lote_mp' => $recebimento->numero_lote,
             'documento_fiscal' => $recebimento->documento_fiscal,
             'data_recebimento' => $recebimento->data_recebimento?->toDateString(),

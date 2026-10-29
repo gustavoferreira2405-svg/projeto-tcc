@@ -135,7 +135,7 @@ class OpcoesDeBuscaController extends Controller
                 ->when($filtros['com_saldo'] ?? false, fn (Builder $s) => $s
                     ->whereNotNull('recebimentos.quantidade_recebida')
                     ->where('recebimentos.quantidade_recebida', '>', $consumido)),
-            ['numero_lote', 'procedencia', 'documento_fiscal', 'materiaPrima.nome', 'fornecedor.nome'],
+            ['codigo', 'numero_lote', 'procedencia', 'documento_fiscal', 'materiaPrima.nome', 'fornecedor.nome'],
             fn (Builder $q) => $q
                 ->orderByRaw('recebimentos.data_validade asc nulls last')
                 ->orderByDesc('recebimentos.data_recebimento')
@@ -145,6 +145,7 @@ class OpcoesDeBuscaController extends Controller
 
                 return [
                     'id' => $recebimento->id,
+                    'codigo' => $recebimento->codigo,
                     'numero_lote' => $recebimento->numero_lote,
                     'materia_prima' => [
                         'id' => $recebimento->materiaPrima->id,

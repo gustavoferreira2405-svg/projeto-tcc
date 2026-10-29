@@ -39,6 +39,7 @@ class LoteMateriaPrimaResource extends JsonResource
                 'nome' => $this->materiaPrima->nome,
                 'unidade_medida' => $this->materiaPrima->unidade_medida,
             ]),
+            'recebimento_codigo' => $this->whenLoaded('recebimento', fn () => $this->recebimento->codigo),
             'lote_mp' => $this->whenLoaded('recebimento', fn () => $this->recebimento->numero_lote),
             'procedencia' => $this->whenLoaded('recebimento', fn () => $this->recebimento->procedencia),
             'documento_fiscal' => $this->whenLoaded('recebimento', fn () => $this->recebimento->documento_fiscal),

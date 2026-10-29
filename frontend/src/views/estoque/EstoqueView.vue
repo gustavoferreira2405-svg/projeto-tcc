@@ -52,7 +52,8 @@ const colunasSaldo = [
 ]
 
 const colunasLotes = [
-  { chave: 'numero_lote', rotulo: 'Lote' },
+  { chave: 'codigo', rotulo: 'Código' },
+  { chave: 'numero_lote', rotulo: 'Lote do fornecedor' },
   { chave: 'materia_prima', rotulo: 'Matéria-prima' },
   { chave: 'fornecedor', rotulo: 'Fornecedor' },
   { chave: 'quantidade_recebida', rotulo: 'Recebido', alinhamento: 'direita' },
@@ -362,6 +363,9 @@ onMounted(async () => {
             :carregando="false"
             mensagem-vazia="Nenhum lote de matéria-prima com saldo."
           >
+            <template #celula-codigo="{ linha }">
+              <strong class="numero">{{ linha.codigo }}</strong>
+            </template>
             <template #celula-numero_lote="{ linha }">
               <EtiquetaLote :codigo="linha.numero_lote" origem />
             </template>

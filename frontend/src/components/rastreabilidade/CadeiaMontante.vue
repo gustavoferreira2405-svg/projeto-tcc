@@ -68,6 +68,10 @@ function procedenciaSemFornecedor(origem) {
             </div>
             <dl class="linha__dados">
               <div>
+                <dt>Recebimento</dt>
+                <dd class="numero">{{ origem.recebimento_codigo }}</dd>
+              </div>
+              <div>
                 <dt>Lote do fornecedor</dt>
                 <dd><EtiquetaLote :codigo="origem.lote_mp" origem /></dd>
               </div>

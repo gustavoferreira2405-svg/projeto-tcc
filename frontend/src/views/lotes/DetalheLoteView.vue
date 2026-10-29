@@ -254,6 +254,9 @@ onMounted(carregar)
                   <td data-rotulo="Lote de origem"><EtiquetaLote :codigo="mp.lote_mp" origem /></td>
                   <td data-rotulo="Origem" class="origem">
                     <span>{{ mp.fornecedor?.nome ?? 'Fornecedor não informado' }}</span>
+                    <span v-if="mp.recebimento_codigo" class="origem__procedencia">
+                      Recebimento <span class="numero">{{ mp.recebimento_codigo }}</span>
+                    </span>
                     <span v-if="procedenciaCurta(mp)" class="origem__procedencia">
                       {{ procedenciaCurta(mp) }}
                     </span>

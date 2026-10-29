@@ -70,9 +70,10 @@ export function opcaoDeRecebimento(recebimento) {
   const unidade = recebimento.materia_prima?.unidade_medida
   return {
     valor: recebimento.id,
-    codigo: recebimento.numero_lote,
+    codigo: recebimento.codigo,
     rotulo: recebimento.materia_prima?.nome ?? '',
     detalhe: juntar(
+      recebimento.numero_lote ? `lote do fornecedor ${recebimento.numero_lote}` : '',
       recebimento.saldo !== null && recebimento.saldo !== undefined ? `saldo ${formatarQuantidade(recebimento.saldo, unidade)}` : '',
       recebimento.fornecedor?.nome,
       validade(recebimento.data_validade),

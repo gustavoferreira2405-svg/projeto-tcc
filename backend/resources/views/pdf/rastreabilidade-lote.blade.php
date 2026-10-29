@@ -101,6 +101,7 @@
                 </td>
                 <td>{{ $origem['procedencia'] }}</td>
                 <td>
+                    <span class="codigo">{{ $origem['recebimento_codigo'] }}</span><br>
                     {{ Formato::data($origem['data_recebimento']) ?: '—' }}
                     @if (! empty($origem['documento_fiscal']))<br><span class="secundario">{{ $origem['documento_fiscal'] }}</span>@endif
                     @if ($origem['data_validade_mp'])<br><span class="secundario">val. {{ Formato::data($origem['data_validade_mp']) }}</span>@endif

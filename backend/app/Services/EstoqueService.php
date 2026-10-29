@@ -85,6 +85,7 @@ class EstoqueService
 
             return [
                 'recebimento_id' => $recebimento->id,
+                'codigo' => $recebimento->codigo,
                 'numero_lote' => $recebimento->numero_lote,
                 'materia_prima' => [
                     'id' => $recebimento->materiaPrima->id,
