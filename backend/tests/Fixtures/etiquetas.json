@@ -1,0 +1,150 @@
+{
+  "montar": [
+    {
+      "descricao": "etiqueta do recebimento",
+      "empresa_id": 3,
+      "codigo": "ENT-20260912-003",
+      "tipo": "recebimento",
+      "conteudo": "GPROD1:3:ENT-20260912-003"
+    },
+    {
+      "descricao": "etiqueta do lote de produção",
+      "empresa_id": 12,
+      "codigo": "PAC-20260617-001",
+      "tipo": "lote",
+      "conteudo": "GPROD1:12:PAC-20260617-001"
+    }
+  ],
+  "interpretar": [
+    {
+      "descricao": "QR Code da etiqueta do recebimento",
+      "texto": "GPROD1:3:ENT-20260912-003",
+      "resultado": { "empresa_id": 3, "codigo": "ENT-20260912-003", "tipo": "recebimento" }
+    },
+    {
+      "descricao": "QR Code da etiqueta do lote",
+      "texto": "GPROD1:3:PAC-20260617-001",
+      "resultado": { "empresa_id": 3, "codigo": "PAC-20260617-001", "tipo": "lote" }
+    },
+    {
+      "descricao": "a sigla ENX, que fica no lugar de ENT, é de lote",
+      "texto": "GPROD1:12:ENX-20261001-010",
+      "resultado": { "empresa_id": 12, "codigo": "ENX-20261001-010", "tipo": "lote" }
+    },
+    {
+      "descricao": "quebra de linha que o leitor põe no fim",
+      "texto": "GPROD1:3:ENT-20260912-003\r\n",
+      "resultado": { "empresa_id": 3, "codigo": "ENT-20260912-003", "tipo": "recebimento" }
+    },
+    {
+      "descricao": "código digitado",
+      "texto": "ENT-20260912-003",
+      "resultado": { "empresa_id": null, "codigo": "ENT-20260912-003", "tipo": "recebimento" }
+    },
+    {
+      "descricao": "código digitado em minúsculas",
+      "texto": "ent-20260912-003",
+      "resultado": { "empresa_id": null, "codigo": "ENT-20260912-003", "tipo": "recebimento" }
+    },
+    {
+      "descricao": "código digitado sem hífen",
+      "texto": "ENT20260912003",
+      "resultado": { "empresa_id": null, "codigo": "ENT-20260912-003", "tipo": "recebimento" }
+    },
+    {
+      "descricao": "código digitado com espaços no lugar do hífen",
+      "texto": "ENT 20260912 003",
+      "resultado": { "empresa_id": null, "codigo": "ENT-20260912-003", "tipo": "recebimento" }
+    },
+    {
+      "descricao": "espaços nas pontas",
+      "texto": "  pac-20260617-001  ",
+      "resultado": { "empresa_id": null, "codigo": "PAC-20260617-001", "tipo": "lote" }
+    },
+    {
+      "descricao": "lote digitado em minúsculas e sem hífen",
+      "texto": "pac20260617001",
+      "resultado": { "empresa_id": null, "codigo": "PAC-20260617-001", "tipo": "lote" }
+    },
+    {
+      "descricao": "traço comprido no lugar do hífen",
+      "texto": "ENT–20260912–003",
+      "resultado": { "empresa_id": null, "codigo": "ENT-20260912-003", "tipo": "recebimento" }
+    },
+    {
+      "descricao": "espaço copiado de um PDF",
+      "texto": "ENT 20260912 003",
+      "resultado": { "empresa_id": null, "codigo": "ENT-20260912-003", "tipo": "recebimento" }
+    },
+    {
+      "descricao": "QR Code da NFC-e",
+      "texto": "https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=43261014200166000187650010000000071234567890|2|1|1|3F2A9C0D4E5B6A7980C1D2E3F4A5B6C7D8E9F0A1",
+      "resultado": null
+    },
+    {
+      "descricao": "chave de acesso da NF-e",
+      "texto": "43261014200166000187550010000000071234567890",
+      "resultado": null
+    },
+    {
+      "descricao": "link comum com o código no fim",
+      "texto": "https://www.exemplo.com.br/etiqueta/ENT-20260912-003",
+      "resultado": null
+    },
+    {
+      "descricao": "versão que este sistema não conhece",
+      "texto": "GPROD2:3:ENT-20260912-003",
+      "resultado": null
+    },
+    {
+      "descricao": "empresa zero",
+      "texto": "GPROD1:0:ENT-20260912-003",
+      "resultado": null
+    },
+    {
+      "descricao": "marca sem a empresa",
+      "texto": "GPROD1:ENT-20260912-003",
+      "resultado": null
+    },
+    {
+      "descricao": "marca sem o código",
+      "texto": "GPROD1:3:",
+      "resultado": null
+    },
+    {
+      "descricao": "sobra depois do código",
+      "texto": "GPROD1:3:ENT-20260912-003:1",
+      "resultado": null
+    },
+    {
+      "descricao": "dois códigos juntos",
+      "texto": "ENT-20260912-003 ENT-20260912-004",
+      "resultado": null
+    },
+    {
+      "descricao": "sigla com duas letras",
+      "texto": "PA-20260617-001",
+      "resultado": null
+    },
+    {
+      "descricao": "número a mais no fim",
+      "texto": "PAC-20260617-0011",
+      "resultado": null
+    },
+    {
+      "descricao": "letra com acento",
+      "texto": "PÃC-20260617-001",
+      "resultado": null
+    },
+    {
+      "descricao": "texto comum",
+      "texto": "Polpa de manga",
+      "resultado": null
+    },
+    {
+      "descricao": "vazio",
+      "texto": "",
+      "resultado": null
+    }
+  ]
+}

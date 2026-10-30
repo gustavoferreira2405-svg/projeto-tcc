@@ -21,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('ver-painel', fn (User $usuario) => $usuario->pode('painel.ver'));
         Gate::define('gerenciar-usuarios', fn (User $usuario) => $usuario->pode('usuarios.gerenciar'));
         Gate::define('ver-auditoria', fn (User $usuario) => $usuario->pode('auditoria.ver'));
+        Gate::define('imprimir-etiquetas', fn (User $usuario) => $usuario->pode('etiquetas.imprimir'));
+        Gate::define('ler-etiquetas', fn (User $usuario) => $usuario->pode('etiquetas.ler'));
 
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(config('acesso.login_tentativas_por_minuto'))
             ->by(mb_strtolower(trim((string) $request->input('email'))).'|'.$request->ip()));

@@ -40,6 +40,11 @@ return [
         'consultar' => $todos,
     ],
 
+    'etiquetas' => [
+        'imprimir' => $todos,
+        'ler' => $todos,
+    ],
+
     'inicio' => [
         'ver' => $todos,
     ],

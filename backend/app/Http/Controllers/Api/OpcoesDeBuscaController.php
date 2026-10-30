@@ -4,17 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cliente;
-use App\Models\ExpedicaoItem;
 use App\Models\Fornecedor;
 use App\Models\Lote;
-use App\Models\LoteMateriaPrima;
 use App\Models\MateriaPrima;
 use App\Models\Produto;
 use App\Models\Recebimento;
 use App\Support\BuscaSemAcento;
-use App\Support\Decimal;
 use App\Support\EmpresaAtual;
 use App\Support\Limites;
+use App\Support\OpcoesDeLote;
+use App\Support\OpcoesDeRecebimento;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -115,55 +114,20 @@ class OpcoesDeBuscaController extends Controller
             'validos_em' => ['nullable', 'date'],
         ]);
 
-        $loteEmEdicao = $filtros['lote_id'] ?? null;
-        $consumido = LoteMateriaPrima::query()
-            ->selectRaw('coalesce(sum(quantidade_utilizada), 0)')
-            ->whereColumn('lote_materias_primas.recebimento_id', 'recebimentos.id')
-            ->whereHas('lote')
-            ->when($loteEmEdicao, fn (Builder $q) => $q->where('lote_materias_primas.lote_id', '!=', $loteEmEdicao));
-
-        $veCustos = (bool) $request->user()?->can('ver-custos');
+        $opcoes = new OpcoesDeRecebimento($request->user(), $filtros['lote_id'] ?? null);
 
         return $this->responder(
             $request,
-            Recebimento::query()
-                ->select('recebimentos.*')
-                ->selectSub($consumido, 'consumido')
-                ->with(['materiaPrima', 'fornecedor']),
+            $opcoes->consulta(),
             fn (Builder $q) => $q
                 ->when($filtros['materia_prima_id'] ?? null, fn (Builder $m, $id) => $m->where('recebimentos.materia_prima_id', $id))
-                ->when($filtros['com_saldo'] ?? false, fn (Builder $s) => $s
-                    ->whereNotNull('recebimentos.quantidade_recebida')
-                    ->where('recebimentos.quantidade_recebida', '>', $consumido)),
+                ->when($filtros['com_saldo'] ?? false, fn (Builder $s) => $opcoes->comSaldo($s)),
             ['codigo', 'numero_lote', 'procedencia', 'documento_fiscal', 'materiaPrima.nome', 'fornecedor.nome'],
             fn (Builder $q) => $q
                 ->orderByRaw('recebimentos.data_validade asc nulls last')
                 ->orderByDesc('recebimentos.data_recebimento')
                 ->orderByDesc('recebimentos.id'),
-            function (Recebimento $recebimento) use ($veCustos) {
-                $recebido = $recebimento->quantidade_recebida === null ? null : (float) $recebimento->quantidade_recebida;
-
-                return [
-                    'id' => $recebimento->id,
-                    'codigo' => $recebimento->codigo,
-                    'numero_lote' => $recebimento->numero_lote,
-                    'materia_prima' => [
-                        'id' => $recebimento->materiaPrima->id,
-                        'nome' => $recebimento->materiaPrima->nome,
-                        'unidade_medida' => $recebimento->materiaPrima->unidade_medida,
-                    ],
-                    'fornecedor' => $recebimento->fornecedor
-                        ? ['id' => $recebimento->fornecedor->id, 'nome' => $recebimento->fornecedor->nome]
-                        : null,
-                    'procedencia' => $recebimento->procedencia,
-                    'data_recebimento' => $recebimento->data_recebimento?->toDateString(),
-                    'data_validade' => $recebimento->data_validade?->toDateString(),
-                    'saldo' => $recebido === null
-                        ? null
-                        : Decimal::quantidade(round($recebido - (float) $recebimento->getAttribute('consumido'), 4)),
-                    ...($veCustos ? ['custo_unitario' => $recebimento->custo_unitario] : []),
-                ];
-            },
+            $opcoes->item(...),
             'numero_lote',
             ['recebimentos.data_validade', $filtros['validos_em'] ?? null],
         );
@@ -180,37 +144,20 @@ class OpcoesDeBuscaController extends Controller
             'excluir.*' => ['integer'],
         ]);
 
-        $expedicaoEmEdicao = $filtros['expedicao_id'] ?? null;
-        $expedido = ExpedicaoItem::query()
-            ->selectRaw('coalesce(sum(quantidade), 0)')
-            ->whereColumn('expedicao_itens.lote_id', 'lotes.id')
-            ->whereHas('expedicao')
-            ->when($expedicaoEmEdicao, fn (Builder $q) => $q->where('expedicao_itens.expedicao_id', '!=', $expedicaoEmEdicao));
-
+        $opcoes = new OpcoesDeLote($filtros['expedicao_id'] ?? null);
         $comSaldo = (bool) ($filtros['com_saldo'] ?? false);
 
         return $this->responder(
             $request,
-            Lote::query()
-                ->select('lotes.*')
-                ->selectSub($expedido, 'expedido')
-                ->with('produto'),
+            $opcoes->consulta(),
             fn (Builder $q) => $q
-                ->when($comSaldo, fn (Builder $s) => $s->where('lotes.quantidade_produzida', '>', $expedido))
+                ->when($comSaldo, fn (Builder $s) => $opcoes->comSaldo($s))
                 ->when($filtros['excluir'] ?? [], fn (Builder $e, array $ids) => $e->whereNotIn('lotes.id', $ids)),
             ['codigo_lote', 'produto.nome'],
             fn (Builder $q) => $comSaldo
                 ? $q->orderByRaw('lotes.data_validade asc nulls last')->orderBy('lotes.data_fabricacao')->orderBy('lotes.id')
                 : $q->orderByDesc('lotes.data_fabricacao')->orderByDesc('lotes.codigo_lote'),
-            fn (Lote $lote) => [
-                'id' => $lote->id,
-                'codigo_lote' => $lote->codigo_lote,
-                'produto' => ['id' => $lote->produto->id, 'nome' => $lote->produto->nome],
-                'unidade_medida' => $lote->unidade_medida,
-                'data_fabricacao' => $lote->data_fabricacao?->toDateString(),
-                'data_validade' => $lote->data_validade?->toDateString(),
-                'saldo' => Decimal::quantidade(round((float) $lote->quantidade_produzida - (float) $lote->getAttribute('expedido'), 4)),
-            ],
+            $opcoes->item(...),
             'codigo_lote',
             ['lotes.data_validade', $filtros['validos_em'] ?? null],
         );

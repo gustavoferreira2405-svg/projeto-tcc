@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ContaController;
 use App\Http\Controllers\Api\CustoController;
 use App\Http\Controllers\Api\EmpresaController;
 use App\Http\Controllers\Api\EstoqueController;
+use App\Http\Controllers\Api\EtiquetaController;
 use App\Http\Controllers\Api\ExpedicaoController;
 use App\Http\Controllers\Api\FornecedorController;
 use App\Http\Controllers\Api\ImportacaoNfeController;
@@ -61,6 +62,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('recebimentos/opcoes', 'recebimentos')->middleware('permissao:opcoes.recebimentos');
         Route::get('lotes/opcoes', 'lotes')->middleware('permissao:opcoes.lotes');
     });
+
+    Route::get('etiquetas/leitura', [EtiquetaController::class, 'leitura'])
+        ->middleware(['permissao:etiquetas.ler', 'throttle:60,1']);
 
     foreach ([
         'produtos' => [ProdutoController::class, 'produto'],
