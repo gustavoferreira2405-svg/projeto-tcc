@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ImprimirEtiquetasRequest;
 use App\Http\Requests\LerEtiquetaRequest;
+use App\Models\Lote;
+use App\Models\Recebimento;
+use App\Services\EtiquetaService;
 use App\Support\ConteudoDaEtiqueta;
 use App\Support\EmpresaAtual;
 use App\Support\Formato;
@@ -12,6 +16,7 @@ use App\Support\OpcoesDeRecebimento;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
@@ -22,6 +27,82 @@ class EtiquetaController extends Controller
         LerEtiquetaRequest::USO_EXPEDICAO => 'saidas.registrar',
         LerEtiquetaRequest::USO_RASTREABILIDADE => 'rastreabilidade.consultar',
     ];
+
+    public function folha(EtiquetaService $etiquetas): JsonResponse
+    {
+        Gate::authorize('imprimir-etiquetas');
+
+        return response()->json(['data' => [
+            'colunas' => (int) config('etiquetas.folha.colunas'),
+            'linhas' => (int) config('etiquetas.folha.linhas'),
+            'etiquetas_por_folha' => $etiquetas->etiquetasPorFolha(),
+            'etiquetas_maximas' => ImprimirEtiquetasRequest::ETIQUETAS_MAXIMAS,
+            'etiqueta' => [
+                'largura_mm' => (float) config('etiquetas.folha.etiqueta_largura_mm'),
+                'altura_mm' => (float) config('etiquetas.folha.etiqueta_altura_mm'),
+            ],
+        ]]);
+    }
+
+    public function recebimentos(ImprimirEtiquetasRequest $request, EtiquetaService $etiquetas): Response
+    {
+        Gate::authorize('imprimir-etiquetas');
+
+        $itens = $request->itens();
+        $recebimentos = Recebimento::with(['materiaPrima', 'fornecedor'])
+            ->findOrFail(array_column($itens, 'id'))
+            ->keyBy('id');
+
+        $recebimentos->each(fn (Recebimento $recebimento) => $this->authorize('imprimirEtiqueta', $recebimento));
+
+        $pdf = $etiquetas->pdf(
+            $etiquetas->distribuir(
+                array_map(fn (array $item) => [
+                    'etiqueta' => $etiquetas->doRecebimento($recebimentos[$item['id']]),
+                    'copias' => $item['copias'],
+                ], $itens),
+                $request->inicio(),
+            ),
+            'Etiquetas de recebimento',
+            $request->user()->empresa?->nomeDeExibicao() ?? '',
+        );
+
+        $nome = count($itens) === 1
+            ? 'etiquetas-'.$recebimentos[$itens[0]['id']]->codigo
+            : 'etiquetas-de-'.count($itens).'-recebimentos';
+
+        return $this->arquivoPdf($pdf, $nome);
+    }
+
+    public function lotes(ImprimirEtiquetasRequest $request, EtiquetaService $etiquetas): Response
+    {
+        Gate::authorize('imprimir-etiquetas');
+
+        $itens = $request->itens();
+        $lotes = Lote::with('produto')
+            ->findOrFail(array_column($itens, 'id'))
+            ->keyBy('id');
+
+        $lotes->each(fn (Lote $lote) => $this->authorize('imprimirEtiqueta', $lote));
+
+        $pdf = $etiquetas->pdf(
+            $etiquetas->distribuir(
+                array_map(fn (array $item) => [
+                    'etiqueta' => $etiquetas->doLote($lotes[$item['id']]),
+                    'copias' => $item['copias'],
+                ], $itens),
+                $request->inicio(),
+            ),
+            'Etiquetas de lote',
+            $request->user()->empresa?->nomeDeExibicao() ?? '',
+        );
+
+        $nome = count($itens) === 1
+            ? 'etiquetas-'.$lotes[$itens[0]['id']]->codigo_lote
+            : 'etiquetas-de-'.count($itens).'-lotes';
+
+        return $this->arquivoPdf($pdf, $nome);
+    }
 
     public function leitura(LerEtiquetaRequest $request): JsonResponse
     {
@@ -143,5 +224,14 @@ class EtiquetaController extends Controller
     private function recusar(int $situacao, string $motivo, string $mensagem): JsonResponse
     {
         return response()->json(['message' => $mensagem, 'motivo' => $motivo], $situacao);
+    }
+
+    private function arquivoPdf(string $pdf, string $nome): Response
+    {
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.preg_replace('/[^A-Za-z0-9-]/', '', $nome).'.pdf"',
+            'Cache-Control' => 'no-store, private',
+        ]);
     }
 }

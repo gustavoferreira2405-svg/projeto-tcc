@@ -63,8 +63,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('lotes/opcoes', 'lotes')->middleware('permissao:opcoes.lotes');
     });
 
-    Route::get('etiquetas/leitura', [EtiquetaController::class, 'leitura'])
-        ->middleware(['permissao:etiquetas.ler', 'throttle:60,1']);
+    Route::prefix('etiquetas')->controller(EtiquetaController::class)->group(function () {
+        Route::get('leitura', 'leitura')->middleware(['permissao:etiquetas.ler', 'throttle:60,1,etiquetas-leitura']);
+
+        Route::middleware(['permissao:etiquetas.imprimir', 'throttle:20,1,etiquetas-impressao'])->group(function () {
+            Route::get('folha', 'folha');
+            Route::post('recebimentos', 'recebimentos');
+            Route::post('lotes', 'lotes');
+        });
+    });
 
     foreach ([
         'produtos' => [ProdutoController::class, 'produto'],

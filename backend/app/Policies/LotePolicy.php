@@ -35,4 +35,9 @@ class LotePolicy
     {
         return $usuario->pode('lotes.excluir');
     }
+
+    public function imprimirEtiqueta(User $usuario, Lote $lote): bool
+    {
+        return $usuario->pode('etiquetas.imprimir') && $this->view($usuario, $lote);
+    }
 }

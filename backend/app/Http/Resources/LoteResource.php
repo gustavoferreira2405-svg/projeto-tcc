@@ -37,7 +37,7 @@ class LoteResource extends JsonResource
                 'nome' => $this->usuario->name,
             ]),
             'criado_em' => $this->created_at?->toIso8601String(),
-            'acoes' => $this->acoesPermitidas($request),
+            'acoes' => $this->acoesPermitidas($request, temEtiqueta: true),
 
             $this->mergeWhen(
                 array_key_exists('quantidade_expedida', $this->resource->getAttributes()),

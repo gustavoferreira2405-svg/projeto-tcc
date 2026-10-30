@@ -426,7 +426,7 @@ class LeituraDeEtiquetaTest extends TestCase
     {
         $rota = Route::getRoutes()->match(Request::create('/api/etiquetas/leitura'));
 
-        $this->assertContains('throttle:60,1', $rota->gatherMiddleware());
+        $this->assertContains('throttle:60,1,etiquetas-leitura', $rota->gatherMiddleware());
         $this->assertContains('permissao:etiquetas.ler', $rota->gatherMiddleware());
     }
 }

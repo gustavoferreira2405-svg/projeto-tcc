@@ -39,9 +39,9 @@ class AcoesNasListagensTest extends TestCase
 
         $acoes = $this->acoesPorId($funcionario, '/api/lotes');
 
-        $this->assertSame(['ver' => true, 'editar' => true, 'excluir' => false], $acoes[$proprioLivre->id]);
+        $this->assertSame(['ver' => true, 'editar' => true, 'excluir' => false, 'etiqueta' => true], $acoes[$proprioLivre->id]);
         foreach ([$proprioExpedido, $proprioDeOntem, $deOutraPessoa] as $lote) {
-            $this->assertSame(['ver' => true, 'editar' => false, 'excluir' => false], $acoes[$lote->id]);
+            $this->assertSame(['ver' => true, 'editar' => false, 'excluir' => false, 'etiqueta' => true], $acoes[$lote->id]);
         }
     }
 
@@ -81,10 +81,28 @@ class AcoesNasListagensTest extends TestCase
 
         foreach ([User::factory()->gerente()->create(), User::factory()->administrador()->create()] as $usuario) {
             $esperado = ['ver' => true, 'editar' => true, 'excluir' => true];
-            $this->assertSame($esperado, $this->acoesPorId($usuario, '/api/lotes')[$lote->id]);
-            $this->assertSame($esperado, $this->acoesPorId($usuario, '/api/recebimentos')[$entrada->id]);
+            $this->assertSame([...$esperado, 'etiqueta' => true], $this->acoesPorId($usuario, '/api/lotes')[$lote->id]);
+            $this->assertSame([...$esperado, 'etiqueta' => true], $this->acoesPorId($usuario, '/api/recebimentos')[$entrada->id]);
             $this->assertSame($esperado, $this->acoesPorId($usuario, '/api/expedicoes')[$saida->id]);
         }
+    }
+
+    public function test_etiqueta_aparece_pelo_que_a_matriz_permite(): void
+    {
+        $funcionario = User::factory()->funcionario()->create();
+        $lote = Lote::factory()->create();
+        $entrada = Recebimento::factory()->create();
+
+        $this->assertTrue($this->acoesPorId($funcionario, '/api/lotes')[$lote->id]['etiqueta']);
+        $this->assertTrue($this->acoesPorId($funcionario, '/api/recebimentos')[$entrada->id]['etiqueta']);
+
+        config(['permissoes.etiquetas.imprimir' => []]);
+
+        $this->assertFalse($this->acoesPorId($funcionario, '/api/lotes')[$lote->id]['etiqueta']);
+        $this->assertFalse($this->acoesPorId($funcionario, '/api/recebimentos')[$entrada->id]['etiqueta']);
+        $this->actingAs($funcionario, 'sanctum')->getJson("/api/lotes/{$lote->id}")
+            ->assertOk()
+            ->assertJsonPath('data.acoes.etiqueta', false);
     }
 
     public function test_produto_e_materia_prima_com_historico_nao_oferecem_excluir(): void

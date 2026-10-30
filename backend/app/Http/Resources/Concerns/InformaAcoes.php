@@ -6,8 +6,8 @@ use Illuminate\Http\Request;
 
 trait InformaAcoes
 {
-    /** @return array{ver: bool, editar: bool, excluir: bool} */
-    protected function acoesPermitidas(Request $request, bool $podeSerExcluido = true): array
+    /** @return array{ver: bool, editar: bool, excluir: bool, etiqueta?: bool} */
+    protected function acoesPermitidas(Request $request, bool $podeSerExcluido = true, bool $temEtiqueta = false): array
     {
         $usuario = $request->user();
 
@@ -15,6 +15,7 @@ trait InformaAcoes
             'ver' => (bool) $usuario?->can('view', $this->resource),
             'editar' => (bool) $usuario?->can('update', $this->resource),
             'excluir' => $podeSerExcluido && (bool) $usuario?->can('delete', $this->resource),
+            ...($temEtiqueta ? ['etiqueta' => (bool) $usuario?->can('imprimirEtiqueta', $this->resource)] : []),
         ];
     }
 

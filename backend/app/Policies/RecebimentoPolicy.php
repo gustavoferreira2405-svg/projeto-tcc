@@ -35,4 +35,9 @@ class RecebimentoPolicy
     {
         return $usuario->pode('entradas.excluir');
     }
+
+    public function imprimirEtiqueta(User $usuario, Recebimento $recebimento): bool
+    {
+        return $usuario->pode('etiquetas.imprimir') && $this->view($usuario, $recebimento);
+    }
 }

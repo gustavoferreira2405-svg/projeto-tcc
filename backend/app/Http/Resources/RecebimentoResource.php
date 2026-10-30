@@ -46,7 +46,7 @@ class RecebimentoResource extends JsonResource
             'observacoes' => $this->observacoes,
             'registrado_por' => $this->whenLoaded('usuario', fn () => $this->usuario?->name),
             'criado_em' => $this->created_at?->toIso8601String(),
-            'acoes' => $this->acoesPermitidas($request),
+            'acoes' => $this->acoesPermitidas($request, temEtiqueta: true),
 
             'quantidade_consumida' => Decimal::quantidade($consumido),
             'saldo' => $this->when(
