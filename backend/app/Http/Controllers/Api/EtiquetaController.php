@@ -69,6 +69,14 @@ class EtiquetaController extends Controller
         }
 
         if ($uso === LerEtiquetaRequest::USO_LOTE) {
+            if ($recebimento->quantidade_recebida === null) {
+                return $this->recusar(
+                    422,
+                    'sem_saldo',
+                    "O recebimento {$codigo} está sem a quantidade recebida. Informe a quantidade no recebimento para usá-lo no lote.",
+                );
+            }
+
             if (! $opcoes->comSaldo($opcoes->consulta()->whereKey($recebimento->id))->exists()) {
                 return $this->recusar(422, 'sem_saldo', "O recebimento {$codigo} está sem saldo.");
             }

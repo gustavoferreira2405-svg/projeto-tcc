@@ -239,12 +239,25 @@ class LeituraDeEtiquetaTest extends TestCase
         $this->ler(['conteudo' => $this->etiqueta($lote), 'uso' => 'expedicao'])
             ->assertUnprocessable()
             ->assertExactJson(['message' => 'O lote PAC-20260917-001 está sem saldo.', 'motivo' => 'sem_saldo']);
+    }
 
-        $semQuantidade = Recebimento::factory()->semQuantidade()->create(['data_recebimento' => '2026-09-12']);
+    public function test_recebimento_sem_quantidade_pede_a_quantidade_no_registro_do_lote(): void
+    {
+        $recebimento = Recebimento::factory()->semQuantidade()->create([
+            'data_recebimento' => '2026-09-12',
+            'data_validade' => '2026-09-20',
+        ]);
 
-        $this->ler(['conteudo' => $this->etiqueta($semQuantidade), 'uso' => 'lote'])
+        $this->ler(['conteudo' => $this->etiqueta($recebimento), 'uso' => 'lote', 'data' => '2026-09-21'])
             ->assertUnprocessable()
-            ->assertJsonPath('motivo', 'sem_saldo');
+            ->assertExactJson([
+                'message' => 'O recebimento ENT-20260912-001 está sem a quantidade recebida. Informe a quantidade no recebimento para usá-lo no lote.',
+                'motivo' => 'sem_saldo',
+            ]);
+
+        $this->ler(['conteudo' => $this->etiqueta($recebimento), 'uso' => 'rastreabilidade'])
+            ->assertOk()
+            ->assertJsonPath('registro.saldo', null);
     }
 
     public function test_vencido_na_data_da_tela(): void
