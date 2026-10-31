@@ -278,6 +278,35 @@ class EtiquetasEmPdfTest extends TestCase
         $this->assertSame(1, $this->imagens($pdf));
     }
 
+    public function test_pdf_sobe_memoria_e_tempo_so_quando_estao_abaixo_do_necessario(): void
+    {
+        $memoria = ini_get('memory_limit');
+        $tempo = (int) ini_get('max_execution_time');
+        $servico = app(EtiquetaService::class);
+        $folhas = $servico->distribuir([['etiqueta' => $servico->doLote($this->lote()), 'copias' => 1]]);
+
+        try {
+            ini_set('memory_limit', (string) max(128 * 1024 * 1024, memory_get_usage(true) + 32 * 1024 * 1024));
+            set_time_limit(30);
+
+            $servico->pdf($folhas, 'Teste');
+
+            $this->assertSame(256 * 1024 * 1024, ini_parse_quantity(ini_get('memory_limit')));
+            $this->assertSame('120', ini_get('max_execution_time'));
+
+            ini_set('memory_limit', '-1');
+            set_time_limit(0);
+
+            $servico->pdf($folhas, 'Teste');
+
+            $this->assertSame('-1', ini_get('memory_limit'));
+            $this->assertSame('0', ini_get('max_execution_time'));
+        } finally {
+            ini_set('memory_limit', $memoria);
+            set_time_limit($tempo);
+        }
+    }
+
     public function test_contorno_para_calibrar_so_aparece_quando_ligado(): void
     {
         $servico = app(EtiquetaService::class);

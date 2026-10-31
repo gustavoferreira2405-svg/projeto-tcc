@@ -24,6 +24,8 @@ class EtiquetaService
 
     private const MEMORIA_DO_PDF = 256 * 1024 * 1024;
 
+    private const SEGUNDOS_DO_PDF = 120;
+
     public function __construct(private readonly QuebraDeLinhas $quebra) {}
 
     public function etiquetasPorFolha(): int
@@ -142,6 +144,7 @@ class EtiquetaService
     public function pdf(array $folhas, string $titulo, string $autor = ''): string
     {
         $this->garantirMemoria();
+        $this->garantirTempo();
 
         return GeradorDePdf::gerar($this->html($folhas), $titulo, $autor, numerarPaginas: false);
     }
@@ -152,6 +155,15 @@ class EtiquetaService
 
         if ($limite !== -1 && $limite < self::MEMORIA_DO_PDF) {
             ini_set('memory_limit', (string) self::MEMORIA_DO_PDF);
+        }
+    }
+
+    private function garantirTempo(): void
+    {
+        $limite = (int) ini_get('max_execution_time');
+
+        if ($limite !== 0 && $limite < self::SEGUNDOS_DO_PDF) {
+            set_time_limit(self::SEGUNDOS_DO_PDF);
         }
     }
 
