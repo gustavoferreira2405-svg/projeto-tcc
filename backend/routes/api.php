@@ -35,7 +35,7 @@ Route::prefix('auth')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
-        Route::put('senha', [ContaController::class, 'alterarSenha'])->middleware('throttle:6,1');
+        Route::put('senha', [ContaController::class, 'alterarSenha'])->middleware('throttle:6,1,troca-de-senha');
         Route::put('perfil', [ContaController::class, 'atualizarPerfil']);
     });
 });
@@ -87,7 +87,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::middleware('permissao:entradas.registrar')->group(function () {
         Route::post('recebimentos/nfe/leitura', [ImportacaoNfeController::class, 'leitura'])
-            ->middleware('throttle:30,1');
+            ->middleware('throttle:30,1,leitura-da-nfe');
         Route::post('recebimentos/nfe', [ImportacaoNfeController::class, 'store']);
     });
     Route::apiResource('recebimentos', RecebimentoController::class)
@@ -120,7 +120,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('lote/{codigoLote}', [RastreabilidadeController::class, 'montante']);
         Route::get('lote/{codigoLote}/pdf', [RastreabilidadeController::class, 'pdfDoLote'])
-            ->middleware('throttle:20,1');
+            ->middleware('throttle:20,1,pdf-da-rastreabilidade');
         Route::get('cliente/{cliente}', [RastreabilidadeController::class, 'cliente']);
     });
 
@@ -139,6 +139,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('producao', [RelatorioController::class, 'producao']);
         Route::get('custos', [RelatorioController::class, 'custos']);
         Route::get('periodo/pdf', [RelatorioController::class, 'pdfDoPeriodo'])
-            ->middleware('throttle:20,1');
+            ->middleware('throttle:20,1,pdf-do-periodo');
     });
 });
