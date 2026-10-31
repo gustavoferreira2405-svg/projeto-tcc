@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
 import { rastreabilidadeApi } from '@/api/rastreabilidade'
+import ImprimirEtiquetas from '@/components/etiquetas/ImprimirEtiquetas.vue'
 import BotaoPdfDoLote from '@/components/rastreabilidade/BotaoPdfDoLote.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
@@ -31,6 +32,11 @@ const erro = ref('')
 const confirmandoExclusao = ref(false)
 const excluindo = ref(false)
 const erroExclusao = ref('')
+
+const imprimindoEtiquetas = ref(false)
+const etiquetasDoLote = computed(() =>
+  lote.value ? [{ id: lote.value.id, codigo: lote.value.codigo_lote, nome: lote.value.produto?.nome ?? '' }] : [],
+)
 
 const materiaPrimaPrincipal = computed(
   () => lote.value?.materias_primas?.find((mp) => mp.principal) ?? null,
@@ -121,6 +127,14 @@ onMounted(carregar)
         </div>
         <div class="cabecalho__acoes">
           <BotaoPdfDoLote :codigo-lote="lote.codigo_lote" secundario />
+          <button
+            v-if="lote.acoes?.etiqueta"
+            class="botao botao--secundario"
+            type="button"
+            @click="imprimindoEtiquetas = true"
+          >
+            Imprimir etiquetas
+          </button>
           <RouterLink
             v-if="lote.acoes?.editar"
             class="botao botao--secundario"
@@ -329,6 +343,13 @@ onMounted(carregar)
           </div>
         </div>
       </div>
+
+      <ImprimirEtiquetas
+        :aberto="imprimindoEtiquetas"
+        tipo="lotes"
+        :registros="etiquetasDoLote"
+        @fechar="imprimindoEtiquetas = false"
+      />
 
       <ModalDialogo
         :aberto="confirmandoExclusao"

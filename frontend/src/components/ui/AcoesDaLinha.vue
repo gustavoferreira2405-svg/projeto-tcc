@@ -12,17 +12,20 @@ const props = defineProps({
   ativo: { type: Boolean, default: null },
   rotuloExcluir: { type: String, default: 'Excluir' },
   iconeExcluir: { type: String, default: 'lixeira' },
+  rotuloEtiqueta: { type: String, default: null },
 })
 
-const emit = defineEmits(['editar', 'excluir', 'alternar-situacao'])
+const emit = defineEmits(['editar', 'excluir', 'alternar-situacao', 'etiqueta'])
 
 const mostrarVer = computed(() => Boolean(props.acoes?.ver && props.ver))
 const mostrarEditar = computed(() => Boolean(props.acoes?.editar))
 const mostrarSituacao = computed(() => Boolean(props.acoes?.editar) && props.ativo !== null)
+const mostrarEtiqueta = computed(() => Boolean(props.acoes?.etiqueta && props.rotuloEtiqueta))
 const mostrarExcluir = computed(() => Boolean(props.acoes?.excluir))
 const rotuloSituacao = computed(() => (props.ativo ? 'Inativar' : 'Reativar'))
 const temAlguma = computed(
-  () => mostrarVer.value || mostrarEditar.value || mostrarSituacao.value || mostrarExcluir.value,
+  () =>
+    mostrarVer.value || mostrarEditar.value || mostrarSituacao.value || mostrarEtiqueta.value || mostrarExcluir.value,
 )
 </script>
 
@@ -72,6 +75,15 @@ const temAlguma = computed(
         <span class="acao__dica" aria-hidden="true">{{ rotuloSituacao }}</span>
       </button>
 
+      <button v-if="mostrarEtiqueta" class="acao" type="button" :aria-label="rotuloEtiqueta" @click="emit('etiqueta')">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+          <path d="M5.5 7.5v-4h9v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          <path d="M5.5 14.5h-2v-7h13v7h-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          <path d="M5.5 11.5h9v5h-9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+        </svg>
+        <span class="acao__dica" aria-hidden="true">Imprimir etiqueta</span>
+      </button>
+
       <template v-if="mostrarExcluir">
         <span class="acoes-linha__separador" aria-hidden="true" />
         <button
@@ -101,6 +113,9 @@ const temAlguma = computed(
       </template>
       <button v-if="mostrarSituacao" class="menu-acoes__item" type="button" @click="emit('alternar-situacao')">
         {{ rotuloSituacao }}
+      </button>
+      <button v-if="mostrarEtiqueta" class="menu-acoes__item" type="button" @click="emit('etiqueta')">
+        Imprimir etiqueta
       </button>
       <button
         v-if="mostrarExcluir"

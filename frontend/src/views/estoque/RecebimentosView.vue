@@ -1,9 +1,10 @@
 <script setup>
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { buscarFornecedores, buscarMateriasPrimas, opcaoDeFornecedor, opcaoDeMateriaPrima } from '@/api/busca'
 import { recebimentosApi } from '@/api/estoque'
+import ImprimirEtiquetas from '@/components/etiquetas/ImprimirEtiquetas.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
@@ -24,9 +25,15 @@ const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
+const recemSalvo = ref(null)
+const paraImprimir = ref([])
+
 const crud = useCrud({
   api: recebimentosApi,
   rotuloItem: 'recebimento',
+  aoCriar: (recebimento) => {
+    recemSalvo.value = recebimento
+  },
   filtrosIniciais: { materia_prima_id: '', fornecedor_id: '' },
   formVazio: () => ({
     materia_prima_id: '',
@@ -85,6 +92,20 @@ function diasParaVencer(recebimento) {
   hoje.setHours(0, 0, 0, 0)
   const validade = new Date(...recebimento.data_validade.split('-').map((p, i) => (i === 1 ? Number(p) - 1 : Number(p))))
   return Math.round((validade - hoje) / 86400000)
+}
+
+function imprimir(recebimentos) {
+  paraImprimir.value = recebimentos.map((recebimento) => ({
+    id: recebimento.id,
+    codigo: recebimento.codigo,
+    nome: recebimento.materia_prima?.nome ?? '',
+  }))
+}
+
+function imprimirRecemSalvo() {
+  const recebimento = recemSalvo.value
+  recemSalvo.value = null
+  imprimir([recebimento])
 }
 
 function abrirPedidoDeRegistro() {
@@ -238,7 +259,9 @@ onMounted(() => {
           <AcoesDaLinha
             :rotulo="`entrega ${linha.codigo}`"
             :acoes="linha.acoes"
+            :rotulo-etiqueta="`Imprimir etiqueta do recebimento ${linha.codigo}`"
             @editar="crud.abrirEdicao(linha)"
+            @etiqueta="imprimir([linha])"
             @excluir="crud.pedirExclusao(linha)"
           />
         </template>
@@ -376,6 +399,38 @@ onMounted(() => {
         </button>
       </template>
     </ModalDialogo>
+    <ModalDialogo
+      :aberto="Boolean(recemSalvo)"
+      titulo="Recebimento salvo"
+      largura-maxima="460px"
+      @fechar="recemSalvo = null"
+    >
+      <div class="pilha pilha--sm" role="status">
+        <p>
+          Recebimento <strong class="numero">{{ recemSalvo?.codigo }}</strong> salvo.
+        </p>
+        <p v-if="recemSalvo?.acoes?.etiqueta" class="texto-secundario">
+          Imprima a etiqueta para colar no palete, na pilha ou na caixa da matéria-prima.
+        </p>
+      </div>
+      <template #acoes>
+        <button class="botao botao--secundario" type="button" @click="recemSalvo = null">Fechar</button>
+        <button
+          v-if="recemSalvo?.acoes?.etiqueta"
+          class="botao botao--primario"
+          type="button"
+          @click="imprimirRecemSalvo"
+        >
+          Imprimir etiqueta
+        </button>
+      </template>
+    </ModalDialogo>
+    <ImprimirEtiquetas
+      :aberto="paraImprimir.length > 0"
+      tipo="recebimentos"
+      :registros="paraImprimir"
+      @fechar="paraImprimir = []"
+    />
     <ModalDialogo
       :aberto="Boolean(crud.itemParaExcluir)"
       titulo="Excluir recebimento"

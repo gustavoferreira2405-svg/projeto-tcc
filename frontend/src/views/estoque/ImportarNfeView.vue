@@ -1,10 +1,10 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue'
-import { useRouter } from 'vue-router'
 
 import { buscarMateriasPrimas, opcaoDeMateriaPrima } from '@/api/busca'
 import { recebimentosApi } from '@/api/estoque'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
+import ImprimirEtiquetas from '@/components/etiquetas/ImprimirEtiquetas.vue'
 import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import LinkVoltar from '@/components/ui/LinkVoltar.vue'
@@ -13,9 +13,7 @@ import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { useEscolhidas } from '@/composables/useEscolhidas'
 import { formatarData, formatarMoeda, formatarQuantidade } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
-import { useAvisosStore } from '@/stores/avisos'
 
-const router = useRouter()
 const buscarMateriasPrimasAtivas = buscarMateriasPrimas(() => ({ ativos: true }))
 const materiasPrimas = useEscolhidas(buscarMateriasPrimasAtivas, opcaoDeMateriaPrima)
 
@@ -30,6 +28,20 @@ const erros = ref({})
 const erroGeral = ref('')
 const salvando = ref(false)
 const conferencia = ref(null)
+
+const criados = ref([])
+const resultadoDaImportacao = ref('')
+const tituloDoResultado = ref(null)
+const imprimindo = ref(false)
+const etiquetasDaNota = computed(() =>
+  criados.value
+    .filter((recebimento) => recebimento.acoes?.etiqueta)
+    .map((recebimento) => ({
+      id: recebimento.id,
+      codigo: recebimento.codigo,
+      nome: recebimento.materia_prima?.nome ?? '',
+    })),
+)
 
 const { marcarComoSalvo } = useAlteracoesPendentes(() => form.value)
 
@@ -197,8 +209,10 @@ async function registrar() {
   try {
     const resposta = await recebimentosApi.importarNfe(dados)
     marcarComoSalvo()
-    useAvisosStore().avisar(resposta.mensagem)
-    router.push({ name: 'recebimentos' })
+    criados.value = resposta.data
+    resultadoDaImportacao.value = resposta.mensagem
+    await nextTick()
+    tituloDoResultado.value?.focus()
   } catch (erro) {
     erros.value = errosDoServidor(erro, enviados)
     erroGeral.value = erros.value.leitura
@@ -223,7 +237,47 @@ async function registrar() {
       </p>
     </header>
 
-    <div v-if="!previa" class="cartao">
+    <div v-if="criados.length" class="cartao">
+      <div class="cartao__corpo pilha pilha--sm">
+        <h2 ref="tituloDoResultado" tabindex="-1">{{ resultadoDaImportacao }}</h2>
+        <p class="texto-secundario">
+          Cada lote do fornecedor informado na nota virou um recebimento, com a sua própria etiqueta para colar no
+          palete, na pilha ou na caixa.
+        </p>
+        <div class="tabela-area">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Matéria-prima</th>
+                <th scope="col">Lote do fornecedor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="recebimento in criados" :key="recebimento.id">
+                <td><strong class="numero">{{ recebimento.codigo }}</strong></td>
+                <td>{{ recebimento.materia_prima?.nome }}</td>
+                <td class="numero">{{ recebimento.numero_lote }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="acoes">
+          <RouterLink class="botao botao--secundario" :to="{ name: 'recebimentos' }">Ver recebimentos</RouterLink>
+          <button v-if="etiquetasDaNota.length" class="botao botao--primario" type="button" @click="imprimindo = true">
+            Imprimir etiquetas ({{ etiquetasDaNota.length }})
+          </button>
+        </div>
+      </div>
+      <ImprimirEtiquetas
+        :aberto="imprimindo"
+        tipo="recebimentos"
+        :registros="etiquetasDaNota"
+        @fechar="imprimindo = false"
+      />
+    </div>
+
+    <div v-else-if="!previa" class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <label
           class="arquivo"

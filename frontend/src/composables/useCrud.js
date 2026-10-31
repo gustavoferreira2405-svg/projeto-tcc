@@ -9,8 +9,9 @@ import { useAvisosStore } from '@/stores/avisos'
  * @param {Function} opcoes.formVazio  devolve o objeto inicial do formulário
  * @param {string} opcoes.rotuloItem   nome singular, usado nas mensagens
  * @param {Function} [opcoes.aoMudar]  chamado após salvar ou excluir com sucesso
+ * @param {Function} [opcoes.aoCriar]  recebe o registro criado; a tela mostra a confirmação no lugar do aviso
  */
-export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMudar = null }) {
+export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMudar = null, aoCriar = null }) {
   const avisos = useAvisosStore()
   const itens = ref([])
   const paginacao = ref({ paginaAtual: 1, ultimaPagina: 1, total: 0 })
@@ -123,10 +124,14 @@ export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMu
         ? await api.atualizar(editando.value.id, form.value)
         : await api.criar(form.value)
       const nome = salvo?.nome ?? salvo?.name ?? form.value.nome ?? form.value.name ?? ''
+      const confirmarNaTela = !eraEdicao && aoCriar !== null
       fecharModal()
-      avisos.avisar(eraEdicao ? `Alterações salvas: ${nome}.` : `Cadastro concluído: ${nome}.`)
+      if (!confirmarNaTela) {
+        avisos.avisar(eraEdicao ? `Alterações salvas: ${nome}.` : `Cadastro concluído: ${nome}.`)
+      }
       await carregar()
       aoMudar?.()
+      if (confirmarNaTela) aoCriar(salvo)
       return true
     } catch (erro) {
       erros.value = errosDeValidacao(erro)
