@@ -6,6 +6,7 @@ use App\Models\Fornecedor;
 use App\Models\MateriaPrima;
 use App\Models\Recebimento;
 use App\Models\User;
+use App\Support\Limites;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Recebimento> */
@@ -14,7 +15,7 @@ class RecebimentoFactory extends Factory
     /** @return array<string, mixed> */
     public function definition(): array
     {
-        $recebimento = fake()->dateTimeBetween('-4 months', 'now');
+        $recebimento = fake()->dateTimeBetween('-4 months', Limites::hoje());
 
         return [
             'empresa_id' => fn () => EmpresaFactory::idPadrao(),
@@ -43,7 +44,7 @@ class RecebimentoFactory extends Factory
     public function vencendoEm(int $dias): static
     {
         return $this->state(fn (array $attributes) => [
-            'data_validade' => now()->addDays($dias)->toDateString(),
+            'data_validade' => Limites::hoje()->addDays($dias)->toDateString(),
         ]);
     }
 }

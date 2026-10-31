@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Lote;
 use App\Models\Produto;
 use App\Models\User;
+use App\Support\Limites;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Lote> */
@@ -13,7 +14,7 @@ class LoteFactory extends Factory
     /** @return array<string, mixed> */
     public function definition(): array
     {
-        $dataFabricacao = fake()->dateTimeBetween('-6 months', 'now');
+        $dataFabricacao = fake()->dateTimeBetween('-6 months', Limites::hoje());
 
         return [
             'empresa_id' => fn () => EmpresaFactory::idPadrao(),

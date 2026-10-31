@@ -41,7 +41,7 @@ class ValidacaoDeEntradaTest extends TestCase
         return array_replace([
             'produto_id' => $this->produto->id,
             'quantidade_produzida' => 100,
-            'data_fabricacao' => now()->toDateString(),
+            'data_fabricacao' => Limites::hoje()->toDateString(),
             'materias_primas' => [[
                 'recebimento_id' => $this->recebimento->id,
                 'principal' => true,
@@ -120,7 +120,7 @@ class ValidacaoDeEntradaTest extends TestCase
     {
         $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', $this->lote([
-                'data_fabricacao' => now()->addDay()->toDateString(),
+                'data_fabricacao' => Limites::hoje()->addDay()->toDateString(),
             ]))
             ->assertStatus(422)
             ->assertJsonValidationErrors('data_fabricacao');
@@ -138,8 +138,8 @@ class ValidacaoDeEntradaTest extends TestCase
     {
         $this->actingAs($this->gerente(), 'sanctum')
             ->postJson('/api/lotes', $this->lote([
-                'data_fabricacao' => now()->subYears(2)->toDateString(),
-                'data_validade' => now()->addYears(2)->toDateString(),
+                'data_fabricacao' => Limites::hoje()->subYears(2)->toDateString(),
+                'data_validade' => Limites::hoje()->addYears(2)->toDateString(),
             ]))
             ->assertCreated();
     }

@@ -9,6 +9,7 @@ use App\Models\MateriaPrima;
 use App\Models\Produto;
 use App\Models\Recebimento;
 use App\Models\User;
+use App\Support\Limites;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -67,8 +68,8 @@ class LoteApiTest extends TestCase
         return array_replace([
             'produto_id' => $this->produto->id,
             'quantidade_produzida' => 372.5,
-            'data_fabricacao' => now()->toDateString(),
-            'data_validade' => now()->addYear()->toDateString(),
+            'data_fabricacao' => Limites::hoje()->toDateString(),
+            'data_validade' => Limites::hoje()->addYear()->toDateString(),
             'observacoes' => null,
 
             'materias_primas' => [
@@ -101,7 +102,7 @@ class LoteApiTest extends TestCase
             ->postJson('/api/lotes', $this->payload(['codigo_lote' => 'CODIGO-FALSIFICADO']));
 
         $resposta->assertCreated()
-            ->assertJsonPath('data.codigo_lote', 'PMA-'.now()->format('Ymd').'-001');
+            ->assertJsonPath('data.codigo_lote', 'PMA-'.Limites::hoje()->format('Ymd').'-001');
     }
 
     public function test_sequencial_do_codigo_avanca_no_mesmo_dia(): void
@@ -117,8 +118,8 @@ class LoteApiTest extends TestCase
             ]],
         ]));
 
-        $this->assertSame('PMA-'.now()->format('Ymd').'-001', $primeiro->json('data.codigo_lote'));
-        $this->assertSame('PMA-'.now()->format('Ymd').'-002', $segundo->json('data.codigo_lote'));
+        $this->assertSame('PMA-'.Limites::hoje()->format('Ymd').'-001', $primeiro->json('data.codigo_lote'));
+        $this->assertSame('PMA-'.Limites::hoje()->format('Ymd').'-002', $segundo->json('data.codigo_lote'));
     }
 
     public function test_unidade_de_medida_e_herdada_do_produto(): void
@@ -339,7 +340,7 @@ class LoteApiTest extends TestCase
     {
         $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload([
-                'data_fabricacao' => now()->addDay()->toDateString(),
+                'data_fabricacao' => Limites::hoje()->addDay()->toDateString(),
             ]))
             ->assertStatus(422)
             ->assertJsonPath('errors.data_fabricacao.0', 'A data de fabricação não pode estar no futuro.');
@@ -349,8 +350,8 @@ class LoteApiTest extends TestCase
     {
         $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload([
-                'data_fabricacao' => now()->toDateString(),
-                'data_validade' => now()->subDay()->toDateString(),
+                'data_fabricacao' => Limites::hoje()->toDateString(),
+                'data_validade' => Limites::hoje()->subDay()->toDateString(),
             ]))
             ->assertStatus(422)
             ->assertJsonValidationErrors('data_validade');
@@ -386,14 +387,14 @@ class LoteApiTest extends TestCase
 
     public function test_materia_prima_vencida_na_data_de_fabricacao_e_recusada(): void
     {
-        $this->recebimentoDaFruta->update(['data_validade' => now()->subDays(10)->toDateString()]);
+        $this->recebimentoDaFruta->update(['data_validade' => Limites::hoje()->subDays(10)->toDateString()]);
         $gerente = User::factory()->gerente()->create();
 
         $this->actingAs($gerente, 'sanctum')
             ->postJson('/api/lotes', $this->payload())
             ->assertStatus(422)
             ->assertJsonValidationErrors([
-                'materias_primas.0.recebimento_id' => 'O lote MA-2026-9001 venceu em '.now()->subDays(10)->format('d/m/Y')
+                'materias_primas.0.recebimento_id' => 'O lote MA-2026-9001 venceu em '.Limites::hoje()->subDays(10)->format('d/m/Y')
                     .', antes da data de fabricação. Matéria-prima vencida não pode ser usada.',
             ])
             ->assertJsonMissingValidationErrors('materias_primas.1.recebimento_id');
@@ -401,13 +402,13 @@ class LoteApiTest extends TestCase
         $this->assertDatabaseCount('lotes', 0);
 
         $this->actingAs($gerente, 'sanctum')
-            ->postJson('/api/lotes', $this->payload(['data_fabricacao' => now()->subDays(10)->toDateString()]))
+            ->postJson('/api/lotes', $this->payload(['data_fabricacao' => Limites::hoje()->subDays(10)->toDateString()]))
             ->assertCreated();
     }
 
     public function test_materia_prima_que_vence_no_dia_da_fabricacao_ainda_vale(): void
     {
-        $this->recebimentoDaFruta->update(['data_validade' => now()->toDateString()]);
+        $this->recebimentoDaFruta->update(['data_validade' => Limites::hoje()->toDateString()]);
 
         $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
             ->postJson('/api/lotes', $this->payload())
@@ -417,15 +418,15 @@ class LoteApiTest extends TestCase
     public function test_edicao_tambem_recusa_materia_prima_vencida_na_data_de_fabricacao(): void
     {
         $gerente = User::factory()->gerente()->create();
-        $this->recebimentoDaFruta->update(['data_validade' => now()->subDays(3)->toDateString()]);
+        $this->recebimentoDaFruta->update(['data_validade' => Limites::hoje()->subDays(3)->toDateString()]);
 
         $id = $this->actingAs($gerente, 'sanctum')
-            ->postJson('/api/lotes', $this->payload(['data_fabricacao' => now()->subDays(5)->toDateString()]))
+            ->postJson('/api/lotes', $this->payload(['data_fabricacao' => Limites::hoje()->subDays(5)->toDateString()]))
             ->assertCreated()
             ->json('data.id');
 
         $this->actingAs($gerente, 'sanctum')
-            ->putJson("/api/lotes/{$id}", $this->payload(['data_fabricacao' => now()->subDays(2)->toDateString()]))
+            ->putJson("/api/lotes/{$id}", $this->payload(['data_fabricacao' => Limites::hoje()->subDays(2)->toDateString()]))
             ->assertStatus(422)
             ->assertJsonValidationErrors('materias_primas.0.recebimento_id');
     }
@@ -488,9 +489,9 @@ class LoteApiTest extends TestCase
     public function test_previa_do_codigo_nao_grava_lote(): void
     {
         $this->actingAs(User::factory()->funcionario()->create(), 'sanctum')
-            ->getJson("/api/lotes/proximo-codigo?produto_id={$this->produto->id}&data_fabricacao=".now()->toDateString())
+            ->getJson("/api/lotes/proximo-codigo?produto_id={$this->produto->id}&data_fabricacao=".Limites::hoje()->toDateString())
             ->assertOk()
-            ->assertJsonPath('data.codigo_lote', 'PMA-'.now()->format('Ymd').'-001')
+            ->assertJsonPath('data.codigo_lote', 'PMA-'.Limites::hoje()->format('Ymd').'-001')
             ->assertJsonPath('data.previa', true);
 
         $this->assertDatabaseCount('lotes', 0);

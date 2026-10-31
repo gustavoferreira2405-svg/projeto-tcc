@@ -11,6 +11,7 @@ use App\Models\LoteMateriaPrima;
 use App\Models\Produto;
 use App\Models\Recebimento;
 use App\Models\User;
+use App\Support\Limites;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -38,8 +39,8 @@ class ExpedicaoApiTest extends TestCase
         return Lote::factory()->create([
             'produto_id' => $this->produto->id,
             'quantidade_produzida' => $quantidade,
-            'data_fabricacao' => now()->subDays(10)->toDateString(),
-            'data_validade' => now()->addYear()->toDateString(),
+            'data_fabricacao' => Limites::hoje()->subDays(10)->toDateString(),
+            'data_validade' => Limites::hoje()->addYear()->toDateString(),
             ...$sobrescrever,
         ]);
     }
@@ -48,7 +49,7 @@ class ExpedicaoApiTest extends TestCase
     {
         $expedicao = Expedicao::factory()->create([
             'cliente_id' => ($cliente ?? $this->cliente)->id,
-            'data_expedicao' => now()->subDays(2)->toDateString(),
+            'data_expedicao' => Limites::hoje()->subDays(2)->toDateString(),
         ]);
 
         ExpedicaoItem::factory()->create([
@@ -65,7 +66,7 @@ class ExpedicaoApiTest extends TestCase
     {
         return [
             'cliente_id' => $this->cliente->id,
-            'data_expedicao' => now()->toDateString(),
+            'data_expedicao' => Limites::hoje()->toDateString(),
             'documento_fiscal' => 'NF 001234',
             'itens' => $itens,
             ...$sobrescrever,
@@ -113,7 +114,7 @@ class ExpedicaoApiTest extends TestCase
         $this->actingAs($this->gestor, 'sanctum')
             ->postJson('/api/expedicoes', $this->payload(
                 [['lote_id' => $lote->id, 'quantidade' => 10]],
-                ['data_expedicao' => now()->subDays(20)->toDateString()],
+                ['data_expedicao' => Limites::hoje()->subDays(20)->toDateString()],
             ))
             ->assertStatus(422)
             ->assertJsonValidationErrors('itens.0.lote_id');
@@ -122,8 +123,8 @@ class ExpedicaoApiTest extends TestCase
     public function test_nao_expede_lote_vencido(): void
     {
         $lote = $this->lote(100, [
-            'data_fabricacao' => now()->subYear()->toDateString(),
-            'data_validade' => now()->subDays(5)->toDateString(),
+            'data_fabricacao' => Limites::hoje()->subYear()->toDateString(),
+            'data_validade' => Limites::hoje()->subDays(5)->toDateString(),
         ]);
 
         $resposta = $this->actingAs($this->gestor, 'sanctum')
@@ -179,7 +180,7 @@ class ExpedicaoApiTest extends TestCase
         $this->actingAs($this->gestor, 'sanctum')
             ->putJson("/api/expedicoes/{$expedicao->id}", $this->payload(
                 [['lote_id' => $lote->id, 'quantidade' => 100]],
-                ['data_expedicao' => now()->subDays(2)->toDateString()],
+                ['data_expedicao' => Limites::hoje()->subDays(2)->toDateString()],
             ))
             ->assertOk()
             ->assertJsonPath('data.itens.0.quantidade', '100.0000');
@@ -273,9 +274,9 @@ class ExpedicaoApiTest extends TestCase
 
     public function test_estoque_de_produto_lista_lotes_com_saldo_do_que_vence_primeiro(): void
     {
-        $venceDepois = $this->lote(100, ['codigo_lote' => 'PMA-A', 'data_validade' => now()->addDays(30)->toDateString()]);
-        $venceAntes = $this->lote(100, ['codigo_lote' => 'PMA-B', 'data_validade' => now()->addDays(10)->toDateString()]);
-        $esgotado = $this->lote(40, ['codigo_lote' => 'PMA-C', 'data_validade' => now()->addDays(5)->toDateString()]);
+        $venceDepois = $this->lote(100, ['codigo_lote' => 'PMA-A', 'data_validade' => Limites::hoje()->addDays(30)->toDateString()]);
+        $venceAntes = $this->lote(100, ['codigo_lote' => 'PMA-B', 'data_validade' => Limites::hoje()->addDays(10)->toDateString()]);
+        $esgotado = $this->lote(40, ['codigo_lote' => 'PMA-C', 'data_validade' => Limites::hoje()->addDays(5)->toDateString()]);
         $this->expedido($esgotado, 40);
         $this->expedido($venceDepois, 25);
 
@@ -291,7 +292,7 @@ class ExpedicaoApiTest extends TestCase
     public function test_estoque_de_produto_pagina_sem_cortar_lotes(): void
     {
         foreach (range(1, 230) as $numero) {
-            $this->lote(10, ['codigo_lote' => sprintf('PMA-%03d', $numero), 'data_validade' => now()->addDays($numero)->toDateString()]);
+            $this->lote(10, ['codigo_lote' => sprintf('PMA-%03d', $numero), 'data_validade' => Limites::hoje()->addDays($numero)->toDateString()]);
         }
 
         $this->actingAs($this->gestor, 'sanctum')

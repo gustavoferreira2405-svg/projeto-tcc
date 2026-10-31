@@ -10,6 +10,7 @@ use App\Models\Lote;
 use App\Models\LoteMateriaPrima;
 use App\Models\Recebimento;
 use App\Models\User;
+use App\Support\Limites;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,7 +31,7 @@ class RastreabilidadeDestinoTest extends TestCase
     {
         $expedicao = Expedicao::factory()->create([
             'cliente_id' => $cliente->id,
-            'data_expedicao' => now()->subDay()->toDateString(),
+            'data_expedicao' => Limites::hoje()->subDay()->toDateString(),
             'documento_fiscal' => $nota,
         ]);
 
@@ -48,8 +49,8 @@ class RastreabilidadeDestinoTest extends TestCase
         $lote = Lote::factory()->create([
             'codigo_lote' => $codigo,
             'quantidade_produzida' => 100,
-            'data_fabricacao' => now()->subDays(5)->toDateString(),
-            'data_validade' => now()->addYear()->toDateString(),
+            'data_fabricacao' => Limites::hoje()->subDays(5)->toDateString(),
+            'data_validade' => Limites::hoje()->addYear()->toDateString(),
         ]);
 
         LoteMateriaPrima::factory()->doRecebimento($recebimento)->create([

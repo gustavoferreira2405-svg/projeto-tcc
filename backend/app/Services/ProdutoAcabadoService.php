@@ -4,9 +4,9 @@ namespace App\Services;
 
 use App\Models\ExpedicaoItem;
 use App\Models\Lote;
+use App\Support\Limites;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Carbon;
 
 class ProdutoAcabadoService
 {
@@ -73,7 +73,7 @@ class ProdutoAcabadoService
                     'saldo' => round($produzido - $expedido, 4),
                     'lotes_com_saldo' => $comSaldo->count(),
                     'lotes_vencidos_com_saldo' => $comSaldo
-                        ->filter(fn (Lote $l) => $l->data_validade !== null && $l->data_validade->lt(Carbon::today()))
+                        ->filter(fn (Lote $l) => $l->data_validade !== null && $l->data_validade->lt(Limites::hoje()))
                         ->count(),
                 ];
             })

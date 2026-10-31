@@ -18,7 +18,7 @@ import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
 import { useEscolhidas } from '@/composables/useEscolhidas'
 import { formatarData, formatarMoeda, formatarPrazo, formatarQuantidade, plural } from '@/composables/useFormatacao'
-import { LIMITES } from '@/limites'
+import { diasAte, hoje, LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -43,7 +43,7 @@ const crud = useCrud({
     documento_fiscal: '',
     quantidade_recebida: '',
     custo_unitario: '',
-    data_recebimento: new Date().toISOString().slice(0, 10),
+    data_recebimento: hoje(),
     data_validade: '',
     observacoes: '',
   }),
@@ -87,11 +87,7 @@ const unidadeDoFormulario = computed(
 )
 
 function diasParaVencer(recebimento) {
-  if (!recebimento.data_validade) return null
-  const hoje = new Date()
-  hoje.setHours(0, 0, 0, 0)
-  const validade = new Date(...recebimento.data_validade.split('-').map((p, i) => (i === 1 ? Number(p) - 1 : Number(p))))
-  return Math.round((validade - hoje) / 86400000)
+  return diasAte(recebimento.data_validade)
 }
 
 function imprimir(recebimentos) {

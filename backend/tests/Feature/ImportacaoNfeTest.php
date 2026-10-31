@@ -7,6 +7,7 @@ use App\Models\Fornecedor;
 use App\Models\MateriaPrima;
 use App\Models\Recebimento;
 use App\Models\User;
+use App\Support\Limites;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -104,7 +105,7 @@ class ImportacaoNfeTest extends TestCase
             'fornecedor_id' => $this->cooperativa->id,
             'documento_fiscal' => 'NF-e 4871',
             'chave_nfe' => self::CHAVE,
-            'data_recebimento' => now()->toDateString(),
+            'data_recebimento' => Limites::hoje()->toDateString(),
             'itens' => [
                 [
                     'materia_prima_id' => $this->manga->id,
@@ -112,7 +113,7 @@ class ImportacaoNfeTest extends TestCase
                     'procedencia' => 'Cooperativa dos Fruticultores do Vale - Altos/PI',
                     'quantidade_recebida' => 850,
                     'custo_unitario' => 2.9,
-                    'data_validade' => now()->addDays(15)->toDateString(),
+                    'data_validade' => Limites::hoje()->addDays(15)->toDateString(),
                 ],
                 [
                     'materia_prima_id' => $this->acerola->id,

@@ -9,6 +9,7 @@ use App\Models\MateriaPrima;
 use App\Models\Produto;
 use App\Models\Recebimento;
 use App\Models\User;
+use App\Support\Limites;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,7 +48,7 @@ class RastreabilidadeApiTest extends TestCase
                 'procedencia' => $procedencia,
                 'quantidade_recebida' => 100000,
                 'custo_unitario' => 2.85,
-                'data_recebimento' => now()->subMonth()->toDateString(),
+                'data_recebimento' => Limites::hoje()->subMonth()->toDateString(),
                 'user_id' => User::factory()->create()->id,
             ],
         );

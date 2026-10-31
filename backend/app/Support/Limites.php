@@ -30,14 +30,19 @@ final class Limites
 
     public const ANOS_DE_VALIDADE = 20;
 
+    public static function hoje(): Carbon
+    {
+        return Carbon::parse(Carbon::now(config('acesso.fuso'))->toDateString());
+    }
+
     public static function dataMinima(): string
     {
-        return Carbon::today()->subYears(self::ANOS_RETROATIVOS)->toDateString();
+        return self::hoje()->subYears(self::ANOS_RETROATIVOS)->toDateString();
     }
 
     public static function dataMaxima(): string
     {
-        return Carbon::today()->addYears(self::ANOS_DE_VALIDADE)->toDateString();
+        return self::hoje()->addYears(self::ANOS_DE_VALIDADE)->toDateString();
     }
 
     /** @return array<string, mixed> */
@@ -56,7 +61,8 @@ final class Limites
             'busca_maxima' => self::BUSCA_MAXIMA,
             'data_minima' => self::dataMinima(),
             'data_maxima' => self::dataMaxima(),
-            'hoje' => Carbon::today()->toDateString(),
+            'hoje' => self::hoje()->toDateString(),
+            'fuso' => config('acesso.fuso'),
         ];
     }
 }

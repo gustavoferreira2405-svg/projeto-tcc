@@ -50,7 +50,7 @@ class LoteRequest extends FormRequest
                 'required',
                 'date',
                 'after_or_equal:'.Limites::dataMinima(),
-                'before_or_equal:today',
+                'before_or_equal:'.Limites::hoje()->toDateString(),
             ],
             'data_validade' => [
                 'nullable',

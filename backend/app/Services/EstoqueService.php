@@ -6,7 +6,7 @@ use App\Models\Lote;
 use App\Models\MateriaPrima;
 use App\Models\Recebimento;
 use App\Support\FiltroDeLotes;
-use Illuminate\Support\Carbon;
+use App\Support\Limites;
 use Illuminate\Support\Facades\DB;
 
 class EstoqueService
@@ -137,7 +137,7 @@ class EstoqueService
     /** @return array<int, array<string, mixed>> */
     private function produtoAcabadoVencendo(int $diasParaAlerta): array
     {
-        $hoje = Carbon::today();
+        $hoje = Limites::hoje();
 
         return $this->produtoAcabado->lotesComSaldo()
             ->whereNotNull('lotes.data_validade')
@@ -189,6 +189,6 @@ class EstoqueService
             return null;
         }
 
-        return (int) Carbon::today()->diffInDays($recebimento->data_validade, false);
+        return (int) Limites::hoje()->diffInDays($recebimento->data_validade, false);
     }
 }

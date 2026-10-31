@@ -13,7 +13,7 @@ import LinkVoltar from '@/components/ui/LinkVoltar.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
 import { useEscolhidas } from '@/composables/useEscolhidas'
 import { formatarData, formatarQuantidade } from '@/composables/useFormatacao'
-import { LIMITES } from '@/limites'
+import { diasAte, LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useAvisosStore } from '@/stores/avisos'
 
@@ -92,11 +92,7 @@ const vencidoNaData = (lote) =>
   Boolean(lote?.data_validade && form.value.data_expedicao && lote.data_validade < form.value.data_expedicao)
 
 function diasParaVencer(lote) {
-  if (!lote?.data_validade) return null
-  const [ano, mes, dia] = lote.data_validade.split('-').map(Number)
-  const hoje = new Date()
-  hoje.setHours(0, 0, 0, 0)
-  return Math.round((new Date(ano, mes - 1, dia) - hoje) / 86400000)
+  return diasAte(lote?.data_validade)
 }
 
 function detalheDoLote(item) {

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\CustoService;
 use App\Services\IndicadorService;
 use App\Services\LoteService;
+use App\Support\Limites;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -130,7 +131,7 @@ class DerivacaoTest extends TestCase
         $dados = [
             'produto_id' => $produto->id,
             'quantidade_produzida' => 100,
-            'data_fabricacao' => now()->toDateString(),
+            'data_fabricacao' => Limites::hoje()->toDateString(),
             'materias_primas' => [
                 [
                     'recebimento_id' => $recebimento->id,

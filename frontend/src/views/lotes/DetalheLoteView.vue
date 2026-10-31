@@ -18,6 +18,7 @@ import {
   formatarPrazo,
   formatarQuantidade,
 } from '@/composables/useFormatacao'
+import { diasAte } from '@/limites'
 import { useAvisosStore } from '@/stores/avisos'
 
 const route = useRoute()
@@ -56,14 +57,7 @@ function procedenciaCurta(mp) {
   return resto || ''
 }
 
-const diasParaVencer = computed(() => {
-  const validade = lote.value?.data_validade
-  if (!validade) return null
-  const hoje = new Date()
-  hoje.setHours(0, 0, 0, 0)
-  const [ano, mes, dia] = validade.slice(0, 10).split('-').map(Number)
-  return Math.round((new Date(ano, mes - 1, dia) - hoje) / 86400000)
-})
+const diasParaVencer = computed(() => diasAte(lote.value?.data_validade))
 
 const avisoDeValidade = computed(() => {
   if (diasParaVencer.value === null || saldoProduto.value <= 0 || diasParaVencer.value > 30) return ''

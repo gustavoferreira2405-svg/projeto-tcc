@@ -10,6 +10,7 @@ use App\Models\LoteMateriaPrima;
 use App\Models\MateriaPrima;
 use App\Models\Recebimento;
 use App\Models\User;
+use App\Support\Limites;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -58,7 +59,7 @@ class EstoqueApiTest extends TestCase
                 'procedencia' => 'Fazenda Santa Rita - Barras/PI',
                 'quantidade_recebida' => 1000,
                 'custo_unitario' => 2.85,
-                'data_recebimento' => now()->toDateString(),
+                'data_recebimento' => Limites::hoje()->toDateString(),
             ])
             ->assertCreated()
             ->assertJsonPath('data.numero_lote', 'MA-2026-0001')
@@ -160,8 +161,8 @@ class EstoqueApiTest extends TestCase
                 'numero_lote' => 'MA-2026-0001',
                 'procedencia' => 'Origem',
                 'custo_unitario' => 2.85,
-                'data_recebimento' => now()->toDateString(),
-                'data_validade' => now()->subDay()->toDateString(),
+                'data_recebimento' => Limites::hoje()->toDateString(),
+                'data_validade' => Limites::hoje()->subDay()->toDateString(),
             ])
             ->assertStatus(422)
             ->assertJsonValidationErrors('data_validade');
@@ -273,7 +274,7 @@ class EstoqueApiTest extends TestCase
         $this->recebimento([
             'numero_lote' => 'L-VENCE',
             'quantidade_recebida' => 500,
-            'data_validade' => now()->addDays(10)->toDateString(),
+            'data_validade' => Limites::hoje()->addDays(10)->toDateString(),
         ]);
 
         $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
@@ -288,7 +289,7 @@ class EstoqueApiTest extends TestCase
         $this->recebimento([
             'numero_lote' => 'L-45-DIAS',
             'quantidade_recebida' => 500,
-            'data_validade' => now()->addDays(45)->toDateString(),
+            'data_validade' => Limites::hoje()->addDays(45)->toDateString(),
         ]);
 
         $gestor = User::factory()->gerente()->create();
@@ -326,7 +327,7 @@ class EstoqueApiTest extends TestCase
     {
         $recebimento = $this->recebimento([
             'quantidade_recebida' => 500,
-            'data_validade' => now()->addDays(10)->toDateString(),
+            'data_validade' => Limites::hoje()->addDays(10)->toDateString(),
         ]);
         $this->consumir($recebimento, 500);
 
@@ -343,17 +344,17 @@ class EstoqueApiTest extends TestCase
         Lote::factory()->create([
             'codigo_lote' => 'PMA-VENCE',
             'quantidade_produzida' => 100,
-            'data_validade' => now()->addDays(5)->toDateString(),
+            'data_validade' => Limites::hoje()->addDays(5)->toDateString(),
         ]);
         Lote::factory()->create([
             'codigo_lote' => 'PMA-VENCIDO',
             'quantidade_produzida' => 40,
-            'data_validade' => now()->subDays(3)->toDateString(),
+            'data_validade' => Limites::hoje()->subDays(3)->toDateString(),
         ]);
         Lote::factory()->create([
             'codigo_lote' => 'PMA-LONGE',
             'quantidade_produzida' => 80,
-            'data_validade' => now()->addDays(200)->toDateString(),
+            'data_validade' => Limites::hoje()->addDays(200)->toDateString(),
         ]);
 
         $this->actingAs(User::factory()->gerente()->create(), 'sanctum')
@@ -371,7 +372,7 @@ class EstoqueApiTest extends TestCase
     {
         $lote = Lote::factory()->create([
             'quantidade_produzida' => 100,
-            'data_validade' => now()->addDays(5)->toDateString(),
+            'data_validade' => Limites::hoje()->addDays(5)->toDateString(),
         ]);
 
         ExpedicaoItem::factory()->create([

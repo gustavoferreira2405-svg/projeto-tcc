@@ -1,11 +1,33 @@
+export const FUSO = 'America/Sao_Paulo'
 
-const hoje = new Date()
+const formatoDeData = new Intl.DateTimeFormat('en-CA', {
+  timeZone: FUSO,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+export function dataNoFuso(instante) {
+  const partes = Object.fromEntries(formatoDeData.formatToParts(instante).map(({ type, value }) => [type, value]))
+  return `${partes.year}-${partes.month}-${partes.day}`
+}
+
+export function hoje() {
+  return dataNoFuso(new Date())
+}
+
+function emDias(data) {
+  const [ano, mes, dia] = data.slice(0, 10).split('-').map(Number)
+  return Date.UTC(ano, mes - 1, dia) / 86400000
+}
+
+export function diasAte(data) {
+  return data ? Math.round(emDias(data) - emDias(hoje())) : null
+}
 
 function comDeslocamentoDeAnos(anos) {
-  const data = new Date(hoje.getFullYear() + anos, hoje.getMonth(), hoje.getDate())
-  const mes = String(data.getMonth() + 1).padStart(2, '0')
-  const dia = String(data.getDate()).padStart(2, '0')
-  return `${data.getFullYear()}-${mes}-${dia}`
+  const [ano, mes, dia] = hoje().split('-').map(Number)
+  return new Date(Date.UTC(ano + anos, mes - 1, dia)).toISOString().slice(0, 10)
 }
 
 export const LIMITES = {
@@ -23,9 +45,15 @@ export const LIMITES = {
   EMAIL: 255,
   SENHA_MINIMA: 8,
 
-  DATA_MINIMA: comDeslocamentoDeAnos(-5),
-  DATA_MAXIMA: comDeslocamentoDeAnos(20),
-  HOJE: comDeslocamentoDeAnos(0),
+  get DATA_MINIMA() {
+    return comDeslocamentoDeAnos(-5)
+  },
+  get DATA_MAXIMA() {
+    return comDeslocamentoDeAnos(20)
+  },
+  get HOJE() {
+    return hoje()
+  },
 }
 
 export default LIMITES

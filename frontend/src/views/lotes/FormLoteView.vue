@@ -20,7 +20,7 @@ import {
   formatarPercentual,
   formatarQuantidade,
 } from '@/composables/useFormatacao'
-import { LIMITES } from '@/limites'
+import { hoje, LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useAvisosStore } from '@/stores/avisos'
 
@@ -33,7 +33,7 @@ const editandoId = computed(() => route.params.id ?? null)
 const form = ref({
   produto_id: '',
   quantidade_produzida: '',
-  data_fabricacao: new Date().toISOString().slice(0, 10),
+  data_fabricacao: hoje(),
   data_validade: '',
   observacoes: '',
   materias_primas: [linhaMateriaPrimaVazia(true)],

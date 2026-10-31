@@ -42,7 +42,7 @@ class ExpedicaoRequest extends FormRequest
                 'required',
                 'date',
                 'after_or_equal:'.Limites::dataMinima(),
-                'before_or_equal:today',
+                'before_or_equal:'.Limites::hoje()->toDateString(),
             ],
             'documento_fiscal' => ['nullable', 'string', 'max:60'],
             'observacoes' => ['nullable', 'string', 'max:'.Limites::TEXTO_LONGO_MAXIMO],

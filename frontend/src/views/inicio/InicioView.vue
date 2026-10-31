@@ -8,6 +8,7 @@ import CampoTexto from '@/components/ui/CampoTexto.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import { formatarData, formatarPrazo, formatarQuantidade, plural } from '@/composables/useFormatacao'
+import { dataNoFuso, FUSO, hoje } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -80,9 +81,9 @@ function corrigirRegistro(registro) {
 function quando(registro) {
   if (!registro.registrado_em) return ''
   const data = new Date(registro.registrado_em)
-  const hora = data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-  const mesmoDia = data.toDateString() === new Date().toDateString()
-  return mesmoDia ? `hoje às ${hora}` : `${data.toLocaleDateString('pt-BR')} às ${hora}`
+  const hora = data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: FUSO })
+  const mesmoDia = dataNoFuso(data) === hoje()
+  return mesmoDia ? `hoje às ${hora}` : `${data.toLocaleDateString('pt-BR', { timeZone: FUSO })} às ${hora}`
 }
 
 function consultarLote() {

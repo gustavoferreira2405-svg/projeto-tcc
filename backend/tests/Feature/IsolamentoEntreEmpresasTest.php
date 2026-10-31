@@ -11,6 +11,7 @@ use App\Models\Produto;
 use App\Models\Recebimento;
 use App\Models\User;
 use App\Services\CodigoLoteService;
+use App\Support\Limites;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -73,7 +74,7 @@ class IsolamentoEntreEmpresasTest extends TestCase
             ->postJson('/api/lotes', [
                 'produto_id' => $produtoDaA->id,
                 'quantidade_produzida' => 10,
-                'data_fabricacao' => now()->toDateString(),
+                'data_fabricacao' => Limites::hoje()->toDateString(),
                 'materias_primas' => [[
                     'recebimento_id' => $recebimentoDaB->id,
                     'principal' => true,

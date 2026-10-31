@@ -14,6 +14,7 @@ use App\Models\MateriaPrima;
 use App\Models\Produto;
 use App\Models\Recebimento;
 use App\Models\User;
+use App\Support\Limites;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -67,7 +68,7 @@ class NiveisDeAcessoTest extends TestCase
             'codigo_lote' => $lote->codigo_lote,
             'expedicao' => $expedicao->id,
             'usuario' => User::factory()->funcionario()->create()->id,
-            'hoje' => now()->toDateString(),
+            'hoje' => Limites::hoje()->toDateString(),
         ];
     }
 
@@ -192,7 +193,7 @@ class NiveisDeAcessoTest extends TestCase
             'procedencia' => 'Fazenda Santa Rita',
             'quantidade_recebida' => 500,
             'custo_unitario' => 3.5,
-            'data_recebimento' => now()->toDateString(),
+            'data_recebimento' => Limites::hoje()->toDateString(),
         ], $sobrescrever);
     }
 
@@ -319,7 +320,7 @@ class NiveisDeAcessoTest extends TestCase
     {
         $funcionario = User::factory()->funcionario()->create();
         LoteMateriaPrima::factory()->create();
-        Recebimento::factory()->create(['user_id' => $funcionario->id, 'data_validade' => now()->addDays(5)]);
+        Recebimento::factory()->create(['user_id' => $funcionario->id, 'data_validade' => Limites::hoje()->addDays(5)]);
         Lote::factory()->create(['user_id' => $funcionario->id]);
 
         $resposta = $this->actingAs($funcionario, 'sanctum')->getJson('/api/inicio')->assertOk();

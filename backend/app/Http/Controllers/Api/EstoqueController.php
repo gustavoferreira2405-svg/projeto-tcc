@@ -9,9 +9,9 @@ use App\Services\EstoqueService;
 use App\Services\ProdutoAcabadoService;
 use App\Support\Decimal;
 use App\Support\EmpresaAtual;
+use App\Support\Limites;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class EstoqueController extends Controller
 {
@@ -94,7 +94,7 @@ class EstoqueController extends Controller
             'produto_id' => ['nullable', 'integer', EmpresaAtual::existe('produtos')],
         ]);
 
-        $hoje = Carbon::today();
+        $hoje = Limites::hoje();
 
         $pagina = $produtoAcabado->lotesComSaldo($parametros['produto_id'] ?? null)
             ->paginate($this->porPagina($request));

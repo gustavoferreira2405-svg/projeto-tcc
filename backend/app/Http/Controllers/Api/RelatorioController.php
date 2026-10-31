@@ -10,6 +10,7 @@ use App\Services\IndicadorService;
 use App\Support\Decimal;
 use App\Support\EmpresaAtual;
 use App\Support\FiltroDeLotes;
+use App\Support\Limites;
 use App\Support\PlanilhaCsv;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -174,7 +175,7 @@ class RelatorioController extends Controller
             : 'inicio';
         $fim = isset($filtros['data_fim'])
             ? Carbon::parse($filtros['data_fim'])->format('Ymd')
-            : Carbon::today()->format('Ymd');
+            : Limites::hoje()->format('Ymd');
 
         return $extensao === 'csv'
             ? "relatorio-{$tipo}-{$inicio}-a-{$fim}.csv"

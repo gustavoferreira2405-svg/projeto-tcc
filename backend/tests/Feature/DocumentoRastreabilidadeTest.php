@@ -14,6 +14,7 @@ use App\Models\Produto;
 use App\Models\Recebimento;
 use App\Models\User;
 use App\Services\DocumentoRastreabilidadeService;
+use App\Support\Limites;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -52,8 +53,8 @@ class DocumentoRastreabilidadeTest extends TestCase
             'codigo_lote' => 'PMA-20260703-001',
             'produto_id' => Produto::factory()->for($empresa)->create(['nome' => 'Polpa de Manga'])->id,
             'quantidade_produzida' => 100,
-            'data_fabricacao' => now()->subDays(10)->toDateString(),
-            'data_validade' => now()->addYear()->toDateString(),
+            'data_fabricacao' => Limites::hoje()->subDays(10)->toDateString(),
+            'data_validade' => Limites::hoje()->addYear()->toDateString(),
         ]);
 
         LoteMateriaPrima::factory()->doRecebimento($recebimento)->create([
@@ -63,7 +64,7 @@ class DocumentoRastreabilidadeTest extends TestCase
 
         $expedicao = Expedicao::factory()->for($empresa)->create([
             'cliente_id' => Cliente::factory()->for($empresa)->create(['nome' => 'Sorveteria do Parque'])->id,
-            'data_expedicao' => now()->subDays(2)->toDateString(),
+            'data_expedicao' => Limites::hoje()->subDays(2)->toDateString(),
             'documento_fiscal' => 'NF 004521',
         ]);
 

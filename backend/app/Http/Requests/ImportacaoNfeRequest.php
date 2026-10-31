@@ -73,7 +73,7 @@ class ImportacaoNfeRequest extends FormRequest
                 'required',
                 'date',
                 'after_or_equal:'.Limites::dataMinima(),
-                'before_or_equal:today',
+                'before_or_equal:'.Limites::hoje()->toDateString(),
             ],
             'itens' => ['required', 'array', 'min:1', 'max:'.self::ITENS_MAXIMOS],
             'itens.*.materia_prima_id' => ['required', 'integer', EmpresaAtual::existe('materias_primas')],
