@@ -247,11 +247,11 @@ describe('CampoBusca com busca no servidor', () => {
     const { campo, entrada } = guardar(montar({ opcoes: null, buscar }))
 
     await campo.get('button[aria-label="Abrir a lista de Produto"]').trigger('click')
-    pedidos[0].resolver({ opcoes: [], total: 0, nota: '2 entregas vencidas em 21/10/2026 não aparecem.' })
+    pedidos[0].resolver({ opcoes: [], total: 0, nota: '2 recebimentos vencidos em 21/10/2026 não aparecem.' })
     await vi.advanceTimersByTimeAsync(0)
     await nextTick()
     expect(campo.text()).toContain('Nenhuma opção disponível.')
-    expect(campo.text()).toContain('2 entregas vencidas em 21/10/2026 não aparecem.')
+    expect(campo.text()).toContain('2 recebimentos vencidos em 21/10/2026 não aparecem.')
 
     await entrada.setValue('ac')
     expect(campo.text()).not.toContain('não aparecem')

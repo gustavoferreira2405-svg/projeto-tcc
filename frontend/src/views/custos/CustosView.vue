@@ -136,7 +136,7 @@ onMounted(carregar)
       <ComoFunciona>
         <p>
           O custo sai do registro de produção: para cada lote, a quantidade consumida de cada
-          matéria-prima vezes o preço pago na entrega de onde ela saiu.
+          matéria-prima vezes o preço pago no recebimento de onde ela saiu.
         </p>
         <p>É um valor medido, não estimado. Não há lançamento de custo nesta tela.</p>
       </ComoFunciona>
@@ -196,7 +196,7 @@ onMounted(carregar)
           <div v-if="mostrarRecorte" class="regua__explicacoes">
             <p>
               Apenas o <strong>custo direto de matéria-prima</strong>: para cada lote, a quantidade
-              consumida vezes o preço pago na entrega de onde ela saiu. Cada real pode ser conferido
+              consumida vezes o preço pago no recebimento de onde ela saiu. Cada real pode ser conferido
               na linha de consumo que deu origem a ele.
             </p>
             <p>

@@ -17,7 +17,7 @@ Não existe tela de lançamento manual de indicadores, rendimento, desperdício 
 custos. Tudo é derivado dos dois registros.
 
 O módulo de custos apura **apenas o custo direto de matéria-prima**. Quantidade
-consumida × preço pago na entrega. Mão de obra, energia e água estão fora de
+consumida × preço pago no recebimento. Mão de obra, energia e água estão fora de
 propósito: só chegariam a um lote por critério de rateio, o que exigiria um
 lançamento paralelo. Ver `docs/indicadores.md`, indicador 5.
 

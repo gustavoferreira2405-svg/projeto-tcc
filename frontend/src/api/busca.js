@@ -103,6 +103,6 @@ export const buscarClientes = buscador('/clientes', opcaoDeCliente)
 export const buscarRecebimentos = buscador(
   '/recebimentos',
   opcaoDeRecebimento,
-  notaDeVencidos('entrega vencida', 'entregas vencidas'),
+  notaDeVencidos('recebimento vencido', 'recebimentos vencidos'),
 )
 export const buscarLotes = buscador('/lotes', opcaoDeLote, notaDeVencidos('lote vencido', 'lotes vencidos'))

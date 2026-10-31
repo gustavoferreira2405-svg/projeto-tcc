@@ -38,7 +38,7 @@ const passos = computed(() => {
     {
       chave: 'recebimentos',
       titulo: 'Registre um recebimento',
-      texto: 'A entrega de matéria-prima com o lote do fornecedor e o preço pago.',
+      texto: 'O recebimento da matéria-prima, com o lote do fornecedor e o preço pago.',
       rota: { name: 'recebimentos' },
       feito: t.recebimentos > 0,
     },

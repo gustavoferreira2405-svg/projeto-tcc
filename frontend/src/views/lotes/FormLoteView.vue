@@ -350,13 +350,13 @@ onMounted(() => {
                 :buscar="buscarEntregas"
                 :opcao-atual="entregas.opcao(linha.recebimento_id)"
                 :erro="erros[`materias_primas.${indice}.recebimento_id`]"
-                ajuda="Só aparecem entregas com saldo e dentro da validade na data de fabricação, as que vencem primeiro no alto. A origem, o fornecedor e o preço vêm da entrega."
+                ajuda="Só aparecem recebimentos com saldo e dentro da validade na data de fabricação, os que vencem primeiro no alto. A origem, o fornecedor e o preço vêm do recebimento."
                 @escolher="entregas.guardar"
               />
               <p v-if="vencidaNaFabricacao(linha)" class="alerta alerta--atencao">
                 <strong class="alerta__rotulo">Atenção.</strong>
-                Esta entrega venceu em {{ formatarData(recebimentoDaLinha(linha).data_validade) }}, antes
-                da data de fabricação. Matéria-prima vencida não pode ser usada. Escolha outra entrega
+                Este recebimento venceu em {{ formatarData(recebimentoDaLinha(linha).data_validade) }}, antes
+                da data de fabricação. Matéria-prima vencida não pode ser usada. Escolha outro recebimento
                 ou confira a data.
               </p>
               <dl v-if="recebimentoDaLinha(linha)" class="origem">
@@ -397,7 +397,7 @@ onMounted(() => {
                 <div v-if="veCustos" class="calculado">
                   <span class="campo__rotulo">Custo desta linha</span>
                   <strong class="numero">{{ formatarMoeda(custoTotalDaLinha(linha)) }}</strong>
-                  <span class="campo__ajuda">quantidade × preço da entrega</span>
+                  <span class="campo__ajuda">quantidade × preço do recebimento</span>
                 </div>
                 <div v-if="saldoDaLinha(linha) !== null" class="calculado">
                   <span class="campo__rotulo">Sobra após este lote</span>
@@ -414,7 +414,7 @@ onMounted(() => {
               </div>
               <p v-if="excedeSaldo(linha)" class="alerta alerta--atencao">
                 <strong class="alerta__rotulo">Atenção.</strong>
-                Esta entrega tem apenas
+                Este recebimento tem apenas
                 {{ formatarQuantidade(saldoDaLinha(linha), recebimentoDaLinha(linha)?.materia_prima?.unidade_medida) }}
                 em saldo. Não é possível consumir mais do que entrou.
               </p>
@@ -454,7 +454,7 @@ onMounted(() => {
               </div>
             </dl>
             <p class="composicao texto-secundario">
-              Apurado por medição: quantidade consumida × preço pago na entrega. Não inclui mão de
+              Apurado por medição: quantidade consumida × preço pago no recebimento. Não inclui mão de
               obra nem energia.
             </p>
             <p v-if="derivados.materiaPrimaPrincipal.value" class="composicao texto-secundario">

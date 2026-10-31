@@ -301,7 +301,7 @@ onMounted(async () => {
             <template #celula-nome="{ linha }">
               <span class="com-selo">
                 {{ linha.nome }}
-                <span v-if="linha.saldo_incompleto" class="etiqueta etiqueta--aviso" :title="`${plural(linha.recebimentos_sem_quantidade, 'entrega', 'entregas')} sem quantidade conhecida`">
+                <span v-if="linha.saldo_incompleto" class="etiqueta etiqueta--aviso" :title="`${plural(linha.recebimentos_sem_quantidade, 'recebimento', 'recebimentos')} sem quantidade conhecida`">
                   saldo parcial
                 </span>
               </span>
@@ -338,7 +338,7 @@ onMounted(async () => {
             <div class="pilha">
               <h2>Saldo lote a lote</h2>
               <p class="texto-secundario">
-                De qual entrega ainda há sobra, e qual vence primeiro. Ordenado por validade.
+                De qual recebimento ainda há sobra, e qual vence primeiro. Ordenado por validade.
               </p>
             </div>
             <div class="controles">

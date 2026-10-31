@@ -64,8 +64,8 @@ class FornecedorController extends Controller
 
         if ($totalFornecimentos > 0) {
             throw ValidationException::withMessages([
-                'fornecedor' => "Este fornecedor consta em {$totalFornecimentos} lote(s) de matéria-prima "
-                    .'e não pode ser excluído, pois é a origem registrada dessas entregas.',
+                'fornecedor' => "Este fornecedor consta em {$totalFornecimentos} recebimento(s) de matéria-prima "
+                    .'e não pode ser excluído, pois é a origem registrada desses recebimentos.',
             ]);
         }
 

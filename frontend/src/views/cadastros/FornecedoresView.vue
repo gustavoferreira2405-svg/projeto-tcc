@@ -27,7 +27,7 @@ const colunas = [
   { chave: 'nome', rotulo: 'Fornecedor' },
   { chave: 'documento', rotulo: 'CNPJ / CPF' },
   { chave: 'contato', rotulo: 'Contato' },
-  { chave: 'total_fornecimentos', rotulo: 'Entregas', alinhamento: 'direita' },
+  { chave: 'total_fornecimentos', rotulo: 'Recebimentos', alinhamento: 'direita' },
 ]
 
 onMounted(() => crud.carregar())
@@ -169,8 +169,8 @@ onMounted(() => crud.carregar())
           Excluir <strong>{{ crud.itemParaExcluir?.nome }}</strong> permanentemente?
         </p>
         <p v-if="crud.itemParaExcluir?.total_fornecimentos > 0" class="alerta alerta--info">
-          Este fornecedor consta em {{ plural(crud.itemParaExcluir.total_fornecimentos, 'entrega', 'entregas') }} de
-          matéria-prima. A exclusão não é permitida: ele é a origem registrada dessas entregas.
+          Este fornecedor consta em {{ plural(crud.itemParaExcluir.total_fornecimentos, 'recebimento', 'recebimentos') }} de
+          matéria-prima. A exclusão não é permitida: ele é a origem registrada desses recebimentos.
         </p>
       </div>
       <template #acoes>

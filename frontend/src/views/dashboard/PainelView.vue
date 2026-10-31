@@ -397,8 +397,8 @@ onMounted(carregar)
             </li>
             <li><strong>Desperdício.</strong> O que falta para o rendimento chegar a 100%.</li>
             <li>
-              <strong>Custo de matéria-prima.</strong> Quantidade consumida vezes o preço pago na
-              entrega de cada lote.
+              <strong>Custo de matéria-prima.</strong> Quantidade consumida vezes o preço pago no
+              recebimento de cada lote.
             </li>
             <li>
               <strong>Custo por unidade.</strong> Custo total dividido pelo volume total, e não a

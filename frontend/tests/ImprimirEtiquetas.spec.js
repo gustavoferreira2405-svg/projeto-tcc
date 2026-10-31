@@ -169,7 +169,7 @@ describe('ImprimirEtiquetas', () => {
 describe('Imprimir etiqueta nas ações da linha', () => {
   function linha(props) {
     const acoes = mount(AcoesDaLinha, {
-      props: { rotulo: 'entrega ENT-20260912-003', ...props },
+      props: { rotulo: 'recebimento ENT-20260912-003', ...props },
       global: { stubs: { teleport: true, RouterLink: true } },
     })
     montados.push(acoes)
@@ -187,7 +187,7 @@ describe('Imprimir etiqueta nas ações da linha', () => {
 
     expect(acoes.emitted('etiqueta')).toHaveLength(1)
     const rotulos = acoes.findAll('.acoes-linha__botoes button').map((b) => b.attributes('aria-label'))
-    expect(rotulos.at(-1)).toBe('Excluir entrega ENT-20260912-003')
+    expect(rotulos.at(-1)).toBe('Excluir recebimento ENT-20260912-003')
     expect(rotulos.at(-2)).toBe('Imprimir etiqueta do recebimento ENT-20260912-003')
   })
 

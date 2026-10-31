@@ -135,7 +135,7 @@ onMounted(() => {
   <section class="pilha pilha--md">
     <CabecalhoPagina
       titulo="Recebimentos de matéria-prima"
-      descricao="Registre cada entrega de matéria-prima que chega à agroindústria."
+      descricao="Registre a matéria-prima que chega à agroindústria, um recebimento por lote do fornecedor."
     >
       <template #ajuda>
         <p>
@@ -143,8 +143,8 @@ onMounted(() => {
           expedição. A compra acontece antes e fora da produção, por isso é registrada à parte.
         </p>
         <p>
-          O estoque de matéria-prima parte daqui: cada entrega soma ao saldo, e cada lote de
-          produção que a usa desconta dele.
+          O estoque de matéria-prima parte daqui: cada recebimento soma ao saldo, e cada lote de
+          produção que o usa desconta dele.
         </p>
       </template>
       <template v-if="auth.pode('entradas.registrar')" #acoes>
@@ -180,7 +180,7 @@ onMounted(() => {
     </BarraFiltros>
     <div class="pilha pilha--sm">
       <div class="secao-cab">
-        <h2>{{ plural(crud.paginacao.total, 'entrega', 'entregas') }}</h2>
+        <h2>{{ plural(crud.paginacao.total, 'recebimento', 'recebimentos') }}</h2>
         <span class="secao-cab__meta">da mais recente para a mais antiga</span>
       </div>
       <TabelaCadastro
@@ -253,7 +253,7 @@ onMounted(() => {
         </template>
         <template #acoes="{ linha }">
           <AcoesDaLinha
-            :rotulo="`entrega ${linha.codigo}`"
+            :rotulo="`recebimento ${linha.codigo}`"
             :acoes="linha.acoes"
             :rotulo-etiqueta="`Imprimir etiqueta do recebimento ${linha.codigo}`"
             @editar="crud.abrirEdicao(linha)"
@@ -338,7 +338,7 @@ onMounted(() => {
             :minimo="LIMITES.QUANTIDADE_MINIMA"
             :maximo="LIMITES.QUANTIDADE_MAXIMA"
             :erro="crud.erros.quantidade_recebida"
-            ajuda="Opcional. Sem ela o saldo desta entrega fica indisponível."
+            ajuda="Opcional. Sem ela o saldo deste recebimento fica indisponível."
           />
           <CampoTexto
             v-if="auth.pode('custos.ver') || !crud.editando"
@@ -351,7 +351,7 @@ onMounted(() => {
             :maximo="LIMITES.VALOR_MAXIMO"
             obrigatorio
             :erro="crud.erros.custo_unitario"
-            ajuda="É este preço que entra no custo dos lotes que usarem esta entrega."
+            ajuda="É este preço que entra no custo dos lotes que usarem este recebimento."
           />
         </div>
         <div class="grade">
@@ -438,12 +438,12 @@ onMounted(() => {
           {{ crud.erroExclusao }}
         </p>
         <p>
-          Excluir a entrega <strong class="numero">{{ crud.itemParaExcluir?.codigo }}</strong>, do lote do
+          Excluir o recebimento <strong class="numero">{{ crud.itemParaExcluir?.codigo }}</strong>, do lote do
           fornecedor <strong class="numero">{{ crud.itemParaExcluir?.numero_lote }}</strong>?
         </p>
         <p class="alerta alerta--info">
-          Só é possível excluir entregas que ainda não foram usadas na produção. Uma entrega já
-          consumida é a origem registrada daquela matéria-prima, e apagá-la romperia a
+          Só é possível excluir recebimentos que ainda não foram usados na produção. Um recebimento
+          já consumido é a origem registrada daquela matéria-prima, e apagá-lo romperia a
           rastreabilidade.
         </p>
       </div>

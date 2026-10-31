@@ -96,7 +96,7 @@
 
     <ul class="explicacao">
         <li>Rendimento: volume produzido dividido pela matéria-prima principal consumida. Desperdício é o que falta para 100%.</li>
-        <li>Custo de matéria-prima: quantidade consumida de cada lote de origem vezes o preço pago na entrega.</li>
+        <li>Custo de matéria-prima: quantidade consumida de cada lote de origem vezes o preço pago no recebimento.</li>
         <li>Custo por unidade do período: custo total dividido pelo volume total, e não a média dos lotes.</li>
     </ul>
 
