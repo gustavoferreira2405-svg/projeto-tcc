@@ -36,10 +36,27 @@ class LimitesPorMinutoTest extends TestCase
         }
     }
 
-    public function test_toda_rota_com_login_e_limite_tem_contador_proprio(): void
+    public function test_rotas_publicas_de_conta_tem_um_contador_para_cada_uma(): void
+    {
+        $rotas = [
+            'cadastro' => '/api/auth/registrar',
+            'esqueci a senha' => '/api/auth/esqueci-senha',
+            'redefinir a senha' => '/api/auth/redefinir-senha',
+        ];
+
+        foreach ($rotas as $nome => $caminho) {
+            foreach (range(1, 5) as $tentativa) {
+                $this->assertNotSame(429, $this->postJson($caminho)->status(), "{$nome}, tentativa {$tentativa}, depois de esgotar as rotas anteriores");
+            }
+
+            $this->assertSame(429, $this->postJson($caminho)->status(), "{$nome} depois de 5 tentativas");
+        }
+    }
+
+    public function test_toda_rota_com_limite_tem_contador_proprio(): void
     {
         $semNome = collect(Rotas::getRoutes()->getRoutes())
-            ->filter(fn (Route $rota) => in_array('auth:sanctum', $rota->gatherMiddleware(), true))
+            ->filter(fn (Route $rota) => str_starts_with($rota->uri(), 'api/'))
             ->flatMap(fn (Route $rota) => collect($rota->gatherMiddleware())
                 ->filter(fn ($middleware) => is_string($middleware) && preg_match('/^throttle:\d+,\d+$/', $middleware) === 1)
                 ->map(fn (string $middleware) => "{$rota->uri()} ({$middleware})"))

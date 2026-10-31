@@ -28,9 +28,9 @@ Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     Route::get('opcoes-de-cadastro', [ContaController::class, 'opcoes']);
-    Route::post('registrar', [ContaController::class, 'registrar'])->middleware('throttle:5,1');
-    Route::post('esqueci-senha', [ContaController::class, 'esqueciSenha'])->middleware('throttle:5,1');
-    Route::post('redefinir-senha', [ContaController::class, 'redefinirSenha'])->middleware('throttle:5,1');
+    Route::post('registrar', [ContaController::class, 'registrar'])->middleware('throttle:5,1,cadastro');
+    Route::post('esqueci-senha', [ContaController::class, 'esqueciSenha'])->middleware('throttle:5,1,esqueci-a-senha');
+    Route::post('redefinir-senha', [ContaController::class, 'redefinirSenha'])->middleware('throttle:5,1,redefinir-senha');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
