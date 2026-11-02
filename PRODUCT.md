@@ -11,7 +11,7 @@ Pequenas e médias agroindústrias: polpa de frutas, laticínios, açúcar masca
 
 - Administrador: o dono ou responsável. Cuida dos usuários e dos dados da empresa e faz tudo o que os outros fazem.
 - Gerente: cuida dos cadastros, corrige e exclui registros, vê custos, painel gerencial, relatórios e a auditoria (só consulta).
-- Funcionário: registra entradas, lotes e saídas, consulta e corrige só o que registrou no mesmo dia. Não vê valores em dinheiro e começa pela tela Início.
+- Funcionário: registra entradas, lotes e saídas, imprime e lê as etiquetas, consulta e corrige só o que registrou no mesmo dia. Não vê valores em dinheiro e começa pela tela Início.
 
 Quem mais usa tem pouca familiaridade com computador (confirmado em 06/10/2026). O uso se divide igualmente entre o computador do escritório, onde gerentes e proprietários consultam e emitem relatórios, e o celular ou tablet no chão de fábrica, muitas vezes compartilhado, onde o funcionário lança o que acabou de acontecer, quase sempre com pressa (confirmado em 06/10/2026 e em 16/10/2026).
 
@@ -34,11 +34,11 @@ Não é um ERP. Não trata venda, preço, margem nem financeiro.
 - O lote de produção registra quanto de cada lote de matéria-prima foi consumido e quanto foi produzido.
 - O produto acabado sai para clientes (mercados, lanchonetes, sorveterias) com nota fiscal.
 - Rotulagem com lote e validade, registro em órgão sanitário (MAPA, SIF, SIE, SIM, VISA) e recall são o contexto regulatório que dá sentido à rastreabilidade.
-- Documentos gerados: relatório de rastreabilidade do lote em PDF, resumo da produção do período em PDF e planilhas CSV.
+- Documentos gerados: relatório de rastreabilidade do lote em PDF, resumo da produção do período em PDF, planilhas CSV e etiquetas com QR Code em PDF, para folha A4 de etiquetas adesivas.
 
 ## Capabilities and Constraints
 
-Funcionalidades confirmadas: criar conta com dados da empresa, login, esqueci a senha, minha conta, usuários e auditoria; cadastros de produtos, matérias-primas, fornecedores e clientes; recebimentos (manual ou por XML de NF-e); lotes de produção; expedições; estoque de matéria-prima e de produto acabado; alertas de estoque mínimo e validade; rastreabilidade por lote, por matéria-prima (recall) e por cliente; custo de matéria-prima; painel com seis indicadores, gráficos e exportação.
+Funcionalidades confirmadas: criar conta com dados da empresa, login, esqueci a senha, minha conta, usuários e auditoria; cadastros de produtos, matérias-primas, fornecedores e clientes; recebimentos (manual ou por XML de NF-e); lotes de produção; expedições; etiquetas com QR Code do recebimento e do lote, impressas em PDF e lidas pela câmera ou pelo código digitado no registro do lote, na expedição e na rastreabilidade; estoque de matéria-prima e de produto acabado; alertas de estoque mínimo e validade; rastreabilidade por lote, por matéria-prima (recall) e por cliente; custo de matéria-prima; painel com seis indicadores, gráficos e exportação.
 
 Restrições:
 
@@ -46,7 +46,7 @@ Restrições:
 - Interface em português do Brasil.
 - Textos do sistema sem travessão.
 - Os indicadores de produtividade, margem de lucro, giro de estoque e desempenho operacional foram retirados do escopo e não voltam.
-- QR code na rastreabilidade está em avaliação, sem decisão.
+- Etiquetas com QR Code decididas em 21/10/2026 e feitas entre 29/10 e 01/11/2026. O QR Code só identifica o registro (marca do sistema, número da empresa e código), sem link, custo, cliente ou quantidade, e não cria registro novo. A câmera exige conexão segura (HTTPS). Impressora térmica e página pública para o consumidor ficaram fora.
 
 ## Brand Commitments
 
