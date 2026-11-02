@@ -10,6 +10,8 @@ export const etiquetasApi = {
 
   imprimir: (tipo, itens, inicio) =>
     http.post(`/etiquetas/${tipo}`, { itens, inicio }, { responseType: 'blob' }).then((r) => r.data),
+
+  ler: (parametros) => http.get('/etiquetas/leitura', { params: parametros }).then((r) => r.data),
 }
 
 export default etiquetasApi
