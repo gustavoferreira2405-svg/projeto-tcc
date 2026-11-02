@@ -7,14 +7,14 @@ TABELAS = {
     "materias_primas": (272, 20, False, ["PK id", "nome", "unidade_medida", "estoque_minimo"]),
     "produtos": (528, 20, False, ["PK id", "nome", "unidade_medida"]),
     "clientes": (785, 20, False, ["PK id", "nome", "documento", "ativo"]),
-    "recebimentos": (15, 210, True, ["PK id", "FK materia_prima_id", "FK fornecedor_id", "FK user_id", "numero_lote", "quantidade_recebida", "custo_unitario", "data_recebimento", "data_validade"]),
+    "recebimentos": (15, 210, True, ["PK id", "FK materia_prima_id", "FK fornecedor_id", "FK user_id", "codigo", "numero_lote", "quantidade_recebida", "custo_unitario", "data_recebimento", "data_validade"]),
     "lote_materias_primas": (272, 210, False, ["PK id", "FK lote_id", "FK recebimento_id", "FK materia_prima_id", "quantidade_utilizada", "custo_unitario", "principal"]),
     "lotes": (528, 210, True, ["PK id", "FK produto_id", "FK user_id", "codigo_lote", "quantidade_produzida", "data_fabricacao", "data_validade"]),
     "expedicoes": (785, 210, True, ["PK id", "FK cliente_id", "FK user_id", "data_expedicao", "documento_fiscal"]),
-    "empresas": (15, 500, False, ["PK id", "razao_social", "cnpj"]),
-    "users": (272, 500, False, ["PK id", "FK empresa_id", "role", "ativo"]),
-    "audit_logs": (528, 500, False, ["PK id", "FK user_id", "acao", "entidade", "dados_anteriores", "dados_novos"]),
-    "expedicao_itens": (785, 500, False, ["PK id", "FK expedicao_id", "FK lote_id", "quantidade"]),
+    "empresas": (15, 520, False, ["PK id", "razao_social", "cnpj"]),
+    "users": (272, 520, False, ["PK id", "FK empresa_id", "role", "ativo"]),
+    "audit_logs": (528, 520, False, ["PK id", "FK user_id", "acao", "entidade", "dados_anteriores", "dados_novos"]),
+    "expedicao_itens": (785, 520, False, ["PK id", "FK expedicao_id", "FK lote_id", "quantidade"]),
 }
 
 LIGACOES = [
@@ -25,16 +25,16 @@ LIGACOES = [
     ("M528 300H472", "um", "um-muitos"),
     ("M628 122V210", "um", "zero-muitos"),
     ("M885 142V210", "um", "zero-muitos"),
-    ("M885 352V500", "um", "um-muitos"),
-    ("M728 360H757V560H785", "um", "zero-muitos"),
-    ("M215 550H272", "um", "um-muitos"),
-    ("M472 560H528", "zero-um", "zero-muitos"),
+    ("M885 352V520", "um", "um-muitos"),
+    ("M728 360H757V580H785", "um", "zero-muitos"),
+    ("M215 570H272", "um", "um-muitos"),
+    ("M472 580H528", "zero-um", "zero-muitos"),
 ]
 
 LIGACOES_DE_USUARIO = [
-    ("M300 500V468H115V432", "um", "zero-muitos"),
-    ("M420 500V468H600V392", "um", "zero-muitos"),
-    ("M455 500V484H930V352", "um", "zero-muitos"),
+    ("M300 520V488H115V452", "um", "zero-muitos"),
+    ("M420 520V488H600V392", "um", "zero-muitos"),
+    ("M455 520V504H930V352", "um", "zero-muitos"),
 ]
 
 MARCADORES = """    <marker id="um" viewBox="0 0 22 18" refX="22" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
@@ -94,7 +94,7 @@ def legenda(y):
 
 
 def gerar(nome_arquivo, completo):
-    altura = 842
+    altura = 862
     corpo = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 {altura}" width="1000" height="{altura}" font-family="Arial, Helvetica, sans-serif">',
         "  <defs>",
@@ -118,8 +118,8 @@ def gerar(nome_arquivo, completo):
         notas.append("Recebimentos, lotes e expedições também apontam para users (user_id, quem registrou).")
     notas.append("Em verde, as tabelas dos três registros operacionais.")
     for i, nota in enumerate(notas):
-        corpo.append(f'  <text x="15" y="{712 + 22 * i}" font-size="15" fill="#222222">{nota}</text>')
-    corpo.append(legenda(812))
+        corpo.append(f'  <text x="15" y="{732 + 22 * i}" font-size="15" fill="#222222">{nota}</text>')
+    corpo.append(legenda(832))
     corpo.append("</svg>")
     (DESTINO / nome_arquivo).write_bytes(("\n".join(corpo) + "\n").encode("utf-8"))
 

@@ -104,7 +104,7 @@ API REST.
 projeto-tcc/
 ├─ backend/    API Laravel (regras de negócio e dados)
 ├─ frontend/   SPA Vue (interface)
-└─ docs/       modelo de dados, contrato da API e fórmulas dos indicadores
+└─ docs/       figuras do artigo, registros das etapas e testes de ponta a ponta
 ```
 
 Para montar o projeto em um computador novo, siga [Rodar com Docker](#rodar-com-docker)
@@ -366,8 +366,8 @@ código" do mesmo diálogo.
 - [`PRODUCT.md`](PRODUCT.md). Para quem é o sistema, o propósito e o que fica fora do escopo
 - [`DESIGN.md`](DESIGN.md). O sistema visual da interface
 - [`docs/artigo/figuras/04b-modelo-de-dados-completo.png`](docs/artigo/figuras/04b-modelo-de-dados-completo.png).
-  O modelo de dados do artigo, de 21/10, ainda sem o código do recebimento; a referência
-  exata são as migrations em `backend/database/migrations`
+  O modelo de dados, com as ligações de quem registrou, refeito em 02/11 com o código do
+  recebimento; a referência exata são as migrations em `backend/database/migrations`
 - As fórmulas dos 6 indicadores ficam no próprio sistema, no Painel, em "Como cada número
   é calculado"
 - [Ler etiquetas no celular](#ler-etiquetas-no-celular) e

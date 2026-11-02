@@ -1,3 +1,4 @@
+import os
 import shutil
 import struct
 import sys
@@ -44,7 +45,7 @@ def main():
     nomes = sys.argv[1:]
     fontes = [FONTES / f"{n}.svg" for n in nomes] if nomes else sorted(FONTES.glob("*.svg"))
     with sync_playwright() as pw:
-        navegador = pw.chromium.launch(channel="chrome")
+        navegador = pw.chromium.launch(channel=os.environ.get("NAVEGADOR", "chrome"))
         for svg in fontes:
             destino = gerar(navegador, svg)
             print(f"{destino.name}: {'x'.join(str(v) for v in tamanho_png(destino))} px")

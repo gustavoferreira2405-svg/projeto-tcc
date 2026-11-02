@@ -1,6 +1,6 @@
 # Figuras do artigo
 
-Geradas em 21/10/2026, com o sistema do ramo `feat/campos-com-busca` e a base de demonstração da agroindústria fictícia "Polpa do Vale Agroindústria Ltda".
+Geradas em 21/10/2026, com o sistema do ramo `feat/campos-com-busca` e a base de demonstração da agroindústria fictícia "Polpa do Vale Agroindústria Ltda". Os diagramas 04 e 04b foram refeitos em 02/11/2026, com o código do recebimento (`codigo`), criado com as etiquetas.
 
 Nenhuma imagem traz título, número ou fonte dentro dela: no Word, a legenda vai acima e a fonte abaixo. O N de cada legenda segue a ordem em que a figura aparecer no texto. A numeração das seções é a do v8 e pode mudar.
 
@@ -39,8 +39,8 @@ Todas feitas sem salvar nada (ver "O que o script faz com o banco"). Computador:
 | `01-dsr-incremental.png` | 2000 × 856 | 6,8 cm |
 | `02-tres-registros.png` | 2000 × 1340 | 10,7 cm |
 | `03-arquitetura.png` | 2000 × 2020 | 16,2 cm |
-| `04-modelo-de-dados.png` | 2000 × 1684 | 13,5 cm |
-| `04b-modelo-de-dados-completo.png` | 2000 × 1684 | 13,5 cm |
+| `04-modelo-de-dados.png` | 2000 × 1724 | 13,8 cm |
+| `04b-modelo-de-dados-completo.png` | 2000 × 1724 | 13,8 cm |
 | `05-registros-celular.png` | 3624 × 3894 | 17,2 cm |
 | `06-importacao-nfe.png` | 1588 × 1906 | 19,2 cm |
 | `07-rastreabilidade.png` | 1996 × 2791 | 22,4 cm |
@@ -55,7 +55,7 @@ As figuras 06, 10 e 11 continuam legíveis numa largura menor, como 12 cm. A 05 
 
 Pré-requisitos:
 
-1. Python 3.12 com o Playwright: `pip install playwright`. O script usa o Google Chrome instalado. Para usar o Chromium do Playwright, rode `python -m playwright install chromium` e defina `NAVEGADOR=chromium`.
+1. Python 3.12 com o Playwright: `pip install playwright`. Os dois scripts usam o Google Chrome instalado. Para usar o Chromium do Playwright, rode `python -m playwright install chromium` e defina `NAVEGADOR=chromium`.
 2. O sistema no ar com `iniciar-sistema.bat` (telas em http://localhost:5173).
 3. As senhas dos usuários de exemplo no `backend/.env`: `SEED_SENHA_GERENTE`, `SEED_SENHA_FUNCIONARIO` e, se existir, `SEED_SENHA_ADMINISTRADOR`.
 
@@ -83,6 +83,7 @@ Login, tokens, a leitura da NF-e e a auditoria ficam só na cópia. Em 21/10/202
 
 ## Observações
 
+- **Tabela da sequência do código:** `sequencias_de_codigo`, criada com as etiquetas, só guarda o último número do código do recebimento por empresa e dia. Fica fora do modelo de dados, como as tabelas internas do Laravel (tokens, cache e filas).
 - **Administrador de exemplo:** a base não tem o administrador de exemplo, e o `.env` não tem `SEED_SENHA_ADMINISTRADOR`. A única conta de administrador é a do autor. Para o menu do administrador (figura 10), o script cria um acesso só na cópia temporária, sem senha, e recorta apenas o menu, sem nome nem e-mail. Se o administrador de exemplo for criado, o script passa a entrar com ele.
 - **Autorização na arquitetura:** no código, a *Policy* é consultada em dois lugares. Na escrita, o *Form Request* a consulta antes do *controller*; na leitura e na exclusão, o próprio *controller* chama a *Policy*. Por isso, o diagrama põe as *Policies* e os *Gates* ao lado, ligados à validação e aos *controllers*.
 - **Relatórios:** além da rastreabilidade e do painel, o CSV de custos sai do custo de matéria-prima. O diagrama 02 liga os relatórios às três informações.
