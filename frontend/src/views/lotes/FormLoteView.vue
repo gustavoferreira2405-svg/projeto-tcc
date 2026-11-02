@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { buscarProdutos, buscarRecebimentos, opcaoDeProduto, opcaoDeRecebimento } from '@/api/busca'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import { lotesApi } from '@/api/lotes'
+import LerEtiqueta from '@/components/etiquetas/LerEtiqueta.vue'
 import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
@@ -102,6 +103,22 @@ const unidadesDivergentes = computed(() => {
 
 function adicionarMateriaPrima() {
   form.value.materias_primas.push(linhaMateriaPrimaVazia(form.value.materias_primas.length === 0))
+}
+
+const recebimentosNoLote = computed(() =>
+  form.value.materias_primas.map((linha) => linha.recebimento_id).filter(Boolean),
+)
+
+async function usarEtiqueta({ registro }) {
+  entregas.guardarRegistro(registro)
+  let indice = form.value.materias_primas.findIndex((linha) => !linha.recebimento_id)
+  if (indice === -1) {
+    adicionarMateriaPrima()
+    indice = form.value.materias_primas.length - 1
+  }
+  form.value.materias_primas[indice].recebimento_id = registro.id
+  await nextTick()
+  document.querySelector(`[data-linha="${indice}"] input[type="number"]`)?.focus()
 }
 
 function removerMateriaPrima(indice) {
@@ -320,6 +337,7 @@ onMounted(() => {
             <div
               v-for="(linha, indice) in form.materias_primas"
               :key="indice"
+              :data-linha="indice"
               class="linha"
               :class="{ 'linha--principal': linha.principal }"
             >
@@ -419,11 +437,18 @@ onMounted(() => {
                 em saldo. Não é possível consumir mais do que entrou.
               </p>
             </div>
-            <div>
+            <div class="acoes-das-linhas">
               <button class="botao botao--secundario" type="button" @click="adicionarMateriaPrima">
                 <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" /></svg>
                 Adicionar matéria-prima
               </button>
+              <LerEtiqueta
+                uso="lote"
+                :data="form.data_fabricacao"
+                :lote-id="editandoId"
+                :incluidos="recebimentosNoLote"
+                @lido="usarEtiqueta"
+              />
             </div>
           </div>
         </section>
@@ -488,6 +513,12 @@ onMounted(() => {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--espaco-6);
+}
+
+.acoes-das-linhas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
 }
 
 .grade {

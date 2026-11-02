@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { buscarClientes, buscarFornecedores, buscarLotes, buscarMateriasPrimas, buscarRecebimentos } from '@/api/busca'
 import { mensagemDeErro } from '@/api/http'
 import { rastreabilidadeApi } from '@/api/rastreabilidade'
+import LerEtiqueta from '@/components/etiquetas/LerEtiqueta.vue'
 import BotaoPdfDoLote from '@/components/rastreabilidade/BotaoPdfDoLote.vue'
 import CadeiaMontante from '@/components/rastreabilidade/CadeiaMontante.vue'
 import ListaCliente from '@/components/rastreabilidade/ListaCliente.vue'
@@ -144,6 +145,14 @@ function verLote(codigo) {
   consultarMontante()
 }
 
+function abrirPelaEtiqueta({ tipo, registro }) {
+  if (tipo === 'lote') {
+    verLote(registro.codigo_lote)
+  } else {
+    verJusante({ materiaPrimaId: registro.materia_prima.id, loteMp: registro.numero_lote })
+  }
+}
+
 const filtrosBusca = reactive({
   lote_mp: '',
   procedencia: '',
@@ -277,6 +286,9 @@ onMounted(() => {
           aba "Recall por matéria-prima" mostra os lotes que a usaram e os clientes a avisar.
         </p>
       </ComoFunciona>
+      <div>
+        <LerEtiqueta uso="rastreabilidade" @lido="abrirPelaEtiqueta" />
+      </div>
     </header>
     <SeletorDeAbas v-model="modo" :abas="modos" rotulo="Tipo de consulta" variante="sublinhada">
     <div class="cartao">

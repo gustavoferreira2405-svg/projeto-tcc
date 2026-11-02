@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { buscarClientes, buscarLotes, opcaoDeCliente, opcaoDeLote } from '@/api/busca'
 import { expedicoesApi } from '@/api/expedicoes'
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
+import LerEtiqueta from '@/components/etiquetas/LerEtiqueta.vue'
 import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
@@ -117,6 +118,20 @@ function venceLogo(item) {
 
 function adicionarLinha() {
   form.value.itens.push(novaLinha())
+}
+
+const lotesNaExpedicao = computed(() => form.value.itens.map((item) => item.lote_id).filter(Boolean))
+
+async function usarEtiqueta({ registro }) {
+  lotes.guardarRegistro(registro)
+  let item = form.value.itens.find((linha) => !linha.lote_id)
+  if (!item) {
+    adicionarLinha()
+    item = form.value.itens.at(-1)
+  }
+  item.lote_id = registro.id
+  await nextTick()
+  document.querySelector(`[data-item="${item.chave}"] .linha__quantidade input`)?.focus()
 }
 
 function removerLinha(indice) {
@@ -292,7 +307,7 @@ onMounted(async () => {
           <p v-if="erros.itens" class="alerta alerta--erro" role="alert">{{ erros.itens }}</p>
 
           <ol class="linhas">
-            <li v-for="(item, indice) in form.itens" :key="item.chave" class="linha">
+            <li v-for="(item, indice) in form.itens" :key="item.chave" :data-item="item.chave" class="linha">
               <CampoBusca
                 v-model="item.lote_id"
                 class="linha__lote"
@@ -335,11 +350,18 @@ onMounted(async () => {
             </li>
           </ol>
 
-          <div>
+          <div class="acoes-das-linhas">
             <button class="botao botao--secundario" type="button" @click="adicionarLinha">
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" /></svg>
               Adicionar lote
             </button>
+            <LerEtiqueta
+              uso="expedicao"
+              :data="form.data_expedicao"
+              :expedicao-id="props.id ?? null"
+              :incluidos="lotesNaExpedicao"
+              @lido="usarEtiqueta"
+            />
           </div>
         </div>
       </div>
@@ -370,6 +392,12 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem;
+}
+
+.acoes-das-linhas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
 }
 
 .topo-itens {
