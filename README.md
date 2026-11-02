@@ -91,7 +91,8 @@ restauração do banco com os dados usados na documentação.
 | Git | 2.x | `git --version` |
 
 O PHP precisa das extensões `pdo_pgsql`, `pgsql`, `mbstring`, `openssl`,
-`fileinfo`, `curl`, `zip` e `bcmath` habilitadas no `php.ini`.
+`fileinfo`, `curl`, `zip`, `bcmath` e `gd` habilitadas no `php.ini`. O `gd` desenha
+o QR Code das etiquetas.
 
 <details>
 <summary><strong>Instalação no Windows (winget)</strong></summary>
@@ -224,6 +225,89 @@ Para recomeçar do zero:
 ```bash
 php artisan migrate:fresh --seed
 ```
+
+## Ler etiquetas no celular
+
+O navegador só libera a câmera em conexão segura (HTTPS). No computador, o Chrome e o Edge
+tratam o `localhost` como seguro, mas o celular não alcança o `localhost` do computador, e o
+Safari do iPhone não abre a câmera sem HTTPS. Na demonstração, a conexão segura vem de um
+túnel do Cloudflare; numa hospedagem real, vem do certificado do domínio.
+
+> O túnel deixa o sistema acessível pela internet enquanto estiver aberto. Use só na
+> demonstração, com os usuários de exemplo, e feche logo depois.
+
+### Com Docker
+
+1. Dê dois cliques em `iniciar-docker.bat` e espere o sistema abrir em <http://localhost:8080>.
+2. Instale o `cloudflared`, uma vez só, num terminal:
+
+   ```powershell
+   winget install --id Cloudflare.cloudflared
+   ```
+
+3. Dê dois cliques em `iniciar-tunel.bat`, ou rode no terminal:
+
+   ```powershell
+   cloudflared tunnel --url http://localhost:8080
+   ```
+
+4. No meio das mensagens da janela aparece um endereço parecido com
+   `https://palavras-sorteadas.trycloudflare.com`. Abra esse endereço no navegador do celular.
+5. Para fechar o túnel, aperte Ctrl+C na janela dele ou feche a janela.
+
+O endereço muda cada vez que o túnel abre e não fica gravado em lugar nenhum do sistema. As
+etiquetas já impressas continuam valendo, porque o QR Code não guarda endereço.
+
+### Sem Docker
+
+O `npm run dev` (porta 5173) recusa o endereço do túnel. Use a interface compilada, servida
+pelo `vite preview` na porta 4173, que aceita os endereços `.trycloudflare.com`
+(`allowedHosts` no `frontend/vite.config.js`) e repassa `/api` para a API, como o Vite faz
+no desenvolvimento:
+
+1. Num terminal, suba a API:
+
+   ```bash
+   cd backend
+   php artisan serve --host=127.0.0.1 --port=8000
+   ```
+
+2. Em outro terminal, compile e sirva a interface:
+
+   ```bash
+   cd frontend
+   npm run build
+   npm run preview
+   ```
+
+3. Abra o túnel com dois cliques em `iniciar-tunel.bat`, que encontra a porta 4173 sozinho,
+   ou com `cloudflared tunnel --url http://localhost:4173`.
+
+### No computador
+
+O computador do escritório também lê a etiqueta, se tiver câmera: pelo `localhost`, o Chrome
+e o Edge liberam a câmera sem túnel. O uso principal, porém, é o celular ou o tablet na
+produção. Sem câmera, digite o código impresso embaixo do QR Code no campo "Ou digite o
+código" do mesmo diálogo.
+
+### Roteiro do teste no celular
+
+1. Imprima uma etiqueta de recebimento (em Recebimentos, Imprimir etiqueta na linha) e uma
+   de lote (na ficha do lote, Imprimir etiquetas).
+2. Abra o túnel e entre pelo celular no endereço `https://...trycloudflare.com`.
+3. Entre como funcionário: `funcionario@polpadovale.com.br`, com a senha de
+   `SEED_SENHA_FUNCIONARIO` do `backend/.env`.
+4. **Registro do lote.** Em Lotes, Registrar lote, toque em Ler etiqueta. Na primeira vez,
+   toque em Ligar a câmera e permita a câmera quando o navegador perguntar. Aponte para a
+   etiqueta do recebimento: ele entra numa linha de matéria-prima e o cursor vai para a
+   quantidade.
+5. **Expedição.** Em Expedições, Registrar expedição, leia a etiqueta do lote: o lote entra
+   numa linha e o cursor vai para a quantidade.
+6. **Rastreabilidade.** Leia a etiqueta do lote: abre a consulta por lote de produção. Leia
+   a etiqueta do recebimento: abre o recall por matéria-prima.
+7. De volta ao registro do lote, leia a etiqueta do lote: o diálogo explica que ali vai a
+   etiqueta do recebimento. Em nenhuma leitura aparece custo para o funcionário.
+8. Feche o túnel.
 
 ## Documentação
 
