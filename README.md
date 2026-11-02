@@ -5,16 +5,21 @@ açúcar mascavo) gerirem a produção de forma integrada.
 
 ## A regra de ouro
 
-**Dois registros operacionais. O recebimento da matéria-prima e o lançamento
-do lote de produção. Geram automaticamente todas as demais informações
+**Três registros operacionais. O recebimento da matéria-prima, o lote de
+produção e a expedição. Geram automaticamente todas as demais informações
 gerenciais.**
 
 O recebimento não pode ser derivado da produção: comprar matéria-prima é um
 evento anterior e externo a ela. Sem ele, o saldo de estoque não teria primeiro
-termo. Estoque é, por definição, entradas menos saídas.
+termo. Estoque é, por definição, entradas menos saídas. Pelo mesmo motivo, a
+expedição registra a saída do produto acabado para o cliente: sem ela, o saldo
+do produto acabado só cresceria e a rastreabilidade pararia no lote.
+
+O lote de produção é o fio condutor: nele a matéria-prima recebida vira produto,
+e é por ele que se chega à rastreabilidade, ao custo e aos indicadores.
 
 Não existe tela de lançamento manual de indicadores, rendimento, desperdício ou
-custos. Tudo é derivado dos dois registros.
+custos. Tudo é derivado dos três registros.
 
 O módulo de custos apura **apenas o custo direto de matéria-prima**. Quantidade
 consumida × preço pago no recebimento. Mão de obra, energia e água estão fora de
@@ -22,35 +27,60 @@ propósito: só chegariam a um lote por critério de rateio, o que exigiria um
 lançamento paralelo. No sistema, o cálculo aparece no Painel, em "Como cada
 número é calculado", no item Custo de matéria-prima.
 
-Isso é visível na própria API: os únicos verbos de escrita de dados
-operacionais são `POST /api/recebimentos` e `POST /api/lotes`.
+Isso é visível na própria API: os registros operacionais só são criados por
+`POST /api/recebimentos` (a importação da nota fiscal, `POST /api/recebimentos/nfe`,
+cria os mesmos recebimentos), `POST /api/lotes` e `POST /api/expedicoes`.
 Rastreabilidade, estoque, custos e indicadores são exclusivamente de leitura.
 Cada um tem um teste que confirma que `POST` devolve 405.
 
 ```
-     ┌──────────────────────┐        ┌──────────────────────┐
-     │    RECEBIMENTO       │        │  REGISTRO DO LOTE    │
-     │  (entrada de MP)     │───────▶│ (produção + consumo) │
-     └──────────┬───────────┘        └──────────┬───────────┘
-                │                               │
-                └───────────────┬───────────────┘
-                                │  deriva
-       ┌───────────────┬────────┴────────┬────────────────┐
-       ▼               ▼                 ▼                ▼
-   Estoque      Rastreabilidade   Custo de MP      Painel gerencial
-  saldo e        montante e        total e por      6 indicadores
-  alertas         jusante            unidade
+  ┌────────────────────┐    ┌────────────────────┐    ┌────────────────────┐
+  │    RECEBIMENTO     │    │  LOTE DE PRODUÇÃO  │    │     EXPEDIÇÃO      │
+  │  (entrada de MP)   │───▶│(produção + consumo)│───▶│ (saída ao cliente) │
+  └─────────┬──────────┘    └─────────┬──────────┘    └─────────┬──────────┘
+            │                         │                         │
+            └─────────────────────────┼─────────────────────────┘
+                                      │  deriva
+        ┌─────────────────┬───────────┴─────────┬──────────────────┐
+        ▼                 ▼                     ▼                  ▼
+     Estoque       Rastreabilidade         Custo de MP     Painel gerencial
+  MP e produto       montante e            total e por       6 indicadores
+    acabado,           jusante               unidade
+   com alertas
 ```
+
+As etiquetas com QR Code também não criam registro: levam para o papel o código
+do recebimento e o do lote, e a leitura pela câmera só encontra o registro que
+já existe.
+
+## O que o sistema faz
+
+- **Conta e acesso:** criar a conta com os dados da empresa, entrar, esqueci a
+  senha e minha conta; três níveis de acesso (funcionário, gerente e
+  administrador), usuários e auditoria.
+- **Cadastros:** produtos, matérias-primas, fornecedores e clientes.
+- **Registros:** recebimentos (digitados ou importados do XML da NF-e), lotes de
+  produção e expedições.
+- **Etiquetas com QR Code:** a do recebimento e a do lote, em PDF para folha A4
+  de etiquetas adesivas, lidas pela câmera ou pelo código digitado no registro
+  do lote, na expedição e na rastreabilidade.
+- **Consultas:** estoque de matéria-prima e de produto acabado, com alertas de
+  estoque mínimo e de validade; rastreabilidade por lote, por matéria-prima
+  (recall) e por cliente; custo de matéria-prima.
+- **Gestão:** painel com seis indicadores, gráficos e exportação; relatório de
+  rastreabilidade do lote e resumo da produção do período em PDF; planilhas CSV.
 
 ## O que este sistema não é
 
 - Não é um ERP.
-- Não mantém estoque como controle paralelo: o saldo é **derivado** do que foi
-  recebido menos o que os lotes consumiram, calculado a cada consulta. Não há
-  tabela de movimentação nem lançamento de entrada e saída.
-- Não controla estoque de **produto acabado**: isso exigiria registrar a
-  expedição, que está fora do escopo. Sem ela o saldo só cresceria.
-- Não usa QR Code nem etiquetagem: a rastreabilidade é ancorada no número do lote.
+- Não mantém estoque como controle paralelo: o saldo é **derivado** e calculado
+  a cada consulta. O da matéria-prima é o que foi recebido menos o que os lotes
+  consumiram; o do produto acabado é o que os lotes produziram menos o que as
+  expedições levaram. Não há tabela de movimentação nem lançamento de entrada e
+  saída.
+- Não tem modelo para impressora térmica nem página pública para o consumidor:
+  as etiquetas saem em PDF, na folha A4 de etiquetas adesivas, e o QR Code só
+  identifica o registro, sem link.
 - Não trata preço de venda nem margem de lucro.
 
 ## Tecnologias
