@@ -92,7 +92,7 @@ class EtiquetaService
                 ['rotulo' => 'Lote do fornecedor', 'linhas' => $this->texto($recebimento->numero_lote, 1)],
                 ['linhas' => $this->texto('Recebido: '.($recebimento->data_recebimento
                     ? Formato::data($recebimento->data_recebimento)
-                    : 'data não informada'), 2)],
+                    : 'sem data'), 1)],
                 $this->validade($recebimento->data_validade),
             ],
         ];

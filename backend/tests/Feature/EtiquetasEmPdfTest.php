@@ -12,6 +12,9 @@ use App\Models\User;
 use App\Services\EtiquetaService;
 use App\Support\ConteudoDaEtiqueta;
 use chillerlan\QRCode\QRCode;
+use Dompdf\Dompdf;
+use Dompdf\Frame;
+use Dompdf\Options;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -80,6 +83,26 @@ class EtiquetasEmPdfTest extends TestCase
         $corpo = Str::after($servico->html($servico->distribuir($itens)), '<body>');
 
         return trim((string) preg_replace('/\s+/u', ' ', strip_tags(str_replace('<br>', ' ', $corpo))));
+    }
+
+    private function fimDoTexto(EtiquetaService $servico, array $etiqueta): float
+    {
+        $fim = 0.0;
+        $opcoes = new Options;
+        $opcoes->set('defaultFont', 'DejaVu Sans');
+        $dompdf = new Dompdf($opcoes);
+        $dompdf->setCallbacks([['event' => 'end_frame', 'f' => function (Frame $frame) use (&$fim) {
+            $no = $frame->get_node();
+
+            if ($no instanceof \DOMElement && $no->getAttribute('class') === 'dados') {
+                $fim = max($fim, ($frame->get_position('y') + $frame->get_margin_height()) * 25.4 / 72);
+            }
+        }]]);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->loadHtml($servico->html($servico->distribuir([['etiqueta' => $etiqueta, 'copias' => 1]])), 'UTF-8');
+        $dompdf->render();
+
+        return $fim;
     }
 
     public function test_folha_informa_o_modelo_para_a_tela_desenhar(): void
@@ -160,7 +183,7 @@ class EtiquetasEmPdfTest extends TestCase
 
         foreach ([
             'ENT-20260912-001 Recebimento Manga Tommy Atkins Fornecedor Cooperativa do Vale Lote do fornecedor MA-202609-001 Recebido: 12/09/2026 Validade: 31/12/2026',
-            'Fornecedor não informado Lote do fornecedor MA-202609-002 Recebido: data não informada Sem validade',
+            'Fornecedor não informado Lote do fornecedor MA-202609-002 Recebido: sem data Sem validade',
         ] as $trecho) {
             $this->assertStringContainsString($trecho, $texto);
         }
@@ -202,6 +225,32 @@ class EtiquetasEmPdfTest extends TestCase
         $this->assertStringEndsWith('…', $etiqueta['campos'][0]['linhas'][1]);
         $this->assertCount(1, $etiqueta['campos'][1]['linhas']);
         $this->assertStringEndsWith('…', $etiqueta['campos'][1]['linhas'][0]);
+    }
+
+    public function test_o_texto_mais_longo_cabe_na_altura_da_etiqueta(): void
+    {
+        $longo = 'MARACUJÁ AZEDO SELECIONADO DA COOPERATIVA AGROPECUÁRIA DO VALE DO SÃO FRANCISCO';
+        $atributos = [
+            'materia_prima_id' => MateriaPrima::factory()->create(['nome' => $longo])->id,
+            'fornecedor_id' => Fornecedor::factory()->create(['nome' => $longo])->id,
+            'numero_lote' => 'LOTE-2026-09-MARACUJA-000123-XYZ-ABCDEFGHIJ',
+        ];
+        $servico = app(EtiquetaService::class);
+        $etiquetas = [
+            'recebimento com data' => $servico->doRecebimento($this->recebimento($atributos)),
+            'recebimento sem data' => $servico->doRecebimento($this->recebimento([
+                ...$atributos,
+                'numero_lote' => $atributos['numero_lote'].'-2',
+                'data_recebimento' => null,
+            ])),
+            'lote' => $servico->doLote($this->lote(['produto_id' => Produto::factory()->create(['nome' => $longo])->id])),
+        ];
+        $folha = config('etiquetas.folha');
+        $fimDaEtiqueta = $servico->grade()[0]['y_mm'] + $folha['etiqueta_altura_mm'];
+
+        foreach ($etiquetas as $caso => $etiqueta) {
+            $this->assertLessThanOrEqual($fimDaEtiqueta - 1, $this->fimDoTexto($servico, $etiqueta), $caso);
+        }
     }
 
     public function test_qr_code_de_ida_e_volta(): void

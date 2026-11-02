@@ -49,13 +49,13 @@
         position: absolute;
         width: {{ $texto['largura_mm'] }}mm;
         font-size: {{ $texto['texto_pt'] }}pt;
-        line-height: 1.12;
+        line-height: 0.94;
         white-space: nowrap;
     }
 
     .tipo {
         font-size: 6pt;
-        line-height: 1.15;
+        line-height: 0.94;
         color: #3f5148;
     }
 
@@ -63,7 +63,7 @@
         margin-top: 0.4mm;
         font-size: {{ $texto['nome_pt'] }}pt;
         font-weight: bold;
-        line-height: 1.1;
+        line-height: 0.94;
     }
 
     .campo { margin-top: 0.7mm; }
