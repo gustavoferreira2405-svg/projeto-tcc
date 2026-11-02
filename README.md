@@ -76,9 +76,10 @@ projeto-tcc/
 └─ docs/       modelo de dados, contrato da API e fórmulas dos indicadores
 ```
 
-Para montar o projeto em um computador novo, o passo a passo completo está em
-[docs/montar-em-outra-maquina.md](docs/montar-em-outra-maquina.md), incluindo a
-restauração do banco com os dados usados na documentação.
+Para montar o projeto em um computador novo, siga [Rodar com Docker](#rodar-com-docker)
+ou, sem Docker, os [Pré-requisitos](#pré-requisitos) e o [Setup](#setup). Para usar os
+dados da documentação, restaure um dos bancos de `backup/`, como explicado em
+[Usuários de exemplo](#usuários-de-exemplo).
 
 ## Pré-requisitos
 
@@ -168,7 +169,9 @@ DB_USERNAME=postgres
 DB_PASSWORD=sua_senha
 ```
 
-Crie as tabelas e carregue os dados de exemplo:
+Para criar os usuários de exemplo, preencha antes as senhas `SEED_SENHA_*` no `.env`
+(veja [Usuários de exemplo](#usuários-de-exemplo)). Crie as tabelas e carregue os dados
+de exemplo:
 
 ```bash
 php artisan migrate --seed
@@ -197,20 +200,38 @@ há problema de CORS. Em produção, aponte `VITE_API_URL` para o domínio da AP
 
 ## Usuários de exemplo
 
-Criados pelo seeder. Senha de todos: `senha123`.
+O seeder cria um usuário de cada nível, só no ambiente local (`APP_ENV=local`). As senhas
+não ficam no código: vêm de `SEED_SENHA_ADMINISTRADOR`, `SEED_SENHA_GERENTE` e
+`SEED_SENHA_FUNCIONARIO` no `backend/.env`. O nível com a senha vazia fica sem usuário.
 
-| Perfil | E-mail | O que pode fazer |
+| Nível | E-mail | O que pode fazer |
 |---|---|---|
-| Administrador | `admin@polpadovale.com.br` | Tudo, incluindo usuários e exclusão de lotes |
-| Gestor | `gestor@polpadovale.com.br` | Cadastros, lotes e todas as consultas |
-| Operador | `operador@polpadovale.com.br` | Registra e consulta lotes |
+| Administrador | `administrador@polpadovale.com.br` | Tudo, inclusive usuários, níveis de acesso e dados da empresa |
+| Gerente | `gerente@polpadovale.com.br` | Registra, corrige e exclui; vê custos, painel, relatórios e auditoria; mantém os cadastros |
+| Funcionário | `funcionario@polpadovale.com.br` | Registra recebimentos, lotes e expedições, imprime e lê etiquetas e consulta sem custos; corrige só o que registrou no dia |
 
-> Estas credenciais existem apenas para desenvolvimento. Antes de qualquer uso
-> real, troque as senhas e remova os usuários de exemplo.
+Para criar só os usuários num banco que já tem dados, sem apagar nada:
 
-O banco versionado em `backup/` traz um usuário diferente destes, porque foi
-ajustado para demonstração. Ao restaurar o backup, o login é o que está em
-[docs/montar-em-outra-maquina.md](docs/montar-em-outra-maquina.md).
+```bash
+php artisan db:seed --class=UsuarioSeeder
+```
+
+Um e-mail que já existe não é alterado.
+
+> Estes usuários existem apenas para desenvolvimento e demonstração. Antes de qualquer
+> uso real, desative-os e crie as contas de verdade.
+
+Os bancos guardados em `backup/` foram gravados durante a construção e trazem só a conta
+usada nela, não estes usuários. Para usar um deles, restaure num banco vazio, atualize as
+tabelas e crie os usuários de exemplo:
+
+```bash
+psql -U postgres -c "CREATE DATABASE agroindustria_tcc WITH ENCODING 'UTF8' TEMPLATE template0;"
+psql -U postgres -d agroindustria_tcc -f backup/banco-apresentacao.sql
+cd backend
+php artisan migrate
+php artisan db:seed --class=UsuarioSeeder
+```
 
 ## Dados de exemplo
 
