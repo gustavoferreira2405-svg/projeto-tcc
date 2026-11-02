@@ -125,11 +125,20 @@ def main():
                 conferir(True, "registro do lote: a primeira linha recebeu o recebimento lido")
                 sessao.pagina.wait_for_timeout(300)
                 conferir(foco_em(sessao.pagina, '[data-linha="0"] input[type="number"]'), "registro do lote: o foco foi para a quantidade")
+                sessao.pagina.screenshot(path=str(CAPTURAS / "leitura-certa-computador.png"))
                 conferir(not sessao.externos, "nenhum pedido ao jsdelivr ou ao unpkg: " + (", ".join(sessao.externos) or "nenhum"))
                 conferir(
                     any(status == 200 and "application/wasm" in tipo and url.startswith(cf.FRONT) for url, status, tipo in sessao.wasm),
                     "o .wasm veio do próprio sistema, como application/wasm: " + "; ".join(f"{u} {s} {t}" for u, s, t in sessao.wasm),
                 )
+                sessao.fechar()
+
+                sessao = Sessao(pw, token, videos["recebimento"], "celular")
+                sessao.ler("/lotes/novo")
+                expect(sessao.pagina.locator('[data-linha="0"] input[role="combobox"]')).to_have_value(re.compile(re.escape(recebimento["codigo"])))
+                sessao.pagina.wait_for_timeout(300)
+                conferir(foco_em(sessao.pagina, '[data-linha="0"] input[type="number"]'), "celular: a leitura preenche a linha e o foco vai para a quantidade")
+                sessao.pagina.screenshot(path=str(CAPTURAS / "leitura-certa-celular.png"))
                 sessao.fechar()
 
                 sessao = Sessao(pw, token, videos["lote"])
