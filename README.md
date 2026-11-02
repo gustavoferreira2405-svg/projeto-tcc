@@ -238,6 +238,17 @@ cd backend
 php artisan test
 ```
 
+## Limitações conhecidas
+
+- **IP de quem acessa, atrás de um proxy.** O servidor não confia em nenhum proxy e usa o
+  endereço da conexão direta. Atrás do nginx do Docker, ele vê o IP do contêiner do nginx;
+  sem Docker, pelo `vite preview` ou pelo túnel, vê 127.0.0.1. Por isso os limites por IP
+  (cadastro, "esqueci a senha" e redefinir a senha) valem para todas as pessoas juntas, o
+  limite do login, que junta e-mail e IP, passa a valer só por e-mail, e a auditoria grava o
+  IP do proxy, não o de quem acessou. Será revisto quando o Docker estiver instalado e antes
+  de qualquer hospedagem real, confiando só no proxy certo: confiar no proxy errado deixaria
+  qualquer pessoa trocar o próprio IP.
+
 ## Etapas de construção
 
 | Etapa | Escopo | Situação |
