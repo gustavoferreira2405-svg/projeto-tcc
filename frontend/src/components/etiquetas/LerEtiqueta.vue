@@ -226,7 +226,9 @@ function aoErroDaCamera(erro) {
             />
             <button class="botao botao--secundario" type="submit" :disabled="processando">Buscar</button>
           </div>
-          <span :id="`${id}-ajuda`" class="campo__ajuda">Está embaixo do QR Code, por exemplo ENT-20260912-003.</span>
+          <span :id="`${id}-ajuda`" class="campo__ajuda">
+            Está embaixo do QR Code, por exemplo <span class="sem-quebra">ENT-20260912-003</span>.
+          </span>
         </div>
       </form>
     </div>
@@ -271,5 +273,9 @@ function aoErroDaCamera(erro) {
 .digitar__linha .campo__entrada {
   min-height: var(--alvo);
   text-transform: uppercase;
+}
+
+.sem-quebra {
+  white-space: nowrap;
 }
 </style>
