@@ -40,6 +40,12 @@ const routes = [
     meta: { titulo: 'Empresa', largura: 'formulario' },
   },
   {
+    path: '/ajuda/:topico?',
+    name: 'ajuda',
+    component: () => import('@/views/ajuda/CentralDeAjudaView.vue'),
+    meta: { titulo: 'Central de ajuda' },
+  },
+  {
     path: '/admin/usuarios',
     name: 'admin.usuarios',
     component: () => import('@/views/admin/UsuariosView.vue'),
@@ -198,7 +204,7 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (to) => (to.name === 'ajuda' && to.params.topico ? false : { top: 0 }),
 })
 
 router.beforeEach(async (to) => {

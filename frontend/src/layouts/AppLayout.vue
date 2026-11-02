@@ -90,6 +90,27 @@ async function sair() {
 
       <div class="topo__acoes">
         <RouterLink
+          class="topo__ajuda"
+          :to="{ name: 'ajuda' }"
+          :aria-current="ativo('ajuda') ? 'page' : undefined"
+          aria-label="Central de ajuda"
+          title="Central de ajuda"
+        >
+          <svg viewBox="0 0 20 20" width="21" height="21" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.4" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path
+              d="M7.8 7.9a2.3 2.3 0 1 1 3.3 2.1c-.7.3-1.1.9-1.1 1.6v.3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="10" cy="14.3" r="1" fill="currentColor" />
+          </svg>
+          <span class="topo__ajuda-texto">Ajuda</span>
+        </RouterLink>
+        <RouterLink
           class="topo__alertas"
           :to="{ name: 'estoque' }"
           :aria-label="rotuloAlertas"
@@ -322,6 +343,29 @@ async function sair() {
   background: var(--cinza-100);
 }
 
+.topo__ajuda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo);
+  padding: 0 var(--espaco-3);
+  border-radius: var(--raio-sm);
+  color: var(--cinza-700);
+  font-size: var(--tipo-rotulo);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.topo__ajuda:hover {
+  background: var(--cinza-100);
+  color: var(--cinza-900);
+}
+
+.topo__ajuda[aria-current='page'] {
+  background: var(--verde-100);
+  color: var(--verde-900);
+}
+
 .topo__alertas {
   position: relative;
   display: inline-grid;
@@ -492,6 +536,16 @@ async function sair() {
   }
 
   .topo__usuario {
+    display: none;
+  }
+
+  .topo__ajuda {
+    justify-content: center;
+    width: var(--alvo);
+    padding: 0;
+  }
+
+  .topo__ajuda-texto {
     display: none;
   }
 

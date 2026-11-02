@@ -43,6 +43,7 @@ export const GRUPOS_DE_NAVEGACAO = [
 export const ITENS_DA_CONTA = [
   { rotulo: 'Minha conta', rota: 'minha-conta' },
   { rotulo: 'Dados da empresa', rota: 'empresa', ocultarCom: 'configuracoes.editar' },
+  { rotulo: 'Central de ajuda', rota: 'ajuda' },
 ]
 
 export const ATALHOS_DO_CELULAR = ['lotes', 'estoque']

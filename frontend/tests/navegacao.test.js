@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import {
@@ -8,58 +7,24 @@ import {
   gruposPermitidos,
   itensDaContaPermitidos,
 } from '../src/navegacao.js'
+import { NIVEIS, podeComo, todasAsPermissoes } from './apoio/matriz.js'
+import { rotaDoRoteador } from './apoio/rotas.js'
 
-const NIVEIS = ['funcionario', 'gerente', 'administrador']
-
-function lerMatriz() {
-  const fonte = readFileSync(new URL('../../backend/config/permissoes.php', import.meta.url), 'utf8')
-  const variaveis = {
-    $todos: ['funcionario', 'gerente', 'administrador'],
-    $gestao: ['gerente', 'administrador'],
-    $administracao: ['administrador'],
-  }
-  const nomes = { Funcionario: 'funcionario', Gerente: 'gerente', Administrador: 'administrador' }
-  const porNivel = Object.fromEntries(NIVEIS.map((nivel) => [nivel, new Set()]))
-  let recurso = null
-
-  for (const linha of fonte.split('\n')) {
-    const inicio = /^ {4}'(\w+)' => \[\s*$/.exec(linha)
-    if (inicio) {
-      recurso = inicio[1]
-      continue
-    }
-    const acao = /^ {8}'(\w+)' => (\$\w+|\[[^\]]*\]),/.exec(linha)
-    if (!acao || !recurso) continue
-    const niveis = acao[2].startsWith('$')
-      ? variaveis[acao[2]]
-      : [...acao[2].matchAll(/Role::(\w+)/g)].map((m) => nomes[m[1]])
-    assert.ok(niveis, `não entendi a linha da matriz: ${linha.trim()}`)
-    for (const nivel of niveis) porNivel[nivel].add(`${recurso}.${acao[1]}`)
-  }
-
-  return porNivel
-}
-
-const matriz = lerMatriz()
-const podeComo = (nivel) => (permissao) => matriz[nivel].has(permissao)
 const menuDe = (nivel) =>
   Object.fromEntries(gruposPermitidos(podeComo(nivel)).map((grupo) => [grupo.titulo, grupo.itens.map((i) => i.rotulo)]))
 
 test('todo item da barra pede uma permissão que existe na matriz', () => {
-  const todas = new Set(NIVEIS.flatMap((nivel) => [...matriz[nivel]]))
   for (const item of GRUPOS_DE_NAVEGACAO.flatMap((grupo) => grupo.itens)) {
-    assert.ok(todas.has(item.permissao), `${item.rotulo} pede ${item.permissao}, que não está na matriz`)
+    assert.ok(todasAsPermissoes.has(item.permissao), `${item.rotulo} pede ${item.permissao}, que não está na matriz`)
   }
 })
 
 test('quando a rota exige permissão, a barra pede a mesma', () => {
-  const rotas = readFileSync(new URL('../src/router/index.js', import.meta.url), 'utf8')
   for (const item of GRUPOS_DE_NAVEGACAO.flatMap((grupo) => grupo.itens)) {
-    const rota = new RegExp(`name: '${item.rota.replace('.', '\\.')}',((?:(?!name: ')[\\s\\S])*?)meta: \\{([^}]*)\\}`).exec(rotas)
+    const rota = rotaDoRoteador(item.rota)
     assert.ok(rota, `a rota ${item.rota} não existe no roteador`)
-    const permissao = /permissao: '([^']+)'/.exec(rota[2])?.[1]
-    if (permissao) {
-      assert.equal(permissao, item.permissao, `${item.rotulo}: a barra pede ${item.permissao} e a rota pede ${permissao}`)
+    if (rota.permissao) {
+      assert.equal(rota.permissao, item.permissao, `${item.rotulo}: a barra pede ${item.permissao} e a rota pede ${rota.permissao}`)
     }
   }
 })
@@ -86,8 +51,19 @@ test('o administrador vê tudo', () => {
 })
 
 test('os dados da empresa ficam no menu da conta só para quem não os edita', () => {
-  assert.deepEqual(itensDaContaPermitidos(podeComo('funcionario')).map((i) => i.rotulo), ['Minha conta', 'Dados da empresa'])
-  assert.deepEqual(itensDaContaPermitidos(podeComo('administrador')).map((i) => i.rotulo), ['Minha conta'])
+  assert.deepEqual(itensDaContaPermitidos(podeComo('funcionario')).map((i) => i.rotulo), [
+    'Minha conta',
+    'Dados da empresa',
+    'Central de ajuda',
+  ])
+  assert.deepEqual(itensDaContaPermitidos(podeComo('administrador')).map((i) => i.rotulo), ['Minha conta', 'Central de ajuda'])
+})
+
+test('a central de ajuda está no menu da conta de todos os níveis e a rota não pede permissão', () => {
+  for (const nivel of NIVEIS) {
+    assert.ok(itensDaContaPermitidos(podeComo(nivel)).some((item) => item.rota === 'ajuda'), `${nivel} sem a central de ajuda`)
+  }
+  assert.deepEqual(rotaDoRoteador('ajuda'), { permissao: null })
 })
 
 test('a barra do celular começa pela tela inicial de cada nível', () => {
