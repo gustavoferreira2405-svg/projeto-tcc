@@ -25,7 +25,7 @@ const acoes = computed(() =>
   [
     auth.pode('entradas.registrar') && {
       rotulo: 'Importar nota fiscal',
-      ajuda: 'A entrada vem preenchida pelo arquivo XML da nota.',
+      ajuda: 'O recebimento vem preenchido pelo arquivo XML da nota.',
       para: { name: 'recebimentos.importar' },
     },
     auth.pode('entradas.registrar') && {
@@ -58,13 +58,13 @@ const numerosDoDia = computed(() => {
   const hoje = dados.value?.hoje
   if (!hoje) return []
   return [
-    { chave: 'entradas', rotulo: 'Entradas', ...hoje.entradas },
+    { chave: 'entradas', rotulo: 'Recebimentos', ...hoje.entradas },
     { chave: 'lotes', rotulo: 'Lotes', ...hoje.lotes },
-    { chave: 'saidas', rotulo: 'Saídas', ...hoje.saidas },
+    { chave: 'saidas', rotulo: 'Expedições', ...hoje.saidas },
   ]
 })
 
-const tipos = { entrada: 'Entrada', lote: 'Lote', saida: 'Saída' }
+const tipos = { entrada: 'Recebimento', lote: 'Lote', saida: 'Expedição' }
 
 function verRegistro(registro) {
   if (registro.tipo === 'lote') return { name: 'lotes.detalhe', params: { id: registro.id } }
@@ -156,14 +156,14 @@ onMounted(carregar)
             <strong>{{ formatarPrazo(item.dias_para_vencer) }}</strong>.
           </li>
           <li v-for="item in avisos.entradas_paradas" :key="`e${item.recebimento_id}`">
-            Entrada <EtiquetaLote :codigo="item.numero_lote" origem /> de {{ item.materia_prima?.nome }} parada
+            Recebimento <EtiquetaLote :codigo="item.numero_lote" origem /> de {{ item.materia_prima?.nome }} parado
             há <strong>{{ plural(item.dias_parada, 'dia', 'dias') }}</strong>, com
             {{ formatarQuantidade(item.saldo, item.materia_prima?.unidade_medida) }} sem uso.
           </li>
         </ul>
       </section>
       <p v-else class="texto-secundario">
-        Nenhum lote vencendo nos próximos {{ avisos.dias_para_alerta_de_validade }} dias e nenhuma entrada parada há
+        Nenhum lote vencendo nos próximos {{ avisos.dias_para_alerta_de_validade }} dias e nenhum recebimento parado há
         mais de {{ avisos.dias_para_entrada_parada }} dias.
       </p>
 
@@ -335,7 +335,7 @@ onMounted(carregar)
 
 .registro {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--espaco-3);
   min-height: 56px;
