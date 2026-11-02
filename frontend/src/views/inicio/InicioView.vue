@@ -29,7 +29,7 @@ const acoes = computed(() =>
       para: { name: 'recebimentos.importar' },
     },
     auth.pode('entradas.registrar') && {
-      rotulo: 'Registrar entrada',
+      rotulo: 'Registrar recebimento',
       ajuda: 'Matéria-prima que chegou sem o XML da nota.',
       para: { name: 'recebimentos', query: { novo: '1' } },
     },
@@ -39,7 +39,7 @@ const acoes = computed(() =>
       para: { name: 'lotes.novo' },
     },
     auth.pode('saidas.registrar') && {
-      rotulo: 'Registrar saída',
+      rotulo: 'Registrar expedição',
       ajuda: 'Produto que saiu para um cliente.',
       para: { name: 'expedicoes.nova' },
     },
