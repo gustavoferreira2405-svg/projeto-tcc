@@ -19,7 +19,8 @@ custos. Tudo é derivado dos dois registros.
 O módulo de custos apura **apenas o custo direto de matéria-prima**. Quantidade
 consumida × preço pago no recebimento. Mão de obra, energia e água estão fora de
 propósito: só chegariam a um lote por critério de rateio, o que exigiria um
-lançamento paralelo. Ver `docs/indicadores.md`, indicador 5.
+lançamento paralelo. No sistema, o cálculo aparece no Painel, em "Como cada
+número é calculado", no item Custo de matéria-prima.
 
 Isso é visível na própria API: os únicos verbos de escrita de dados
 operacionais são `POST /api/recebimentos` e `POST /api/lotes`.
@@ -332,9 +333,16 @@ código" do mesmo diálogo.
 
 ## Documentação
 
-- [`docs/modelo-dados.md`](docs/modelo-dados.md). DER e dicionário de dados
-- [`docs/api.md`](docs/api.md). Contrato REST
-- [`docs/indicadores.md`](docs/indicadores.md). As fórmulas dos 6 indicadores
+- [`PRODUCT.md`](PRODUCT.md). Para quem é o sistema, o propósito e o que fica fora do escopo
+- [`DESIGN.md`](DESIGN.md). O sistema visual da interface
+- [`docs/artigo/figuras/04b-modelo-de-dados-completo.png`](docs/artigo/figuras/04b-modelo-de-dados-completo.png).
+  O modelo de dados do artigo, de 21/10, ainda sem o código do recebimento; a referência
+  exata são as migrations em `backend/database/migrations`
+- As fórmulas dos 6 indicadores ficam no próprio sistema, no Painel, em "Como cada número
+  é calculado"
+- [Ler etiquetas no celular](#ler-etiquetas-no-celular) e
+  [`docs/etiquetas-qrcode`](docs/etiquetas-qrcode). A leitura pelo túnel, os testes de ponta
+  a ponta e as capturas
 
 ## Testes
 
