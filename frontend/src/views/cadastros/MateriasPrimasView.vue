@@ -24,6 +24,7 @@ const opcoes = useOpcoesStore()
 const crud = useCrud({
   api: materiasPrimasApi,
   rotuloItem: 'matéria-prima',
+  tituloNovo: 'Nova matéria-prima',
   formVazio: () => ({
     nome: '',
     unidade_medida: 'kg',

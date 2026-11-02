@@ -8,10 +8,19 @@ import { useAvisosStore } from '@/stores/avisos'
  * @param {object} opcoes.api          cliente REST (produtosApi, etc.)
  * @param {Function} opcoes.formVazio  devolve o objeto inicial do formulário
  * @param {string} opcoes.rotuloItem   nome singular, usado nas mensagens
+ * @param {string} [opcoes.tituloNovo] título da janela de cadastro; o padrão é "Novo {rotuloItem}"
  * @param {Function} [opcoes.aoMudar]  chamado após salvar ou excluir com sucesso
  * @param {Function} [opcoes.aoCriar]  recebe o registro criado; a tela mostra a confirmação no lugar do aviso
  */
-export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMudar = null, aoCriar = null }) {
+export function useCrud({
+  api,
+  formVazio,
+  rotuloItem,
+  tituloNovo = `Novo ${rotuloItem}`,
+  filtrosIniciais = {},
+  aoMudar = null,
+  aoCriar = null,
+}) {
   const avisos = useAvisosStore()
   const itens = ref([])
   const paginacao = ref({ paginaAtual: 1, ultimaPagina: 1, total: 0 })
@@ -32,7 +41,7 @@ export function useCrud({ api, formVazio, rotuloItem, filtrosIniciais = {}, aoMu
   const erroExclusao = ref('')
 
   const tituloForm = computed(() =>
-    editando.value ? `Editar ${rotuloItem}` : `Novo ${rotuloItem}`,
+    editando.value ? `Editar ${rotuloItem}` : tituloNovo,
   )
 
   const temFiltro = computed(() =>

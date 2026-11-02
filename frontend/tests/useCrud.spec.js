@@ -46,6 +46,24 @@ describe('useCrud', () => {
     expect(textosDosAvisos()).toEqual([])
   })
 
+  it('o título da janela segue o gênero do cadastro', () => {
+    const produto = useCrud({ api: api({}), formVazio: () => ({}), rotuloItem: 'produto' })
+    const materiaPrima = useCrud({
+      api: api({}),
+      formVazio: () => ({}),
+      rotuloItem: 'matéria-prima',
+      tituloNovo: 'Nova matéria-prima',
+    })
+
+    produto.abrirCriacao()
+    materiaPrima.abrirCriacao()
+    expect(produto.tituloForm).toBe('Novo produto')
+    expect(materiaPrima.tituloForm).toBe('Nova matéria-prima')
+
+    materiaPrima.abrirEdicao({ id: 3, nome: 'Manga' })
+    expect(materiaPrima.tituloForm).toBe('Editar matéria-prima')
+  })
+
   it('na edição, aoCriar não é chamado e o aviso continua', async () => {
     const aoCriar = vi.fn()
     const crud = useCrud({ api: api({ id: 7, nome: 'Manga' }), formVazio: () => ({}), rotuloItem: 'recebimento', aoCriar })
