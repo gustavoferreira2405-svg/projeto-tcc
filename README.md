@@ -24,8 +24,8 @@ número é calculado", no item Custo de matéria-prima.
 
 Isso é visível na própria API: os únicos verbos de escrita de dados
 operacionais são `POST /api/recebimentos` e `POST /api/lotes`.
-Rastreabilidade, estoque, custos e indicadores são exclusivamente de leitura —
-cada um tem um teste que confirma que `POST` devolve 405.
+Rastreabilidade, estoque, custos e indicadores são exclusivamente de leitura.
+Cada um tem um teste que confirma que `POST` devolve 405.
 
 ```
      ┌──────────────────────┐        ┌──────────────────────┐
