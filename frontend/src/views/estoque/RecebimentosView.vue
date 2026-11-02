@@ -146,6 +146,11 @@ onMounted(() => {
           O estoque de matéria-prima parte daqui: cada recebimento soma ao saldo, e cada lote de
           produção que o usa desconta dele.
         </p>
+        <p>
+          Ao salvar, o recebimento ganha um código que nunca muda, como ENT-20260912-003. Imprima a
+          etiqueta com esse código e o QR Code e cole no palete, na pilha ou na caixa. No registro do
+          lote, ler a etiqueta escolhe o recebimento certo.
+        </p>
       </template>
       <template v-if="auth.pode('entradas.registrar')" #acoes>
         <RouterLink class="botao botao--secundario" :to="{ name: 'recebimentos.importar' }">

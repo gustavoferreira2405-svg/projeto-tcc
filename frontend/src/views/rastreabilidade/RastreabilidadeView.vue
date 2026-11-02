@@ -285,6 +285,10 @@ onMounted(() => {
           Recall é o recolhimento de um produto que já saiu. Se uma matéria-prima deu problema, a
           aba "Recall por matéria-prima" mostra os lotes que a usaram e os clientes a avisar.
         </p>
+        <p>
+          Com a etiqueta na mão, toque em Ler etiqueta. A etiqueta do lote abre a consulta por lote
+          de produção, e a do recebimento abre o recall por matéria-prima.
+        </p>
       </ComoFunciona>
       <div>
         <LerEtiqueta uso="rastreabilidade" @lido="abrirPelaEtiqueta" />

@@ -248,6 +248,11 @@ onMounted(() => {
           Por isso vale conferir o lote de origem de cada matéria-prima: é por ele que se chega ao
           fornecedor num recall.
         </p>
+        <p>
+          Para escolher a matéria-prima sem erro, toque em Ler etiqueta e aponte a câmera para a
+          etiqueta do recebimento colada no palete. Sem câmera, digite o código impresso embaixo do
+          QR Code.
+        </p>
       </ComoFunciona>
     </header>
     <ResumoErros v-if="erroGeral" :erros="erros" :mensagem="erroGeral" />

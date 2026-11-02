@@ -8,6 +8,7 @@ import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import LerEtiqueta from '@/components/etiquetas/LerEtiqueta.vue'
 import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import LinkVoltar from '@/components/ui/LinkVoltar.vue'
@@ -239,6 +240,16 @@ onMounted(async () => {
       <p class="texto-secundario">
         Informe o cliente e os lotes que saíram. O saldo de cada lote é conferido na hora de salvar.
       </p>
+      <ComoFunciona>
+        <p>
+          A expedição é o último dos três registros: diz para qual cliente foi cada lote. É por ela
+          que, num recall, se sabe quem avisar.
+        </p>
+        <p>
+          Para acrescentar um lote sem erro, toque em Ler etiqueta e aponte a câmera para a etiqueta
+          do lote, nas caixas ou no palete. Sem câmera, digite o código impresso embaixo do QR Code.
+        </p>
+      </ComoFunciona>
     </header>
 
     <EstadoCarregando v-if="carregando" forma="pagina" rotulo="Carregando a expedição…" />

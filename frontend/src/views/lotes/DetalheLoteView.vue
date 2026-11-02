@@ -7,6 +7,7 @@ import { lotesApi } from '@/api/lotes'
 import { rastreabilidadeApi } from '@/api/rastreabilidade'
 import ImprimirEtiquetas from '@/components/etiquetas/ImprimirEtiquetas.vue'
 import BotaoPdfDoLote from '@/components/rastreabilidade/BotaoPdfDoLote.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import LinkVoltar from '@/components/ui/LinkVoltar.vue'
@@ -118,6 +119,17 @@ onMounted(carregar)
           <LinkVoltar :para="{ name: 'lotes' }">Lotes de produção</LinkVoltar>
           <h1 class="titulo-lote"><EtiquetaLote :codigo="lote.codigo_lote" grande /></h1>
           <p class="cabecalho__produto">{{ lote.produto?.nome }}</p>
+          <ComoFunciona>
+            <p>
+              A ficha mostra o que foi registrado para este lote: as matérias-primas, os recebimentos
+              de onde vieram e para quem o lote foi expedido.
+            </p>
+            <p>
+              A etiqueta do lote traz o código e o QR Code. Cole nas caixas ou no palete do produto
+              pronto. Na expedição, ler a etiqueta acrescenta o lote. Na rastreabilidade, abre a
+              consulta por lote de produção.
+            </p>
+          </ComoFunciona>
         </div>
         <div class="cabecalho__acoes">
           <BotaoPdfDoLote :codigo-lote="lote.codigo_lote" secundario />

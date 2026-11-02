@@ -7,6 +7,7 @@ import { errosDeValidacao, mensagemDeErro } from '@/api/http'
 import ImprimirEtiquetas from '@/components/etiquetas/ImprimirEtiquetas.vue'
 import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 import LinkVoltar from '@/components/ui/LinkVoltar.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
@@ -235,6 +236,18 @@ async function registrar() {
         Os itens da NF-e viram recebimentos já preenchidos. Você só confere, liga cada item a uma
         matéria-prima e completa o que a nota não traz.
       </p>
+      <ComoFunciona>
+        <p>
+          Cada item da nota vira um recebimento. Quando a nota informa mais de um lote do fornecedor
+          no mesmo item, cada lote vira um recebimento separado. Nada entra no estoque antes de você
+          salvar.
+        </p>
+        <p>
+          Depois de salvar, cada recebimento já tem o seu código, e o botão Imprimir etiquetas imprime
+          as etiquetas de todos de uma vez. Cole cada etiqueta no palete, na pilha ou na caixa do lote
+          certo.
+        </p>
+      </ComoFunciona>
     </header>
 
     <div v-if="criados.length" class="cartao">
