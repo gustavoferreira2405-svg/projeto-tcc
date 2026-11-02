@@ -371,15 +371,42 @@ código" do mesmo diálogo.
 - As fórmulas dos 6 indicadores ficam no próprio sistema, no Painel, em "Como cada número
   é calculado"
 - [Ler etiquetas no celular](#ler-etiquetas-no-celular) e
-  [`docs/etiquetas-qrcode`](docs/etiquetas-qrcode). A leitura pelo túnel, os testes de ponta
-  a ponta e as capturas
+  [`docs/etiquetas-qrcode`](docs/etiquetas-qrcode/README.md). A leitura pelo túnel, os
+  testes de ponta a ponta e as capturas
 
 ## Testes
+
+Servidor, no banco `agroindustria_tcc_test`:
 
 ```bash
 cd backend
 php artisan test
 ```
+
+Telas, e o build que confere se a interface compila:
+
+```bash
+cd frontend
+npm test
+npm run build
+```
+
+No PowerShell do Windows, use `npm.cmd` no lugar de `npm`, pelo mesmo motivo do
+`iniciar-sistema.bat`.
+
+### Testes de ponta a ponta das etiquetas
+
+Dois scripts usam o sistema num navegador, como uma pessoa usaria, numa cópia do banco que é
+apagada no fim: um lê as etiquetas com uma câmera falsa e o outro imprime e confere os PDFs.
+Precisam do Python com o Playwright e das telas no ar em <http://localhost:5173>:
+
+```bash
+python docs/etiquetas-qrcode/leitura_ponta_a_ponta.py
+python docs/etiquetas-qrcode/impressao_ponta_a_ponta.py
+```
+
+Os pré-requisitos, o que cada um confere e onde ficam os resultados estão em
+[`docs/etiquetas-qrcode/README.md`](docs/etiquetas-qrcode/README.md).
 
 ## Limitações conhecidas
 
