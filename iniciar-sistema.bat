@@ -61,8 +61,8 @@ echo.
 echo  ---------------------------------------------------------------
 echo   Sistema no ar em http://localhost:5173
 echo.
-echo   Login: administrador@polpadovale.com.br
-echo   Senha: senha123
+echo   Usuarios de exemplo: secao "Usuarios de exemplo" do README.
+echo   As senhas ficam em SEED_SENHA_* no backend\.env.
 echo.
 echo   As duas janelas que abriram precisam ficar abertas. Fechar
 echo   qualquer uma derruba a parte correspondente do sistema.
