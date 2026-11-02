@@ -22,8 +22,16 @@ export function useDerivacao(materiasPrimas, quantidadeProduzida) {
   })
 
   const materiaPrimaPrincipal = computed(() => {
-    const principal = unref(materiasPrimas).find((linha) => linha.principal)
-    return principal ? numero(principal.quantidade_utilizada) : null
+    const linhas = unref(materiasPrimas)
+    const principal = linhas.find((linha) => linha.principal)
+    if (!principal) return null
+    const daMesmaMateriaPrima = principal.materia_prima_id
+      ? linhas.filter((linha) => linha.materia_prima_id === principal.materia_prima_id)
+      : [principal]
+    return arredondar(
+      daMesmaMateriaPrima.reduce((soma, linha) => soma + numero(linha.quantidade_utilizada), 0),
+      4,
+    )
   })
 
   const consumoMateriaPrima = computed(() =>

@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\Lote;
 use App\Models\LoteMateriaPrima;
+use App\Models\MateriaPrima;
 use App\Models\Produto;
 use App\Models\Recebimento;
 use App\Models\User;
@@ -80,6 +81,26 @@ class DerivacaoTest extends TestCase
         $this->assertSame(600.0, $indicadores['materia_prima_principal']);
 
         $this->assertSame(973.0, $indicadores['consumo_materia_prima']);
+    }
+
+    public function test_rendimento_soma_a_materia_prima_principal_de_varios_recebimentos(): void
+    {
+        $manga = MateriaPrima::factory()->create();
+        $lote = Lote::factory()->create(['quantidade_produzida' => 93]);
+
+        foreach ([[100, true], [50, false]] as [$quantidade, $principal]) {
+            LoteMateriaPrima::factory()
+                ->doRecebimento(Recebimento::factory()->create(['materia_prima_id' => $manga->id]))
+                ->create(['lote_id' => $lote->id, 'quantidade_utilizada' => $quantidade, 'principal' => $principal]);
+        }
+        LoteMateriaPrima::factory()->secundaria()->create(['lote_id' => $lote->id, 'quantidade_utilizada' => 93]);
+
+        $indicadores = app(IndicadorService::class)->doLote($lote->fresh());
+
+        $this->assertSame(150.0, $indicadores['materia_prima_principal']);
+        $this->assertSame(62.0, $indicadores['rendimento_pct']);
+        $this->assertSame(38.0, $indicadores['desperdicio_pct']);
+        $this->assertSame(243.0, $indicadores['consumo_materia_prima']);
     }
 
     public function test_desperdicio_complementa_o_rendimento(): void

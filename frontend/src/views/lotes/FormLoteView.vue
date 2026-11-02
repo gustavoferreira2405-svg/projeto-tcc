@@ -59,6 +59,7 @@ function linhaMateriaPrimaVazia(principal = false) {
 const linhasComPreco = computed(() =>
   form.value.materias_primas.map((linha) => ({
     ...linha,
+    materia_prima_id: recebimentoDaLinha(linha)?.materia_prima?.id ?? null,
     custo_unitario: custoUnitarioDaLinha(linha),
   })),
 )

@@ -27,7 +27,11 @@ class IndicadorService
 
         $quantidadeProduzida = (float) $lote->quantidade_produzida;
         $principal = $lote->materiasPrimas->firstWhere('principal', true);
-        $quantidadePrincipal = $principal ? (float) $principal->quantidade_utilizada : null;
+        $quantidadePrincipal = $principal
+            ? round($lote->materiasPrimas
+                ->where('materia_prima_id', $principal->materia_prima_id)
+                ->sum(fn ($mp) => (float) $mp->quantidade_utilizada), 4)
+            : null;
 
         return [
             'quantidade_produzida' => $quantidadeProduzida,

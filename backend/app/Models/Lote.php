@@ -64,7 +64,13 @@ class Lote extends Model
     /** @return HasMany<LoteMateriaPrima, $this> */
     public function materiasPrimasPrincipais(): HasMany
     {
-        return $this->hasMany(LoteMateriaPrima::class)->where('principal', true);
+        return $this->hasMany(LoteMateriaPrima::class)
+            ->whereIn('lote_materias_primas.materia_prima_id', function ($linhaPrincipal) {
+                $linhaPrincipal->select('linha_principal.materia_prima_id')
+                    ->from('lote_materias_primas as linha_principal')
+                    ->whereColumn('linha_principal.lote_id', 'lote_materias_primas.lote_id')
+                    ->where('linha_principal.principal', true);
+            });
     }
 
     /** @return HasMany<ExpedicaoItem, $this> */

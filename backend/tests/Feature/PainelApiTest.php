@@ -6,6 +6,7 @@ use App\Models\Lote;
 use App\Models\LoteMateriaPrima;
 use App\Models\MateriaPrima;
 use App\Models\Produto;
+use App\Models\Recebimento;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -85,6 +86,41 @@ class PainelApiTest extends TestCase
             ->assertJsonPath('data.materia_prima_principal', '500.0000')
             ->assertJsonPath('data.consumo_materia_prima', '600.0000')
             ->assertJsonPath('data.rendimento_pct', '60.00');
+    }
+
+    public function test_rendimento_agregado_soma_a_materia_prima_principal_de_varios_recebimentos(): void
+    {
+        $lote = $this->lote('PMA-20260601-001', 93, 100, 2.0, null, '2026-06-01', 93);
+        $outroRecebimento = Recebimento::factory()->create([
+            'materia_prima_id' => $lote->materiasPrimas()->where('principal', true)->value('materia_prima_id'),
+        ]);
+        LoteMateriaPrima::factory()->secundaria()->doRecebimento($outroRecebimento)->create([
+            'lote_id' => $lote->id,
+            'quantidade_utilizada' => 50,
+            'custo_unitario' => 2.0,
+            'custo_total' => 100,
+        ]);
+        $gerente = User::factory()->gerente()->create();
+
+        $this->actingAs($gerente, 'sanctum')->getJson('/api/indicadores')
+            ->assertOk()
+            ->assertJsonPath('data.materia_prima_principal', '150.0000')
+            ->assertJsonPath('data.consumo_materia_prima', '243.0000')
+            ->assertJsonPath('data.rendimento_pct', '62.00')
+            ->assertJsonPath('data.desperdicio_pct', '38.00');
+
+        $this->actingAs($gerente, 'sanctum')->getJson('/api/indicadores/series?agrupar_por=mes')
+            ->assertOk()
+            ->assertJsonPath('data.0.rendimento_pct', '62.00');
+
+        $this->actingAs($gerente, 'sanctum')->getJson('/api/relatorios/producao')
+            ->assertOk()
+            ->assertJsonPath('data.0.materia_prima_principal', '150.0000')
+            ->assertJsonPath('data.0.rendimento_pct', '62.00');
+
+        $this->actingAs($gerente, 'sanctum')->getJson("/api/lotes/{$lote->id}")
+            ->assertOk()
+            ->assertJsonPath('data.indicadores.rendimento_pct', '62.00');
     }
 
     public function test_avisa_quando_o_recorte_mistura_unidades(): void
