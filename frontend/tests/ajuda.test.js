@@ -14,6 +14,7 @@ import {
 } from '../src/ajuda/niveis.js'
 import { textosEmNegrito } from '../src/ajuda/texto.js'
 import { NIVEIS, matriz, podeComo, todasAsPermissoes } from './apoio/matriz.js'
+import { PERMISSOES_DOS_NIVEIS } from './apoio/permissoesDosNiveis.js'
 import { rotaDoRoteador } from './apoio/rotas.js'
 
 const PARA_TODOS = [
@@ -40,7 +41,7 @@ const textosDoTopico = (topico) =>
     ...(topico.paragrafos ?? []).map(textoDoItem),
     topico.objetivo,
     ...(topico.passos ?? []).map(textoDoItem),
-    ...[].concat(topico.resposta ?? []),
+    ...[].concat(topico.resposta ?? []).map(textoDoItem),
     topico.definicao,
   ].filter(Boolean)
 
@@ -196,6 +197,8 @@ test('as perguntas de "por que não vejo" aparecem só para quem não tem a perm
   assert.deepEqual(quemVe('corrigir-registro-de-ontem'), ['funcionario'])
   assert.deepEqual(quemVe('cliente-fora-da-lista'), ['funcionario'])
   assert.deepEqual(quemVe('cliente-fora-da-lista-cadastrar'), ['gerente', 'administrador'])
+  assert.deepEqual(quemVe('materia-prima-ou-fornecedor-fora-da-lista'), ['funcionario'])
+  assert.deepEqual(quemVe('materia-prima-ou-fornecedor-fora-da-lista-cadastrar'), ['gerente', 'administrador'])
 })
 
 test('todo texto em negrito existe na tela', () => {
@@ -215,15 +218,18 @@ test('todo texto em negrito existe na tela', () => {
 
 test('guias de três a seis passos para cada nível, respostas de até quatro frases e termos de uma ou duas', () => {
   for (const nivel of NIVEIS) {
-    for (const topico of topicosVisiveis(podeComo(nivel)).filter((topico) => topico.passos)) {
-      const total = topico.passos.length
-      assert.ok(total >= 3 && total <= 6, `${topico.id}: ${total} passos para ${nivel}`)
+    for (const topico of topicosVisiveis(podeComo(nivel))) {
+      if (topico.passos) {
+        const total = topico.passos.length
+        assert.ok(total >= 3 && total <= 6, `${topico.id}: ${total} passos para ${nivel}`)
+      }
+      if (topico.resposta) {
+        const total = frases(topico.resposta.join(' '))
+        assert.ok(total <= 4, `${topico.id}: resposta de ${total} frases para ${nivel}`)
+      }
     }
   }
   for (const topico of TOPICOS) {
-    if (topico.resposta) {
-      assert.ok(frases([].concat(topico.resposta).join(' ')) <= 4, `${topico.id}: resposta longa`)
-    }
     if (topico.definicao) {
       assert.ok(frases(topico.definicao) <= 2, `${topico.id}: definição longa`)
     }
@@ -336,4 +342,96 @@ test('o guia de impressão cita a folha de config/etiquetas.php', () => {
     guia.includes(`${emTexto(numero('etiqueta_largura_mm'))} por ${emTexto(numero('etiqueta_altura_mm'))} mm`),
     'o tamanho da etiqueta no guia não bate com a configuração',
   )
+})
+
+test('todas as perguntas têm resposta e todos os termos têm definição', () => {
+  for (const topico of TOPICOS.filter((topico) => topico.parte === 'perguntas')) {
+    assert.ok([].concat(topico.resposta ?? []).length, `${topico.id} sem resposta`)
+  }
+  for (const topico of TOPICOS.filter((topico) => topico.parte === 'glossario')) {
+    assert.ok(topico.definicao, `${topico.id} sem definição`)
+  }
+})
+
+test('quantos tópicos cada nível vê, por parte', () => {
+  const porParte = (nivel) =>
+    Object.fromEntries(
+      PARTES.map((parte) => [
+        parte.id,
+        topicosVisiveis(podeComo(nivel)).filter((topico) => topico.parte === parte.id).length,
+      ]),
+    )
+  assert.deepEqual(porParte('funcionario'), { 'primeiros-passos': 3, 'passo-a-passo': 12, perguntas: 20, glossario: 18 })
+  assert.deepEqual(porParte('gerente'), { 'primeiros-passos': 4, 'passo-a-passo': 17, perguntas: 18, glossario: 19 })
+  assert.deepEqual(porParte('administrador'), { 'primeiros-passos': 4, 'passo-a-passo': 19, perguntas: 17, glossario: 19 })
+})
+
+const VALORES_CITADOS = [
+  {
+    arquivo: 'config/acesso.php',
+    padrao: /env\('SESSAO_INATIVIDADE_MINUTOS', (\d+)\)/,
+    topicos: ['entrar-de-novo'],
+    texto: (valor) => `${valor} minutos sem uso`,
+  },
+  {
+    arquivo: 'config/acesso.php',
+    padrao: /env\('LOGIN_TENTATIVAS_POR_MINUTO', (\d+)\)/,
+    topicos: ['nao-consigo-entrar'],
+    texto: (valor) => `${valor} tentativas em um minuto`,
+  },
+  {
+    arquivo: 'config/acesso.php',
+    padrao: /env\('NFE_LEITURA_MINUTOS', (\d+)\)/,
+    topicos: ['nota-nao-aceita'],
+    texto: (valor) => `mais de ${valor} minutos`,
+  },
+  {
+    arquivo: 'config/auth.php',
+    padrao: /'expire' => (\d+)/,
+    topicos: ['esqueci-a-senha'],
+    texto: (valor) => `vale por ${valor} minutos`,
+  },
+  {
+    arquivo: 'app/Http/Requests/LeituraNfeRequest.php',
+    padrao: /TAMANHO_MAXIMO_KB = (\d+)/,
+    topicos: ['nota-nao-aceita'],
+    texto: (valor) => `até ${valor / 1024} MB`,
+  },
+  {
+    arquivo: 'app/Support/RegrasDeConta.php',
+    padrao: /SENHA_MINIMA = (\d+)/,
+    topicos: ['trocar-senha', 'gerenciar-usuarios'],
+    texto: (valor) => `${valor} caracteres`,
+  },
+]
+
+test('os números citados na ajuda batem com o servidor', () => {
+  for (const { arquivo, padrao, topicos, texto } of VALORES_CITADOS) {
+    const valor = Number(padrao.exec(lerDoServidor(arquivo))?.[1])
+    assert.ok(Number.isFinite(valor), `não achei o valor de ${padrao} em ${arquivo}`)
+    for (const id of topicos) {
+      const textoDoTopico = textosDoTopico(TOPICOS.find((topico) => topico.id === id)).join(' ')
+      assert.ok(
+        textoDoTopico.includes(texto(valor)),
+        `${id} deveria dizer "${texto(valor)}", conforme ${arquivo}`,
+      )
+    }
+  }
+
+  const aviso = readFileSync(new URL('../src/components/conta/AvisoDeInatividade.vue', import.meta.url), 'utf8')
+  assert.match(aviso, /const AVISO_ANTES_MS = 60 \* 1000/, 'o aviso de saída mudou; revise "um minuto antes" em entrar-de-novo')
+})
+
+test('o prazo de correção do funcionário continua sendo o próprio dia', () => {
+  const aviso =
+    'O padrão de CORRECAO_PRAZO_DIAS mudou. A central de ajuda diz que o funcionário corrige o que registrou "hoje": ' +
+    'revise corrigir-registro, corrigir-registro-de-ontem, por-que-nao-consigo-excluir e a tabela de src/ajuda/niveis.js.'
+  assert.match(lerDoServidor('config/acesso.php'), /env\('CORRECAO_PRAZO_DIAS', 0\)/, aviso)
+  assert.match(lerDoServidor('.env.example'), /^CORRECAO_PRAZO_DIAS=0$/m, aviso)
+})
+
+test('as permissões que as specs de tela usam são as da matriz', () => {
+  for (const nivel of NIVEIS) {
+    assert.deepEqual([...PERMISSOES_DOS_NIVEIS[nivel]].sort(), [...matriz[nivel]].sort(), nivel)
+  }
 })

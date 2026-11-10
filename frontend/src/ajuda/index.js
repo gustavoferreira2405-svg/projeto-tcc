@@ -32,7 +32,7 @@ export const PARTES = [
 
 export const TOPICOS = PARTES.flatMap((parte) => parte.topicos.map((topico) => ({ ...topico, parte: parte.id })))
 
-export const CAMPOS_COM_CONDICAO = ['paragrafos', 'passos']
+export const CAMPOS_COM_CONDICAO = ['paragrafos', 'passos', 'resposta']
 
 export function podeVer(item, pode) {
   if (item.semPermissao) return ![].concat(item.semPermissao).some((permissao) => pode(permissao))
@@ -43,7 +43,7 @@ export function podeVer(item, pode) {
 export const textoDoItem = (item) => (typeof item === 'string' ? item : item.texto)
 
 function itensVisiveis(itens, pode) {
-  return itens.filter((item) => typeof item === 'string' || podeVer(item, pode)).map(textoDoItem)
+  return [].concat(itens).filter((item) => typeof item === 'string' || podeVer(item, pode)).map(textoDoItem)
 }
 
 export function topicosVisiveis(pode) {

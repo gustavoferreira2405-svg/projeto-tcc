@@ -1,20 +1,76 @@
 <script setup>
-import { computed, nextTick, onMounted, reactive, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { partesVisiveis } from '@/ajuda'
+import { buscarTopicos, SUGESTOES_DE_BUSCA } from '@/ajuda/busca'
 import TopicoDeAjuda from '@/components/ajuda/TopicoDeAjuda.vue'
+import CampoTexto from '@/components/ui/CampoTexto.vue'
+import { palavrasDaBusca } from '@/composables/useBusca'
 import { plural } from '@/composables/useFormatacao'
+import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
+
+const ESPERA_DO_ANUNCIO_MS = 300
 
 const auth = useAuthStore()
 const route = useRoute()
 
-const partes = computed(() => partesVisiveis(auth.pode))
+const busca = ref('')
+const anuncio = ref('')
+const caixaDeBusca = ref(null)
+let espera = null
+
+const todasAsPartes = computed(() => partesVisiveis(auth.pode))
+const buscando = computed(() => palavrasDaBusca(busca.value).length > 0)
+
+const partes = computed(() => {
+  if (!buscando.value) return todasAsPartes.value
+  return todasAsPartes.value
+    .map((parte) => ({ ...parte, topicos: buscarTopicos(parte.topicos, busca.value) }))
+    .filter((parte) => parte.topicos.length > 0)
+})
+
+const encontrados = computed(() => partes.value.reduce((total, parte) => total + parte.topicos.length, 0))
 
 const visiveis = computed(
-  () => new Map(partes.value.flatMap((parte) => parte.topicos).map((topico) => [topico.id, topico])),
+  () => new Map(todasAsPartes.value.flatMap((parte) => parte.topicos).map((topico) => [topico.id, topico])),
 )
+
+const sugestoes = SUGESTOES_DE_BUSCA.map((palavra) => `"${palavra}"`)
+const listaDeSugestoes = `${sugestoes.slice(0, -1).join(', ')} ou ${sugestoes.at(-1)}`
+
+function textoDoAnuncio() {
+  if (!buscando.value) return ''
+  const procurado = busca.value.trim()
+  if (encontrados.value) {
+    return `${plural(encontrados.value, 'tópico encontrado', 'tópicos encontrados')} para "${procurado}".`
+  }
+  return `Nenhum tópico encontrado para "${procurado}". Tente outra palavra, como ${listaDeSugestoes}.`
+}
+
+watch([busca, encontrados], () => {
+  clearTimeout(espera)
+  espera = setTimeout(() => {
+    anuncio.value = textoDoAnuncio()
+  }, ESPERA_DO_ANUNCIO_MS)
+})
+
+onBeforeUnmount(() => clearTimeout(espera))
+
+function focarBusca() {
+  caixaDeBusca.value?.querySelector('input')?.focus()
+}
+
+function usarSugestao(palavra) {
+  busca.value = palavra
+  focarBusca()
+}
+
+function limparBusca() {
+  busca.value = ''
+  focarBusca()
+}
 
 const abertos = reactive(new Set())
 
@@ -52,7 +108,9 @@ onMounted(() => {
 watch(
   () => route.params.topico,
   (id) => {
-    if (id) mostrarTopico(String(id))
+    if (!id) return
+    busca.value = ''
+    mostrarTopico(String(id))
   },
 )
 </script>
@@ -64,9 +122,23 @@ watch(
       <p class="texto-secundario">
         Como fazer cada tarefa, respostas para as dúvidas mais comuns e o que quer dizer cada termo do sistema.
       </p>
+      <div ref="caixaDeBusca" class="central__busca" role="search">
+        <CampoTexto v-model="busca" rotulo="Buscar na central de ajuda" tipo="search" :limite-caracteres="LIMITES.BUSCA" />
+        <p class="central__anuncio texto-secundario" role="status" aria-live="polite">{{ anuncio }}</p>
+      </div>
     </header>
 
-    <div class="central__corpo">
+    <div v-if="buscando && !encontrados" class="central__vazio">
+      <p>Tente uma destas palavras:</p>
+      <ul class="central__sugestoes">
+        <li v-for="palavra in SUGESTOES_DE_BUSCA" :key="palavra">
+          <button class="botao botao--secundario" type="button" @click="usarSugestao(palavra)">{{ palavra }}</button>
+        </li>
+      </ul>
+      <button class="botao-link" type="button" @click="limparBusca">Limpar a busca</button>
+    </div>
+
+    <div v-else class="central__corpo">
       <nav class="indice" aria-label="Partes da central de ajuda">
         <ul class="indice__lista">
           <li v-for="parte in partes" :key="parte.id">
@@ -101,6 +173,7 @@ watch(
                 :topico="topico"
                 :aberto="abertos.has(topico.id)"
                 :visiveis="visiveis"
+                :termo="buscando ? busca : ''"
                 @alternar="alternar(topico.id)"
               />
             </li>
@@ -123,6 +196,39 @@ watch(
   flex-direction: column;
   gap: var(--espaco-2);
   max-width: 68ch;
+}
+
+.central__busca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  margin-top: var(--espaco-3);
+}
+
+.central__anuncio {
+  min-height: 1.5em;
+}
+
+.central__vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  max-width: 68ch;
+}
+
+.central__sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.central__vazio .botao-link {
+  margin-left: 0;
+  padding-left: 0;
 }
 
 .central__corpo {

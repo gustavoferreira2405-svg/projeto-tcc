@@ -6,47 +6,13 @@ import { ACOES_DOS_NIVEIS } from '@/ajuda/niveis'
 import NiveisDeAcesso from '@/components/ajuda/NiveisDeAcesso.vue'
 import { useAuthStore } from '@/stores/auth'
 
-const REGISTRAR_E_CONSULTAR = [
-  'entradas.registrar',
-  'lotes.registrar',
-  'saidas.registrar',
-  'etiquetas.imprimir',
-  'etiquetas.ler',
-  'estoque.consultar',
-  'rastreabilidade.consultar',
-]
-
-const GESTAO = [
-  ...REGISTRAR_E_CONSULTAR,
-  'entradas.corrigir',
-  'lotes.corrigir',
-  'saidas.corrigir',
-  'entradas.excluir',
-  'lotes.excluir',
-  'saidas.excluir',
-  'custos.ver',
-  'painel.ver',
-  'relatorios.ver',
-  'cadastros.gerenciar',
-  'auditoria.ver',
-]
-
-const PERMISSOES = {
-  funcionario: [
-    ...REGISTRAR_E_CONSULTAR,
-    'entradas.corrigir_proprios',
-    'lotes.corrigir_proprios',
-    'saidas.corrigir_proprios',
-  ],
-  gerente: GESTAO,
-  administrador: [...GESTAO, 'usuarios.gerenciar', 'configuracoes.editar'],
-}
+import { PERMISSOES_DOS_NIVEIS } from './apoio/permissoesDosNiveis.js'
 
 function montarComo(nivel, nivelRotulo, telaInicial) {
   useAuthStore().usuario = {
     nivel_rotulo: nivelRotulo,
     tela_inicial: telaInicial,
-    permissoes: PERMISSOES[nivel],
+    permissoes: PERMISSOES_DOS_NIVEIS[nivel],
   }
   return mount(NiveisDeAcesso)
 }
