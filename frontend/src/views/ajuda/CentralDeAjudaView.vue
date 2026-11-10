@@ -203,13 +203,9 @@ watch(
   border-bottom: 1px solid var(--cinza-100);
 }
 
-@media (max-width: 860px) {
-  .central {
-    gap: var(--espaco-5);
-  }
-
+@media (max-width: 1100px) {
   .central__corpo {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 72ch);
     gap: var(--espaco-6);
   }
 
@@ -228,6 +224,16 @@ watch(
   .indice__item {
     min-height: var(--alvo);
     border: 1px solid var(--cinza-300);
+  }
+}
+
+@media (max-width: 860px) {
+  .central {
+    gap: var(--espaco-5);
+  }
+
+  .central__corpo {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>
