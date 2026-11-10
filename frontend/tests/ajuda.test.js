@@ -4,7 +4,14 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { PARTES, TOPICOS, podeVer, topicosVisiveis } from '../src/ajuda/index.js'
+import { CAMPOS_COM_CONDICAO, PARTES, TOPICOS, podeVer, textoDoItem, topicosVisiveis } from '../src/ajuda/index.js'
+import {
+  ACOES_DOS_NIVEIS,
+  NIVEIS_DA_TABELA,
+  celulaDaForma,
+  formaPermitida,
+  oQueVocePodeFazer,
+} from '../src/ajuda/niveis.js'
 import { textosEmNegrito } from '../src/ajuda/texto.js'
 import { NIVEIS, matriz, podeComo, todasAsPermissoes } from './apoio/matriz.js'
 import { rotaDoRoteador } from './apoio/rotas.js'
@@ -19,7 +26,10 @@ const PARA_TODOS = [
   'nao-consigo-entrar',
 ]
 
-const TEXTOS_COM_NUMERO = [{ padrao: /^Imprimir etiquetas \(\d+\)$/, naTela: 'Imprimir etiquetas (' }]
+const TEXTOS_COM_NUMERO = [
+  { padrao: /^Imprimir etiquetas \(\d+\)$/, naTela: 'Imprimir etiquetas (' },
+  { padrao: /^Lote \d+$/, naTela: 'Lote ${indice + 1}' },
+]
 
 const visiveisPara = (nivel) => new Set(topicosVisiveis(podeComo(nivel)).map((topico) => topico.id))
 
@@ -27,12 +37,17 @@ const guias = TOPICOS.filter((topico) => topico.parte === 'passo-a-passo').map((
 
 const textosDoTopico = (topico) =>
   [
-    ...(topico.paragrafos ?? []),
+    ...(topico.paragrafos ?? []).map(textoDoItem),
     topico.objetivo,
-    ...(topico.passos ?? []),
+    ...(topico.passos ?? []).map(textoDoItem),
     ...[].concat(topico.resposta ?? []),
     topico.definicao,
   ].filter(Boolean)
+
+const itensComCondicao = (topico) =>
+  CAMPOS_COM_CONDICAO.flatMap((campo) => topico[campo] ?? []).filter((item) => typeof item !== 'string')
+
+const lerDoServidor = (caminho) => readFileSync(new URL(`../../backend/${caminho}`, import.meta.url), 'utf8')
 
 const frases = (texto) => texto.split(/(?<=[.!?])\s+/).filter(Boolean).length
 
@@ -79,8 +94,19 @@ test('relacionados e "se não der certo" apontam para tópicos que existem', () 
 
 test('toda permissão e toda permissão que esconde existem na matriz', () => {
   for (const topico of TOPICOS) {
-    for (const permissao of [...[].concat(topico.permissao ?? []), ...[].concat(topico.semPermissao ?? [])]) {
-      assert.ok(todasAsPermissoes.has(permissao), `${topico.id} usa ${permissao}, que não está na matriz`)
+    for (const item of [topico, ...itensComCondicao(topico)]) {
+      for (const permissao of [...[].concat(item.permissao ?? []), ...[].concat(item.semPermissao ?? [])]) {
+        assert.ok(todasAsPermissoes.has(permissao), `${topico.id} usa ${permissao}, que não está na matriz`)
+      }
+    }
+  }
+})
+
+test('cada parágrafo ou passo com condição diz quem o lê', () => {
+  for (const topico of TOPICOS) {
+    for (const item of itensComCondicao(topico)) {
+      assert.ok(item.texto, `${topico.id}: item com condição sem texto`)
+      assert.ok(item.permissao || item.semPermissao, `${topico.id}: "${item.texto}" não diz quem o lê`)
     }
   }
 })
@@ -102,6 +128,8 @@ test('a permissão em lista basta uma; a que esconde vale para quem não a tem',
   assert.equal(podeVer({ permissao: null }, () => false), true)
   assert.equal(podeVer({ semPermissao: 'a' }, (permissao) => permissao === 'a'), false)
   assert.equal(podeVer({ semPermissao: 'a' }, () => false), true)
+  assert.equal(podeVer({ semPermissao: ['a', 'b'] }, (permissao) => permissao === 'b'), false)
+  assert.equal(podeVer({ semPermissao: ['a', 'b'] }, () => false), true)
 })
 
 test('para cada nível, o botão Abrir leva a uma tela que existe e que o nível pode abrir', () => {
@@ -155,7 +183,7 @@ test('as perguntas de "por que não vejo" aparecem só para quem não tem a perm
     for (const nivel of NIVEIS) {
       assert.equal(
         visiveisPara(nivel).has(topico.id),
-        !matriz[nivel].has(topico.semPermissao),
+        ![].concat(topico.semPermissao).some((permissao) => matriz[nivel].has(permissao)),
         `${topico.id} para ${nivel}`,
       )
     }
@@ -185,11 +213,14 @@ test('todo texto em negrito existe na tela', () => {
   }
 })
 
-test('guias de três a seis passos, respostas de até quatro frases e termos de uma ou duas', () => {
-  for (const topico of TOPICOS) {
-    if (topico.passos) {
-      assert.ok(topico.passos.length >= 3 && topico.passos.length <= 6, `${topico.id}: ${topico.passos.length} passos`)
+test('guias de três a seis passos para cada nível, respostas de até quatro frases e termos de uma ou duas', () => {
+  for (const nivel of NIVEIS) {
+    for (const topico of topicosVisiveis(podeComo(nivel)).filter((topico) => topico.passos)) {
+      const total = topico.passos.length
+      assert.ok(total >= 3 && total <= 6, `${topico.id}: ${total} passos para ${nivel}`)
     }
+  }
+  for (const topico of TOPICOS) {
     if (topico.resposta) {
       assert.ok(frases([].concat(topico.resposta).join(' ')) <= 4, `${topico.id}: resposta longa`)
     }
@@ -202,4 +233,107 @@ test('guias de três a seis passos, respostas de até quatro frases e termos de 
 test('o glossário fica em ordem alfabética', () => {
   const titulos = TOPICOS.filter((topico) => topico.parte === 'glossario').map((topico) => topico.titulo)
   assert.deepEqual(titulos, [...titulos].sort((a, b) => a.localeCompare(b, 'pt-BR')))
+})
+
+test('os primeiros passos e todos os guias têm texto', () => {
+  for (const topico of TOPICOS.filter((topico) => topico.parte === 'primeiros-passos')) {
+    assert.ok(topico.paragrafos?.length, `${topico.id} sem texto`)
+  }
+  for (const topico of TOPICOS.filter((topico) => topico.parte === 'passo-a-passo')) {
+    assert.ok(topico.objetivo, `${topico.id} sem objetivo`)
+    assert.equal(frases(topico.objetivo), 1, `${topico.id}: o objetivo tem mais de uma frase`)
+    assert.ok(topico.passos?.length, `${topico.id} sem passos`)
+  }
+})
+
+test('"Se não der certo" leva a perguntas frequentes', () => {
+  const perguntas = new Set(TOPICOS.filter((topico) => topico.parte === 'perguntas').map((topico) => topico.id))
+  for (const topico of TOPICOS) {
+    for (const ligado of topico.seNaoDerCerto ?? []) {
+      assert.ok(perguntas.has(ligado), `${topico.id} manda para ${ligado}, que não é pergunta`)
+    }
+  }
+})
+
+test('cada nível lê só as frases da própria permissão', () => {
+  const textoPara = (nivel, id, campo) =>
+    topicosVisiveis(podeComo(nivel))
+      .find((topico) => topico.id === id)
+      [campo].join(' ')
+
+  assert.match(textoPara('funcionario', 'tres-registros', 'paragrafos'), /não aparecem para o seu nível/)
+  assert.doesNotMatch(textoPara('funcionario', 'tres-registros', 'paragrafos'), /preço pago nele/)
+  assert.match(textoPara('gerente', 'tres-registros', 'paragrafos'), /preço pago nele/)
+  assert.doesNotMatch(textoPara('gerente', 'tres-registros', 'paragrafos'), /não aparecem para o seu nível/)
+
+  assert.match(textoPara('funcionario', 'corrigir-registro', 'passos'), /só o que registrou hoje/)
+  assert.doesNotMatch(textoPara('administrador', 'corrigir-registro', 'passos'), /só o que registrou hoje/)
+})
+
+test('a tabela dos três níveis bate com a matriz', () => {
+  assert.equal(NIVEIS_DA_TABELA.length, NIVEIS.length)
+  for (const linha of ACOES_DOS_NIVEIS) {
+    assert.equal(linha.niveis.length, NIVEIS.length, `${linha.acao}: uma célula por nível`)
+    NIVEIS.forEach((nivel, indice) => {
+      for (const forma of linha.formas) {
+        const tem = forma.precisa.filter((permissao) => matriz[nivel].has(permissao))
+        assert.ok(
+          tem.length === 0 || tem.length === forma.precisa.length,
+          `${linha.acao}: ${nivel} tem só parte de ${forma.precisa.join(', ')}; divida a linha`,
+        )
+      }
+      assert.equal(
+        linha.niveis[indice],
+        celulaDaForma(linha, formaPermitida(linha, podeComo(nivel))),
+        `${linha.acao}, coluna ${NIVEIS_DA_TABELA[indice]}`,
+      )
+    })
+  }
+})
+
+test('a tabela usa os nomes dos níveis e a regra da primeira tela do servidor', () => {
+  const papel = lerDoServidor('app/Enums/Role.php')
+  const rotulos = [...papel.matchAll(/self::(\w+) => '([^']+)'/g)]
+  assert.deepEqual(
+    rotulos.map(([, caso]) => caso.toLowerCase()),
+    NIVEIS,
+  )
+  assert.deepEqual(
+    rotulos.map(([, , rotulo]) => rotulo),
+    NIVEIS_DA_TABELA,
+  )
+  assert.match(papel, /function telaInicial\(\): string\s*\{\s*return \$this->pode\('painel\.ver'\) \? 'painel' : 'inicio';/)
+
+  const primeiraTela = ACOES_DOS_NIVEIS.find((linha) => linha.acao === 'Primeira tela ao entrar')
+  assert.deepEqual(primeiraTela.formas, [{ precisa: ['painel.ver'], celula: 'Painel' }])
+  assert.equal(primeiraTela.senao, 'Início')
+})
+
+test('"O que você pode fazer" segue a matriz de cada nível', () => {
+  const doFuncionario = oQueVocePodeFazer(podeComo('funcionario'))
+  assert.ok(doFuncionario.some((acao) => acao.startsWith('Corrigir o que você registrou hoje')))
+  assert.ok(!doFuncionario.some((acao) => acao.startsWith('Excluir')))
+  assert.ok(!doFuncionario.some((acao) => acao.startsWith('Ver o custo')))
+
+  const doGerente = oQueVocePodeFazer(podeComo('gerente'))
+  assert.ok(doGerente.includes('Corrigir qualquer recebimento, lote ou expedição.'))
+  assert.ok(!doGerente.some((acao) => acao.startsWith('Corrigir o que você registrou hoje')))
+  assert.ok(!doGerente.some((acao) => acao.startsWith('Criar usuários')))
+
+  const comFrase = ACOES_DOS_NIVEIS.filter((linha) => linha.formas.some((forma) => forma.voce)).length
+  assert.equal(oQueVocePodeFazer(podeComo('administrador')).length, comFrase)
+})
+
+test('o guia de impressão cita a folha de config/etiquetas.php', () => {
+  const folha = lerDoServidor('config/etiquetas.php')
+  const numero = (chave) => Number(new RegExp(`'${chave}' => ([0-9.]+)`).exec(folha)[1])
+  const emTexto = (valor) => String(valor).replace('.', ',')
+  const guia = textosDoTopico(TOPICOS.find((topico) => topico.id === 'imprimir-etiquetas')).join(' ')
+
+  assert.match(guia, new RegExp(`${numero('colunas') * numero('linhas')} etiquetas`))
+  assert.match(guia, new RegExp(`${numero('colunas')} colunas e ${numero('linhas')} linhas`))
+  assert.ok(
+    guia.includes(`${emTexto(numero('etiqueta_largura_mm'))} por ${emTexto(numero('etiqueta_altura_mm'))} mm`),
+    'o tamanho da etiqueta no guia não bate com a configuração',
+  )
 })

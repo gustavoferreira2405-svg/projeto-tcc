@@ -2,6 +2,7 @@
 import { computed, useId } from 'vue'
 import { useRouter } from 'vue-router'
 
+import NiveisDeAcesso from '@/components/ajuda/NiveisDeAcesso.vue'
 import TextoDeAjuda from '@/components/ajuda/TextoDeAjuda.vue'
 import { podeAbrir } from '@/router'
 
@@ -49,6 +50,7 @@ const tela = computed(() => {
       <p v-for="(paragrafo, indice) in topico.paragrafos ?? []" :key="`paragrafo-${indice}`">
         <TextoDeAjuda :texto="paragrafo" />
       </p>
+      <NiveisDeAcesso v-if="topico.especial === 'niveis'" />
       <p v-if="topico.objetivo"><TextoDeAjuda :texto="topico.objetivo" /></p>
       <ol v-if="topico.passos?.length" class="topico__passos">
         <li v-for="(passo, indice) in topico.passos" :key="`passo-${indice}`"><TextoDeAjuda :texto="passo" /></li>

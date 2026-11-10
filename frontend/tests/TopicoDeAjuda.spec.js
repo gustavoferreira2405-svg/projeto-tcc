@@ -76,6 +76,19 @@ describe('TopicoDeAjuda', () => {
     ])
   })
 
+  it('só o tópico dos níveis mostra o quadro do nível da pessoa', async () => {
+    await roteador.push('/')
+    const montarTopico = (topico) =>
+      mount(TopicoDeAjuda, {
+        props: { topico, aberto: true, visiveis },
+        global: { plugins: [roteador], stubs: { NiveisDeAcesso: true } },
+      })
+    const niveis = { id: 'niveis-de-acesso', titulo: 'O que cada nível pode fazer', paragrafos: ['Texto.'], especial: 'niveis' }
+
+    expect(montarTopico(niveis).findComponent({ name: 'NiveisDeAcesso' }).exists()).toBe(true)
+    expect(montarTopico(guia).findComponent({ name: 'NiveisDeAcesso' }).exists()).toBe(false)
+  })
+
   it('o botão Abrir leva o nome da tela e some para quem não pode abri-la', async () => {
     expect((await montar({ aberto: true })).get('.topico__abrir').text()).toBe('Abrir a tela Registrar lote')
 

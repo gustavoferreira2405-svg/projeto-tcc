@@ -32,14 +32,28 @@ export const PARTES = [
 
 export const TOPICOS = PARTES.flatMap((parte) => parte.topicos.map((topico) => ({ ...topico, parte: parte.id })))
 
-export function podeVer(topico, pode) {
-  if (topico.semPermissao) return !pode(topico.semPermissao)
-  if (topico.permissao === null) return true
-  return [].concat(topico.permissao).some((permissao) => pode(permissao))
+export const CAMPOS_COM_CONDICAO = ['paragrafos', 'passos']
+
+export function podeVer(item, pode) {
+  if (item.semPermissao) return ![].concat(item.semPermissao).some((permissao) => pode(permissao))
+  if (item.permissao === null) return true
+  return [].concat(item.permissao).some((permissao) => pode(permissao))
+}
+
+export const textoDoItem = (item) => (typeof item === 'string' ? item : item.texto)
+
+function itensVisiveis(itens, pode) {
+  return itens.filter((item) => typeof item === 'string' || podeVer(item, pode)).map(textoDoItem)
 }
 
 export function topicosVisiveis(pode) {
-  return TOPICOS.filter((topico) => podeVer(topico, pode))
+  return TOPICOS.filter((topico) => podeVer(topico, pode)).map((topico) => {
+    const visivel = { ...topico }
+    for (const campo of CAMPOS_COM_CONDICAO) {
+      if (topico[campo]) visivel[campo] = itensVisiveis(topico[campo], pode)
+    }
+    return visivel
+  })
 }
 
 export function partesVisiveis(pode) {
