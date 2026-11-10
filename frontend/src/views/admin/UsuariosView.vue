@@ -118,8 +118,8 @@ onMounted(() => {
     >
       <template #ajuda>
         <p>
-          Cada pessoa tem o próprio login. O nível vem da conta: funcionário registra entradas,
-          lotes e saídas e corrige só o que registrou no mesmo dia; gerente também exclui, vê
+          Cada pessoa tem o próprio login. O nível vem da conta: funcionário registra recebimentos,
+          lotes de produção e expedições e corrige só o que registrou no mesmo dia; gerente também exclui, vê
           custos, painel e relatórios e cuida dos cadastros; administrador também cuida dos
           usuários e dos dados da empresa.
         </p>
