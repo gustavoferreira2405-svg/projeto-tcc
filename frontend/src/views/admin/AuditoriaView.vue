@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { auditoriaApi } from '@/api/administracao'
 import { mensagemDeErro } from '@/api/http'
+import { ACOES_COM_VALORES, ACOES_DE_ACESSO, rotuloDaAcao, rotuloDaEntidade } from '@/auditoria'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
@@ -34,30 +35,6 @@ const opcoesEntidade = computed(() => [
   { valor: '', rotulo: 'Todas' },
   ...opcoes.value.entidades.map((e) => ({ valor: e, rotulo: rotuloDaEntidade(e) })),
 ])
-
-const rotulosDeAcao = {
-  login: 'Entrou no sistema',
-  logout: 'Saiu do sistema',
-  criou: 'Criou',
-  atualizou: 'Alterou',
-  excluiu: 'Excluiu',
-}
-
-const rotulosDeEntidade = {
-  User: 'Usuário',
-  Produto: 'Produto',
-  MateriaPrima: 'Matéria-prima',
-  Fornecedor: 'Fornecedor',
-  Lote: 'Lote de produção',
-}
-
-function rotuloDaAcao(acao) {
-  return rotulosDeAcao[acao] ?? acao
-}
-
-function rotuloDaEntidade(entidade) {
-  return rotulosDeEntidade[entidade] ?? entidade
-}
 
 const dataHora = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
@@ -181,7 +158,7 @@ onMounted(carregar)
           <div class="pilha">
             <strong class="evento__acao">
               {{ rotuloDaAcao(registro.acao) }}
-              <span v-if="!['login', 'logout'].includes(registro.acao)" class="evento__entidade">
+              <span v-if="!ACOES_DE_ACESSO.includes(registro.acao)" class="evento__entidade">
                 {{ rotuloDaEntidade(registro.entidade) }}
                 <span v-if="registro.entidade_id" class="numero">#{{ registro.entidade_id }}</span>
               </span>
@@ -196,7 +173,7 @@ onMounted(carregar)
             <span class="numero texto-secundario">{{ registro.ip ?? '—' }}</span>
           </div>
         </div>
-        <dl v-if="registro.alteracoes.length && registro.acao === 'criou'" class="valores">
+        <dl v-if="registro.alteracoes.length && ACOES_COM_VALORES.includes(registro.acao)" class="valores">
           <div v-for="alteracao in registro.alteracoes" :key="alteracao.campo">
             <dt>{{ alteracao.campo }}</dt>
             <dd>{{ formatarValor(alteracao.para) }}</dd>
