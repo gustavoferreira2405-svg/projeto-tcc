@@ -130,4 +130,42 @@ class DocumentoPeriodoTest extends TestCase
     {
         $this->getJson('/api/relatorios/periodo/pdf')->assertUnauthorized();
     }
+
+    public function test_com_lotes_demais_pede_para_escolher_um_periodo_em_vez_de_gerar_o_pdf(): void
+    {
+        $empresa = $this->gestor->empresa;
+        $lotesDeJunho = fn (int $quantos) => Lote::factory()->for($empresa)->count($quantos)->create([
+            'produto_id' => $this->manga->id,
+            'user_id' => $this->gestor->id,
+            'data_fabricacao' => '2026-06-15',
+            'data_validade' => '2027-06-15',
+        ]);
+        $documento = app(DocumentoPeriodoService::class);
+
+        $lotesDeJunho(DocumentoPeriodoService::LOTES_MAXIMOS_NO_PDF - 3);
+        $documento->conferirTamanho(FiltroDeLotes::de([]));
+
+        $lotesDeJunho(1);
+
+        $this->actingAs($this->gestor, 'sanctum')
+            ->getJson('/api/relatorios/periodo/pdf')
+            ->assertUnprocessable()
+            ->assertJsonPath(
+                'message',
+                'O resumo em PDF sai com até 300 lotes, e todo o histórico tem 301. Escolha um período em Produzidos de e Até e exporte de novo.',
+            );
+
+        $this->actingAs($this->gestor, 'sanctum')
+            ->getJson('/api/relatorios/periodo/pdf?data_inicio=2026-01-01&data_fim=2026-12-31')
+            ->assertUnprocessable()
+            ->assertJsonPath(
+                'message',
+                'O resumo em PDF sai com até 300 lotes, e o período escolhido tem 301. Escolha um período menor em Produzidos de e Até e exporte de novo.',
+            );
+
+        $this->actingAs($this->gestor, 'sanctum')
+            ->get('/api/relatorios/periodo/pdf?data_inicio=2026-07-01&data_fim=2026-09-30')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+    }
 }

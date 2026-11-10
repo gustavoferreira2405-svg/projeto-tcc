@@ -9,10 +9,33 @@ use App\Support\FiltroDeLotes;
 use App\Support\Formato;
 use App\Support\GeradorDePdf;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class DocumentoPeriodoService
 {
+    public const LOTES_MAXIMOS_NO_PDF = 300;
+
     public function __construct(private readonly IndicadorService $indicadores) {}
+
+    public function conferirTamanho(FiltroDeLotes $filtro): void
+    {
+        $total = $filtro->consulta()->count();
+
+        if ($total <= self::LOTES_MAXIMOS_NO_PDF) {
+            return;
+        }
+
+        $filtros = $filtro->comoArray();
+        $comPeriodo = isset($filtros['data_inicio']) || isset($filtros['data_fim']);
+        $limite = Formato::numero(self::LOTES_MAXIMOS_NO_PDF);
+        $lotes = Formato::numero($total);
+
+        throw ValidationException::withMessages([
+            'periodo' => $comPeriodo
+                ? "O resumo em PDF sai com até {$limite} lotes, e o período escolhido tem {$lotes}. Escolha um período menor em Produzidos de e Até e exporte de novo."
+                : "O resumo em PDF sai com até {$limite} lotes, e todo o histórico tem {$lotes}. Escolha um período em Produzidos de e Até e exporte de novo.",
+        ]);
+    }
 
     /** @return array<string, mixed> */
     public function dados(FiltroDeLotes $filtro, User $emissor): array
@@ -44,6 +67,8 @@ class DocumentoPeriodoService
 
     public function pdf(FiltroDeLotes $filtro, User $emissor): string
     {
+        $this->conferirTamanho($filtro);
+
         return GeradorDePdf::gerar(
             $this->html($filtro, $emissor),
             'Resumo da produção',
