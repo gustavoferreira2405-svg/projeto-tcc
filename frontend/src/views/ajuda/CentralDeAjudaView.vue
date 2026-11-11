@@ -94,8 +94,16 @@ function levarAte(elemento, alvoDoFoco) {
   alvoDoFoco?.focus({ preventScroll: true })
 }
 
+const topicoDesconhecido = computed(() => {
+  const id = route.params.topico ? String(route.params.topico) : ''
+  return id !== '' && !visiveis.value.has(id)
+})
+
 async function mostrarTopico(id) {
-  if (!visiveis.value.has(id)) return
+  if (!visiveis.value.has(id)) {
+    window.scrollTo({ top: 0 })
+    return
+  }
   abertos.add(id)
   await nextTick()
   const bloco = document.getElementById(`topico-${id}`)
@@ -135,6 +143,10 @@ watch(
         </p>
       </div>
     </header>
+
+    <p v-if="topicoDesconhecido && !buscando" class="alerta alerta--info central__aviso" role="status">
+      O tópico do link não está na sua central de ajuda. Procure o assunto na busca.
+    </p>
 
     <div v-if="buscando && !encontrados" class="central__vazio">
       <ul class="central__sugestoes" aria-label="Outras palavras para buscar">
@@ -214,6 +226,10 @@ watch(
 
 .central__anuncio {
   min-height: 1.5em;
+}
+
+.central__aviso {
+  max-width: 68ch;
 }
 
 .central__vazio {

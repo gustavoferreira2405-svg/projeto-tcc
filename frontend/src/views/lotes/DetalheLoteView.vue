@@ -119,7 +119,7 @@ onMounted(carregar)
           <LinkVoltar :para="{ name: 'lotes' }">Lotes de produção</LinkVoltar>
           <h1 class="titulo-lote"><EtiquetaLote :codigo="lote.codigo_lote" grande /></h1>
           <p class="cabecalho__produto">{{ lote.produto?.nome }}</p>
-          <ComoFunciona>
+          <ComoFunciona topico="imprimir-etiquetas">
             <p>
               A ficha mostra o que foi registrado para este lote: as matérias-primas, os recebimentos
               de onde vieram e para quem o lote foi expedido.

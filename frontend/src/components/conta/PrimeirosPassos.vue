@@ -112,6 +112,9 @@ onMounted(async () => {
           </span>
         </li>
       </ol>
+      <RouterLink class="primeiros-passos__ajuda" :to="{ name: 'ajuda', params: { topico: 'conta-nova' } }">
+        Ver os primeiros passos na central de ajuda
+      </RouterLink>
     </div>
   </section>
 </template>
@@ -119,6 +122,19 @@ onMounted(async () => {
 <style scoped>
 .primeiros-passos {
   border-color: var(--verde-200);
+}
+
+.primeiros-passos__ajuda {
+  align-self: flex-start;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .primeiros-passos__ajuda {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--alvo);
+  }
 }
 
 .topo {

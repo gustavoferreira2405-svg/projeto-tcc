@@ -112,6 +112,7 @@ onMounted(carregar)
   <section class="pilha pilha--md">
     <CabecalhoPagina
       titulo="Registro de auditoria"
+      topico="consultar-auditoria"
       descricao="Quem fez o quê, quando e de onde."
     >
       <template #ajuda>

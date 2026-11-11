@@ -240,7 +240,7 @@ onMounted(() => {
     <header class="pilha">
       <h1>{{ editandoId ? 'Editar lote' : 'Registrar lote de produção' }}</h1>
       <p class="texto-secundario">Informe o produto, a quantidade produzida e as matérias-primas usadas.</p>
-      <ComoFunciona>
+      <ComoFunciona topico="registrar-lote">
         <p>
           Este é o lançamento da produção. A rastreabilidade, o custo e os números do painel saem
           do que você registrar aqui, sem nenhum outro lançamento.

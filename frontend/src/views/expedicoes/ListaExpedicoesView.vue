@@ -114,6 +114,7 @@ onMounted(carregar)
   <section class="pilha pilha--md">
     <CabecalhoPagina
       titulo="Expedições"
+      topico="registrar-expedicao"
       descricao="Registre cada saída de produto acabado para um cliente."
     >
       <template #ajuda>

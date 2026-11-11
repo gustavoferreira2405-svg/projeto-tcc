@@ -36,6 +36,7 @@ onMounted(() => crud.carregar())
   <section class="pilha pilha--md">
     <CabecalhoPagina
       titulo="Fornecedores"
+      topico="rastrear-lote"
       descricao="De quem a agroindústria compra matéria-prima."
     >
       <template #ajuda>

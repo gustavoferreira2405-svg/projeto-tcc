@@ -114,6 +114,7 @@ onMounted(() => {
   <section class="pilha pilha--md">
     <CabecalhoPagina
       titulo="Usuários"
+      topico="gerenciar-usuarios"
       descricao="Quem acessa o sistema e com qual nível de acesso."
     >
       <template #ajuda>

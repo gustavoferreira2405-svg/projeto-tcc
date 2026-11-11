@@ -236,7 +236,7 @@ async function registrar() {
         Os itens da NF-e viram recebimentos já preenchidos. Você só confere, liga cada item a uma
         matéria-prima e completa o que a nota não traz.
       </p>
-      <ComoFunciona>
+      <ComoFunciona topico="importar-nota-fiscal">
         <p>
           Cada item da nota vira um recebimento. Quando a nota informa mais de um lote do fornecedor
           no mesmo item, cada lote vira um recebimento separado. Nada entra no estoque antes de você

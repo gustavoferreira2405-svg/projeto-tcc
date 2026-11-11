@@ -275,7 +275,7 @@ onMounted(() => {
     <header class="pilha">
       <h1>Rastreabilidade</h1>
       <p class="texto-secundario">Descubra de onde veio e para quem foi cada lote.</p>
-      <ComoFunciona>
+      <ComoFunciona topico="rastrear-lote">
         <p>
           A consulta junta os três registros do sistema: o recebimento diz de qual fornecedor veio
           a matéria-prima, o lote de produção diz o que foi usado, e a expedição diz qual cliente

@@ -4,6 +4,7 @@ import ComoFunciona from '@/components/ui/ComoFunciona.vue'
 defineProps({
   titulo: { type: String, required: true },
   descricao: { type: String, default: '' },
+  topico: { type: String, default: '' },
 })
 </script>
 
@@ -12,7 +13,7 @@ defineProps({
     <div class="cabecalho-pagina__texto">
       <h1>{{ titulo }}</h1>
       <p v-if="descricao" class="texto-secundario">{{ descricao }}</p>
-      <ComoFunciona v-if="$slots.ajuda">
+      <ComoFunciona v-if="$slots.ajuda" :topico="topico">
         <slot name="ajuda" />
       </ComoFunciona>
     </div>

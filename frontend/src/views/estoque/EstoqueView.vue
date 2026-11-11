@@ -140,7 +140,7 @@ onMounted(async () => {
     <header class="pilha">
       <h1>Estoque</h1>
       <p class="texto-secundario">Quanto há de matéria-prima e de produto acabado, e o que vence primeiro.</p>
-      <ComoFunciona>
+      <ComoFunciona topico="consultar-estoque">
         <p>
           Nenhum saldo é lançado à mão. Matéria-prima é
           <strong>o que foi recebido menos o que os lotes consumiram</strong>; produto acabado é

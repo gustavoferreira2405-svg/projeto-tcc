@@ -240,7 +240,7 @@ onMounted(async () => {
       <p class="texto-secundario">
         Informe o cliente e os lotes que saíram. O saldo de cada lote é conferido na hora de salvar.
       </p>
-      <ComoFunciona>
+      <ComoFunciona topico="registrar-expedicao">
         <p>
           A expedição é o último dos três registros: diz para qual cliente foi cada lote. É por ela
           que, num recall, se sabe quem avisar.

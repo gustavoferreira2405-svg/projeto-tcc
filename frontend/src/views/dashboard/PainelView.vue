@@ -280,7 +280,7 @@ onMounted(carregar)
         <p class="texto-secundario">
           {{ periodo }}<template v-if="produtoFiltrado">, só {{ produtoFiltrado }}</template>.
         </p>
-        <ComoFunciona>
+        <ComoFunciona topico="ler-painel">
           <p>
             Todos os números são calculados a partir dos lotes de produção registrados no período.
             Nenhum valor desta tela é digitado: para mudar um número, corrija o lote que deu origem

@@ -129,6 +129,7 @@ onMounted(carregar)
   <section class="pilha pilha--md">
     <CabecalhoPagina
       titulo="Lotes de produção"
+      topico="registrar-lote"
       :descricao="
         auth.pode('custos.ver')
           ? 'Todos os lotes produzidos, com rendimento e custo de cada um.'

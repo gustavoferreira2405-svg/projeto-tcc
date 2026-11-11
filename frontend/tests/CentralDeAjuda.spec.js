@@ -12,13 +12,13 @@ vi.mock('@/router', () => ({ podeAbrir: () => false }))
 
 let montadas = []
 
-async function abrirComo(nivel) {
+async function abrirComo(nivel, caminho = '/ajuda') {
   useAuthStore().usuario = { ...USUARIOS_DE_TESTE[nivel], permissoes: PERMISSOES_DOS_NIVEIS[nivel] }
   const roteador = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/ajuda/:topico?', name: 'ajuda', component: CentralDeAjudaView }],
   })
-  await roteador.push('/ajuda')
+  await roteador.push(caminho)
   const pagina = mount(CentralDeAjudaView, { global: { plugins: [roteador] } })
   montadas.push(pagina)
   await flushPromises()
@@ -31,7 +31,7 @@ async function buscar(pagina, termo) {
 }
 
 const titulos = (pagina) => pagina.findAll('.topico__botao').map((botao) => botao.text())
-const anuncio = (pagina) => pagina.get('[role="status"]').text()
+const anuncio = (pagina) => pagina.get('.central__anuncio').text()
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -65,7 +65,7 @@ describe('busca da central de ajuda', () => {
     await buscar(pagina, 'nota')
 
     expect(anuncio(pagina)).toMatch(/^\d+ tópicos encontrados para "nota"\.$/)
-    expect(pagina.get('[role="status"]').attributes('aria-live')).toBe('polite')
+    expect(pagina.get('.central__anuncio').attributes('aria-live')).toBe('polite')
   })
 
   it('sem resultado, mostra o que procurou e os botões, e o leitor de tela ouve as sugestões', async () => {
@@ -73,7 +73,7 @@ describe('busca da central de ajuda', () => {
 
     await buscar(pagina, 'xyzzy')
 
-    const paraLeitor = pagina.get('[role="status"] .apenas-leitor').text()
+    const paraLeitor = pagina.get('.central__anuncio .apenas-leitor').text()
     expect(anuncio(pagina)).toBe(
       'Nenhum tópico encontrado para "xyzzy". Tente outra palavra, como "lote", "etiqueta" ou "senha".',
     )
@@ -110,5 +110,30 @@ describe('busca da central de ajuda', () => {
     const trecho = bloco.get('.topico__trecho')
     expect(trecho.find('mark').text()).toBe('vencido')
     expect(bloco.get('.topico__botao').attributes('aria-describedby')).toBe(trecho.attributes('id'))
+  })
+})
+
+describe('endereço de um tópico', () => {
+  it('abre o tópico do endereço, sem aviso', async () => {
+    const pagina = await abrirComo('funcionario', '/ajuda/trocar-senha')
+
+    expect(pagina.get('#topico-trocar-senha .topico__botao').attributes('aria-expanded')).toBe('true')
+    expect(pagina.find('.central__aviso').exists()).toBe(false)
+  })
+
+  it('um tópico que não existe mostra a central com um aviso curto', async () => {
+    const pagina = await abrirComo('gerente', '/ajuda/nao-existe')
+
+    expect(pagina.get('.central__aviso').text()).toBe(
+      'O tópico do link não está na sua central de ajuda. Procure o assunto na busca.',
+    )
+    expect(titulos(pagina).length).toBeGreaterThan(0)
+  })
+
+  it('um tópico que o nível não vê recebe o mesmo aviso, sem mostrar o conteúdo', async () => {
+    const pagina = await abrirComo('funcionario', '/ajuda/consultar-custo')
+
+    expect(pagina.find('.central__aviso').exists()).toBe(true)
+    expect(pagina.find('#topico-consultar-custo').exists()).toBe(false)
   })
 })

@@ -133,7 +133,7 @@ onMounted(carregar)
       <p class="texto-secundario">
         Quanto custou a matéria-prima de cada lote e de cada produto. {{ periodo }}.
       </p>
-      <ComoFunciona>
+      <ComoFunciona topico="consultar-custo">
         <p>
           O custo sai do registro de produção: para cada lote, a quantidade consumida de cada
           matéria-prima vezes o preço pago no recebimento de onde ela saiu.

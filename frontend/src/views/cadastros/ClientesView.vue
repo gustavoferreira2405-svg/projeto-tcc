@@ -54,6 +54,7 @@ onMounted(async () => {
   <section class="pilha pilha--md">
     <CabecalhoPagina
       titulo="Clientes"
+      topico="fazer-recall"
       descricao="Quem recebe o produto acabado."
     >
       <template #ajuda>

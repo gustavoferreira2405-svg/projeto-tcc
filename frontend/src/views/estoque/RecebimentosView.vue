@@ -135,6 +135,7 @@ onMounted(() => {
   <section class="pilha pilha--md">
     <CabecalhoPagina
       titulo="Recebimentos de matéria-prima"
+      topico="registrar-recebimento"
       descricao="Registre a matéria-prima que chega à agroindústria, um recebimento por lote do fornecedor."
     >
       <template #ajuda>

@@ -3,6 +3,7 @@ import { ref, useId } from 'vue'
 
 defineProps({
   rotulo: { type: String, default: 'Como funciona' },
+  topico: { type: String, default: '' },
 })
 
 const id = useId()
@@ -25,6 +26,9 @@ const aberto = ref(false)
     </button>
     <div v-show="aberto" :id="id" class="como-funciona__texto">
       <slot />
+      <RouterLink v-if="topico" class="como-funciona__ajuda" :to="{ name: 'ajuda', params: { topico } }">
+        Ver o passo a passo na central de ajuda
+      </RouterLink>
     </div>
   </div>
 </template>
@@ -79,8 +83,19 @@ const aberto = ref(false)
   color: var(--cinza-700);
 }
 
+.como-funciona__ajuda {
+  justify-self: start;
+  font-weight: 600;
+}
+
 @media (max-width: 720px) {
   .como-funciona__botao {
+    min-height: var(--alvo);
+  }
+
+  .como-funciona__ajuda {
+    display: inline-flex;
+    align-items: center;
     min-height: var(--alvo);
   }
 }
