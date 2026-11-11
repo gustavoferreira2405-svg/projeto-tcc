@@ -17,7 +17,7 @@ const auth = useAuthStore()
 const route = useRoute()
 
 const busca = ref('')
-const anuncio = ref('')
+const anuncio = ref({ texto: '', paraLeitor: '' })
 const caixaDeBusca = ref(null)
 let espera = null
 
@@ -41,12 +41,18 @@ const sugestoes = SUGESTOES_DE_BUSCA.map((palavra) => `"${palavra}"`)
 const listaDeSugestoes = `${sugestoes.slice(0, -1).join(', ')} ou ${sugestoes.at(-1)}`
 
 function textoDoAnuncio() {
-  if (!buscando.value) return ''
+  if (!buscando.value) return { texto: '', paraLeitor: '' }
   const procurado = busca.value.trim()
   if (encontrados.value) {
-    return `${plural(encontrados.value, 'tópico encontrado', 'tópicos encontrados')} para "${procurado}".`
+    return {
+      texto: `${plural(encontrados.value, 'tópico encontrado', 'tópicos encontrados')} para "${procurado}".`,
+      paraLeitor: '',
+    }
   }
-  return `Nenhum tópico encontrado para "${procurado}". Tente outra palavra, como ${listaDeSugestoes}.`
+  return {
+    texto: `Nenhum tópico encontrado para "${procurado}".`,
+    paraLeitor: `Tente outra palavra, como ${listaDeSugestoes}.`,
+  }
 }
 
 watch([busca, encontrados], () => {
@@ -124,13 +130,14 @@ watch(
       </p>
       <div ref="caixaDeBusca" class="central__busca" role="search">
         <CampoTexto v-model="busca" rotulo="Buscar na central de ajuda" tipo="search" :limite-caracteres="LIMITES.BUSCA" />
-        <p class="central__anuncio texto-secundario" role="status" aria-live="polite">{{ anuncio }}</p>
+        <p class="central__anuncio texto-secundario" role="status" aria-live="polite">
+          {{ anuncio.texto }} <span v-if="anuncio.paraLeitor" class="apenas-leitor">{{ anuncio.paraLeitor }}</span>
+        </p>
       </div>
     </header>
 
     <div v-if="buscando && !encontrados" class="central__vazio">
-      <p>Tente uma destas palavras:</p>
-      <ul class="central__sugestoes">
+      <ul class="central__sugestoes" aria-label="Outras palavras para buscar">
         <li v-for="palavra in SUGESTOES_DE_BUSCA" :key="palavra">
           <button class="botao botao--secundario" type="button" @click="usarSugestao(palavra)">{{ palavra }}</button>
         </li>

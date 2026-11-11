@@ -68,14 +68,19 @@ describe('busca da central de ajuda', () => {
     expect(pagina.get('[role="status"]').attributes('aria-live')).toBe('polite')
   })
 
-  it('sem resultado, diz o que procurou e sugere outra palavra', async () => {
+  it('sem resultado, mostra o que procurou e os botões, e o leitor de tela ouve as sugestões', async () => {
     const pagina = await abrirComo('gerente')
 
     await buscar(pagina, 'xyzzy')
 
+    const paraLeitor = pagina.get('[role="status"] .apenas-leitor').text()
     expect(anuncio(pagina)).toBe(
       'Nenhum tópico encontrado para "xyzzy". Tente outra palavra, como "lote", "etiqueta" ou "senha".',
     )
+    expect(paraLeitor).toBe('Tente outra palavra, como "lote", "etiqueta" ou "senha".')
+    expect(anuncio(pagina).replace(paraLeitor, '').trim()).toBe('Nenhum tópico encontrado para "xyzzy".')
+    expect(pagina.text()).not.toContain('Tente uma destas palavras')
+    expect(pagina.get('.central__sugestoes').attributes('aria-label')).toBe('Outras palavras para buscar')
     expect(titulos(pagina)).toEqual([])
     const sugestoes = pagina.findAll('.central__sugestoes button')
     expect(sugestoes.map((botao) => botao.text())).toEqual(['lote', 'etiqueta', 'senha'])
