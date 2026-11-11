@@ -208,7 +208,10 @@ describe('LerEtiqueta', () => {
     camera(leitura).vm.$emit('erro', { name: 'NotAllowedError' })
     await flushPromises()
 
-    expect(aviso(leitura).text()).toContain('O navegador não deu permissão para usar a câmera.')
+    expect(aviso(leitura).text()).toBe(
+      'O navegador não deu permissão para usar a câmera. Para liberar, use o ícone ao lado do endereço, abra as permissões do site e permita a câmera. Enquanto isso, digite o código.',
+    )
+    expect(aviso(leitura).text()).not.toMatch(/cadeado|toque/i)
     expect(camera(leitura).exists()).toBe(false)
     expect(document.activeElement).toBe(leitura.get('input[type="text"]').element)
   })

@@ -23,7 +23,7 @@ const NOME_DA_DATA = { lote: 'a data de fabricação', expedicao: 'a data da exp
 
 const ERROS_DA_CAMERA = {
   NotAllowedError:
-    'O navegador não deu permissão para usar a câmera. Para liberar, toque no cadeado ao lado do endereço, abra Permissões e permita a câmera. Enquanto isso, digite o código.',
+    'O navegador não deu permissão para usar a câmera. Para liberar, use o ícone ao lado do endereço, abra as permissões do site e permita a câmera. Enquanto isso, digite o código.',
   NotFoundError: 'Este aparelho não tem câmera disponível. Digite o código.',
   NotReadableError: 'A câmera está em uso por outro aplicativo. Feche o outro aplicativo ou digite o código.',
   OverconstrainedError: 'A câmera deste aparelho não pôde ser usada. Digite o código.',
