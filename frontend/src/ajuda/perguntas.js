@@ -295,7 +295,7 @@ export const PERGUNTAS = [
     palavras: ['nota', 'XML', 'NF-e', 'arquivo', 'PDF', 'não aceitou', 'erro', 'expirou'],
     resposta: [
       'O sistema aceita só o arquivo XML da NF-e, que termina em .xml e tem até 2 MB, e não o PDF da nota.',
-      'Também recusa nota de outro modelo, como a nota do consumidor (NFC-e), nota sem itens de produto, arquivo alterado e nota de venda emitida pela própria empresa.',
+      'Também recusa nota de outro modelo, como a nota do consumidor (NFC-e), nota sem itens de produto, arquivo danificado ou com algo que uma NF-e não tem e nota de venda emitida pela própria empresa.',
       'A mensagem na tela diz qual foi o caso: se precisar, peça ao fornecedor o XML original.',
       {
         semPermissao: 'custos.ver',
