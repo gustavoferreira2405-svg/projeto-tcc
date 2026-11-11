@@ -38,7 +38,7 @@ Não é um ERP. Não trata venda, preço, margem nem financeiro.
 
 ## Capabilities and Constraints
 
-Funcionalidades confirmadas: criar conta com dados da empresa, login, esqueci a senha, minha conta, usuários e auditoria; cadastros de produtos, matérias-primas, fornecedores e clientes; recebimentos (manual ou por XML de NF-e); lotes de produção; expedições; etiquetas com QR Code do recebimento e do lote, impressas em PDF e lidas pela câmera ou pelo código digitado no registro do lote, na expedição e na rastreabilidade; estoque de matéria-prima e de produto acabado; alertas de estoque mínimo e validade; rastreabilidade por lote, por matéria-prima (recall) e por cliente; custo de matéria-prima; painel com seis indicadores, gráficos e exportação.
+Funcionalidades confirmadas: criar conta com dados da empresa, login, esqueci a senha, minha conta, usuários e auditoria; cadastros de produtos, matérias-primas, fornecedores e clientes; recebimentos (manual ou por XML de NF-e); lotes de produção; expedições; etiquetas com QR Code do recebimento e do lote, impressas em PDF e lidas pela câmera ou pelo código digitado no registro do lote, na expedição e na rastreabilidade; estoque de matéria-prima e de produto acabado; alertas de estoque mínimo e validade; rastreabilidade por lote, por matéria-prima (recall) e por cliente; custo de matéria-prima; painel com seis indicadores, gráficos e exportação; central de ajuda com primeiros passos, guias passo a passo, perguntas frequentes e glossário, com busca, que mostra a cada nível só o que ele pode fazer.
 
 Restrições:
 
@@ -47,6 +47,7 @@ Restrições:
 - Textos do sistema sem travessão.
 - Os indicadores de produtividade, margem de lucro, giro de estoque e desempenho operacional foram retirados do escopo e não voltam.
 - Etiquetas com QR Code decididas em 21/10/2026 e feitas entre 29/10 e 01/11/2026. O QR Code só identifica o registro (marca do sistema, número da empresa e código), sem link, custo, cliente ou quantidade, e não cria registro novo. A câmera exige conexão segura (HTTPS). Impressora térmica e página pública para o consumidor ficaram fora.
+- Central de ajuda decidida em 22/10/2026 e feita entre 02/11 e 11/11/2026. O conteúdo é fixo, escrito no front-end, sem rota na API, editor ou vídeo. Cada nível vê só o que pode fazer, pela mesma matriz de permissões do menu. A ajuda só ensina o que o sistema faz: a impressora térmica e o leitor de mão entram quando forem feitos.
 
 ## Brand Commitments
 

@@ -69,6 +69,9 @@ já existe.
   (recall) e por cliente; custo de matéria-prima.
 - **Gestão:** painel com seis indicadores, gráficos e exportação; relatório de
   rastreabilidade do lote e resumo da produção do período em PDF; planilhas CSV.
+- **Central de ajuda:** primeiros passos, guias passo a passo, perguntas frequentes
+  e glossário, com busca. Cada pessoa vê só o que o nível dela pode fazer, e a
+  caixa "Como funciona" de cada tela leva ao guia da tarefa.
 
 ## O que este sistema não é
 
@@ -373,6 +376,8 @@ código" do mesmo diálogo.
 - [Ler etiquetas no celular](#ler-etiquetas-no-celular) e
   [`docs/etiquetas-qrcode`](docs/etiquetas-qrcode/README.md). A leitura pelo túnel, os
   testes de ponta a ponta e as capturas
+- [`docs/central-de-ajuda/capturas`](docs/central-de-ajuda/capturas). A central de ajuda de
+  cada nível, no computador e no celular, com a busca e um guia aberto
 
 ## Testes
 
@@ -418,6 +423,14 @@ Os pré-requisitos, o que cada um confere e onde ficam os resultados estão em
   IP do proxy, não o de quem acessou. Será revisto quando o Docker estiver instalado e antes
   de qualquer hospedagem real, confiando só no proxy certo: confiar no proxy errado deixaria
   qualquer pessoa trocar o próprio IP.
+- **O e-mail não é enviado.** Nesta instalação, `MAIL_MAILER=log` (no `backend/.env` e no
+  `backend/.env.example`) grava a mensagem em `backend/storage/logs/laravel.log`, em vez de
+  mandá-la pela internet. Para demonstrar "Esqueci minha senha", peça o link na tela, abra
+  esse arquivo e procure a última linha que começa com `Criar uma nova senha:`. O endereço
+  dessa linha, montado com o `FRONTEND_URL` do `.env` (hoje `http://localhost:5173`), abre a
+  tela de nova senha e vale por 60 minutos. Com `npm run dev`, a própria
+  tela lembra onde fica o arquivo. Uma instalação real precisa de um servidor de e-mail
+  (SMTP), configurado nas variáveis `MAIL_*` do `.env`; isso ainda não foi testado.
 
 ## Etapas de construção
 
@@ -430,3 +443,10 @@ Os pré-requisitos, o que cada um confere e onde ficam os resultados estão em
 | 5 | Custo de matéria-prima | ✅ concluída |
 | 6 | Painel gerencial: 6 indicadores, gráficos e relatórios | ✅ concluída |
 | 7 | Usuários, auditoria, usabilidade e acessibilidade | ✅ concluída |
+| 8 | Várias empresas: cada conta é uma agroindústria, com os dados separados | ✅ concluída |
+| 9 | Expedição: rastreabilidade até o cliente | ✅ concluída |
+| 10 | Recebimento pelo XML da NF-e | ✅ concluída |
+| 11 | Níveis de acesso: funcionário, gerente e administrador, com a matriz de permissões | ✅ concluída |
+| 12 | Docker: contêineres do banco, da API e da interface | arquivos prontos; falta executar |
+| 13 | Etiquetas com QR Code: impressão em folha A4 e leitura pela câmera | ✅ concluída; falta conferir na folha real e no celular |
+| 14 | Central de ajuda | ✅ concluída |
