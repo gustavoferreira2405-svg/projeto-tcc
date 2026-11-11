@@ -161,7 +161,7 @@ async function gerar() {
       <fieldset v-else-if="modelo" class="folha">
         <legend class="campo__rotulo">Começar na etiqueta</legend>
         <p :id="`${id}-ajuda-folha`" class="campo__ajuda">
-          Toque na primeira etiqueta livre da folha. As anteriores ficam em branco, para aproveitar uma folha já usada.
+          Escolha a primeira etiqueta livre da folha. As anteriores ficam em branco, para aproveitar uma folha já usada.
         </p>
         <div class="folha__corpo">
           <div

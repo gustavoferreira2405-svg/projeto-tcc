@@ -286,7 +286,7 @@ onMounted(() => {
           aba "Recall por matéria-prima" mostra os lotes que a usaram e os clientes a avisar.
         </p>
         <p>
-          Com a etiqueta na mão, toque em Ler etiqueta. A etiqueta do lote abre a consulta por lote
+          Com a etiqueta na mão, use Ler etiqueta. A etiqueta do lote abre a consulta por lote
           de produção, e a do recebimento abre o recall por matéria-prima.
         </p>
       </ComoFunciona>

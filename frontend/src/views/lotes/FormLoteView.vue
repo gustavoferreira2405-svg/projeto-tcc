@@ -250,7 +250,7 @@ onMounted(() => {
           fornecedor num recall.
         </p>
         <p>
-          Para escolher a matéria-prima sem erro, toque em Ler etiqueta e aponte a câmera para a
+          Para escolher a matéria-prima sem erro, use Ler etiqueta e aponte a câmera para a
           etiqueta do recebimento colada no palete. Sem câmera, digite o código impresso embaixo do
           QR Code.
         </p>

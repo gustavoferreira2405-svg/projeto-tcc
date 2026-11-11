@@ -197,7 +197,7 @@ function aoErroDaCamera(erro) {
         <p v-else-if="erroDaCamera" class="alerta alerta--erro" role="alert">{{ erroDaCamera }}</p>
         <div v-else class="pilha pilha--sm">
           <p class="texto-secundario">
-            Ao ligar a câmera, o navegador pede permissão. Toque em Permitir: no Chrome, quem nega não é perguntado
+            Ao ligar a câmera, o navegador pede permissão. Escolha Permitir: no Chrome, quem nega não é perguntado
             de novo, e aí é preciso liberar a câmera nas configurações do site.
           </p>
           <button class="botao botao--primario" type="button" @click="cameraPedida = true">Ligar a câmera</button>

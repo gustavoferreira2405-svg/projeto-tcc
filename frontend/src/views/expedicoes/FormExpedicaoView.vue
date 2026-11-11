@@ -246,7 +246,7 @@ onMounted(async () => {
           que, num recall, se sabe quem avisar.
         </p>
         <p>
-          Para acrescentar um lote sem erro, toque em Ler etiqueta e aponte a câmera para a etiqueta
+          Para acrescentar um lote sem erro, use Ler etiqueta e aponte a câmera para a etiqueta
           do lote, nas caixas ou no palete. Sem câmera, digite o código impresso embaixo do QR Code.
         </p>
       </ComoFunciona>
