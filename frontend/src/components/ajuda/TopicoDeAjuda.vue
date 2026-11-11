@@ -207,6 +207,9 @@ const tela = computed(() => {
 }
 
 .topico__ligacoes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   font-weight: 600;
 }
 
@@ -221,8 +224,6 @@ const tela = computed(() => {
   }
 
   .topico__ligacoes a {
-    display: inline-flex;
-    align-items: center;
     min-height: var(--alvo);
   }
 }
