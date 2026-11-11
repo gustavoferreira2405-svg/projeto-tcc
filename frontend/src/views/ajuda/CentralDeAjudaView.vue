@@ -149,7 +149,8 @@ watch(
     </p>
 
     <div v-if="buscando && !encontrados" class="central__vazio">
-      <ul class="central__sugestoes" aria-label="Outras palavras para buscar">
+      <p id="central-sugestoes">Tente uma destas palavras:</p>
+      <ul class="central__sugestoes" aria-labelledby="central-sugestoes">
         <li v-for="palavra in SUGESTOES_DE_BUSCA" :key="palavra">
           <button class="botao botao--secundario" type="button" @click="usarSugestao(palavra)">{{ palavra }}</button>
         </li>

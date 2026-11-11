@@ -68,7 +68,7 @@ describe('busca da central de ajuda', () => {
     expect(pagina.get('.central__anuncio').attributes('aria-live')).toBe('polite')
   })
 
-  it('sem resultado, mostra o que procurou e os botões, e o leitor de tela ouve as sugestões', async () => {
+  it('sem resultado, mostra o que procurou e as palavras para tentar, com o mesmo nome para quem vê e quem ouve', async () => {
     const pagina = await abrirComo('gerente')
 
     await buscar(pagina, 'xyzzy')
@@ -79,8 +79,12 @@ describe('busca da central de ajuda', () => {
     )
     expect(paraLeitor).toBe('Tente outra palavra, como "lote", "etiqueta" ou "senha".')
     expect(anuncio(pagina).replace(paraLeitor, '').trim()).toBe('Nenhum tópico encontrado para "xyzzy".')
-    expect(pagina.text()).not.toContain('Tente uma destas palavras')
-    expect(pagina.get('.central__sugestoes').attributes('aria-label')).toBe('Outras palavras para buscar')
+    const lista = pagina.get('.central__sugestoes')
+    const nomeDaLista = pagina.get(`#${lista.attributes('aria-labelledby')}`)
+    expect(nomeDaLista.text()).toBe('Tente uma destas palavras:')
+    expect(nomeDaLista.element.closest('.apenas-leitor')).toBeNull()
+    expect(nomeDaLista.element.nextElementSibling).toBe(lista.element)
+    expect(lista.attributes('aria-label')).toBeUndefined()
     expect(titulos(pagina)).toEqual([])
     const sugestoes = pagina.findAll('.central__sugestoes button')
     expect(sugestoes.map((botao) => botao.text())).toEqual(['lote', 'etiqueta', 'senha'])
