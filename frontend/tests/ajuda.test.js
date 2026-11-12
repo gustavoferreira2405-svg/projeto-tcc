@@ -389,6 +389,7 @@ const VALORES_CITADOS = [
     arquivo: 'config/auth.php',
     padrao: /'expire' => (\d+)/,
     topicos: ['esqueci-a-senha'],
+    telas: ['views/auth/EsqueciSenhaView.vue'],
     texto: (valor) => `vale por ${valor} minutos`,
   },
   {
@@ -406,7 +407,7 @@ const VALORES_CITADOS = [
 ]
 
 test('os números citados na ajuda batem com o servidor', () => {
-  for (const { arquivo, padrao, topicos, texto } of VALORES_CITADOS) {
+  for (const { arquivo, padrao, topicos, telas = [], texto } of VALORES_CITADOS) {
     const valor = Number(padrao.exec(lerDoServidor(arquivo))?.[1])
     assert.ok(Number.isFinite(valor), `não achei o valor de ${padrao} em ${arquivo}`)
     for (const id of topicos) {
@@ -415,6 +416,10 @@ test('os números citados na ajuda batem com o servidor', () => {
         textoDoTopico.includes(texto(valor)),
         `${id} deveria dizer "${texto(valor)}", conforme ${arquivo}`,
       )
+    }
+    for (const tela of telas) {
+      const fonte = readFileSync(new URL(`../src/${tela}`, import.meta.url), 'utf8')
+      assert.ok(fonte.includes(texto(valor)), `${tela} deveria dizer "${texto(valor)}", conforme ${arquivo}`)
     }
   }
 
