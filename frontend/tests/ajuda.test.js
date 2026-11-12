@@ -402,6 +402,7 @@ const VALORES_CITADOS = [
     arquivo: 'app/Support/RegrasDeConta.php',
     padrao: /SENHA_MINIMA = (\d+)/,
     topicos: ['trocar-senha', 'gerenciar-usuarios'],
+    telas: ['views/admin/UsuariosView.vue'],
     texto: (valor) => `${valor} caracteres`,
   },
 ]
