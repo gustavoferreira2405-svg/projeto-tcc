@@ -73,7 +73,7 @@ class RecebimentoController extends Controller
 
     public function update(RecebimentoRequest $request, Recebimento $recebimento): RecebimentoResource
     {
-        $anteriores = $recebimento->getOriginal();
+        $anteriores = $this->auditoria->retrato($recebimento);
         $recebimento->update($request->validated());
         $this->auditoria->registrarAtualizacao($recebimento, $anteriores);
 

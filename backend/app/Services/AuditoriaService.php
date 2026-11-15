@@ -8,6 +8,7 @@ use App\Models\ExpedicaoItem;
 use App\Models\Lote;
 use App\Models\LoteMateriaPrima;
 use App\Models\User;
+use App\Support\CamposDaAuditoria;
 use App\Support\EmpresaAtual;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -72,6 +73,11 @@ class AuditoriaService
     public function retrato(Model $modelo): array
     {
         $dados = $modelo->attributesToArray();
+        $nomes = $this->nomesDoMomento($dados);
+
+        if ($nomes !== []) {
+            $dados['_nomes'] = $nomes;
+        }
 
         if ($modelo instanceof Lote) {
             $dados['materias_primas'] = $this->linhasDoLote($modelo);
@@ -82,6 +88,29 @@ class AuditoriaService
         }
 
         return $dados;
+    }
+
+    /**
+     * @param  array<string, mixed>  $dados
+     * @return array<string, string>
+     */
+    private function nomesDoMomento(array $dados): array
+    {
+        $nomes = [];
+
+        foreach (CamposDaAuditoria::REFERENCIAS as $campo => [$modelo, $coluna]) {
+            if (! isset($dados[$campo]) || ! is_numeric($dados[$campo])) {
+                continue;
+            }
+
+            $nome = $modelo::query()->whereKey($dados[$campo])->value($coluna);
+
+            if ($nome !== null) {
+                $nomes[$campo] = $nome;
+            }
+        }
+
+        return $nomes;
     }
 
     /** @return list<array<string, mixed>> */

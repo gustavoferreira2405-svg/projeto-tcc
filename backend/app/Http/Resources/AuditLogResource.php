@@ -3,17 +3,15 @@
 namespace App\Http\Resources;
 
 use App\Models\AuditLog;
+use App\Support\CamposDaAuditoria;
 use App\Support\Formato;
+use App\Support\NomesDaAuditoria;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /** @mixin AuditLog */
 class AuditLogResource extends JsonResource
 {
-    private const OCULTOS = ['password', 'remember_token'];
-
-    private const FORA_DOS_CAMPOS = ['_nomes', 'materias_primas', 'itens'];
-
     private const CAMPOS_DE_CUSTO = ['custo_unitario', 'custo_unitario_referencia', 'custo_total'];
 
     private const LINHAS = [
@@ -25,12 +23,14 @@ class AuditLogResource extends JsonResource
     public function toArray(Request $request): array
     {
         $veCustos = (bool) $request->user()?->can('ver-custos');
+        $nomes = $request->attributes->get(NomesDaAuditoria::class) ?? NomesDaAuditoria::para([$this->resource]);
 
         return [
             'id' => $this->id,
             'acao' => $this->acao,
             'entidade' => $this->entidade,
             'entidade_id' => $this->entidade_id,
+            'titulo' => $this->titulo($nomes),
             'usuario' => $this->whenLoaded('usuario', fn () => $this->usuario ? [
                 'id' => $this->usuario->id,
                 'nome' => $this->usuario->name,
@@ -39,20 +39,37 @@ class AuditLogResource extends JsonResource
             'ip' => $this->ip,
             'registrado_em' => $this->created_at?->toIso8601String(),
 
-            'alteracoes' => $this->alteracoes($veCustos),
+            'alteracoes' => $this->alteracoes($veCustos, $nomes),
             'linhas' => $this->linhas($veCustos),
         ];
     }
 
-    /** @return array<int, array{campo: string, de: mixed, para: mixed}> */
-    private function alteracoes(bool $veCustos): array
+    private function titulo(NomesDaAuditoria $nomes): string
+    {
+        $dados = $this->dados_novos ?? $this->dados_anteriores ?? [];
+
+        $texto = match ($this->entidade) {
+            'Lote' => $dados['codigo_lote'] ?? null,
+            'Recebimento' => $dados['codigo'] ?? null,
+            'Expedicao' => '#'.$this->entidade_id.(($cliente = $nomes->nome('cliente_id', $dados['cliente_id'] ?? null, $dados)) ? ', '.$cliente : ''),
+            'User' => $dados['name'] ?? null,
+            'Empresa' => $dados['nome_fantasia'] ?? $dados['razao_social'] ?? null,
+            default => $dados['nome'] ?? null,
+        };
+
+        return is_string($texto) && $texto !== '' ? $texto : '#'.$this->entidade_id;
+    }
+
+    /** @return array<int, array{campo: string, rotulo: string, de: string|null, para: string|null}> */
+    private function alteracoes(bool $veCustos, NomesDaAuditoria $nomes): array
     {
         $anteriores = $this->dados_anteriores ?? [];
         $novos = $this->dados_novos ?? [];
 
-        $campos = array_diff(
+        $campos = array_filter(
             array_unique([...array_keys($anteriores), ...array_keys($novos)]),
-            [...self::OCULTOS, ...self::FORA_DOS_CAMPOS, 'created_at', 'updated_at', ...($veCustos ? [] : self::CAMPOS_DE_CUSTO)],
+            fn (string $campo) => ! CamposDaAuditoria::fora($campo)
+                && ($veCustos || ! in_array($campo, self::CAMPOS_DE_CUSTO, true)),
         );
 
         $alteracoes = [];
@@ -65,10 +82,24 @@ class AuditLogResource extends JsonResource
                 continue;
             }
 
-            $alteracoes[] = ['campo' => $campo, 'de' => $de, 'para' => $para];
+            $alteracoes[] = [
+                'campo' => $campo,
+                'rotulo' => CamposDaAuditoria::rotulo($this->entidade, $campo) ?? $campo,
+                'de' => $this->texto($campo, $de, $anteriores, $nomes),
+                'para' => $this->texto($campo, $para, $novos, $nomes),
+            ];
         }
 
         return $alteracoes;
+    }
+
+    /** @param  array<string, mixed>  $dados */
+    private function texto(string $campo, mixed $valor, array $dados, NomesDaAuditoria $nomes): ?string
+    {
+        $unidade = $dados['unidade_medida'] ?? $nomes->unidadeDaMateriaPrima($dados['materia_prima_id'] ?? null);
+        $nome = array_key_exists($campo, CamposDaAuditoria::REFERENCIAS) ? $nomes->nome($campo, $valor, $dados) : null;
+
+        return CamposDaAuditoria::texto($campo, $valor, $unidade, $nome);
     }
 
     /** @return array{titulo: string, itens: list<array<string, mixed>>}|null */

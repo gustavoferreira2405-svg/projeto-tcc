@@ -168,7 +168,9 @@ onMounted(carregar)
               {{ rotuloDaAcao(registro.acao) }}
               <span v-if="!ACOES_DE_ACESSO.includes(registro.acao)" class="evento__entidade">
                 {{ rotuloDaEntidade(registro.entidade) }}
-                <span v-if="registro.entidade_id" class="numero">#{{ registro.entidade_id }}</span>
+                <span v-if="registro.titulo || registro.entidade_id" class="numero">
+                  {{ registro.titulo ?? `#${registro.entidade_id}` }}
+                </span>
               </span>
             </strong>
             <span class="texto-secundario">
@@ -185,14 +187,14 @@ onMounted(carregar)
           <p class="bloco__titulo">{{ comoEstavaAoSerExcluido(registro.entidade) }}</p>
           <dl class="valores">
             <div v-for="alteracao in registro.alteracoes" :key="alteracao.campo">
-              <dt>{{ alteracao.campo }}</dt>
+              <dt>{{ alteracao.rotulo ?? alteracao.campo }}</dt>
               <dd>{{ formatarValor(alteracao.de) }}</dd>
             </div>
           </dl>
         </div>
         <dl v-else-if="registro.alteracoes.length && ACOES_COM_VALORES.includes(registro.acao)" class="valores">
           <div v-for="alteracao in registro.alteracoes" :key="alteracao.campo">
-            <dt>{{ alteracao.campo }}</dt>
+            <dt>{{ alteracao.rotulo ?? alteracao.campo }}</dt>
             <dd>{{ formatarValor(alteracao.para) }}</dd>
           </div>
         </dl>
@@ -207,7 +209,7 @@ onMounted(carregar)
           </thead>
           <tbody>
             <tr v-for="alteracao in registro.alteracoes" :key="alteracao.campo">
-              <td data-rotulo="Campo">{{ alteracao.campo }}</td>
+              <td data-rotulo="Campo">{{ alteracao.rotulo ?? alteracao.campo }}</td>
               <td data-rotulo="De" class="alteracoes__de">{{ formatarValor(alteracao.de) }}</td>
               <td data-rotulo="Para" class="alteracoes__para">
                 {{ formatarValor(alteracao.para) }}

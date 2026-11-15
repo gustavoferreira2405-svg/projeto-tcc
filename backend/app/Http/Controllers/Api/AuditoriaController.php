@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\AuditLogResource;
 use App\Models\AuditLog;
 use App\Support\EmpresaAtual;
+use App\Support\NomesDaAuditoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -34,6 +35,8 @@ class AuditoriaController extends Controller
             ->orderByDesc('id')
             ->paginate($this->porPagina($request))
             ->withQueryString();
+
+        $request->attributes->set(NomesDaAuditoria::class, NomesDaAuditoria::para($registros->getCollection()));
 
         return AuditLogResource::collection($registros)->additional([
             'opcoes' => [

@@ -98,6 +98,31 @@ describe('AuditoriaView', () => {
     expect(tela.get('.linhas').text()).toContain('PMA-20261105-001, Polpa de Manga: 20 kg')
   })
 
+  it('mostra o título do registro e os campos com os rótulos da API', async () => {
+    const tela = await abrir([
+      registro({
+        acao: 'atualizou',
+        titulo: 'PMA-20261105-001',
+        alteracoes: [{ campo: 'quantidade_produzida', rotulo: 'Quantidade produzida', de: '30 kg', para: '31 kg' }],
+      }),
+      registro({
+        id: 2,
+        acao: 'criou',
+        entidade: 'Expedicao',
+        entidade_id: 68,
+        titulo: '#68, Mercado Bom Preço',
+        alteracoes: [{ campo: 'cliente_id', rotulo: 'Cliente', de: null, para: 'Mercado Bom Preço' }],
+      }),
+    ])
+
+    const titulos = tela.findAll('.evento__entidade').map((titulo) => titulo.text())
+    expect(titulos).toEqual(['Lote de produção PMA-20261105-001', 'Expedição #68, Mercado Bom Preço'])
+    expect(tela.get('table.alteracoes').text()).toContain('Quantidade produzida')
+    expect(tela.get('table.alteracoes').text()).not.toContain('quantidade_produzida')
+    expect(tela.get('.valores').text()).toContain('Cliente')
+    expect(tela.get('.valores').text()).not.toContain('cliente_id')
+  })
+
   it('registro antigo, sem linhas, aparece sem a seção das linhas', async () => {
     const tela = await abrir([
       registro({
