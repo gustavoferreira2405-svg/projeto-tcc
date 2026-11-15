@@ -299,6 +299,8 @@ export const PASSO_A_PASSO = [
       'No menu, em *Administração*, abra *Auditoria*.',
       'Use os filtros *Ação*, *Registro*, *De* e *Até* para achar o que procura.',
       'Em cada linha, veja quem fez e quando. Numa alteração, a tabela mostra cada campo como era, em *De*, e como ficou, em *Para*.',
+      'No lote e na expedição, a parte "Matérias-primas consumidas" ou "Lotes expedidos" diz o que o registro incluiu, retirou ou alterou, por exemplo "Quantidade: de 50 kg para 60 kg".',
+      'Numa exclusão, o sistema mostra como o registro estava ao ser excluído, com as linhas do lote ou da expedição.',
     ],
     tela: 'admin.auditoria',
     relacionados: ['excluir-registro', 'gerenciar-usuarios'],

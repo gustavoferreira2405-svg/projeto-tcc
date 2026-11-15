@@ -3,7 +3,14 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { auditoriaApi } from '@/api/administracao'
 import { mensagemDeErro } from '@/api/http'
-import { ACOES_COM_VALORES, ACOES_DE_ACESSO, rotuloDaAcao, rotuloDaEntidade } from '@/auditoria'
+import {
+  ACOES_COM_VALORES,
+  ACOES_DE_ACESSO,
+  ROTULOS_DE_SITUACAO,
+  comoEstavaAoSerExcluido,
+  rotuloDaAcao,
+  rotuloDaEntidade,
+} from '@/auditoria'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
@@ -174,7 +181,16 @@ onMounted(carregar)
             <span class="numero texto-secundario">{{ registro.ip ?? '—' }}</span>
           </div>
         </div>
-        <dl v-if="registro.alteracoes.length && ACOES_COM_VALORES.includes(registro.acao)" class="valores">
+        <div v-if="registro.alteracoes.length && registro.acao === 'excluiu'" class="bloco">
+          <p class="bloco__titulo">{{ comoEstavaAoSerExcluido(registro.entidade) }}</p>
+          <dl class="valores">
+            <div v-for="alteracao in registro.alteracoes" :key="alteracao.campo">
+              <dt>{{ alteracao.campo }}</dt>
+              <dd>{{ formatarValor(alteracao.de) }}</dd>
+            </div>
+          </dl>
+        </div>
+        <dl v-else-if="registro.alteracoes.length && ACOES_COM_VALORES.includes(registro.acao)" class="valores">
           <div v-for="alteracao in registro.alteracoes" :key="alteracao.campo">
             <dt>{{ alteracao.campo }}</dt>
             <dd>{{ formatarValor(alteracao.para) }}</dd>
@@ -199,6 +215,25 @@ onMounted(carregar)
             </tr>
           </tbody>
         </table>
+        <section v-if="registro.linhas?.itens?.length" class="bloco linhas" :aria-label="registro.linhas.titulo">
+          <p class="bloco__titulo">{{ registro.linhas.titulo }}</p>
+          <ul class="linhas__lista">
+            <li v-for="(item, indice) in registro.linhas.itens" :key="indice" class="linha">
+              <p class="linha__cabeca">
+                <strong v-if="item.situacao" :class="['linha__situacao', `linha__situacao--${item.situacao}`]">
+                  {{ ROTULOS_DE_SITUACAO[item.situacao] ?? item.situacao }}
+                </strong>
+                {{ item.descricao }}<template v-if="item.detalhe">: <span class="numero">{{ item.detalhe }}</span></template>
+              </p>
+              <ul v-if="item.mudancas.length" class="linha__mudancas">
+                <li v-for="mudanca in item.mudancas" :key="mudanca.rotulo">
+                  {{ mudanca.rotulo }}: de <span class="numero">{{ mudanca.de }}</span> para
+                  <span class="numero">{{ mudanca.para }}</span>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </section>
       </li>
     </ol>
     <PaginacaoSimples
@@ -279,6 +314,60 @@ onMounted(carregar)
   word-break: break-word;
 }
 
+.bloco {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--cinza-100);
+}
+
+.bloco .valores {
+  margin-top: 0.35rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+.bloco__titulo {
+  margin: 0;
+  font-size: var(--tipo-mini);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--cinza-500);
+}
+
+.linhas__lista {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.linha {
+  font-size: var(--tipo-rotulo);
+  word-break: break-word;
+}
+
+.linha__cabeca {
+  margin: 0;
+}
+
+.linha__situacao {
+  margin-right: 0.35rem;
+}
+
+.linha__situacao--retirou {
+  color: var(--vermelho-600);
+}
+
+.linha__situacao--incluiu {
+  color: var(--verde-700);
+}
+
+.linha__mudancas {
+  margin: 0.2rem 0 0;
+  padding-left: 1.1rem;
+}
+
 .alteracoes {
   width: 100%;
   margin-top: 0.85rem;
@@ -349,6 +438,12 @@ onMounted(carregar)
     font-weight: 600;
     color: var(--cinza-500);
     text-align: left;
+  }
+
+  .linha {
+    border: 1px solid var(--cinza-100);
+    border-radius: var(--raio-sm);
+    padding: 0.5rem;
   }
 }
 </style>

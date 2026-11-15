@@ -2,7 +2,14 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-import { ACOES_COM_VALORES, ACOES_DE_ACESSO, ROTULOS_DE_ACAO, ROTULOS_DE_ENTIDADE } from '../src/auditoria.js'
+import {
+  ACOES_COM_VALORES,
+  ACOES_DE_ACESSO,
+  ROTULOS_DE_ACAO,
+  ROTULOS_DE_ENTIDADE,
+  ROTULOS_DE_SITUACAO,
+  comoEstavaAoSerExcluido,
+} from '../src/auditoria.js'
 
 const MODELOS_FORA_DA_AUDITORIA = ['AuditLog', 'ExpedicaoItem', 'LoteMateriaPrima']
 
@@ -35,6 +42,23 @@ test('todo registro que a auditoria grava tem nome na tela', () => {
       `${entidade} aparece sem tradução na Auditoria. Dê um nome em src/auditoria.js ou, se ele nunca vai para a auditoria, ponha em MODELOS_FORA_DA_AUDITORIA.`,
     )
   }
+})
+
+test('toda situação das linhas do lote e da expedição tem nome na tela', () => {
+  const recurso = readFileSync(doServidor('app/Http/Resources/AuditLogResource.php'), 'utf8')
+  const situacoes = new Set([...recurso.matchAll(/\$this->item\('(\w+)'/g)].map(([, situacao]) => situacao))
+
+  assert.deepEqual([...situacoes].sort(), ['alterou', 'incluiu', 'retirou'])
+  for (const situacao of situacoes) {
+    assert.ok(ROTULOS_DE_SITUACAO[situacao], `a situação "${situacao}" aparece sem nome na Auditoria`)
+  }
+})
+
+test('a exclusão mostra como o registro estava, no gênero do registro', () => {
+  assert.equal(comoEstavaAoSerExcluido('Expedicao'), 'Como estava ao ser excluída')
+  assert.equal(comoEstavaAoSerExcluido('MateriaPrima'), 'Como estava ao ser excluída')
+  assert.equal(comoEstavaAoSerExcluido('Lote'), 'Como estava ao ser excluído')
+  assert.equal(comoEstavaAoSerExcluido('Recebimento'), 'Como estava ao ser excluído')
 })
 
 test('os nomes da auditoria não repetem e não ficam em inglês', () => {

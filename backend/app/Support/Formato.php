@@ -39,6 +39,22 @@ final class Formato
         return 'R$ '.number_format((float) $valor, 2, ',', '.');
     }
 
+    public static function dinheiroPorUnidade(float|string|null $valor): string
+    {
+        if ($valor === null || $valor === '') {
+            return '—';
+        }
+
+        $numero = (float) $valor;
+        $casas = 2;
+
+        while ($casas < 4 && round($numero, $casas) !== round($numero, 4)) {
+            $casas++;
+        }
+
+        return 'R$ '.number_format($numero, $casas, ',', '.');
+    }
+
     public static function percentual(float|string|null $valor): string
     {
         if ($valor === null || $valor === '') {

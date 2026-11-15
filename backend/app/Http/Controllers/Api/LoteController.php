@@ -74,7 +74,7 @@ class LoteController extends Controller
 
     public function update(LoteRequest $request, Lote $lote): LoteResource
     {
-        $anteriores = $lote->getOriginal();
+        $anteriores = $this->auditoria->retrato($lote);
         $atualizado = $this->lotes->atualizar($lote, $request->validated());
         $this->auditoria->registrarAtualizacao($atualizado, $anteriores);
 

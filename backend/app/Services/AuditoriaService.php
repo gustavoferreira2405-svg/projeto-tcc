@@ -3,6 +3,10 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\Expedicao;
+use App\Models\ExpedicaoItem;
+use App\Models\Lote;
+use App\Models\LoteMateriaPrima;
 use App\Models\User;
 use App\Support\EmpresaAtual;
 use Illuminate\Database\Eloquent\Model;
@@ -44,7 +48,7 @@ class AuditoriaService
 
     public function registrarCriacao(Model $modelo): void
     {
-        $this->registrar('criou', class_basename($modelo), $modelo->getKey(), novos: $modelo->attributesToArray());
+        $this->registrar('criou', class_basename($modelo), $modelo->getKey(), novos: $this->retrato($modelo));
     }
 
     /** @param  array<string, mixed>  $anteriores */
@@ -55,13 +59,70 @@ class AuditoriaService
             class_basename($modelo),
             $modelo->getKey(),
             anteriores: $anteriores,
-            novos: $modelo->attributesToArray(),
+            novos: $this->retrato($modelo),
         );
     }
 
     public function registrarExclusao(Model $modelo): void
     {
-        $this->registrar('excluiu', class_basename($modelo), $modelo->getKey(), anteriores: $modelo->attributesToArray());
+        $this->registrar('excluiu', class_basename($modelo), $modelo->getKey(), anteriores: $this->retrato($modelo));
+    }
+
+    /** @return array<string, mixed> */
+    public function retrato(Model $modelo): array
+    {
+        $dados = $modelo->attributesToArray();
+
+        if ($modelo instanceof Lote) {
+            $dados['materias_primas'] = $this->linhasDoLote($modelo);
+        }
+
+        if ($modelo instanceof Expedicao) {
+            $dados['itens'] = $this->itensDaExpedicao($modelo);
+        }
+
+        return $dados;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function linhasDoLote(Lote $lote): array
+    {
+        return $lote->materiasPrimas()
+            ->with(['recebimento:id,codigo', 'materiaPrima:id,nome,unidade_medida'])
+            ->orderBy('recebimento_id')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (LoteMateriaPrima $linha) => [
+                'recebimento_id' => $linha->recebimento_id,
+                'recebimento' => $linha->recebimento?->codigo,
+                'materia_prima_id' => $linha->materia_prima_id,
+                'materia_prima' => $linha->materiaPrima?->nome,
+                'quantidade_utilizada' => $linha->quantidade_utilizada,
+                'unidade' => $linha->materiaPrima?->unidade_medida,
+                'principal' => (bool) $linha->principal,
+                'custo_unitario' => $linha->custo_unitario,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function itensDaExpedicao(Expedicao $expedicao): array
+    {
+        return $expedicao->itens()
+            ->with(['lote' => fn ($consulta) => $consulta->withTrashed()->select('id', 'codigo_lote', 'produto_id', 'unidade_medida'), 'lote.produto:id,nome'])
+            ->orderBy('lote_id')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (ExpedicaoItem $item) => [
+                'lote_id' => $item->lote_id,
+                'lote' => $item->lote?->codigo_lote,
+                'produto' => $item->lote?->produto?->nome,
+                'quantidade' => $item->quantidade,
+                'unidade' => $item->lote?->unidade_medida,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

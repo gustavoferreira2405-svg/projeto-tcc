@@ -19,6 +19,14 @@ export const ROTULOS_DE_ENTIDADE = {
   User: 'Usuário',
 }
 
+export const ROTULOS_DE_SITUACAO = {
+  incluiu: 'Incluiu',
+  retirou: 'Retirou',
+  alterou: 'Alterou',
+}
+
+const ENTIDADES_FEMININAS = ['Empresa', 'Expedicao', 'MateriaPrima']
+
 export const ACOES_DE_ACESSO = ['login', 'login_falhou', 'logout']
 
 export const ACOES_COM_VALORES = ['criou', 'login_falhou']
@@ -29,4 +37,8 @@ export function rotuloDaAcao(acao) {
 
 export function rotuloDaEntidade(entidade) {
   return ROTULOS_DE_ENTIDADE[entidade] ?? entidade
+}
+
+export function comoEstavaAoSerExcluido(entidade) {
+  return `Como estava ao ser ${ENTIDADES_FEMININAS.includes(entidade) ? 'excluída' : 'excluído'}`
 }

@@ -75,7 +75,7 @@ class ExpedicaoController extends Controller
 
     public function update(ExpedicaoRequest $request, Expedicao $expedicao): ExpedicaoResource
     {
-        $anteriores = $expedicao->getOriginal();
+        $anteriores = $this->auditoria->retrato($expedicao);
         $atualizada = $this->expedicoes->atualizar($expedicao, $request->validated());
         $this->auditoria->registrarAtualizacao($atualizada, $anteriores);
 
