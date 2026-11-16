@@ -33,6 +33,56 @@ describe('useCrud', () => {
     expect(textosDosAvisos()).toEqual(['Cadastro concluído: Polpa de Acerola.'])
   })
 
+  it('o aviso de exclusão usa a descrição do registro, como o código do recebimento', async () => {
+    const servidor = { ...api({}), excluir: vi.fn().mockResolvedValue(undefined) }
+    const crud = useCrud({
+      api: servidor,
+      formVazio: () => ({}),
+      rotuloItem: 'recebimento',
+      descreverItem: (recebimento) => recebimento.codigo,
+    })
+
+    crud.pedirExclusao({ id: 90, codigo: 'ENT-20261016-001' })
+    await crud.confirmarExclusao()
+
+    expect(servidor.excluir).toHaveBeenCalledWith(90)
+    expect(textosDosAvisos()).toEqual(['Excluído: ENT-20261016-001.'])
+  })
+
+  it('sem descrição própria, o aviso de exclusão usa o nome do cadastro', async () => {
+    const servidor = { ...api({}), excluir: vi.fn().mockResolvedValue(undefined) }
+    const crud = useCrud({ api: servidor, formVazio: () => ({}), rotuloItem: 'fornecedor' })
+
+    crud.pedirExclusao({ id: 10, nome: 'Sitio Boa Esperanca' })
+    await crud.confirmarExclusao()
+
+    expect(textosDosAvisos()).toEqual(['Excluído: Sitio Boa Esperanca.'])
+  })
+
+  it('a edição avisa com a mesma descrição da exclusão', async () => {
+    const crud = useCrud({
+      api: api({ id: 90, codigo: 'ENT-20261016-001' }),
+      formVazio: () => ({}),
+      rotuloItem: 'recebimento',
+      descreverItem: (recebimento) => recebimento.codigo,
+    })
+
+    crud.abrirEdicao({ id: 90, codigo: 'ENT-20261016-001' })
+    await crud.salvar()
+
+    expect(textosDosAvisos()).toEqual(['Alterações salvas: ENT-20261016-001.'])
+  })
+
+  it('registro sem descrição nunca vira um aviso com dois-pontos vazio', async () => {
+    const servidor = { ...api({}), excluir: vi.fn().mockResolvedValue(undefined) }
+    const crud = useCrud({ api: servidor, formVazio: () => ({}), rotuloItem: 'registro' })
+
+    crud.pedirExclusao({ id: 1 })
+    await crud.confirmarExclusao()
+
+    expect(textosDosAvisos()).toEqual(['Excluído.'])
+  })
+
   it('com aoCriar, entrega o registro criado no lugar do aviso', async () => {
     const aoCriar = vi.fn()
     const salvo = { id: 7, codigo: 'ENT-20260912-003', acoes: { etiqueta: true } }

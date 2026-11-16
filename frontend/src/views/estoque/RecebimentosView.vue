@@ -31,6 +31,7 @@ const paraImprimir = ref([])
 const crud = useCrud({
   api: recebimentosApi,
   rotuloItem: 'recebimento',
+  descreverItem: (recebimento) => recebimento.codigo,
   aoCriar: (recebimento) => {
     recemSalvo.value = recebimento
   },

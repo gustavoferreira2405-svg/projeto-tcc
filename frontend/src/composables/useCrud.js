@@ -11,6 +11,7 @@ import { useAvisosStore } from '@/stores/avisos'
  * @param {string} [opcoes.tituloNovo] título da janela de cadastro; o padrão é "Novo {rotuloItem}"
  * @param {Function} [opcoes.aoMudar]  chamado após salvar ou excluir com sucesso
  * @param {Function} [opcoes.aoCriar]  recebe o registro criado; a tela mostra a confirmação no lugar do aviso
+ * @param {Function} [opcoes.descreverItem] texto do registro nos avisos; o padrão é o nome
  */
 export function useCrud({
   api,
@@ -20,6 +21,7 @@ export function useCrud({
   filtrosIniciais = {},
   aoMudar = null,
   aoCriar = null,
+  descreverItem = (item) => item?.nome ?? item?.name ?? '',
 }) {
   const avisos = useAvisosStore()
   const itens = ref([])
@@ -132,11 +134,11 @@ export function useCrud({
       const salvo = eraEdicao
         ? await api.atualizar(editando.value.id, form.value)
         : await api.criar(form.value)
-      const nome = salvo?.nome ?? salvo?.name ?? form.value.nome ?? form.value.name ?? ''
+      const descricao = descreverItem(salvo) || descreverItem(form.value)
       const confirmarNaTela = !eraEdicao && aoCriar !== null
       fecharModal()
       if (!confirmarNaTela) {
-        avisos.avisar(eraEdicao ? `Alterações salvas: ${nome}.` : `Cadastro concluído: ${nome}.`)
+        avisos.avisar(comDescricao(eraEdicao ? 'Alterações salvas' : 'Cadastro concluído', descricao))
       }
       await carregar()
       aoMudar?.()
@@ -151,6 +153,10 @@ export function useCrud({
     } finally {
       salvando.value = false
     }
+  }
+
+  function comDescricao(inicio, descricao) {
+    return descricao ? `${inicio}: ${descricao}.` : `${inicio}.`
   }
 
   function pedirExclusao(item) {
@@ -168,10 +174,10 @@ export function useCrud({
     erroExclusao.value = ''
 
     try {
-      const nome = itemParaExcluir.value.nome ?? itemParaExcluir.value.name ?? ''
+      const descricao = descreverItem(itemParaExcluir.value)
       const resposta = await api.excluir(itemParaExcluir.value.id)
       itemParaExcluir.value = null
-      avisos.avisar(resposta?.data?.mensagem ?? `Excluído: ${nome}.`)
+      avisos.avisar(resposta?.data?.mensagem ?? comDescricao('Excluído', descricao))
       await carregar()
       aoMudar?.()
     } catch (erro) {

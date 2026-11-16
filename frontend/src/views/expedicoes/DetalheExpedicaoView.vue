@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
+import { avisoDaExpedicaoExcluida } from '@/avisosDeExclusao'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import LinkVoltar from '@/components/ui/LinkVoltar.vue'
@@ -37,7 +38,7 @@ async function excluir() {
   erroExclusao.value = ''
   try {
     await expedicoesApi.excluir(props.id)
-    useAvisosStore().avisar('Expedição excluída. As quantidades voltaram ao saldo dos lotes.')
+    useAvisosStore().avisar(avisoDaExpedicaoExcluida(props.id))
     router.push({ name: 'expedicoes' })
   } catch (e) {
     erroExclusao.value = mensagemDeErro(e, 'Não foi possível excluir.')

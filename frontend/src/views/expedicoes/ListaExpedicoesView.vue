@@ -4,6 +4,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { buscarClientes } from '@/api/busca'
 import { expedicoesApi } from '@/api/expedicoes'
 import { mensagemDeErro } from '@/api/http'
+import { avisoDaExpedicaoExcluida } from '@/avisosDeExclusao'
 import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
@@ -102,7 +103,7 @@ const nomeDaExpedicao = (expedicao) => expedicao.documento_fiscal || `Expediçã
 const exclusao = reactive(
   useExclusao({
     excluir: (expedicao) => expedicoesApi.excluir(expedicao.id),
-    mensagemDeSucesso: () => 'Expedição excluída. As quantidades voltaram ao saldo dos lotes.',
+    mensagemDeSucesso: (expedicao) => avisoDaExpedicaoExcluida(expedicao.id),
     aoExcluir: carregar,
   }),
 )
