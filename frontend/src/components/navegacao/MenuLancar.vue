@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 
 import IconeNavegacao from '@/components/ui/IconeNavegacao.vue'
 
-defineProps({
+const props = defineProps({
   variante: { type: String, default: 'menu' },
 })
 
@@ -13,6 +13,7 @@ const id = useId()
 const raiz = ref(null)
 const painel = ref(null)
 const aberto = ref(false)
+const posicao = ref({})
 
 const opcoes = [
   {
@@ -35,6 +36,18 @@ const opcoes = [
   },
 ]
 
+function posicionar() {
+  const caixa = raiz.value?.getBoundingClientRect()
+  if (!caixa) return
+  posicao.value = { '--lancar-topo': `${caixa.bottom}px`, '--lancar-esquerda': `${caixa.left}px` }
+}
+
+function acompanhar(ligar) {
+  const metodo = ligar ? 'addEventListener' : 'removeEventListener'
+  window[metodo]('scroll', posicionar, true)
+  window[metodo]('resize', posicionar)
+}
+
 async function alternar() {
   aberto.value = !aberto.value
   if (!aberto.value) return
@@ -53,8 +66,16 @@ function aoTocarFora(evento) {
 }
 
 onMounted(() => document.addEventListener('pointerdown', aoTocarFora))
-onBeforeUnmount(() => document.removeEventListener('pointerdown', aoTocarFora))
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', aoTocarFora)
+  acompanhar(false)
+})
 watch(() => route.fullPath, () => fechar())
+watch(aberto, (ligar) => {
+  if (props.variante !== 'menu') return
+  if (ligar) posicionar()
+  acompanhar(ligar)
+})
 </script>
 
 <template>
@@ -72,7 +93,7 @@ watch(() => route.fullPath, () => fechar())
 
     <div v-if="aberto && variante === 'barra'" class="lancar__veu" aria-hidden="true" @click="fechar()" />
 
-    <div v-show="aberto" :id="id" ref="painel" class="lancar__painel">
+    <div v-show="aberto" :id="id" ref="painel" class="lancar__painel" :style="posicao">
       <p class="lancar__titulo">O que você vai registrar?</p>
       <ol class="lancar__lista">
         <li v-for="opcao in opcoes" :key="opcao.ordem">
@@ -123,9 +144,9 @@ watch(() => route.fullPath, () => fechar())
 }
 
 .lancar__painel {
-  position: absolute;
-  top: calc(100% + var(--espaco-2));
-  left: 0;
+  position: fixed;
+  top: calc(var(--lancar-topo) + var(--espaco-2));
+  left: var(--lancar-esquerda);
   z-index: 40;
   display: grid;
   gap: var(--espaco-3);

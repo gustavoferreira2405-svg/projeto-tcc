@@ -416,6 +416,7 @@ async function sair() {
 .navegacao__fixa {
   position: sticky;
   top: var(--altura-topo);
+  z-index: 10;
   max-height: calc(100vh - var(--altura-topo));
   overflow-y: auto;
   padding: var(--espaco-4) var(--espaco-3) var(--espaco-6);
