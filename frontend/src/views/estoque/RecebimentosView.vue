@@ -87,6 +87,24 @@ const unidadeDoFormulario = computed(
   () => materiasPrimas.registro(crud.form.materia_prima_id)?.unidade_medida ?? '',
 )
 
+const mostraPreco = computed(() => auth.pode('custos.ver') || !crud.editando)
+
+const rotuloDoPreco = computed(() =>
+  unidadeDoFormulario.value ? `Preço pago por ${unidadeDoFormulario.value} (R$)` : 'Preço pago por unidade (R$)',
+)
+
+function numeroDigitado(valor) {
+  if (valor === '' || valor === null || valor === undefined) return null
+  const numero = Number(valor)
+  return Number.isFinite(numero) ? numero : null
+}
+
+const totalDaEntrada = computed(() => {
+  const quantidade = numeroDigitado(crud.form.quantidade_recebida)
+  const preco = numeroDigitado(crud.form.custo_unitario)
+  return mostraPreco.value && quantidade !== null && preco !== null ? quantidade * preco : null
+})
+
 function diasParaVencer(recebimento) {
   return diasAte(recebimento.data_validade)
 }
@@ -348,9 +366,9 @@ onMounted(() => {
             ajuda="Opcional. Sem ela o saldo deste recebimento fica indisponível."
           />
           <CampoTexto
-            v-if="auth.pode('custos.ver') || !crud.editando"
+            v-if="mostraPreco"
             v-model="crud.form.custo_unitario"
-            rotulo="Preço pago por unidade (R$)"
+            :rotulo="rotuloDoPreco"
             tipo="number"
             passo="0.0001"
             inputmode="decimal"
@@ -361,6 +379,9 @@ onMounted(() => {
             ajuda="É este preço que entra no custo dos lotes que usarem este recebimento."
           />
         </div>
+        <p v-if="totalDaEntrada !== null" class="total-da-entrada">
+          Total desta entrada: <strong class="numero">{{ formatarMoeda(totalDaEntrada) }}</strong>
+        </p>
         <div class="grade">
           <CampoTexto
             v-model="crud.form.data_recebimento"
@@ -490,5 +511,15 @@ onMounted(() => {
 
 .numero--zerado {
   color: var(--cinza-500);
+}
+
+.total-da-entrada {
+  margin: 0;
+  font-size: var(--tipo-rotulo);
+  color: var(--cinza-700);
+}
+
+.total-da-entrada strong {
+  color: var(--cinza-900);
 }
 </style>
