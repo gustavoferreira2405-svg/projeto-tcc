@@ -93,6 +93,41 @@ describe('formulário do recebimento', () => {
     expect(texto(total())).toBe('Total desta entrada: R$ 1.320,00')
   })
 
+  it('a conferência aparece no formulário, e o botão confirma com os códigos', async () => {
+    if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {}
+    const aviso = {
+      codigo: 'quantidade_alta',
+      campo: 'quantidade_recebida',
+      mensagem: 'A quantidade, 50.000 kg, é cerca de 83 vezes o que costuma chegar de Goiaba in natura, perto de 600 kg.',
+    }
+    recebimentosApi.criar
+      .mockRejectedValueOnce(
+        Object.assign(new Error('422'), {
+          response: { status: 422, data: { message: 'Confira os valores antes de salvar.', motivo: 'conferir_valores', avisos: [aviso] } },
+        }),
+      )
+      .mockResolvedValueOnce({ ...goiaba, id: 8 })
+    await abrir('/recebimentos?novo=1', ['entradas.registrar'])
+
+    await campo('Quantidade recebida').setValue('50000')
+    await tela.get('#form-recebimento').trigger('submit')
+    await flushPromises()
+
+    const quadro = tela.get('.conferencia')
+    expect(texto(quadro)).toContain('Confira antes de salvar')
+    expect(texto(quadro)).toContain(aviso.mensagem)
+    expect(texto(quadro.get('.conferencia__link'))).toBe('Ir para Quantidade recebida')
+    expect(campo('Quantidade recebida').attributes('aria-invalid')).toBe('false')
+    expect(tela.get('button[form="form-recebimento"]').text()).toBe('Está certo, salvar')
+
+    await tela.get('#form-recebimento').trigger('submit')
+    await flushPromises()
+
+    expect(recebimentosApi.criar).toHaveBeenLastCalledWith(
+      expect.objectContaining({ quantidade_recebida: '50000', avisos_confirmados: ['quantidade_alta'] }),
+    )
+  })
+
   it('na correção de quem não vê custos, não há preço nem total', async () => {
     await abrir('/recebimentos?editar=7', ['entradas.registrar', 'entradas.corrigir_proprios'])
 

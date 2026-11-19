@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ConfirmaAvisos;
 use App\Models\Lote;
 use App\Models\Produto;
 use App\Models\Recebimento;
@@ -18,6 +19,8 @@ use Illuminate\Validation\Validator;
 
 class LoteRequest extends FormRequest
 {
+    use ConfirmaAvisos;
+
     public function authorize(): Response
     {
         $lote = $this->route('lote');
@@ -71,6 +74,8 @@ class LoteRequest extends FormRequest
 
                 'max:'.Limites::QUANTIDADE_MAXIMA,
             ],
+
+            ...$this->regrasDaConfirmacao(),
         ];
     }
 

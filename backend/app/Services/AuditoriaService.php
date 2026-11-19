@@ -47,21 +47,44 @@ class AuditoriaService
         $this->registrar('criou', 'User', $usuario->id, novos: $usuario->attributesToArray(), usuario: $usuario);
     }
 
-    public function registrarCriacao(Model $modelo): void
+    /** @param  list<array<string, mixed>>  $conferencia */
+    public function registrarCriacao(Model $modelo, array $conferencia = []): void
     {
-        $this->registrar('criou', class_basename($modelo), $modelo->getKey(), novos: $this->retrato($modelo));
+        $this->registrar(
+            'criou',
+            class_basename($modelo),
+            $modelo->getKey(),
+            novos: $this->comConferencia($this->retrato($modelo), $conferencia),
+        );
     }
 
-    /** @param  array<string, mixed>  $anteriores */
-    public function registrarAtualizacao(Model $modelo, array $anteriores): void
+    /**
+     * @param  array<string, mixed>  $anteriores
+     * @param  list<array<string, mixed>>  $conferencia
+     */
+    public function registrarAtualizacao(Model $modelo, array $anteriores, array $conferencia = []): void
     {
         $this->registrar(
             'atualizou',
             class_basename($modelo),
             $modelo->getKey(),
             anteriores: $anteriores,
-            novos: $this->retrato($modelo),
+            novos: $this->comConferencia($this->retrato($modelo), $conferencia),
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $dados
+     * @param  list<array<string, mixed>>  $conferencia
+     * @return array<string, mixed>
+     */
+    private function comConferencia(array $dados, array $conferencia): array
+    {
+        if ($conferencia !== []) {
+            $dados['conferencia'] = $conferencia;
+        }
+
+        return $dados;
     }
 
     public function registrarExclusao(Model $modelo): void

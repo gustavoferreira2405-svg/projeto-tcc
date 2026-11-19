@@ -63,4 +63,18 @@ final class Formato
 
         return number_format((float) $valor, 2, ',', '.').'%';
     }
+
+    public static function percentualCurto(float|int|string $valor): string
+    {
+        $numero = (float) $valor;
+
+        return self::numero(round($numero, abs($numero) < 10 ? 1 : 0), 1).'%';
+    }
+
+    public static function dias(float|int|string $valor): string
+    {
+        $dias = (int) round((float) $valor);
+
+        return $dias === 1 ? '1 dia' : number_format($dias, 0, ',', '.').' dias';
+    }
 }

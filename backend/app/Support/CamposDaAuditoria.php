@@ -14,7 +14,7 @@ final class CamposDaAuditoria
 {
     public const FORA = [
         'id', 'empresa_id', 'created_at', 'updated_at', 'deleted_at', 'password', 'remember_token',
-        '_nomes', 'materias_primas', 'itens',
+        '_nomes', 'materias_primas', 'itens', 'conferencia',
     ];
 
     public const REFERENCIAS = [

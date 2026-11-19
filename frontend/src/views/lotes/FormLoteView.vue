@@ -9,10 +9,12 @@ import LerEtiqueta from '@/components/etiquetas/LerEtiqueta.vue'
 import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
+import ConferenciaDeValores from '@/components/ui/ConferenciaDeValores.vue'
 import EstadoCarregando from '@/components/ui/EstadoCarregando.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
 import { useAlteracoesPendentes } from '@/composables/useAlteracoesPendentes'
+import { useConferencia } from '@/composables/useConferencia'
 import { useDerivacao } from '@/composables/useDerivacao'
 import { useEscolhidas } from '@/composables/useEscolhidas'
 import {
@@ -45,6 +47,8 @@ const { marcarComoSalvo } = useAlteracoesPendentes(() => form.value)
 const erros = ref({})
 const erroGeral = ref('')
 const salvando = ref(false)
+const conferencia = useConferencia(() => form.value)
+const acaoConfirmada = computed(() => (editandoId.value ? 'Está certo, salvar' : 'Está certo, registrar'))
 const carregando = ref(false)
 const codigoPrevisto = ref('')
 
@@ -179,6 +183,7 @@ async function salvar() {
     ...form.value,
     data_validade: form.value.data_validade || null,
     observacoes: form.value.observacoes || null,
+    ...conferencia.confirmacao(),
   }
 
   try {
@@ -191,6 +196,8 @@ async function salvar() {
     useAvisosStore().avisar(editandoId.value ? `Lote ${lote.codigo_lote} atualizado.` : `Lote ${lote.codigo_lote} registrado.`)
     router.push({ name: 'lotes.detalhe', params: { id: lote.id } })
   } catch (erro) {
+    if (conferencia.receber(erro)) return
+    conferencia.limpar()
     erros.value = errosDeValidacao(erro)
     erroGeral.value = Object.keys(erros.value).length
       ? 'Revise os campos destacados.'
@@ -258,7 +265,7 @@ onMounted(() => {
     </header>
     <ResumoErros v-if="erroGeral" :erros="erros" :mensagem="erroGeral" />
     <EstadoCarregando v-if="carregando" forma="pagina" rotulo="Carregando o lote…" />
-    <form v-else class="disposicao" novalidate @submit.prevent="salvar">
+    <form v-else id="form-lote" class="disposicao" novalidate @submit.prevent="salvar">
       <div class="pilha pilha--md">
         <section class="cartao">
           <div class="cartao__corpo pilha pilha--sm">
@@ -276,6 +283,7 @@ onMounted(() => {
               />
               <CampoTexto
                 v-model="form.quantidade_produzida"
+                data-campo="quantidade_produzida"
                 :rotulo="`Quantidade produzida${unidadeProduto ? ` (${unidadeProduto})` : ''}`"
                 tipo="number"
                 passo="0.0001"
@@ -500,9 +508,23 @@ onMounted(() => {
               rendimento só faz sentido entre grandezas comparáveis. Confira se a principal está
               correta.
             </p>
+            <ConferenciaDeValores
+              v-if="conferencia.pendente.value"
+              :avisos="conferencia.avisos.value"
+              seletor="#form-lote"
+              :acao="acaoConfirmada"
+            />
             <div class="resumo__acoes">
               <button class="botao botao--primario botao--bloco" type="submit" :disabled="salvando">
-                {{ salvando ? 'Salvando…' : editandoId ? 'Salvar alterações' : 'Registrar lote' }}
+                {{
+                  salvando
+                    ? 'Salvando…'
+                    : conferencia.pendente.value
+                      ? acaoConfirmada
+                      : editandoId
+                        ? 'Salvar alterações'
+                        : 'Registrar lote'
+                }}
               </button>
               <RouterLink class="botao botao--secundario botao--bloco" :to="{ name: 'lotes' }">
                 Cancelar

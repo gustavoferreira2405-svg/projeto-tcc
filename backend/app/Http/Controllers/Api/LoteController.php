@@ -9,6 +9,7 @@ use App\Models\Lote;
 use App\Models\Produto;
 use App\Services\AuditoriaService;
 use App\Services\CodigoLoteService;
+use App\Services\ConferenciaDeValores;
 use App\Services\LoteService;
 use App\Support\EmpresaAtual;
 use Illuminate\Http\JsonResponse;
@@ -30,6 +31,7 @@ class LoteController extends Controller
         private readonly LoteService $lotes,
         private readonly CodigoLoteService $codigos,
         private readonly AuditoriaService $auditoria,
+        private readonly ConferenciaDeValores $conferencia,
     ) {}
 
     public function index(Request $request): AnonymousResourceCollection
@@ -57,8 +59,11 @@ class LoteController extends Controller
 
     public function store(LoteRequest $request): JsonResponse
     {
-        $lote = $this->lotes->criar($request->validated(), $request->user());
-        $this->auditoria->registrarCriacao($lote);
+        $dados = $request->dadosDoRegistro();
+        $conferencia = $this->conferencia->lote($dados, null, $request->avisosConfirmados());
+
+        $lote = $this->lotes->criar($dados, $request->user());
+        $this->auditoria->registrarCriacao($lote, $conferencia);
 
         return LoteResource::make($this->carregar($lote))
             ->response()
@@ -74,9 +79,12 @@ class LoteController extends Controller
 
     public function update(LoteRequest $request, Lote $lote): LoteResource
     {
+        $dados = $request->dadosDoRegistro();
+        $conferencia = $this->conferencia->lote($dados, $lote, $request->avisosConfirmados());
+
         $anteriores = $this->auditoria->retrato($lote);
-        $atualizado = $this->lotes->atualizar($lote, $request->validated());
-        $this->auditoria->registrarAtualizacao($atualizado, $anteriores);
+        $atualizado = $this->lotes->atualizar($lote, $dados);
+        $this->auditoria->registrarAtualizacao($atualizado, $anteriores, $conferencia);
 
         return LoteResource::make($this->carregar($atualizado));
     }

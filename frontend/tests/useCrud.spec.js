@@ -1,5 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 
 import { useCrud } from '@/composables/useCrud'
 import { useAvisosStore } from '@/stores/avisos'
@@ -13,6 +14,28 @@ function api(salvo) {
 }
 
 const textosDosAvisos = () => useAvisosStore().avisos.map((aviso) => aviso.texto)
+
+const conferirValores = (avisos) =>
+  Object.assign(new Error('422'), {
+    response: { status: 422, data: { message: 'Confira os valores antes de salvar.', motivo: 'conferir_valores', avisos } },
+  })
+
+const quantidadeAlta = {
+  codigo: 'quantidade_alta',
+  campo: 'quantidade_recebida',
+  mensagem: 'A quantidade, 50.000 kg, é cerca de 83 vezes o que costuma chegar de Goiaba in natura, perto de 600 kg.',
+}
+
+function crudDoRecebimento(servidor) {
+  const crud = useCrud({
+    api: servidor,
+    formVazio: () => ({ quantidade_recebida: '', observacoes: '' }),
+    rotuloItem: 'recebimento',
+  })
+  crud.abrirCriacao()
+  crud.form.quantidade_recebida = '50000'
+  return crud
+}
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -123,5 +146,65 @@ describe('useCrud', () => {
 
     expect(aoCriar).not.toHaveBeenCalled()
     expect(textosDosAvisos()).toEqual(['Alterações salvas: Manga.'])
+  })
+
+  it('a conferência do servidor abre o quadro sem erro de campo, e o reenvio manda os códigos vistos', async () => {
+    const servidor = api({ id: 5, codigo: 'ENT-20261119-001' })
+    servidor.criar.mockRejectedValueOnce(conferirValores([quantidadeAlta]))
+    const crud = crudDoRecebimento(servidor)
+
+    expect(await crud.salvar()).toBe(false)
+
+    expect(crud.conferencia.pendente).toBe(true)
+    expect(crud.conferencia.avisos).toEqual([quantidadeAlta])
+    expect(crud.erros).toEqual({})
+    expect(crud.erroForm).toBe('')
+    expect(crud.modalAberto).toBe(true)
+    expect(servidor.criar).toHaveBeenLastCalledWith({ quantidade_recebida: '50000', observacoes: '' })
+
+    expect(await crud.salvar()).toBe(true)
+
+    expect(servidor.criar).toHaveBeenLastCalledWith({
+      quantidade_recebida: '50000',
+      observacoes: '',
+      avisos_confirmados: ['quantidade_alta'],
+    })
+    expect(crud.conferencia.pendente).toBe(false)
+  })
+
+  it('mudar o campo avisado desfaz a confirmação, e mudar outro campo não', async () => {
+    const servidor = api({ id: 5, codigo: 'ENT-20261119-001' })
+    servidor.criar.mockRejectedValueOnce(conferirValores([quantidadeAlta]))
+    const crud = crudDoRecebimento(servidor)
+    await crud.salvar()
+
+    crud.form.observacoes = 'Nota conferida'
+    await nextTick()
+    expect(crud.conferencia.pendente).toBe(true)
+
+    crud.form.quantidade_recebida = '500'
+    await nextTick()
+    expect(crud.conferencia.pendente).toBe(false)
+
+    await crud.salvar()
+    expect(servidor.criar).toHaveBeenLastCalledWith({ quantidade_recebida: '500', observacoes: 'Nota conferida' })
+  })
+
+  it('erro de validação depois da conferência fecha o quadro e mostra os campos', async () => {
+    const servidor = api({})
+    servidor.criar
+      .mockRejectedValueOnce(conferirValores([quantidadeAlta]))
+      .mockRejectedValueOnce(
+        Object.assign(new Error('422'), {
+          response: { status: 422, data: { errors: { numero_lote: ['Informe o número do lote.'] } } },
+        }),
+      )
+    const crud = crudDoRecebimento(servidor)
+
+    await crud.salvar()
+    await crud.salvar()
+
+    expect(crud.conferencia.pendente).toBe(false)
+    expect(crud.erros).toEqual({ numero_lote: 'Informe o número do lote.' })
   })
 })

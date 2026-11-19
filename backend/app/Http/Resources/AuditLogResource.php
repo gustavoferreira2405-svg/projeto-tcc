@@ -19,6 +19,13 @@ class AuditLogResource extends JsonResource
         'itens' => ['chave' => 'lote_id', 'quantidade' => 'quantidade', 'titulo' => 'Lotes expedidos'],
     ];
 
+    private const ROTULOS_DA_CONFERENCIA = [
+        'quantidade' => 'Quantidade recebida',
+        'preco' => 'Preço pago por unidade',
+        'validade' => 'Validade',
+        'rendimento' => 'Rendimento',
+    ];
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -41,7 +48,55 @@ class AuditLogResource extends JsonResource
 
             'alteracoes' => $this->alteracoes($veCustos, $nomes),
             'linhas' => $this->linhas($veCustos),
+            'conferencia' => $this->conferencia($veCustos),
         ];
+    }
+
+    /** @return array{titulo: string, itens: list<array{rotulo: string, texto: string}>}|null */
+    private function conferencia(bool $veCustos): ?array
+    {
+        $avisos = $this->dados_novos['conferencia'] ?? null;
+
+        if (! is_array($avisos) || $avisos === []) {
+            return null;
+        }
+
+        return [
+            'titulo' => 'Valores fora do costume, confirmados',
+            'itens' => array_map(fn (array $aviso) => [
+                'rotulo' => self::ROTULOS_DA_CONFERENCIA[$this->regraDaConferencia($aviso)] ?? 'Valor',
+                'texto' => $this->textoDaConferencia($aviso, $veCustos),
+            ], array_values($avisos)),
+        ];
+    }
+
+    /** @param  array<string, mixed>  $aviso */
+    private function regraDaConferencia(array $aviso): string
+    {
+        return explode('_', (string) ($aviso['codigo'] ?? ''))[0];
+    }
+
+    /** @param  array<string, mixed>  $aviso */
+    private function textoDaConferencia(array $aviso, bool $veCustos): string
+    {
+        $valor = $aviso['valor'] ?? null;
+        $costume = $aviso['costume'] ?? null;
+        $unidade = $aviso['unidade'] ?? null;
+
+        if ($valor === null || $costume === null) {
+            return 'fora do costume';
+        }
+
+        return match ($this->regraDaConferencia($aviso)) {
+            'quantidade' => Formato::quantidade($valor, $unidade).'; o de costume é perto de '.Formato::quantidade($costume, $unidade),
+            'preco' => $veCustos
+                ? Formato::dinheiroPorUnidade($valor).' por '.$unidade.'; o de costume é perto de '.Formato::dinheiroPorUnidade($costume)
+                : 'fora do costume',
+            'validade' => ((int) round((float) $valor) === 0 ? 'no próprio dia do recebimento' : Formato::dias($valor).' depois do recebimento')
+                .'; o de costume é perto de '.Formato::dias($costume),
+            'rendimento' => Formato::percentualCurto($valor).'; o de costume é perto de '.Formato::percentualCurto($costume),
+            default => 'fora do costume',
+        };
     }
 
     private function titulo(NomesDaAuditoria $nomes): string

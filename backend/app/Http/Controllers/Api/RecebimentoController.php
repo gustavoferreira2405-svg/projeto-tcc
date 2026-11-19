@@ -7,6 +7,7 @@ use App\Http\Requests\RecebimentoRequest;
 use App\Http\Resources\RecebimentoResource;
 use App\Models\Recebimento;
 use App\Services\AuditoriaService;
+use App\Services\ConferenciaDeValores;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,7 +18,10 @@ class RecebimentoController extends Controller
 {
     private const RELACOES = ['materiaPrima', 'fornecedor', 'usuario'];
 
-    public function __construct(private readonly AuditoriaService $auditoria) {}
+    public function __construct(
+        private readonly AuditoriaService $auditoria,
+        private readonly ConferenciaDeValores $conferencia,
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -47,14 +51,17 @@ class RecebimentoController extends Controller
 
     public function store(RecebimentoRequest $request): JsonResponse
     {
-        $recebimento = DB::transaction(function () use ($request) {
+        $dados = $request->dadosDoRegistro();
+        $conferencia = $this->conferencia->recebimento($dados, null, $request->user(), $request->avisosConfirmados());
+
+        $recebimento = DB::transaction(function () use ($request, $dados, $conferencia) {
             $recebimento = Recebimento::create([
-                ...$request->validated(),
+                ...$dados,
 
                 'user_id' => $request->user()->id,
             ]);
 
-            $this->auditoria->registrarCriacao($recebimento);
+            $this->auditoria->registrarCriacao($recebimento, $conferencia);
 
             return $recebimento;
         });
@@ -73,9 +80,12 @@ class RecebimentoController extends Controller
 
     public function update(RecebimentoRequest $request, Recebimento $recebimento): RecebimentoResource
     {
+        $dados = $request->dadosDoRegistro();
+        $conferencia = $this->conferencia->recebimento($dados, $recebimento, $request->user(), $request->avisosConfirmados());
+
         $anteriores = $this->auditoria->retrato($recebimento);
-        $recebimento->update($request->validated());
-        $this->auditoria->registrarAtualizacao($recebimento, $anteriores);
+        $recebimento->update($dados);
+        $this->auditoria->registrarAtualizacao($recebimento, $anteriores, $conferencia);
 
         return RecebimentoResource::make($this->carregar($recebimento));
     }

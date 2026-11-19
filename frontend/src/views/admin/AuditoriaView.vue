@@ -236,6 +236,18 @@ onMounted(carregar)
             </li>
           </ul>
         </section>
+        <section
+          v-if="registro.conferencia?.itens?.length"
+          class="bloco conferencia"
+          :aria-label="registro.conferencia.titulo"
+        >
+          <p class="bloco__titulo">{{ registro.conferencia.titulo }}</p>
+          <ul class="linhas__lista">
+            <li v-for="item in registro.conferencia.itens" :key="item.rotulo" class="linha">
+              {{ item.rotulo }}: <span class="numero">{{ item.texto }}</span>
+            </li>
+          </ul>
+        </section>
       </li>
     </ol>
     <PaginacaoSimples

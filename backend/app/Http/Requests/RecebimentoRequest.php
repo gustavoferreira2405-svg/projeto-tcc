@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ConfirmaAvisos;
 use App\Models\Recebimento;
 use App\Support\EmpresaAtual;
 use App\Support\Limites;
@@ -12,6 +13,8 @@ use Illuminate\Validation\Validator;
 
 class RecebimentoRequest extends FormRequest
 {
+    use ConfirmaAvisos;
+
     public function authorize(): Response
     {
         $recebimento = $this->route('recebimento');
@@ -61,6 +64,8 @@ class RecebimentoRequest extends FormRequest
                 'before_or_equal:'.Limites::dataMaxima(),
             ],
             'observacoes' => ['nullable', 'string', 'max:'.Limites::TEXTO_LONGO_MAXIMO],
+
+            ...$this->regrasDaConfirmacao(),
         ];
     }
 

@@ -65,6 +65,8 @@ class CodigoRecebimentoTest extends TestCase
             'materia_prima_id' => $this->manga->id,
             'fornecedor_id' => Fornecedor::factory()->for($this->empresa)->create()->id,
             'user_id' => $this->gerente->id,
+            'quantidade_recebida' => 500,
+            'custo_unitario' => 3.1,
             ...$atributos,
         ]);
     }

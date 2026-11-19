@@ -11,6 +11,7 @@ import CampoTexto from '@/components/ui/CampoTexto.vue'
 import EtiquetaLote from '@/components/ui/EtiquetaLote.vue'
 import AcoesDaLinha from '@/components/ui/AcoesDaLinha.vue'
 import CabecalhoPagina from '@/components/ui/CabecalhoPagina.vue'
+import ConferenciaDeValores from '@/components/ui/ConferenciaDeValores.vue'
 import ModalDialogo from '@/components/ui/ModalDialogo.vue'
 import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
@@ -356,6 +357,7 @@ onMounted(() => {
         <div class="grade">
           <CampoTexto
             v-model="crud.form.quantidade_recebida"
+            data-campo="quantidade_recebida"
             :rotulo="`Quantidade recebida${unidadeDoFormulario ? ` (${unidadeDoFormulario})` : ''}`"
             tipo="number"
             passo="0.0001"
@@ -368,6 +370,7 @@ onMounted(() => {
           <CampoTexto
             v-if="mostraPreco"
             v-model="crud.form.custo_unitario"
+            data-campo="custo_unitario"
             :rotulo="rotuloDoPreco"
             tipo="number"
             passo="0.0001"
@@ -393,6 +396,7 @@ onMounted(() => {
           />
           <CampoTexto
             v-model="crud.form.data_validade"
+            data-campo="data_validade"
             rotulo="Validade"
             tipo="date"
             :minimo="crud.form.data_recebimento || LIMITES.DATA_MINIMA"
@@ -408,6 +412,12 @@ onMounted(() => {
           :limite-caracteres="LIMITES.TEXTO_LONGO"
           :erro="crud.erros.observacoes"
         />
+        <ConferenciaDeValores
+          v-if="crud.conferencia.pendente"
+          :avisos="crud.conferencia.avisos"
+          seletor="#form-recebimento"
+          acao="Está certo, salvar"
+        />
       </form>
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
@@ -419,7 +429,7 @@ onMounted(() => {
           form="form-recebimento"
           :disabled="crud.salvando"
         >
-          {{ crud.salvando ? 'Salvando…' : 'Salvar' }}
+          {{ crud.salvando ? 'Salvando…' : crud.conferencia.pendente ? 'Está certo, salvar' : 'Salvar' }}
         </button>
       </template>
     </ModalDialogo>

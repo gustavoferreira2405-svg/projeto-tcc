@@ -134,4 +134,27 @@ describe('AuditoriaView', () => {
     expect(tela.find('.linhas').exists()).toBe(false)
     expect(tela.get('table.alteracoes').text()).toContain('31.0000')
   })
+
+  it('mostra os valores fora do costume que a pessoa confirmou', async () => {
+    const tela = await abrir([
+      registro({
+        acao: 'criou',
+        entidade: 'Recebimento',
+        conferencia: {
+          titulo: 'Valores fora do costume, confirmados',
+          itens: [
+            { rotulo: 'Quantidade recebida', texto: '50.000 kg; o de costume é perto de 600 kg' },
+            { rotulo: 'Preço pago por unidade', texto: 'fora do costume' },
+          ],
+        },
+      }),
+    ])
+
+    const bloco = tela.get('.conferencia')
+    expect(bloco.attributes('aria-label')).toBe('Valores fora do costume, confirmados')
+    expect(bloco.findAll('li').map((item) => item.text().replace(/\s+/g, ' '))).toEqual([
+      'Quantidade recebida: 50.000 kg; o de costume é perto de 600 kg',
+      'Preço pago por unidade: fora do costume',
+    ])
+  })
 })

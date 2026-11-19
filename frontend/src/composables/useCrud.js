@@ -1,6 +1,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 
 import { errosDeValidacao, mensagemDeErro } from '@/api/http'
+import { useConferencia } from '@/composables/useConferencia'
 import { useAvisosStore } from '@/stores/avisos'
 
 /**
@@ -37,6 +38,7 @@ export function useCrud({
   const erros = ref({})
   const erroForm = ref('')
   const salvando = ref(false)
+  const conferencia = useConferencia(() => form.value)
 
   const itemParaExcluir = ref(null)
   const excluindo = ref(false)
@@ -108,6 +110,7 @@ export function useCrud({
     form.value = formVazio()
     erros.value = {}
     erroForm.value = ''
+    conferencia.limpar()
     modalAberto.value = true
   }
 
@@ -116,12 +119,14 @@ export function useCrud({
     form.value = { ...formVazio(), ...item }
     erros.value = {}
     erroForm.value = ''
+    conferencia.limpar()
     modalAberto.value = true
   }
 
   function fecharModal() {
     modalAberto.value = false
     editando.value = null
+    conferencia.limpar()
   }
 
   async function salvar() {
@@ -131,9 +136,10 @@ export function useCrud({
 
     try {
       const eraEdicao = Boolean(editando.value)
+      const dados = { ...form.value, ...conferencia.confirmacao() }
       const salvo = eraEdicao
-        ? await api.atualizar(editando.value.id, form.value)
-        : await api.criar(form.value)
+        ? await api.atualizar(editando.value.id, dados)
+        : await api.criar(dados)
       const descricao = descreverItem(salvo) || descreverItem(form.value)
       const confirmarNaTela = !eraEdicao && aoCriar !== null
       fecharModal()
@@ -145,6 +151,8 @@ export function useCrud({
       if (confirmarNaTela) aoCriar(salvo)
       return true
     } catch (erro) {
+      if (conferencia.receber(erro)) return false
+      conferencia.limpar()
       erros.value = errosDeValidacao(erro)
       if (!Object.keys(erros.value).length) {
         erroForm.value = mensagemDeErro(erro, 'Não foi possível salvar.')
@@ -204,6 +212,7 @@ export function useCrud({
     erros,
     erroForm,
     salvando,
+    conferencia,
     tituloForm,
     abrirCriacao,
     abrirEdicao,
