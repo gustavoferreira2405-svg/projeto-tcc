@@ -61,6 +61,11 @@ já existe.
 - **Cadastros:** produtos, matérias-primas, fornecedores e clientes.
 - **Registros:** recebimentos (digitados ou importados do XML da NF-e), lotes de
   produção e expedições.
+- **Conferência de valores:** no recebimento, o preço aparece na unidade da
+  matéria-prima e o formulário mostra o total da entrada. Quando a quantidade, o
+  preço ou a validade do recebimento, ou o rendimento do lote, fogem muito do
+  histórico da empresa, o sistema pede para conferir antes de salvar, e a
+  confirmação fica na auditoria.
 - **Etiquetas com QR Code:** a do recebimento e a do lote, em PDF para folha A4
   de etiquetas adesivas, lidas pela câmera ou pelo código digitado no registro
   do lote, na expedição e na rastreabilidade.

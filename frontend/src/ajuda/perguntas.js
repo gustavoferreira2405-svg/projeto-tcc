@@ -80,6 +80,19 @@ export const PERGUNTAS = [
     relacionados: ['cadastrar', 'registrar-recebimento', 'importar-nota-fiscal'],
   },
   {
+    id: 'conferir-um-valor',
+    titulo: 'Por que o sistema pediu para conferir um valor?',
+    permissao: ['entradas.registrar', 'lotes.registrar'],
+    palavras: ['conferir', 'confira', 'fora do padrão', 'fora do costume', 'aviso', 'quantidade', 'preço', 'validade', 'rendimento'],
+    resposta: [
+      'O sistema compara o que você digitou com os últimos registros da mesma matéria-prima ou do mesmo produto e avisa quando o valor foge muito do costume.',
+      'Quase sempre é engano de digitação, como o quilo digitado em gramas, o total da nota no lugar do preço por quilo ou o ano errado na validade.',
+      'Use o link de cada aviso para ir ao campo e corrigir, ou, se o valor estiver certo, use *Está certo, salvar*.',
+      'A confirmação fica registrada na auditoria, com o seu nome.',
+    ],
+    relacionados: ['registrar-recebimento', 'registrar-lote'],
+  },
+  {
     id: 'corrigir-registro-de-ontem',
     titulo: 'Por que não consigo corrigir o registro de ontem?',
     permissao: ['entradas.corrigir_proprios', 'lotes.corrigir_proprios', 'saidas.corrigir_proprios'],
