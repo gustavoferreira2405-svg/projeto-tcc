@@ -74,6 +74,11 @@ já existe.
   (recall) e por cliente; custo de matéria-prima.
 - **Gestão:** painel com seis indicadores, gráficos e exportação; relatório de
   rastreabilidade do lote e resumo da produção do período em PDF; planilhas CSV.
+- **Produtos em destaque:** o comparativo do painel tem 10 lugares. O gerente
+  marca até 10 produtos com "Destacar no painel", no cadastro, e eles entram
+  primeiro; os lugares que sobram vão para os que mais saíram para os clientes, e
+  o resto aparece somado numa linha embaixo do gráfico. O filtro "Em destaque",
+  no painel e no custo de matéria-prima, mostra só os produtos marcados.
 - **Central de ajuda:** primeiros passos, guias passo a passo, perguntas frequentes
   e glossário, com busca. Cada pessoa vê só o que o nível dela pode fazer, e a
   caixa "Como funciona" de cada tela leva ao guia da tarefa.

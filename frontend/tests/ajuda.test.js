@@ -61,7 +61,11 @@ function arquivosVue(pasta) {
 }
 
 const pastaDasTelas = fileURLToPath(new URL('../src/', import.meta.url))
-const textoDasTelas = [...arquivosVue(pastaDasTelas), join(pastaDasTelas, 'navegacao.js')]
+const textoDasTelas = [
+  ...arquivosVue(pastaDasTelas),
+  join(pastaDasTelas, 'navegacao.js'),
+  join(pastaDasTelas, 'composables', 'useFiltroDeProduto.js'),
+]
   .map((arquivo) => readFileSync(arquivo, 'utf8'))
   .join('\n')
 
@@ -362,8 +366,8 @@ test('quantos tópicos cada nível vê, por parte', () => {
       ]),
     )
   assert.deepEqual(porParte('funcionario'), { 'primeiros-passos': 3, 'passo-a-passo': 12, perguntas: 21, glossario: 18 })
-  assert.deepEqual(porParte('gerente'), { 'primeiros-passos': 4, 'passo-a-passo': 17, perguntas: 19, glossario: 19 })
-  assert.deepEqual(porParte('administrador'), { 'primeiros-passos': 4, 'passo-a-passo': 19, perguntas: 18, glossario: 19 })
+  assert.deepEqual(porParte('gerente'), { 'primeiros-passos': 4, 'passo-a-passo': 17, perguntas: 22, glossario: 20 })
+  assert.deepEqual(porParte('administrador'), { 'primeiros-passos': 4, 'passo-a-passo': 19, perguntas: 21, glossario: 20 })
 })
 
 const VALORES_CITADOS = [
@@ -404,6 +408,18 @@ const VALORES_CITADOS = [
     topicos: ['trocar-senha', 'gerenciar-usuarios'],
     telas: ['views/admin/UsuariosView.vue'],
     texto: (valor) => `${valor} caracteres`,
+  },
+  {
+    arquivo: 'config/painel.php',
+    padrao: /'lugares' => (\d+)/,
+    topicos: ['ler-painel', 'cadastrar', 'produtos-em-outros', 'escolher-produtos-do-painel', 'limite-de-destaques', 'produto-em-destaque'],
+    texto: (valor) => `${valor} lugares`,
+  },
+  {
+    arquivo: 'config/painel.php',
+    padrao: /'dias_do_que_saiu' => (\d+)/,
+    topicos: ['cadastrar', 'limite-de-destaques'],
+    texto: (valor) => `últimos ${valor} dias`,
   },
 ]
 

@@ -99,6 +99,15 @@ export const GLOSSARIO = [
     relacionados: ['importar-nota-fiscal', 'nota-nao-aceita'],
   },
   {
+    id: 'produto-em-destaque',
+    titulo: 'Produto em destaque',
+    permissao: 'painel.ver',
+    palavras: ['destaque', 'destacar', 'principal', 'painel', 'gráfico'],
+    definicao:
+      'Produto marcado com *Destacar no painel* no cadastro, que entra primeiro nos gráficos do *Painel*. Cabem 10 por empresa, os 10 lugares do gráfico, e inativar o produto tira o destaque.',
+    relacionados: ['escolher-produtos-do-painel', 'produtos-em-outros'],
+  },
+  {
     id: 'qr-code',
     titulo: 'QR Code',
     permissao: 'etiquetas.ler',
