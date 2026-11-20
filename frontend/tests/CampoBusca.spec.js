@@ -263,3 +263,53 @@ describe('CampoBusca com busca no servidor', () => {
     expect(campo.text()).not.toContain('não aparecem')
   })
 })
+
+describe('CampoBusca com opções fixas', () => {
+  const emDestaque = { valor: 'em_destaque', rotulo: 'Em destaque', detalhe: 'Os marcados no cadastro do produto' }
+
+  it('a opção fixa vem logo depois de "Todos", funciona pelo teclado e é anunciada como as outras', async () => {
+    const { campo, entrada, valor } = guardar(montar({ opcaoTodos: 'Todos', opcoesFixas: [emDestaque] }))
+
+    await entrada.trigger('click')
+    expect(opcoes(campo).slice(0, 3)).toEqual(['Todos', 'Em destaque', 'Polpa de Acerola'])
+    const fixa = campo.findAll('[role="option"]')[1]
+    expect(fixa.element.closest('[role="listbox"]')).not.toBeNull()
+    expect(fixa.attributes('aria-selected')).toBe('false')
+
+    await entrada.trigger('keydown', { key: 'ArrowDown' })
+    expect(entrada.attributes('aria-activedescendant')).toBe(fixa.attributes('id'))
+    await entrada.trigger('keydown', { key: 'Enter' })
+
+    expect(valor.value).toBe('em_destaque')
+    expect(entrada.element.value).toBe('Em destaque')
+    expect(campo.emitted('escolher').at(-1)[0]).toMatchObject({ valor: 'em_destaque', rotulo: 'Em destaque', fixa: true })
+
+    await entrada.trigger('click')
+    expect(campo.findAll('[role="option"]')[1].attributes('aria-selected')).toBe('true')
+    expect(entrada.attributes('aria-activedescendant')).toBe(campo.findAll('[role="option"]')[1].attributes('id'))
+  })
+
+  it('a busca também encontra a opção fixa, e o texto dela é aceito ao sair do campo', async () => {
+    const { campo, entrada, valor } = guardar(montar({ opcaoTodos: 'Todos', opcoesFixas: [emDestaque] }))
+
+    await entrada.setValue('destaq')
+    expect(opcoes(campo)).toEqual(['Em destaque'])
+
+    await entrada.setValue('em destaque')
+    await entrada.trigger('focusout')
+    expect(valor.value).toBe('em_destaque')
+  })
+})
+
+describe('CampoBusca com opções fixas e busca no servidor', () => {
+  it('o valor fixo já preenchido mostra o rótulo sem perguntar ao servidor', async () => {
+    const buscar = vi.fn(async () => ({ opcoes: [], total: 0 }))
+    const { entrada } = guardar(
+      montar({ opcoes: null, buscar, opcaoTodos: 'Todos', opcoesFixas: [{ valor: 'em_destaque', rotulo: 'Em destaque' }], modelValue: 'em_destaque' }),
+    )
+    await nextTick()
+
+    expect(entrada.element.value).toBe('Em destaque')
+    expect(buscar).not.toHaveBeenCalled()
+  })
+})

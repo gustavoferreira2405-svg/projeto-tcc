@@ -47,7 +47,12 @@ class DocumentoPeriodoService
             'empresa' => $emissor->empresa,
             'periodo' => $this->descreverPeriodo($filtros),
             'fabricacoes' => $this->primeiraEUltimaFabricacao($filtro),
-            'produto' => isset($filtros['produto_id']) ? Produto::find($filtros['produto_id'])?->nome : null,
+            'produto' => match (true) {
+                isset($filtros['produto_id']) => Produto::find($filtros['produto_id'])?->nome,
+                $filtro->emDestaque() => 'Produtos em destaque',
+                default => null,
+            },
+            'com_periodo' => isset($filtros['data_inicio']) || isset($filtros['data_fim']),
             'resumo' => $this->indicadores->resumo($filtro),
             'por_produto' => $this->indicadores->comparativo($filtro, 'produto'),
             'lotes' => $lotes,

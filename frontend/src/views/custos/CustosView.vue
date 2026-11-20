@@ -5,6 +5,7 @@ import { buscarProdutos } from '@/api/busca'
 import { custosApi } from '@/api/custos'
 import { mensagemDeErro } from '@/api/http'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
+import AvisoSemDestaque from '@/components/painel/AvisoSemDestaque.vue'
 import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import ComoFunciona from '@/components/ui/ComoFunciona.vue'
@@ -18,6 +19,7 @@ import {
   formatarQuantidade,
   plural,
 } from '@/composables/useFormatacao'
+import { EM_DESTAQUE, OPCOES_FIXAS_DE_PRODUTO, parametrosDoProduto } from '@/composables/useFiltroDeProduto'
 import { LIMITES } from '@/limites'
 
 const produtosDoFiltro = buscarProdutos()
@@ -32,6 +34,7 @@ const filtros = reactive({
 const lotes = ref([])
 const resumo = ref(null)
 const porProduto = ref([])
+const destaques = ref(null)
 const paginacao = ref({ ultimaPagina: 1, total: 0 })
 const carregando = ref(false)
 const erro = ref('')
@@ -69,13 +72,14 @@ async function carregar() {
     const resposta = await custosApi.comparativo({
       data_inicio: filtros.data_inicio || undefined,
       data_fim: filtros.data_fim || undefined,
-      produto_id: filtros.produto_id || undefined,
+      ...parametrosDoProduto(filtros.produto_id),
       page: filtros.pagina,
     })
 
     lotes.value = resposta.data
     resumo.value = resposta.resumo
     porProduto.value = resposta.por_produto
+    destaques.value = resposta.destaques ?? null
     paginacao.value = {
       ultimaPagina: resposta.meta.last_page,
       total: resposta.meta.total,
@@ -103,6 +107,8 @@ watch(
 )
 
 watch(() => filtros.pagina, carregar)
+
+const semDestaques = computed(() => filtros.produto_id === EM_DESTAQUE && destaques.value?.em_uso === 0)
 
 const temFiltro = computed(() => Boolean(filtros.data_inicio || filtros.data_fim || filtros.produto_id))
 
@@ -156,10 +162,17 @@ onMounted(carregar)
         :minimo="filtros.data_inicio || LIMITES.DATA_MINIMA"
         :maximo="LIMITES.HOJE"
       />
-      <CampoBusca v-model="filtros.produto_id" rotulo="Produto" opcao-todos="Todos" :buscar="produtosDoFiltro" />
+      <CampoBusca
+        v-model="filtros.produto_id"
+        rotulo="Produto"
+        opcao-todos="Todos"
+        :opcoes-fixas="OPCOES_FIXAS_DE_PRODUTO"
+        :buscar="produtosDoFiltro"
+      />
     </BarraFiltros>
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
-    <template v-if="resumo">
+    <AvisoSemDestaque v-if="semDestaques" />
+    <template v-if="resumo && !semDestaques">
       <section class="regua" aria-label="Custo no período">
         <dl class="regua__linha">
           <div class="regua__item">
@@ -238,7 +251,7 @@ onMounted(carregar)
         </div>
       </div>
     </template>
-    <div class="cartao">
+    <div v-if="!semDestaques" class="cartao">
       <div class="cartao__corpo pilha pilha--sm">
         <div class="pilha">
           <h2>Custo lote a lote</h2>

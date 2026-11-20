@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 
 import { produtosApi } from '@/api/cadastros'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
@@ -13,7 +13,7 @@ import PaginacaoSimples from '@/components/ui/PaginacaoSimples.vue'
 import ResumoErros from '@/components/ui/ResumoErros.vue'
 import TabelaCadastro from '@/components/ui/TabelaCadastro.vue'
 import { useCrud } from '@/composables/useCrud'
-import { plural } from '@/composables/useFormatacao'
+import { formatarQuantidade, plural } from '@/composables/useFormatacao'
 import { LIMITES } from '@/limites'
 import { useAuthStore } from '@/stores/auth'
 import { useOpcoesStore } from '@/stores/opcoes'
@@ -24,8 +24,36 @@ const opcoes = useOpcoesStore()
 const crud = useCrud({
   api: produtosApi,
   rotuloItem: 'produto',
-  formVazio: () => ({ nome: '', unidade_medida: 'kg', descricao: '', ativo: true }),
+  formVazio: () => ({ nome: '', unidade_medida: 'kg', descricao: '', ativo: true, destaque: false }),
 })
+
+const ajudaDoDestaque = computed(() => {
+  if (!crud.form.ativo) return 'Produto inativo não fica em destaque.'
+
+  const dias = crud.meta.dias_do_que_saiu
+  const saiu = crud.editando?.saiu_recente
+  const quantoSaiu = !saiu || !dias
+    ? ''
+    : saiu.expedicoes
+      ? `Saíram ${formatarQuantidade(saiu.quantidade, crud.editando.unidade_medida)} em ${plural(saiu.expedicoes, 'expedição', 'expedições')} nos últimos ${dias} dias.`
+      : `Nenhuma expedição nos últimos ${dias} dias.`
+
+  const lugares = crud.meta.destaques
+  const emUso = !lugares
+    ? ''
+    : lugares.em_uso >= lugares.limite && !crud.editando?.destaque
+      ? `Os ${lugares.limite} lugares do painel estão em uso: tire o destaque de outro produto para marcar este.`
+      : `${lugares.em_uso} de ${lugares.limite} lugares do painel em uso.`
+
+  return ['Entra primeiro nos gráficos do painel.', quantoSaiu, emUso].filter(Boolean).join(' ')
+})
+
+watch(
+  () => crud.form.ativo,
+  (ativo) => {
+    if (!ativo) crud.form.destaque = false
+  },
+)
 
 const colunas = [
   { chave: 'nome', rotulo: 'Produto' },
@@ -101,6 +129,10 @@ async function alternarSituacao(produto) {
             Cadastrar o primeiro produto
           </button>
         </template>
+        <template #celula-nome="{ linha }">
+          {{ linha.nome }}
+          <span v-if="linha.destaque" class="etiqueta">em destaque</span>
+        </template>
         <template #celula-total_lotes="{ linha }">
           <span class="numero">{{ linha.total_lotes }}</span>
         </template>
@@ -158,6 +190,21 @@ async function alternarSituacao(produto) {
           <input v-model="crud.form.ativo" type="checkbox" />
           <span>Produto ativo (aparece nas opções ao registrar um lote)</span>
         </label>
+        <div class="campo-destaque">
+          <div class="interruptor">
+            <input
+              id="produto-destaque"
+              v-model="crud.form.destaque"
+              type="checkbox"
+              :disabled="!crud.form.ativo"
+              :aria-invalid="Boolean(crud.erros.destaque)"
+              aria-describedby="produto-destaque-ajuda"
+            />
+            <label for="produto-destaque">Destacar no painel</label>
+          </div>
+          <p id="produto-destaque-ajuda" class="campo__ajuda">{{ ajudaDoDestaque }}</p>
+          <span v-if="crud.erros.destaque" class="campo__erro" role="alert">{{ crud.erros.destaque }}</span>
+        </div>
       </form>
       <template #acoes>
         <button class="botao botao--secundario" type="button" @click="crud.fecharModal()">
@@ -217,5 +264,23 @@ async function alternarSituacao(produto) {
   width: 20px;
   height: 20px;
   accent-color: var(--verde-700);
+}
+
+.interruptor label {
+  cursor: pointer;
+}
+
+.interruptor input:disabled + label {
+  color: var(--cinza-500);
+  cursor: not-allowed;
+}
+
+.campo-destaque {
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.campo-destaque .campo__ajuda {
+  padding-left: calc(20px + 0.6rem);
 }
 </style>

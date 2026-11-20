@@ -9,8 +9,15 @@ import GraficoBarras from '@/components/charts/GraficoBarras.vue'
 import GraficoLinha from '@/components/charts/GraficoLinha.vue'
 import PrimeirosPassos from '@/components/conta/PrimeirosPassos.vue'
 import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
+import AvisoSemDestaque from '@/components/painel/AvisoSemDestaque.vue'
 import MenuExportar from '@/components/painel/MenuExportar.vue'
-import { avisoDoCorte, linhaDosOutros, regraDoComparativo } from '@/components/painel/textosDoComparativo'
+import {
+  avisoDoCorte,
+  complementosDeDestaque,
+  linhaDosOutros,
+  marcaDoItem,
+  regraDoComparativo,
+} from '@/components/painel/textosDoComparativo'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
@@ -26,6 +33,7 @@ import {
   formatarQuantidade,
 } from '@/composables/useFormatacao'
 import { mensagemDeErroEmArquivo, salvarArquivo } from '@/composables/useDownload'
+import { EM_DESTAQUE, OPCOES_FIXAS_DE_PRODUTO, parametrosDoProduto } from '@/composables/useFiltroDeProduto'
 import { LIMITES } from '@/limites'
 import { useAlertasStore } from '@/stores/alertas'
 
@@ -48,6 +56,7 @@ const metricaSerie = ref('volume_produzido')
 const metricaComparativo = ref('custo_unitario_medio')
 
 const indicadores = ref(null)
+const destaques = ref(null)
 const serie = ref([])
 const comparativo = ref(null)
 const carregando = ref(false)
@@ -110,11 +119,13 @@ const periodo = computed(() => {
   return primeiro === ultimo ? `Todo o histórico, ${primeiro}` : `Todo o histórico, de ${primeiro} a ${ultimo}`
 })
 
-const produtoFiltrado = computed(() =>
-  filtros.produto_id && produtoEscolhido.value && String(produtoEscolhido.value.valor) === String(filtros.produto_id)
+const produtoFiltrado = computed(() => {
+  if (filtros.produto_id === EM_DESTAQUE) return 'os produtos em destaque'
+  return filtros.produto_id && produtoEscolhido.value && String(produtoEscolhido.value.valor) === String(filtros.produto_id)
     ? produtoEscolhido.value.rotulo
-    : '',
-)
+    : ''
+})
+const semDestaques = computed(() => filtros.produto_id === EM_DESTAQUE && destaques.value?.em_uso === 0)
 const mostrarPrimeirosPassos = computed(
   () =>
     Boolean(route.query.bemvindo) ||
@@ -161,6 +172,8 @@ watch(agrupamentoComparativo, () => {
 
 const itensDoComparativo = computed(() => comparativo.value?.data ?? [])
 const rotulosComparativo = computed(() => itensDoComparativo.value.map((item) => item.rotulo))
+const marcasComparativo = computed(() => itensDoComparativo.value.map(marcaDoItem))
+const complementosComparativo = computed(() => complementosDeDestaque(itensDoComparativo.value))
 const dadosComparativo = computed(() =>
   itensDoComparativo.value.map((item) => {
     const valor = item[metricaComparativo.value]
@@ -180,7 +193,7 @@ const outrosDoComparativo = computed(() =>
 const parametros = computed(() => ({
   data_inicio: filtros.data_inicio || undefined,
   data_fim: filtros.data_fim || undefined,
-  produto_id: filtros.produto_id || undefined,
+  ...parametrosDoProduto(filtros.produto_id),
 }))
 
 const exportacoes = [
@@ -259,6 +272,7 @@ async function carregar() {
     ])
 
     indicadores.value = resIndicadores.data
+    destaques.value = resIndicadores.destaques ?? null
     serie.value = resSerie.data
   } catch (e) {
     erro.value = mensagemDeErro(e, 'Não foi possível carregar os indicadores.')
@@ -336,13 +350,15 @@ onMounted(carregar)
         v-model="filtros.produto_id"
         rotulo="Produto"
         opcao-todos="Todos"
+        :opcoes-fixas="OPCOES_FIXAS_DE_PRODUTO"
         :buscar="produtosDoFiltro"
         @escolher="produtoEscolhido = $event"
       />
     </BarraFiltros>
     <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
+    <AvisoSemDestaque v-if="semDestaques" />
     <EstadoCarregando v-if="carregando && !indicadores" forma="regua" rotulo="Calculando os números do período…" />
-    <template v-if="indicadores">
+    <template v-if="indicadores && !semDestaques">
       <p v-if="misturaUnidades" class="alerta alerta--atencao">
         <strong class="alerta__rotulo">Atenção.</strong>
         O recorte selecionado reúne produtos medidos em unidades diferentes
@@ -437,7 +453,7 @@ onMounted(carregar)
       </div>
       <ListaDeAlertas :itens="alertas.itens" :limite="LIMITE_DE_ALERTAS" />
     </section>
-    <div v-if="indicadores" class="cartao">
+    <div v-if="indicadores && !semDestaques" class="cartao">
       <div class="cartao__corpo">
         <SeletorDeAbas v-model="grafico" :abas="abasDeGrafico" rotulo="Tipo de gráfico">
         <div class="secao__topo">
@@ -490,7 +506,7 @@ onMounted(carregar)
             Rendimento e custo unitário não se aplicam a este agrupamento: uma matéria-prima
             atravessa vários lotes e não produz nada sozinha.
           </p>
-          <p v-if="avisoDoComparativo" class="alerta alerta--info">{{ avisoDoComparativo }}.</p>
+          <p v-if="avisoDoComparativo" class="alerta alerta--info aviso-do-corte">{{ avisoDoComparativo }}.</p>
           <p v-if="!itensDoComparativo.length" class="estado">Nenhum dado para este agrupamento.</p>
           <GraficoBarras
             v-else
@@ -500,6 +516,8 @@ onMounted(carregar)
             :formatador="metricaComparativoAtual.formatador"
             :aviso="avisoDoComparativo"
             :linha-final="outrosDoComparativo"
+            :marcas="marcasComparativo"
+            :complementos="complementosComparativo"
             horizontal
           >
             <template v-if="regraDoComparativoAtual" #default>

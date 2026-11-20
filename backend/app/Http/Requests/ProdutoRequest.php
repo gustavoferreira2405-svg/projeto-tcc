@@ -34,6 +34,7 @@ class ProdutoRequest extends FormRequest
             'unidade_medida' => ['required', Rule::in(UnidadeMedida::valores())],
             'descricao' => ['nullable', 'string', 'max:'.Limites::TEXTO_LONGO_MAXIMO],
             'ativo' => ['boolean'],
+            'destaque' => ['boolean'],
         ];
     }
 

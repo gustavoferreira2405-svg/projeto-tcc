@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Expedicao;
 use App\Models\Lote;
 use App\Models\LoteMateriaPrima;
+use App\Models\Produto;
 use App\Support\FiltroDeLotes;
 use App\Support\LugaresDoComparativo;
 use Illuminate\Database\Eloquent\Builder;
@@ -140,22 +141,63 @@ class IndicadorService
     {
         $saiu = $this->saiuPorProduto($filtro);
 
-        return DB::query()
+        $comLote = DB::query()
             ->fromSub($this->lotesComSomas($filtro), 'l')
             ->join('produtos', 'produtos.id', '=', 'l.produto_id')
-            ->selectRaw('produtos.id as id, produtos.nome as rotulo, produtos.unidade_medida as unidade_medida')
+            ->selectRaw('produtos.id as id, produtos.nome as rotulo, produtos.unidade_medida as unidade_medida, produtos.destaque as destaque')
             ->selectRaw($this->somasAgregadas())
-            ->groupBy('produtos.id', 'produtos.nome', 'produtos.unidade_medida')
+            ->groupBy('produtos.id', 'produtos.nome', 'produtos.unidade_medida', 'produtos.destaque')
             ->get()
             ->map(fn (object $linha) => [
                 'rotulo' => $linha->rotulo,
                 'unidade_medida' => $linha->unidade_medida,
-                'destaque' => false,
+                'destaque' => (bool) $linha->destaque,
                 'tem_lote' => true,
                 'custo' => (float) $linha->custo_materia_prima,
                 'saiu_quantidade' => $saiu[(int) $linha->id]['quantidade'] ?? 0.0,
                 'saiu_reais' => $saiu[(int) $linha->id]['reais'] ?? 0.0,
-                'item' => $this->item($linha),
+                'item' => [...$this->item($linha), 'destaque' => (bool) $linha->destaque, 'sem_lote_no_periodo' => false],
+            ])
+            ->all();
+
+        return [...$comLote, ...$this->destacadosSemLote($filtro, array_column(array_column($comLote, 'item'), 'id'))];
+    }
+
+    /**
+     * @param  list<int>  $comLote
+     * @return list<array<string, mixed>>
+     */
+    private function destacadosSemLote(FiltroDeLotes $filtro, array $comLote): array
+    {
+        $filtros = $filtro->comoArray();
+
+        if (isset($filtros['lote_id'])) {
+            return [];
+        }
+
+        return Produto::query()
+            ->emDestaque()
+            ->whereNotIn('id', $comLote)
+            ->when($filtros['produto_id'] ?? null, fn ($consulta, $produto) => $consulta->whereKey($produto))
+            ->orderBy('nome')
+            ->get(['id', 'nome', 'unidade_medida'])
+            ->map(fn (Produto $produto) => [
+                'rotulo' => $produto->nome,
+                'unidade_medida' => $produto->unidade_medida,
+                'destaque' => true,
+                'tem_lote' => false,
+                'custo' => 0.0,
+                'saiu_quantidade' => 0.0,
+                'saiu_reais' => 0.0,
+                'item' => [
+                    'id' => $produto->id,
+                    'rotulo' => $produto->nome,
+                    'unidade_medida' => $produto->unidade_medida,
+                    ...$this->semIndicadoresDeProducao(['quantidade_lotes' => 0, 'consumo_materia_prima' => null, 'custo_materia_prima' => null]),
+                    'destaque' => true,
+                    'sem_lote_no_periodo' => true,
+                    '_somas' => array_fill_keys(LugaresDoComparativo::SOMAVEIS, 0.0),
+                ],
             ])
             ->all();
     }
@@ -176,6 +218,7 @@ class IndicadorService
             ->when($filtros['data_inicio'] ?? null, fn ($consulta, $data) => $consulta->whereDate('expedicoes.data_expedicao', '>=', $data))
             ->when($filtros['data_fim'] ?? null, fn ($consulta, $data) => $consulta->whereDate('expedicoes.data_expedicao', '<=', $data))
             ->when($filtros['produto_id'] ?? null, fn ($consulta, $produto) => $consulta->where('lotes.produto_id', $produto))
+            ->when($filtro->emDestaque(), fn ($consulta) => $consulta->whereIn('lotes.produto_id', Produto::query()->emDestaque()->select('id')))
             ->groupBy('lotes.produto_id')
             ->selectRaw('lotes.produto_id, sum(expedicao_itens.quantidade) as quantidade')
             ->selectRaw('sum(expedicao_itens.quantidade * coalesce(custos.custo, 0) / nullif(lotes.quantidade_produzida, 0)) as reais')

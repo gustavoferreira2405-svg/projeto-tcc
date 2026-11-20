@@ -21,6 +21,7 @@ class Produto extends Model
 
     protected $attributes = [
         'ativo' => true,
+        'destaque' => false,
     ];
 
     protected $fillable = [
@@ -28,12 +29,14 @@ class Produto extends Model
         'unidade_medida',
         'descricao',
         'ativo',
+        'destaque',
     ];
 
     protected function casts(): array
     {
         return [
             'ativo' => 'boolean',
+            'destaque' => 'boolean',
         ];
     }
 
@@ -47,6 +50,12 @@ class Produto extends Model
     public function scopeAtivos(Builder $query): void
     {
         $query->where('ativo', true);
+    }
+
+    /** @param Builder<Produto> $query */
+    public function scopeEmDestaque(Builder $query): void
+    {
+        $query->where('destaque', true);
     }
 
     /** @param Builder<Produto> $query */

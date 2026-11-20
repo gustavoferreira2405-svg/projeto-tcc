@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lote;
+use App\Models\Produto;
 use App\Services\IndicadorService;
 use App\Support\Decimal;
 use App\Support\EmpresaAtual;
@@ -30,6 +31,7 @@ class IndicadorController extends Controller
 
                 'unidades_distintas' => $resumo['unidades_distintas'],
             ],
+            'destaques' => $this->destaques(),
             'filtros' => $filtro->comoArray(),
         ]);
     }
@@ -79,6 +81,8 @@ class IndicadorController extends Controller
                     'id' => $item['id'],
                     'rotulo' => $item['rotulo'],
                     'unidade_medida' => $item['unidade_medida'] ?? null,
+                    'destaque' => $item['destaque'] ?? false,
+                    'sem_lote_no_periodo' => $item['sem_lote_no_periodo'] ?? false,
                 ] + $this->serializar($item),
                 $comparativo['itens'],
             ),
@@ -100,6 +104,12 @@ class IndicadorController extends Controller
         ]);
     }
 
+    /** @return array{em_uso: int, limite: int} */
+    private function destaques(): array
+    {
+        return ['em_uso' => Produto::query()->emDestaque()->count(), 'limite' => (int) config('painel.lugares')];
+    }
+
     /**
      * @param  array<string, mixed>  $regrasExtras
      * @return array<string, mixed>
@@ -109,10 +119,10 @@ class IndicadorController extends Controller
         return $request->validate([
             'data_inicio' => ['nullable', 'date'],
             'data_fim' => ['nullable', 'date', 'after_or_equal:data_inicio'],
-            'produto_id' => ['nullable', 'integer', EmpresaAtual::existe('produtos')],
+            ...FiltroDeLotes::regrasDoProduto(),
             'lote_id' => ['nullable', 'integer', EmpresaAtual::existe('lotes')],
             ...$regrasExtras,
-        ]);
+        ], FiltroDeLotes::MENSAGENS);
     }
 
     /**

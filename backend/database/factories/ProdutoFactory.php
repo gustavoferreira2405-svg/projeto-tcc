@@ -18,7 +18,13 @@ class ProdutoFactory extends Factory
             'unidade_medida' => UnidadeMedida::Quilograma->value,
             'descricao' => fake()->optional()->sentence(),
             'ativo' => true,
+            'destaque' => false,
         ];
+    }
+
+    public function emDestaque(): static
+    {
+        return $this->state(fn (array $attributes) => ['destaque' => true]);
     }
 
     public function inativo(): static

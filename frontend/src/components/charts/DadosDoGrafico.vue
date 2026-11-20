@@ -8,11 +8,13 @@ const props = defineProps({
   formatador: { type: Function, default: (v) => v },
   rotuloDaColuna: { type: String, default: 'Período' },
   linhaFinal: { type: Object, default: null },
+  marcas: { type: Array, default: () => [] },
 })
 
 const linhas = computed(() =>
   props.rotulos.map((rotulo, i) => ({
     rotulo,
+    marca: props.marcas[i] ?? '',
     valor: props.dados[i] === null || props.dados[i] === undefined ? '—' : props.formatador(props.dados[i]),
   })),
 )
@@ -32,7 +34,10 @@ const linhas = computed(() =>
         </thead>
         <tbody>
           <tr v-for="linha in linhas" :key="linha.rotulo">
-            <th scope="row">{{ linha.rotulo }}</th>
+            <th scope="row">
+              {{ linha.rotulo }}
+              <span v-if="linha.marca" class="dados-do-grafico__marca">({{ linha.marca }})</span>
+            </th>
             <td class="direita numero">{{ linha.valor }}</td>
           </tr>
         </tbody>
@@ -99,6 +104,11 @@ thead th {
 
 tbody th {
   font-weight: 400;
+}
+
+.dados-do-grafico__marca {
+  color: var(--cinza-500);
+  font-size: var(--tipo-meta);
 }
 
 tfoot th,

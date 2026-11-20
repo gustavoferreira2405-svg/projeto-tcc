@@ -8,7 +8,6 @@ use App\Services\CustoService;
 use App\Services\DocumentoPeriodoService;
 use App\Services\IndicadorService;
 use App\Support\Decimal;
-use App\Support\EmpresaAtual;
 use App\Support\FiltroDeLotes;
 use App\Support\Limites;
 use App\Support\PlanilhaCsv;
@@ -162,9 +161,9 @@ class RelatorioController extends Controller
         return $request->validate([
             'data_inicio' => ['nullable', 'date'],
             'data_fim' => ['nullable', 'date', 'after_or_equal:data_inicio'],
-            'produto_id' => ['nullable', 'integer', EmpresaAtual::existe('produtos')],
+            ...FiltroDeLotes::regrasDoProduto(),
             'formato' => ['nullable', Rule::in(['json', 'csv'])],
-        ]);
+        ], FiltroDeLotes::MENSAGENS);
     }
 
     private function nomeArquivo(string $tipo, FiltroDeLotes $filtro, string $extensao = 'csv'): string

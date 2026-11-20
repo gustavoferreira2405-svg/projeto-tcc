@@ -17,6 +17,7 @@ const props = defineProps({
   buscar: { type: Function, default: null },
   opcaoAtual: { type: Object, default: null },
   opcaoTodos: { type: String, default: '' },
+  opcoesFixas: { type: Array, default: () => [] },
   placeholder: { type: String, default: '' },
   erro: { type: String, default: '' },
   ajuda: { type: String, default: '' },
@@ -62,6 +63,8 @@ const opcaoDeTodos = computed(() =>
   props.opcaoTodos ? { valor: '', rotulo: props.opcaoTodos, todos: true } : null,
 )
 
+const fixas = computed(() => props.opcoesFixas.map((opcao) => ({ ...opcao, fixa: true })))
+
 const filtrado = computed(() => {
   if (noServidor.value && carregando.value) {
     const provisorio = filtrarOpcoes(resultados.value, termo.value, props.limite)
@@ -71,11 +74,16 @@ const filtrado = computed(() => {
   return filtrarOpcoes(props.opcoes, termo.value, props.limite)
 })
 
-const itens = computed(() =>
-  opcaoDeTodos.value && !normalizarBusca(termo.value)
-    ? [opcaoDeTodos.value, ...filtrado.value.itens]
-    : filtrado.value.itens,
-)
+const itens = computed(() => {
+  const semBusca = !normalizarBusca(termo.value)
+  return [
+    ...(opcaoDeTodos.value && semBusca ? [opcaoDeTodos.value] : []),
+    ...(semBusca ? fixas.value : filtrarOpcoes(fixas.value, termo.value).itens),
+    ...filtrado.value.itens,
+  ]
+})
+
+const ultimaEspecial = computed(() => itens.value.findLastIndex((opcao) => opcao.todos || opcao.fixa))
 
 const total = computed(() => filtrado.value.total)
 const mostrados = computed(() => filtrado.value.itens.length)
@@ -96,6 +104,8 @@ function lembrar(opcao) {
 function procurarConhecida(valor) {
   const chave = String(valor)
   if (props.opcaoAtual && mesmoValor(props.opcaoAtual.valor, valor)) return props.opcaoAtual
+  const fixa = fixas.value.find((opcao) => mesmoValor(opcao.valor, valor))
+  if (fixa) return fixa
   return props.opcoes?.find((opcao) => mesmoValor(opcao.valor, valor)) ?? conhecidas.get(chave) ?? null
 }
 
@@ -300,7 +310,7 @@ function reverter() {
 }
 
 function candidatas() {
-  return [...filtrado.value.itens, ...(props.opcoes ?? []), ...conhecidas.values()]
+  return [...fixas.value, ...filtrado.value.itens, ...(props.opcoes ?? []), ...conhecidas.values()]
 }
 
 function resolverDigitado() {
@@ -519,6 +529,8 @@ defineExpose({ focar: () => entrada.value?.focus() })
           :class="{
             'campo-busca__opcao--ativa': indice === ativo,
             'campo-busca__opcao--todos': opcao.todos,
+            'campo-busca__opcao--fixa': opcao.fixa,
+            'campo-busca__opcao--ultima-especial': indice === ultimaEspecial,
           }"
           role="option"
           :aria-selected="selecionada(opcao)"
@@ -685,9 +697,13 @@ defineExpose({ focar: () => entrada.value?.focus() })
   background: var(--verde-100);
 }
 
-.campo-busca__opcao--todos {
-  border-bottom: 1px solid var(--cinza-100);
+.campo-busca__opcao--todos,
+.campo-busca__opcao--fixa {
   color: var(--cinza-700);
+}
+
+.campo-busca__opcao--ultima-especial {
+  border-bottom: 1px solid var(--cinza-100);
 }
 
 .campo-busca__opcao[aria-selected='true'] .campo-busca__nome {

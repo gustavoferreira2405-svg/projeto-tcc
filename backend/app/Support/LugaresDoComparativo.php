@@ -38,7 +38,7 @@ final class LugaresDoComparativo
 
         return [
             'escolhidos' => [...array_slice($destacados, 0, $lugares), ...array_slice($candidatos, 0, $livres)],
-            'resto' => array_slice($candidatos, $livres),
+            'resto' => [...array_slice($destacados, $lugares), ...array_slice($candidatos, $livres)],
             'total_itens' => count($destacados) + count($candidatos),
             'medida' => $medida,
             'unidade_da_medida' => $medida === 'quantidade' ? $unidades[0] : null,

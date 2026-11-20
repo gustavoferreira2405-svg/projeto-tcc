@@ -56,6 +56,7 @@ final class CamposDaAuditoria
         ],
         'Produto' => [
             'nome' => 'Nome', 'unidade_medida' => 'Unidade de medida', 'descricao' => 'Descrição', 'ativo' => 'Ativo',
+            'destaque' => 'Destacar no painel',
         ],
         'Recebimento' => [
             'codigo' => 'Código', 'materia_prima_id' => 'Matéria-prima', 'numero_lote' => 'Número do lote',

@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\LoteCustoResumoResource;
 use App\Models\Lote;
+use App\Models\Produto;
 use App\Services\CustoService;
 use App\Support\Decimal;
-use App\Support\EmpresaAtual;
 use App\Support\FiltroDeLotes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -58,8 +58,8 @@ class CustoController extends Controller
         $parametros = $request->validate([
             'data_inicio' => ['nullable', 'date'],
             'data_fim' => ['nullable', 'date', 'after_or_equal:data_inicio'],
-            'produto_id' => ['nullable', 'integer', EmpresaAtual::existe('produtos')],
-        ]);
+            ...FiltroDeLotes::regrasDoProduto(),
+        ], FiltroDeLotes::MENSAGENS);
 
         $filtro = FiltroDeLotes::de($parametros);
         $resumo = $this->custos->resumoDoPeriodo($filtro);
@@ -82,6 +82,10 @@ class CustoController extends Controller
                 ],
                 $this->custos->porProduto($filtro),
             ),
+            'destaques' => [
+                'em_uso' => Produto::query()->emDestaque()->count(),
+                'limite' => (int) config('painel.lugares'),
+            ],
             'filtros' => $filtro->comoArray(),
         ]);
     }

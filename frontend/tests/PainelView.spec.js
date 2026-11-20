@@ -170,7 +170,7 @@ describe('comparativo do painel com 10 lugares', () => {
     await abrirComparativo()
     await escolherIndicador('custo_materia_prima')
 
-    expect(texto(tela.get('.alerta--info'))).toBe('Mostrando 10 de 25 produtos.')
+    expect(texto(tela.get('.aviso-do-corte'))).toBe('Mostrando 10 de 25 produtos.')
     expect(texto(tela.get('.grafico__linha-final'))).toBe(
       'Outros 15 produtos: R$ 61.230,00 em matéria-prima, 35% do total.',
     )
@@ -270,6 +270,93 @@ describe('textos do comparativo por lote e por matéria-prima', () => {
 
     expect(linhaDosOutros(resposta, 'rendimento_pct', (v) => v).frase.replace(/\s+/g, ' ')).toBe(
       'Outros 40 lotes: R$ 61.230,00 em matéria-prima, 35% do total. As quantidades não são somadas porque estão em unidades diferentes.',
+    )
+  })
+})
+
+describe('produtos em destaque no painel', () => {
+  async function escolherEmDestaque() {
+    await campo('Produto').trigger('click')
+    await flushPromises()
+    await tela.findAll('[role="option"]').find((opcao) => opcao.text().includes('Em destaque')).trigger('click')
+    await new Promise((resolver) => setTimeout(resolver, 400))
+    await flushPromises()
+  }
+
+  it('a opção "Em destaque" manda em_destaque=1 sem produto_id, e a exportação segue o filtro', async () => {
+    painelApi.indicadores.mockResolvedValue({ ...indicadores, destaques: { em_uso: 2, limite: 10 } })
+    await abrirComparativo()
+    await escolherEmDestaque()
+
+    const pedido = painelApi.indicadores.mock.calls.at(-1)[0]
+    expect(pedido).toMatchObject({ em_destaque: 1 })
+    expect(pedido.produto_id).toBeUndefined()
+    expect(painelApi.comparativo.mock.calls.at(-1)[0]).toMatchObject({ em_destaque: 1 })
+    expect(texto(tela.get('h1 + p'))).toBe('Todo o histórico, só os produtos em destaque.')
+
+    painelApi.arquivo.mockRejectedValue(new Error('sem rede'))
+    tela.findComponent({ name: 'MenuExportar' }).vm.$emit('escolher', {
+      chave: 'resumo',
+      caminho: '/relatorios/periodo/pdf',
+      nomePadrao: 'resumo.pdf',
+    })
+    await flushPromises()
+
+    expect(painelApi.arquivo).toHaveBeenCalledWith('/relatorios/periodo/pdf', expect.objectContaining({ em_destaque: 1 }), 'resumo.pdf')
+  })
+
+  it('sem nenhum produto marcado, diz como marcar no lugar de um painel vazio', async () => {
+    painelApi.indicadores.mockResolvedValue({ ...indicadores, destaques: { em_uso: 0, limite: 10 } })
+    await abrirComparativo()
+    await escolherEmDestaque()
+
+    const aviso = tela.findAll('.alerta--info').find((elemento) => elemento.text().includes('Nenhum produto em destaque'))
+    expect(texto(aviso)).toBe('Nenhum produto em destaque. Marque Destacar no painel no cadastro do produto.')
+    expect(aviso.attributes('role')).toBe('status')
+    expect(tela.find('.regua').exists()).toBe(false)
+    expect(tela.find('canvas.barras').exists()).toBe(false)
+  })
+
+  it('marca os destacados com texto no gráfico, na tabela e na descrição, e explica a regra', async () => {
+    responderComparativo({
+      ...cortado,
+      destacados: 3,
+      data: itens(10).map((item, i) => ({
+        ...item,
+        destaque: i < 3,
+        sem_lote_no_periodo: i === 2,
+        ...(i === 2 ? { quantidade_lotes: 0, custo_materia_prima: null, custo_unitario_medio: null } : {}),
+      })),
+    })
+    await abrirComparativo()
+
+    const rotulos = tela.findComponent({ name: 'Bar' }).props('data').labels
+    expect(rotulos[0]).toEqual(['Polpa 01', '(em destaque)'])
+    expect(rotulos[2]).toEqual(['Polpa 03', '(em destaque, sem lote no período)'])
+    expect(rotulos[3]).toBe('Polpa 04')
+    expect(texto(tela.findAll('.dados-do-grafico tbody th')[0])).toBe('Polpa 01 (em destaque)')
+    expect(texto(tela.findAll('.dados-do-grafico tbody td')[2])).toBe('—')
+
+    const descricao = tela.get('canvas.barras').attributes('aria-label')
+    expect(descricao).toContain('Em destaque: Polpa 01, Polpa 02 e Polpa 03.')
+    expect(descricao).toContain('Sem lote no período: Polpa 03.')
+
+    expect(texto(tela.get('.regra-do-comparativo'))).toBe(
+      'Os 10 lugares vão primeiro para os 3 produtos em destaque e depois para os 7 que mais saíram para os clientes em todo o histórico, medidos em kg. As barras vão do maior para o menor em custo por unidade, e os outros estão somados na linha de baixo.',
+    )
+  })
+
+  it('a regra concorda no singular e quando os 10 lugares são dos destacados', () => {
+    const base = { ...cortado, ordenar_por: 'volume_produzido' }
+
+    expect(regraDoComparativo({ ...base, destacados: 1 }, 'Volume produzido')).toContain(
+      'Os 10 lugares vão primeiro para o produto em destaque e depois para os 9 que mais saíram',
+    )
+    expect(regraDoComparativo({ ...base, destacados: 9 }, 'Volume produzido')).toContain(
+      'para os 9 produtos em destaque e depois para o que mais saiu para os clientes em todo o histórico, medido em kg.',
+    )
+    expect(regraDoComparativo({ ...base, destacados: 10 }, 'Volume produzido')).toBe(
+      'Aparecem os 10 produtos em destaque, marcados no cadastro. As barras vão do maior para o menor em volume produzido, e os outros estão somados na linha de baixo.',
     )
   })
 })

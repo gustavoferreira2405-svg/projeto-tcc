@@ -69,13 +69,49 @@ export function regraDoComparativo(resposta, indicador) {
     return `Aparecem ${grupo.artigo} ${mostrados} ${grupo.plural} de maior ${nome}. ${grupo.outros} estão ${grupo.somados} na linha de baixo.`
   }
 
-  const quando = resposta.filtros?.data_inicio || resposta.filtros?.data_fim ? 'no período' : 'em todo o histórico'
-  const medida =
-    resposta.medida === 'quantidade'
-      ? `medidos em ${resposta.unidade_da_medida}`
-      : 'medidos em reais de matéria-prima, porque os produtos têm unidades diferentes'
+  const ordem = `As barras vão do maior para o menor em ${indicador.toLowerCase()}, e os outros estão somados na linha de baixo.`
+  const destacados = Math.min(resposta.destacados ?? 0, mostrados)
 
-  return `Aparecem os ${mostrados} produtos que mais saíram para os clientes ${quando}, ${medida}. As barras vão do maior para o menor em ${indicador.toLowerCase()}, e os outros estão somados na linha de baixo.`
+  if (destacados >= mostrados) {
+    return `Aparecem os ${mostrados} produtos em destaque, marcados no cadastro. ${ordem}`
+  }
+
+  const quando = resposta.filtros?.data_inicio || resposta.filtros?.data_fim ? 'no período' : 'em todo o histórico'
+  const em =
+    resposta.medida === 'quantidade'
+      ? `em ${resposta.unidade_da_medida}`
+      : 'em reais de matéria-prima, porque os produtos têm unidades diferentes'
+
+  if (!destacados) {
+    return `Aparecem os ${mostrados} produtos que mais saíram para os clientes ${quando}, medidos ${em}. ${ordem}`
+  }
+
+  const livres = mostrados - destacados
+  const emDestaque = destacados === 1 ? 'o produto em destaque' : `os ${destacados} produtos em destaque`
+  const maisSairam =
+    livres === 1
+      ? `o que mais saiu para os clientes ${quando}, medido ${em}`
+      : `os ${livres} que mais saíram para os clientes ${quando}, medidos ${em}`
+
+  return `Os ${mostrados} lugares vão primeiro para ${emDestaque} e depois para ${maisSairam}. ${ordem}`
+}
+
+export function marcaDoItem(item) {
+  if (item.sem_lote_no_periodo) return 'em destaque, sem lote no período'
+  return item.destaque ? 'em destaque' : ''
+}
+
+function emLista(nomes) {
+  return nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0]
+}
+
+export function complementosDeDestaque(itens) {
+  const destacados = itens.filter((item) => item.destaque).map((item) => item.rotulo)
+  const semLote = itens.filter((item) => item.sem_lote_no_periodo).map((item) => item.rotulo)
+  return [
+    destacados.length ? `Em destaque: ${emLista(destacados)}.` : '',
+    semLote.length ? `Sem lote no período: ${emLista(semLote)}.` : '',
+  ].filter(Boolean)
 }
 
 export function linhaDosOutros(resposta, metrica, formatador) {

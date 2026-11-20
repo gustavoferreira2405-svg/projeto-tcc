@@ -5,6 +5,21 @@
     $mostrarPorProduto = $por_produto['total_itens'] > 1;
     $outros = $por_produto['outros'];
     $cortado = $por_produto['total_itens'] > count($por_produto['itens']);
+    $mostrados = count($por_produto['itens']);
+    $destacados = min($por_produto['destacados'], $mostrados);
+    $livres = $mostrados - $destacados;
+    $em = $por_produto['medida'] === 'quantidade'
+        ? 'em '.$por_produto['unidade_da_medida']
+        : 'em reais de matéria-prima, porque os produtos têm unidades diferentes';
+    $quando = $com_periodo ? 'no período' : 'em todo o histórico';
+    $maisSairam = $livres === 1
+        ? "o que mais saiu para os clientes {$quando}, medido {$em}"
+        : "os {$livres} que mais saíram para os clientes {$quando}, medidos {$em}";
+    $quem = match (true) {
+        $destacados >= $mostrados => "os {$mostrados} em destaque",
+        $destacados > 0 => ($destacados === 1 ? 'o produto em destaque' : "os {$destacados} em destaque").' e '.$maisSairam,
+        default => "os que mais saíram para os clientes {$quando}, medidos {$em}",
+    };
 @endphp
 <!doctype html>
 <html lang="pt-BR">
@@ -35,6 +50,8 @@
     .nota-comparativo { margin: 4pt 0 0; color: #5c6b62; font-size: 7.4pt; }
 
     .outros td { font-style: italic; }
+
+    .marca { color: #5c6b62; font-size: 6.9pt; }
 </style>
 </head>
 <body>
@@ -110,8 +127,7 @@
         <h2><span class="num">2</span>Por produto</h2>
         @if ($cortado)
             <p class="nota-comparativo">
-                Mostrando {{ count($por_produto['itens']) }} de {{ $por_produto['total_itens'] }} produtos: os que mais saíram para os clientes no período,
-                {{ $por_produto['medida'] === 'quantidade' ? 'medidos em '.$por_produto['unidade_da_medida'] : 'medidos em reais de matéria-prima, porque os produtos têm unidades diferentes' }}.
+                Mostrando {{ $mostrados }} de {{ $por_produto['total_itens'] }} produtos: {{ $quem }}.
                 Os outros estão somados na última linha{{ $outros['unidades_misturadas'] ? ', só no custo e na quantidade de lotes, porque as quantidades estão em unidades diferentes' : '' }}.
             </p>
         @endif
@@ -130,7 +146,14 @@
             <tbody>
                 @foreach ($por_produto['itens'] as $linha)
                     <tr>
-                        <td>{{ $linha['rotulo'] }}</td>
+                        <td>
+                            {{ $linha['rotulo'] }}
+                            @if ($linha['sem_lote_no_periodo'] ?? false)
+                                <span class="marca">(em destaque, sem lote no período)</span>
+                            @elseif ($linha['destaque'] ?? false)
+                                <span class="marca">(em destaque)</span>
+                            @endif
+                        </td>
                         <td class="direita">{{ $linha['quantidade_lotes'] }}</td>
                         <td class="direita">{{ Formato::quantidade($linha['volume_produzido'], $linha['unidade_medida'] ?? null, 3) }}</td>
                         <td class="direita">{{ Formato::percentual($linha['rendimento_pct']) }}</td>

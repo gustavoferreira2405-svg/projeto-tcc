@@ -16,10 +16,15 @@ const props = defineProps({
   aviso: { type: String, default: '' },
   linhaFinal: { type: Object, default: null },
   complementos: { type: Array, default: () => [] },
+  marcas: { type: Array, default: () => [] },
 })
 
+const rotulosDoGrafico = computed(() =>
+  props.rotulos.map((rotulo, i) => (props.marcas[i] ? [rotulo, `(${props.marcas[i]})`] : rotulo)),
+)
+
 const dadosDoGrafico = computed(() => ({
-  labels: props.rotulos,
+  labels: rotulosDoGrafico.value,
   datasets: [
     {
       label: props.titulo,
@@ -52,7 +57,7 @@ const opcoes = computed(() => ({
       ticks: {
         color: textoEixo,
         callback: (valor, indice) =>
-          props.horizontal ? props.formatador(valor) : props.rotulos[indice],
+          props.horizontal ? props.formatador(valor) : rotulosDoGrafico.value[indice],
       },
     },
     y: {
@@ -61,7 +66,7 @@ const opcoes = computed(() => ({
       ticks: {
         color: textoEixo,
         callback: (valor, indice) =>
-          props.horizontal ? props.rotulos[indice] : props.formatador(valor),
+          props.horizontal ? rotulosDoGrafico.value[indice] : props.formatador(valor),
       },
     },
   },
@@ -89,6 +94,7 @@ const descricao = computed(() =>
     :dados="dados"
     :formatador="formatador"
     :linha-final="linhaFinal"
+    :marcas="marcas"
     rotulo-da-coluna="Item"
   />
 </template>

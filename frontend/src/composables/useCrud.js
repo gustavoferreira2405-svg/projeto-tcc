@@ -27,6 +27,7 @@ export function useCrud({
   const avisos = useAvisosStore()
   const itens = ref([])
   const paginacao = ref({ paginaAtual: 1, ultimaPagina: 1, total: 0 })
+  const meta = ref({})
   const carregando = ref(false)
   const erroLista = ref('')
 
@@ -73,6 +74,7 @@ export function useCrud({
       const resposta = await api.listar(parametros)
 
       itens.value = resposta.data
+      meta.value = resposta.meta ?? {}
       paginacao.value = {
         paginaAtual: resposta.meta.current_page,
         ultimaPagina: resposta.meta.last_page,
@@ -199,6 +201,7 @@ export function useCrud({
   return reactive({
     itens,
     paginacao,
+    meta,
     carregando,
     erroLista,
     filtros,
