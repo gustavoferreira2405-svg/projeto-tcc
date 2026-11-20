@@ -13,6 +13,9 @@ const props = defineProps({
   formatador: { type: Function, default: (v) => v },
   cor: { type: String, default: cores.serie },
   horizontal: { type: Boolean, default: false },
+  aviso: { type: String, default: '' },
+  linhaFinal: { type: Object, default: null },
+  complementos: { type: Array, default: () => [] },
 })
 
 const dadosDoGrafico = computed(() => ({
@@ -64,18 +67,28 @@ const opcoes = computed(() => ({
   },
 }))
 
-const descricao = computed(() => descreverSerie(props))
+const descricao = computed(() =>
+  descreverSerie({
+    ...props,
+    complementos: [...props.complementos, ...(props.linhaFinal ? [props.linhaFinal.frase] : [])],
+  }),
+)
 </script>
 
 <template>
   <div class="grafico" :style="{ height: `${Math.max(300, horizontal ? rotulos.length * 38 + 60 : 300)}px` }">
     <Bar :data="dadosDoGrafico" :options="opcoes" :aria-label="descricao" />
   </div>
+  <div v-if="linhaFinal || $slots.default" class="grafico__rodape">
+    <p v-if="linhaFinal" class="grafico__linha-final">{{ linhaFinal.frase }}</p>
+    <slot />
+  </div>
   <DadosDoGrafico
     :titulo="titulo"
     :rotulos="rotulos"
     :dados="dados"
     :formatador="formatador"
+    :linha-final="linhaFinal"
     rotulo-da-coluna="Item"
   />
 </template>
@@ -83,5 +96,18 @@ const descricao = computed(() => descreverSerie(props))
 <style scoped>
 .grafico {
   position: relative;
+}
+
+.grafico__rodape {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.grafico__linha-final {
+  padding-top: var(--espaco-2);
+  border-top: 1px dashed var(--borda-campo);
+  font-size: var(--tipo-compacto);
+  font-variant-numeric: tabular-nums;
+  color: var(--cinza-700);
 }
 </style>

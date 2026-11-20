@@ -2,7 +2,9 @@
     use App\Support\Formato;
 
     $unidade = $resumo['unidade_medida'];
-    $mostrarPorProduto = count($por_produto) > 1;
+    $mostrarPorProduto = $por_produto['total_itens'] > 1;
+    $outros = $por_produto['outros'];
+    $cortado = $por_produto['total_itens'] > count($por_produto['itens']);
 @endphp
 <!doctype html>
 <html lang="pt-BR">
@@ -29,6 +31,10 @@
     .negativo { color: #b42318; }
 
     .explicacao { margin: 6pt 0 0; padding-left: 12pt; color: #5c6b62; font-size: 7.4pt; }
+
+    .nota-comparativo { margin: 4pt 0 0; color: #5c6b62; font-size: 7.4pt; }
+
+    .outros td { font-style: italic; }
 </style>
 </head>
 <body>
@@ -102,6 +108,13 @@
 
     @if ($mostrarPorProduto)
         <h2><span class="num">2</span>Por produto</h2>
+        @if ($cortado)
+            <p class="nota-comparativo">
+                Mostrando {{ count($por_produto['itens']) }} de {{ $por_produto['total_itens'] }} produtos: os que mais saíram para os clientes no período,
+                {{ $por_produto['medida'] === 'quantidade' ? 'medidos em '.$por_produto['unidade_da_medida'] : 'medidos em reais de matéria-prima, porque os produtos têm unidades diferentes' }}.
+                Os outros estão somados na última linha{{ $outros['unidades_misturadas'] ? ', só no custo e na quantidade de lotes, porque as quantidades estão em unidades diferentes' : '' }}.
+            </p>
+        @endif
         <table class="grade" style="margin-top: 4pt;">
             <thead>
                 <tr>
@@ -115,7 +128,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($por_produto as $linha)
+                @foreach ($por_produto['itens'] as $linha)
                     <tr>
                         <td>{{ $linha['rotulo'] }}</td>
                         <td class="direita">{{ $linha['quantidade_lotes'] }}</td>
@@ -127,6 +140,19 @@
                     </tr>
                 @endforeach
             </tbody>
+            @if ($outros)
+                <tfoot>
+                    <tr class="outros">
+                        <td>{{ $outros['rotulo'] }}</td>
+                        <td class="direita">{{ $outros['quantidade_lotes'] }}</td>
+                        <td class="direita">{{ Formato::quantidade($outros['volume_produzido'], $outros['unidade_medida'], 3) }}</td>
+                        <td class="direita">{{ Formato::percentual($outros['rendimento_pct']) }}</td>
+                        <td class="direita">{{ Formato::percentual($outros['desperdicio_pct']) }}</td>
+                        <td class="direita">{{ Formato::dinheiro($outros['custo_materia_prima']) }}</td>
+                        <td class="direita">{{ Formato::dinheiro($outros['custo_unitario_medio']) }}</td>
+                    </tr>
+                </tfoot>
+            @endif
         </table>
     @endif
 

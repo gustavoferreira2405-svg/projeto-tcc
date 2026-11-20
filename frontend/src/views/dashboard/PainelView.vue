@@ -10,6 +10,7 @@ import GraficoLinha from '@/components/charts/GraficoLinha.vue'
 import PrimeirosPassos from '@/components/conta/PrimeirosPassos.vue'
 import ListaDeAlertas from '@/components/estoque/ListaDeAlertas.vue'
 import MenuExportar from '@/components/painel/MenuExportar.vue'
+import { avisoDoCorte, linhaDosOutros, regraDoComparativo } from '@/components/painel/textosDoComparativo'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoSelecao from '@/components/ui/CampoSelecao.vue'
@@ -48,7 +49,7 @@ const metricaComparativo = ref('custo_unitario_medio')
 
 const indicadores = ref(null)
 const serie = ref([])
-const comparativo = ref([])
+const comparativo = ref(null)
 const carregando = ref(false)
 const erro = ref('')
 const mostrarComoCalcula = ref(false)
@@ -158,12 +159,22 @@ watch(agrupamentoComparativo, () => {
   }
 })
 
-const rotulosComparativo = computed(() => comparativo.value.map((item) => item.rotulo))
+const itensDoComparativo = computed(() => comparativo.value?.data ?? [])
+const rotulosComparativo = computed(() => itensDoComparativo.value.map((item) => item.rotulo))
 const dadosComparativo = computed(() =>
-  comparativo.value.map((item) => {
+  itensDoComparativo.value.map((item) => {
     const valor = item[metricaComparativo.value]
     return valor === null ? null : Number(valor)
   }),
+)
+const avisoDoComparativo = computed(() => avisoDoCorte(comparativo.value))
+const regraDoComparativoAtual = computed(() =>
+  comparativo.value
+    ? regraDoComparativo(comparativo.value, metricas[comparativo.value.ordenar_por]?.rotulo ?? '')
+    : '',
+)
+const outrosDoComparativo = computed(() =>
+  linhaDosOutros(comparativo.value, metricaComparativo.value, metricaComparativoAtual.value.formatador),
 )
 
 const parametros = computed(() => ({
@@ -220,20 +231,35 @@ async function exportar(opcao) {
   }
 }
 
+let pedidoDoComparativo = 0
+
+async function carregarComparativo() {
+  const pedido = ++pedidoDoComparativo
+  try {
+    const resposta = await painelApi.comparativo({
+      ...parametros.value,
+      agrupar_por: agrupamentoComparativo.value,
+      ordenar_por: metricaComparativo.value,
+    })
+    if (pedido === pedidoDoComparativo) comparativo.value = resposta
+  } catch (e) {
+    if (pedido === pedidoDoComparativo) erro.value = mensagemDeErro(e, 'Não foi possível carregar o comparativo.')
+  }
+}
+
 async function carregar() {
   carregando.value = true
   erro.value = ''
 
   try {
-    const [resIndicadores, resSerie, resComparativo] = await Promise.all([
+    const [resIndicadores, resSerie] = await Promise.all([
       painelApi.indicadores(parametros.value),
       painelApi.series({ ...parametros.value, agrupar_por: agrupamentoSerie.value }),
-      painelApi.comparativo({ ...parametros.value, agrupar_por: agrupamentoComparativo.value }),
+      carregarComparativo(),
     ])
 
     indicadores.value = resIndicadores.data
     serie.value = resSerie.data
-    comparativo.value = resComparativo.data
   } catch (e) {
     erro.value = mensagemDeErro(e, 'Não foi possível carregar os indicadores.')
   } finally {
@@ -258,13 +284,7 @@ watch(agrupamentoSerie, async () => {
   serie.value = resposta.data
 })
 
-watch(agrupamentoComparativo, async () => {
-  const resposta = await painelApi.comparativo({
-    ...parametros.value,
-    agrupar_por: agrupamentoComparativo.value,
-  })
-  comparativo.value = resposta.data
-})
+watch([agrupamentoComparativo, metricaComparativo], carregarComparativo)
 
 function limparFiltros() {
   Object.assign(filtros, { data_inicio: '', data_fim: '', produto_id: '' })
@@ -470,15 +490,22 @@ onMounted(carregar)
             Rendimento e custo unitário não se aplicam a este agrupamento: uma matéria-prima
             atravessa vários lotes e não produz nada sozinha.
           </p>
-          <p v-if="!comparativo.length" class="estado">Nenhum dado para este agrupamento.</p>
+          <p v-if="avisoDoComparativo" class="alerta alerta--info">{{ avisoDoComparativo }}.</p>
+          <p v-if="!itensDoComparativo.length" class="estado">Nenhum dado para este agrupamento.</p>
           <GraficoBarras
             v-else
             :rotulos="rotulosComparativo"
             :dados="dadosComparativo"
             :titulo="metricaComparativoAtual.rotulo"
             :formatador="metricaComparativoAtual.formatador"
+            :aviso="avisoDoComparativo"
+            :linha-final="outrosDoComparativo"
             horizontal
-          />
+          >
+            <template v-if="regraDoComparativoAtual" #default>
+              <p class="texto-secundario regra-do-comparativo">{{ regraDoComparativoAtual }}</p>
+            </template>
+          </GraficoBarras>
         </template>
         </SeletorDeAbas>
       </div>
@@ -515,6 +542,10 @@ onMounted(carregar)
   display: grid;
   grid-template-columns: repeat(2, minmax(150px, 1fr));
   gap: 0.75rem;
+}
+
+.regra-do-comparativo {
+  font-size: var(--tipo-compacto);
 }
 
 .estado {

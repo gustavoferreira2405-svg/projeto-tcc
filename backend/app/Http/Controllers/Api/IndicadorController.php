@@ -8,6 +8,7 @@ use App\Services\IndicadorService;
 use App\Support\Decimal;
 use App\Support\EmpresaAtual;
 use App\Support\FiltroDeLotes;
+use App\Support\LugaresDoComparativo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -60,10 +61,17 @@ class IndicadorController extends Controller
 
         $parametros = $this->validarFiltros($request, [
             'agrupar_por' => ['nullable', Rule::in(['produto', 'lote', 'materia_prima'])],
+            'ordenar_por' => ['nullable', 'string', Rule::in(LugaresDoComparativo::INDICADORES)],
         ]);
 
         $agruparPor = $parametros['agrupar_por'] ?? 'produto';
         $filtro = FiltroDeLotes::de($parametros);
+        $comparativo = $this->indicadores->comparativo(
+            $filtro,
+            $agruparPor,
+            $parametros['ordenar_por'] ?? LugaresDoComparativo::ORDENAR_POR_PADRAO,
+        );
+        $outros = $comparativo['outros'];
 
         return response()->json([
             'data' => array_map(
@@ -72,8 +80,21 @@ class IndicadorController extends Controller
                     'rotulo' => $item['rotulo'],
                     'unidade_medida' => $item['unidade_medida'] ?? null,
                 ] + $this->serializar($item),
-                $this->indicadores->comparativo($filtro, $agruparPor),
+                $comparativo['itens'],
             ),
+            'outros' => $outros === null ? null : [
+                'quantidade' => $outros['quantidade'],
+                'rotulo' => $outros['rotulo'],
+                'unidade_medida' => $outros['unidade_medida'],
+                'unidades_misturadas' => $outros['unidades_misturadas'],
+                ...$this->serializar($outros),
+                'participacao_pct' => array_map(fn ($valor) => Decimal::formatar($valor, 1), $outros['participacao_pct']),
+            ],
+            'total_itens' => $comparativo['total_itens'],
+            'medida' => $comparativo['medida'],
+            'unidade_da_medida' => $comparativo['unidade_da_medida'],
+            'destacados' => $comparativo['destacados'],
+            'ordenar_por' => $comparativo['ordenar_por'],
             'agrupar_por' => $agruparPor,
             'filtros' => $filtro->comoArray(),
         ]);

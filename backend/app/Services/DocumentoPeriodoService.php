@@ -42,7 +42,6 @@ class DocumentoPeriodoService
     {
         $filtros = $filtro->comoArray();
         $lotes = $this->lotes($filtro);
-        $unidadePorProduto = collect($lotes)->pluck('unidade_medida', 'produto_id');
 
         return [
             'empresa' => $emissor->empresa,
@@ -50,10 +49,7 @@ class DocumentoPeriodoService
             'fabricacoes' => $this->primeiraEUltimaFabricacao($filtro),
             'produto' => isset($filtros['produto_id']) ? Produto::find($filtros['produto_id'])?->nome : null,
             'resumo' => $this->indicadores->resumo($filtro),
-            'por_produto' => array_map(
-                fn (array $linha) => $linha + ['unidade_medida' => $unidadePorProduto[$linha['id']] ?? null],
-                $this->indicadores->comparativo($filtro, 'produto'),
-            ),
+            'por_produto' => $this->indicadores->comparativo($filtro, 'produto'),
             'lotes' => $lotes,
             'emissor' => $emissor->name,
             'emitido_em' => Carbon::now()->setTimezone(config('app.fuso_de_exibicao')),

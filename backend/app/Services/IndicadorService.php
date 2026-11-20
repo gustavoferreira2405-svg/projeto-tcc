@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\Expedicao;
 use App\Models\Lote;
 use App\Models\LoteMateriaPrima;
 use App\Support\FiltroDeLotes;
+use App\Support\LugaresDoComparativo;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class IndicadorService
@@ -103,40 +106,105 @@ class IndicadorService
 
     /**
      * @param  'produto'|'lote'|'materia_prima'  $agruparPor
-     * @return array<int, array<string, mixed>>
+     * @return array{itens: list<array<string, mixed>>, outros: array<string, mixed>|null, total_itens: int, medida: string|null, unidade_da_medida: string|null, destacados: int, ordenar_por: string}
      */
-    public function comparativo(FiltroDeLotes $filtro, string $agruparPor, int $limite = 30): array
+    public function comparativo(FiltroDeLotes $filtro, string $agruparPor, string $ordenarPor = LugaresDoComparativo::ORDENAR_POR_PADRAO): array
     {
-        if ($agruparPor === 'materia_prima') {
-            return $this->comparativoPorMateriaPrima($filtro, $limite);
+        $lugares = (int) config('painel.lugares');
+
+        if ($agruparPor === 'produto') {
+            $escolha = LugaresDoComparativo::escolher($this->produtosDoPeriodo($filtro), $lugares);
+            $itens = array_column($escolha['escolhidos'], 'item');
+            $resto = array_column($escolha['resto'], 'item');
+        } else {
+            $todos = $agruparPor === 'lote' ? $this->itensPorLote($filtro) : $this->itensPorMateriaPrima($filtro);
+            $escolha = LugaresDoComparativo::maiores($todos, $ordenarPor, $lugares)
+                + ['medida' => null, 'unidade_da_medida' => null, 'destacados' => 0];
+            $itens = $escolha['escolhidos'];
+            $resto = $escolha['resto'];
         }
 
-        $agrupamento = $agruparPor === 'lote'
-            ? ['coluna' => 'l.codigo_lote', 'id' => 'l.id']
-            : ['coluna' => 'produtos.nome', 'id' => 'produtos.id'];
-
-        $consulta = DB::query()
-            ->fromSub($this->lotesComSomas($filtro), 'l')
-            ->join('produtos', 'produtos.id', '=', 'l.produto_id')
-            ->selectRaw("{$agrupamento['id']} as id, {$agrupamento['coluna']} as rotulo")
-            ->selectRaw($this->somasAgregadas())
-            ->groupBy(DB::raw("{$agrupamento['id']}, {$agrupamento['coluna']}"));
-
-        $linhas = $agruparPor === 'lote'
-            ? $consulta->orderByDesc('volume_produzido')->limit($limite)->get()
-            : $consulta->orderBy('rotulo')->get();
-
-        return $linhas->map(fn ($linha) => [
-            'id' => (int) $linha->id,
-            'rotulo' => $linha->rotulo,
-            ...$this->montarIndicadores($linha),
-        ])->all();
+        return [
+            'itens' => array_map(fn (array $item) => Arr::except($item, '_somas'), LugaresDoComparativo::ordenar($itens, $ordenarPor)),
+            'outros' => $this->outros($resto, [...$itens, ...$resto], $agruparPor),
+            'total_itens' => $escolha['total_itens'],
+            'medida' => $escolha['medida'],
+            'unidade_da_medida' => $escolha['unidade_da_medida'],
+            'destacados' => $escolha['destacados'],
+            'ordenar_por' => $ordenarPor,
+        ];
     }
 
-    /** @return array<int, array<string, mixed>> */
-    private function comparativoPorMateriaPrima(FiltroDeLotes $filtro, int $limite): array
+    /** @return list<array<string, mixed>> */
+    private function produtosDoPeriodo(FiltroDeLotes $filtro): array
     {
-        $linhas = LoteMateriaPrima::query()
+        $saiu = $this->saiuPorProduto($filtro);
+
+        return DB::query()
+            ->fromSub($this->lotesComSomas($filtro), 'l')
+            ->join('produtos', 'produtos.id', '=', 'l.produto_id')
+            ->selectRaw('produtos.id as id, produtos.nome as rotulo, produtos.unidade_medida as unidade_medida')
+            ->selectRaw($this->somasAgregadas())
+            ->groupBy('produtos.id', 'produtos.nome', 'produtos.unidade_medida')
+            ->get()
+            ->map(fn (object $linha) => [
+                'rotulo' => $linha->rotulo,
+                'unidade_medida' => $linha->unidade_medida,
+                'destaque' => false,
+                'tem_lote' => true,
+                'custo' => (float) $linha->custo_materia_prima,
+                'saiu_quantidade' => $saiu[(int) $linha->id]['quantidade'] ?? 0.0,
+                'saiu_reais' => $saiu[(int) $linha->id]['reais'] ?? 0.0,
+                'item' => $this->item($linha),
+            ])
+            ->all();
+    }
+
+    /** @return array<int, array{quantidade: float, reais: float}> */
+    private function saiuPorProduto(FiltroDeLotes $filtro): array
+    {
+        $filtros = $filtro->comoArray();
+        $custoDoLote = LoteMateriaPrima::query()
+            ->selectRaw('lote_id, sum(custo_total) as custo')
+            ->groupBy('lote_id');
+
+        return Expedicao::query()
+            ->join('expedicao_itens', 'expedicao_itens.expedicao_id', '=', 'expedicoes.id')
+            ->join('lotes', 'lotes.id', '=', 'expedicao_itens.lote_id')
+            ->leftJoinSub($custoDoLote, 'custos', 'custos.lote_id', '=', 'lotes.id')
+            ->whereNull('lotes.deleted_at')
+            ->when($filtros['data_inicio'] ?? null, fn ($consulta, $data) => $consulta->whereDate('expedicoes.data_expedicao', '>=', $data))
+            ->when($filtros['data_fim'] ?? null, fn ($consulta, $data) => $consulta->whereDate('expedicoes.data_expedicao', '<=', $data))
+            ->when($filtros['produto_id'] ?? null, fn ($consulta, $produto) => $consulta->where('lotes.produto_id', $produto))
+            ->groupBy('lotes.produto_id')
+            ->selectRaw('lotes.produto_id, sum(expedicao_itens.quantidade) as quantidade')
+            ->selectRaw('sum(expedicao_itens.quantidade * coalesce(custos.custo, 0) / nullif(lotes.quantidade_produzida, 0)) as reais')
+            ->toBase()
+            ->get()
+            ->mapWithKeys(fn (object $linha) => [
+                (int) $linha->produto_id => ['quantidade' => (float) $linha->quantidade, 'reais' => (float) $linha->reais],
+            ])
+            ->all();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function itensPorLote(FiltroDeLotes $filtro): array
+    {
+        return DB::query()
+            ->fromSub($this->lotesComSomas($filtro), 'l')
+            ->join('produtos', 'produtos.id', '=', 'l.produto_id')
+            ->selectRaw('l.id as id, l.codigo_lote as rotulo, produtos.unidade_medida as unidade_medida')
+            ->selectRaw($this->somasAgregadas())
+            ->groupBy('l.id', 'l.codigo_lote', 'produtos.unidade_medida')
+            ->get()
+            ->map(fn (object $linha) => $this->item($linha))
+            ->all();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function itensPorMateriaPrima(FiltroDeLotes $filtro): array
+    {
+        return LoteMateriaPrima::query()
             ->whereHas('lote', $filtro->paraRelacaoLote())
             ->join('materias_primas', 'materias_primas.id', '=', 'lote_materias_primas.materia_prima_id')
             ->selectRaw('materias_primas.id, materias_primas.nome as rotulo, materias_primas.unidade_medida')
@@ -144,23 +212,145 @@ class IndicadorService
             ->selectRaw('sum(lote_materias_primas.quantidade_utilizada) as consumo_materia_prima')
             ->selectRaw('sum(lote_materias_primas.custo_total) as custo_materia_prima')
             ->groupBy('materias_primas.id', 'materias_primas.nome', 'materias_primas.unidade_medida')
-            ->orderByDesc('custo_materia_prima')
-            ->limit($limite)
-            ->get();
+            ->toBase()
+            ->get()
+            ->map(fn (object $linha) => [
+                'id' => (int) $linha->id,
+                'rotulo' => $linha->rotulo,
+                'unidade_medida' => $linha->unidade_medida,
+                ...$this->semIndicadoresDeProducao([
+                    'quantidade_lotes' => (int) $linha->quantidade_lotes,
+                    'consumo_materia_prima' => round((float) $linha->consumo_materia_prima, 4),
+                    'custo_materia_prima' => round((float) $linha->custo_materia_prima, 2),
+                ]),
+                '_somas' => [
+                    'quantidade_lotes' => (int) $linha->quantidade_lotes,
+                    'volume_produzido' => 0.0,
+                    'consumo_materia_prima' => (float) $linha->consumo_materia_prima,
+                    'materia_prima_principal' => 0.0,
+                    'custo_materia_prima' => (float) $linha->custo_materia_prima,
+                ],
+            ])
+            ->all();
+    }
 
-        return $linhas->map(fn ($linha) => [
+    /** @return array<string, mixed> */
+    private function item(object $linha): array
+    {
+        return [
             'id' => (int) $linha->id,
             'rotulo' => $linha->rotulo,
             'unidade_medida' => $linha->unidade_medida,
-            'quantidade_lotes' => (int) $linha->quantidade_lotes,
+            ...$this->montarIndicadores($linha),
+            '_somas' => [
+                'quantidade_lotes' => (int) $linha->quantidade_lotes,
+                'volume_produzido' => (float) $linha->volume_produzido,
+                'consumo_materia_prima' => (float) $linha->consumo_materia_prima,
+                'materia_prima_principal' => (float) $linha->materia_prima_principal,
+                'custo_materia_prima' => (float) $linha->custo_materia_prima,
+            ],
+        ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $resto
+     * @param  list<array<string, mixed>>  $todos
+     * @return array<string, mixed>|null
+     */
+    private function outros(array $resto, array $todos, string $agruparPor): ?array
+    {
+        if ($resto === []) {
+            return null;
+        }
+
+        $somas = $this->somar(array_column($resto, '_somas'));
+        $total = $this->somar(array_column($todos, '_somas'));
+        $unidades = array_values(array_unique(array_column($resto, 'unidade_medida')));
+        $misturadas = count($unidades) > 1;
+
+        $indicadores = $this->montarIndicadores((object) $somas);
+
+        if ($agruparPor === 'materia_prima') {
+            $indicadores = $this->semIndicadoresDeProducao([
+                'quantidade_lotes' => null,
+                'consumo_materia_prima' => $indicadores['consumo_materia_prima'],
+                'custo_materia_prima' => $indicadores['custo_materia_prima'],
+            ]);
+        }
+
+        if ($misturadas) {
+            $indicadores = [
+                ...$indicadores,
+                ...array_fill_keys(['volume_produzido', 'consumo_materia_prima', 'materia_prima_principal', 'rendimento_pct', 'desperdicio_pct', 'custo_unitario_medio'], null),
+            ];
+        }
+
+        $participacao = [];
+
+        foreach (LugaresDoComparativo::SOMAVEIS as $campo) {
+            if ($indicadores[$campo] !== null && $total[$campo] > 0) {
+                $participacao[$campo] = round($somas[$campo] / $total[$campo] * 100, 1);
+            }
+        }
+
+        return [
+            'quantidade' => count($resto),
+            'rotulo' => $this->rotuloDosOutros(count($resto), $agruparPor),
+            'unidade_medida' => $misturadas ? null : ($unidades[0] ?? null),
+            'unidades_misturadas' => $misturadas,
+            ...$indicadores,
+            'participacao_pct' => $participacao,
+        ];
+    }
+
+    private function rotuloDosOutros(int $quantidade, string $agruparPor): string
+    {
+        [$singular, $plural, $feminino] = match ($agruparPor) {
+            'lote' => ['lote', 'lotes', false],
+            'materia_prima' => ['matéria-prima', 'matérias-primas', true],
+            default => ['produto', 'produtos', false],
+        };
+
+        if ($quantidade === 1) {
+            return ($feminino ? 'Outra ' : 'Outro ').$singular;
+        }
+
+        return ($feminino ? 'Outras ' : 'Outros ').$quantidade.' '.$plural;
+    }
+
+    /**
+     * @param  list<array<string, float|int>>  $somas
+     * @return array<string, float>
+     */
+    private function somar(array $somas): array
+    {
+        $resultado = array_fill_keys(LugaresDoComparativo::SOMAVEIS, 0.0);
+
+        foreach ($somas as $linha) {
+            foreach (LugaresDoComparativo::SOMAVEIS as $campo) {
+                $resultado[$campo] += (float) $linha[$campo];
+            }
+        }
+
+        return $resultado;
+    }
+
+    /**
+     * @param  array{quantidade_lotes: int|null, consumo_materia_prima: float|null, custo_materia_prima: float|null}  $valores
+     * @return array<string, mixed>
+     */
+    private function semIndicadoresDeProducao(array $valores): array
+    {
+        return [
+            'quantidade_lotes' => $valores['quantidade_lotes'],
             'volume_produzido' => null,
-            'consumo_materia_prima' => round((float) $linha->consumo_materia_prima, 4),
+            'consumo_materia_prima' => $valores['consumo_materia_prima'],
             'materia_prima_principal' => null,
             'rendimento_pct' => null,
             'desperdicio_pct' => null,
-            'custo_materia_prima' => round((float) $linha->custo_materia_prima, 2),
+            'custo_materia_prima' => $valores['custo_materia_prima'],
             'custo_unitario_medio' => null,
-        ])->all();
+        ];
     }
 
     /** @return Builder<Lote> */

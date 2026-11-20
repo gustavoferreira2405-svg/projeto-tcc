@@ -7,6 +7,7 @@ const props = defineProps({
   dados: { type: Array, required: true },
   formatador: { type: Function, default: (v) => v },
   rotuloDaColuna: { type: String, default: 'Período' },
+  linhaFinal: { type: Object, default: null },
 })
 
 const linhas = computed(() =>
@@ -35,6 +36,12 @@ const linhas = computed(() =>
             <td class="direita numero">{{ linha.valor }}</td>
           </tr>
         </tbody>
+        <tfoot v-if="linhaFinal">
+          <tr class="dados-do-grafico__final">
+            <th scope="row">{{ linhaFinal.rotulo }}</th>
+            <td class="direita numero">{{ linhaFinal.valor }}</td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   </details>
@@ -92,6 +99,13 @@ thead th {
 
 tbody th {
   font-weight: 400;
+}
+
+tfoot th,
+tfoot td {
+  border-top: 1px dashed var(--borda-campo);
+  border-bottom: 0;
+  font-weight: 600;
 }
 
 .direita {
