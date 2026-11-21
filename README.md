@@ -374,6 +374,139 @@ código" do mesmo diálogo.
    etiqueta do recebimento. Em nenhuma leitura aparece custo para o funcionário.
 8. Feche o túnel.
 
+## Publicar na Vercel
+
+Para a banca, o sistema também fica no ar em <https://gestao-da-producao-agro.vercel.app>,
+publicado em 20/11/2026 com os dados da Polpa do Vale. É uma demonstração, não uma
+implantação para clientes: os dados são fictícios, e todas as respostas levam o cabeçalho
+`X-Robots-Tag: noindex`, para o endereço não aparecer em buscas. Com HTTPS, a câmera do
+celular lê as etiquetas sem o túnel. O sistema local e o túnel continuam como estão e são o
+plano B da apresentação.
+
+### Como está montado
+
+- Um projeto na Vercel, no plano Hobby (gratuito), com dois serviços descritos no
+  `vercel.json`:
+  - `interface`: a compilação do Vite em `frontend/`, com toda rota caindo no `index.html`;
+  - `api`: o Laravel num contêiner, montado pelo `backend/Dockerfile.vercel`.
+- As regras mandam `/api/*` e `/up` para a API e o resto para a interface, no mesmo
+  endereço. Por isso a interface não precisa de `VITE_API_URL` (`frontend/src/api/http.js:4`
+  cai em `/api`) e não há CORS entre as duas partes.
+- A API roda em São Paulo (`gru1`), e o banco é um Neon Free também em São Paulo
+  (`sa-east-1`), criado pelo Marketplace da Vercel.
+- O `Dockerfile.vercel` tem as mesmas extensões do `backend/Dockerfile` e não roda `migrate`
+  nem `db:seed` ao subir. No build, gera o cache de eventos, telas e rotas, mas não o de
+  configuração, porque as variáveis só chegam quando o contêiner sobe.
+- `TRUSTED_PROXIES=*` faz o Laravel confiar no proxy da Vercel (`backend/bootstrap/app.php`):
+  o limite de tentativas e a auditoria veem o IP de quem acessa, e o `https` sai certo. Sem a
+  variável, o sistema local não muda (`ProxyConfiavelTest`).
+- O `.vercelignore` deixa de fora `backup/`, `docs/`, os dumps (`*.sql`, `*.dump`,
+  `*.backup`), os `.env*`, `vendor/`, `node_modules/`, `tests/` e as travas do Word.
+
+### Conexão com o banco: direta, sem o pooler
+
+O Neon entrega duas conexões: `DATABASE_URL`, pelo pooler (PgBouncer em modo transação), e
+`DATABASE_URL_UNPOOLED`, direta. A aplicação usa a direta. No teste, com 2 processos de 25
+rodadas cada, a direta não teve nenhum erro; pelo pooler, todas as rodadas falharam com
+`SQLSTATE[25P02]` dentro das transações, porque o PDO do PHP libera as instruções preparadas
+com um `DEALLOCATE` em SQL, que o pooler em modo transação não acompanha. Para uma
+demonstração com poucas pessoas ao mesmo tempo, a conexão direta basta.
+
+### Passo a passo
+
+Do computador, na raiz do repositório, com a CLI oficial (`npx vercel@latest`):
+
+1. `npx vercel@latest login` e `npx vercel@latest link`, escolhendo o projeto
+   `gestao-da-producao-agro`. O `link` cria a pasta `.vercel`, que fica fora do Git. Se ele
+   criar um `.env.local`, apague: guarda um token.
+2. O banco: no painel da Vercel, Storage, Neon, plano Free, região São Paulo, ligado ao
+   ambiente Production. As variáveis do Neon entram sozinhas no projeto.
+3. Os dados, sempre a partir de uma cópia do banco local, nunca do próprio
+   `agroindustria_tcc`:
+   - copie o banco local para um banco temporário, com `pg_dump -Fc` e `pg_restore`;
+   - na cópia, troque o nome e o e-mail reais do administrador pelos de demonstração de
+     `config/acesso.php`, também na auditoria; apague os tokens de acesso, os tokens de
+     troca de senha, as sessões e o cache; ponha nas contas do gerente e do funcionário as
+     senhas de `SEED_SENHA_*` do `backend/.env`. O administrador da nuvem tem uma senha só
+     dele, guardada fora do repositório;
+   - restaure a cópia no Neon pela conexão direta, com `pg_restore --no-owner
+     --no-privileges`, e apague o banco temporário;
+   - confira com `php artisan migrate:status`, com as `DB_*` da conexão direta no terminal,
+     que as 25 migrações estão aplicadas. Não rode seed.
+4. As variáveis, só no ambiente Production da Vercel, com
+   `npx vercel@latest env add NOME production` e o valor pela entrada padrão. Nunca no
+   código, no chat nem num arquivo do repositório.
+5. Publique com `npx vercel@latest deploy --prod`.
+6. Confira sem senha: `/login` abre, `/up` responde 200 e as respostas trazem
+   `X-Robots-Tag: noindex` e HSTS.
+
+Migração nova, depois de publicado: rode `php artisan migrate --force` deste computador, com
+as `DB_*` da conexão direta no terminal, antes de publicar o código que depende dela. O
+contêiner nunca migra ao subir, porque várias instâncias podem subir juntas.
+
+### Variáveis (só os nomes)
+
+- Aplicação: `APP_NAME`, `APP_ENV` (`production`), `APP_DEBUG` (`false`), `APP_KEY` (uma
+  chave só da nuvem), `APP_URL` e `FRONTEND_URL` (o endereço público), `APP_LOCALE`,
+  `APP_FALLBACK_LOCALE`, `APP_TIMEZONE`, `BCRYPT_ROUNDS` e `SANCTUM_TOKEN_EXPIRATION`.
+- Proxy e logs: `TRUSTED_PROXIES` (`*`), `LOG_CHANNEL` (`stderr`) e `LOG_LEVEL`.
+- Sessão, cache, fila e e-mail: `SESSION_DRIVER` e `CACHE_STORE` (`database`, para o limite
+  de tentativas valer igual em todas as instâncias), `SESSION_LIFETIME`, `QUEUE_CONNECTION`
+  (`sync`) e `MAIL_MAILER` (`log`).
+- Banco: `DB_CONNECTION` (`pgsql`), `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` e
+  `DB_PASSWORD`, tirados de `DATABASE_URL_UNPOOLED`, e `DB_SSLMODE` (`require`). As que o
+  Neon criou (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `PG*` e outras) ficam como vieram; a
+  aplicação não as lê.
+
+### Limites
+
+Vercel Hobby ([limites](https://vercel.com/docs/limits) e
+[preços](https://vercel.com/docs/pricing)):
+
+- por mês, 4 h de CPU ativa, 360 GB-h de memória e 1 milhão de chamadas; por instância,
+  2 GB e 1 vCPU, até 300 s por pedido;
+- se estourar, a produção pausa e responde `503 DEPLOYMENT_PAUSED`. No Hobby, ela só pode
+  voltar depois de 30 dias e não volta sozinha. Por isso, nada de deploys à toa nem teste de
+  carga no endereço público;
+- o contêiner para depois de 5 minutos sem uso, e o primeiro pedido depois disso espera ele
+  subir de novo (a partida a frio, abaixo).
+
+Neon Free ([planos](https://neon.com/docs/introduction/plans) e
+[pausa automática](https://neon.com/docs/introduction/scale-to-zero)):
+
+- 1 GB por projeto e 100 CU-horas de computação por mês; se as horas acabarem, o banco para
+  até o mês seguinte;
+- o banco dorme depois de 5 minutos sem uso, o que não se muda no Free, e acorda sozinho na
+  consulta seguinte;
+- um ramo com mais de 14 dias e sem acesso há 24 horas é arquivado e volta sozinho na
+  primeira conexão, um pouco mais devagar
+  ([arquivamento](https://neon.com/docs/guides/branch-archiving)).
+
+Partida a frio, medida uma vez em 20/11/2026, depois de 7 minutos sem nenhum acesso:
+
+| Pedido | Depois de parado | Em seguida |
+|---|---|---|
+| Tela de login (`/login`, arquivo estático) | 0,28 s | |
+| Primeira resposta da API (`/up`) | 2,88 s | 0,16 s |
+| Primeira consulta ao banco (entrar sem preencher) | 1,01 s | 0,41 s |
+
+Logo depois de um deploy, a primeira resposta da API levou 11,1 s. No dia da banca, não
+publique nada, abra o endereço e entre no sistema uns 5 minutos antes. Se ele ficar mais de
+5 minutos parado, o primeiro clique leva até uns 4 s, e os seguintes voltam ao normal.
+
+### O que não demonstrar no endereço público
+
+- A troca de senha por e-mail: com `MAIL_MAILER=log`, o e-mail não sai.
+- Criar conta fica aberto a qualquer pessoa, com até 5 por minuto
+  (`backend/routes/api.php:31`). Cada conta nova cria uma empresa separada, com o próprio
+  administrador, sem acesso aos dados da Polpa do Vale.
+
+### Pendente para depois da banca
+
+O capítulo 23 do estudo técnico (implantação), com o que foi publicado, quando, o desenho,
+as medições e os riscos, deixando claro que esta publicação não executa o
+`docker-compose.yml` do achado A-60.
+
 ## Documentação
 
 - [`PRODUCT.md`](PRODUCT.md). Para quem é o sistema, o propósito e o que fica fora do escopo
@@ -388,6 +521,8 @@ código" do mesmo diálogo.
   testes de ponta a ponta e as capturas
 - [`docs/central-de-ajuda/capturas`](docs/central-de-ajuda/capturas). A central de ajuda de
   cada nível, no computador e no celular, com a busca e um guia aberto
+- [Publicar na Vercel](#publicar-na-vercel). O endereço da banca, o desenho, as variáveis
+  e os limites
 
 ## Testes
 
