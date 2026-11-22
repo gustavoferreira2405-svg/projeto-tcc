@@ -214,7 +214,7 @@ def main():
         with tempfile.TemporaryDirectory() as temporaria, sync_playwright() as pw:
             pasta = Path(temporaria)
             cf.FIGURAS = pasta
-            navegador = pw.chromium.launch(args=["--lang=pt-BR"])
+            navegador = pw.chromium.launch(channel="chromium", args=["--lang=pt-BR"])
 
             shutil.copy(registros_celular(navegador, tokens["funcionario"], pasta), CAPTURAS / "registros-celular.png")
             shutil.copy(cf.figura_rastreabilidade(navegador, tokens["gerente"], pasta), CAPTURAS / "rastreabilidade.png")
