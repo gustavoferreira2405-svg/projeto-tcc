@@ -12,12 +12,14 @@ As senhas não ficam no código: as do gerente e do funcionário vêm do backend
 Uso, com a API e as telas no ar:
     python docs/apresentacao/capturar_apresentacao.py
 """
+import base64
 import json
 import os
 import re
 import shutil
 import sys
 import tempfile
+import urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -170,6 +172,52 @@ def leitura_certa_celular(pw, token):
     return recebimento["codigo"]
 
 
+def relatorio_do_periodo(pw, token, pasta):
+    """A primeira página do relatório de rastreabilidade do mês corrente, recortada no papel (A4 deitado)."""
+    inicio = HOJE[:8] + "01"
+    pedido = urllib.request.Request(
+        f"{cf.API}/api/rastreabilidade/periodo/pdf?data_inicio={inicio}&data_fim={HOJE}",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/pdf"},
+    )
+    pdf = pasta / "relatorio-do-periodo.pdf"
+    with urllib.request.urlopen(pedido) as resposta:
+        pdf.write_bytes(resposta.read())
+
+    navegador = pw.chromium.launch(channel="chromium")
+    pagina = navegador.new_page(viewport={"width": 2000, "height": 1450})
+    pagina.goto(pdf.as_uri() + "#page=1&toolbar=0&view=Fit")
+    pagina.wait_for_timeout(3000)
+    tela = pagina.screenshot()
+    recorte = navegador.new_page().evaluate(
+        """async (png) => {
+            const imagem = new Image();
+            imagem.src = 'data:image/png;base64,' + png;
+            await imagem.decode();
+            const quadro = document.createElement('canvas');
+            quadro.width = imagem.width;
+            quadro.height = imagem.height;
+            const g = quadro.getContext('2d');
+            g.drawImage(imagem, 0, 0);
+            const claro = (x, y) => g.getImageData(x, y, 1, 1).data.slice(0, 3).every((c) => c > 200);
+            const meioX = Math.floor(imagem.width / 2);
+            const meioY = Math.floor(imagem.height / 2);
+            let esquerda = 0, direita = imagem.width - 1, topo = 0;
+            while (!claro(esquerda, meioY)) esquerda++;
+            while (!claro(direita, meioY)) direita--;
+            const margem = esquerda + 4;
+            while (!claro(margem, topo)) topo++;
+            let base = topo;
+            while (base + 1 < imagem.height && claro(margem, base + 1)) base++;
+            return { x: esquerda, y: topo, width: direita - esquerda + 1, height: base - topo + 1, meioX };
+        }""",
+        base64.b64encode(tela).decode(),
+    )
+    recorte.pop("meioX")
+    pagina.screenshot(path=str(CAPTURAS / "relatorio-rastreabilidade-periodo.png"), clip=recorte)
+    navegador.close()
+    return recorte
+
+
 def pagina_inteira(navegador, token, caminho, destino, esperar):
     pagina = contexto(navegador, token, TELA_1440).new_page()
     cf.abrir(pagina, caminho)
@@ -229,6 +277,7 @@ def main():
 
             resumo["etiquetas da folha"] = folha_de_etiquetas(pw, tokens["gerente"], pasta)
             resumo["recebimento lido no celular"] = leitura_certa_celular(pw, tokens["funcionario"])
+            resumo["recorte do relatório do período"] = relatorio_do_periodo(pw, tokens["gerente"], pasta)
     finally:
         for nivel, token in tokens.items():
             try:
