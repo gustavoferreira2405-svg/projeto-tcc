@@ -121,6 +121,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('lote/{codigoLote}', [RastreabilidadeController::class, 'montante']);
         Route::get('lote/{codigoLote}/pdf', [RastreabilidadeController::class, 'pdfDoLote'])
             ->middleware('throttle:20,1,pdf-da-rastreabilidade');
+        Route::get('periodo/pdf', [RastreabilidadeController::class, 'pdfDoPeriodo'])
+            ->middleware('throttle:20,1,pdf-da-rastreabilidade-do-periodo');
         Route::get('cliente/{cliente}', [RastreabilidadeController::class, 'cliente']);
     });
 

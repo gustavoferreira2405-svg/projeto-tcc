@@ -10,6 +10,7 @@ import BotaoPdfDoLote from '@/components/rastreabilidade/BotaoPdfDoLote.vue'
 import CadeiaMontante from '@/components/rastreabilidade/CadeiaMontante.vue'
 import ListaCliente from '@/components/rastreabilidade/ListaCliente.vue'
 import ListaJusante from '@/components/rastreabilidade/ListaJusante.vue'
+import RelatorioDoPeriodo from '@/components/rastreabilidade/RelatorioDoPeriodo.vue'
 import BarraFiltros from '@/components/ui/BarraFiltros.vue'
 import CampoBusca from '@/components/ui/CampoBusca.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
@@ -41,6 +42,7 @@ const modos = [
   { valor: 'jusante', rotulo: 'Recall por matéria-prima' },
   { valor: 'cliente', rotulo: 'Por cliente' },
   { valor: 'busca', rotulo: 'Busca livre' },
+  { valor: 'periodo', rotulo: 'Relatório do período' },
 ]
 
 const modo = ref(route.query.modo ?? 'montante')
@@ -369,6 +371,9 @@ onMounted(() => {
               {{ carregando ? 'Consultando…' : 'Consultar' }}
             </button>
           </form>
+        </template>
+        <template v-else-if="modo === 'periodo'">
+          <RelatorioDoPeriodo />
         </template>
         <template v-else>
           <div class="pilha">

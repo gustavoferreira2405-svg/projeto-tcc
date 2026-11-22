@@ -205,7 +205,23 @@ export const PASSO_A_PASSO = [
       'Abra o arquivo que o navegador baixou. Ele traz o produto, a origem de cada matéria-prima e os clientes que receberam o lote.',
     ],
     tela: 'rastreabilidade',
-    relacionados: ['rastrear-lote', 'dados-da-empresa'],
+    relacionados: ['rastrear-lote', 'dados-da-empresa', 'relatorio-do-periodo'],
+  },
+  {
+    id: 'relatorio-do-periodo',
+    titulo: 'Gerar o relatório de rastreabilidade do período',
+    permissao: 'rastreabilidade.consultar',
+    palavras: ['relatório mensal', 'período', 'mês', 'semana', 'tabela', 'inspeção', 'fiscalização', 'PDF', 'municípios'],
+    objetivo:
+      'Gere um PDF em tabelas com o que entrou, o que foi produzido e expedido e a origem e o destino de cada lote de um período, para guardar ou entregar à fiscalização.',
+    passos: [
+      'Na *Rastreabilidade*, abra a aba *Relatório do período*.',
+      'Em *Período*, escolha *Este mês*, *Mês passado* ou outra opção. Com *Outro período*, preencha *De* e *Até*.',
+      'Em *Produto*, deixe *Todos* ou escolha um produto.',
+      'Use o botão *Gerar PDF* e abra o arquivo que o navegador baixou. Ele traz a entrada de matéria-prima, a produção, a expedição e o saldo de cada produto e a origem e o destino de cada lote, sem valores em dinheiro.',
+    ],
+    tela: 'rastreabilidade',
+    relacionados: ['relatorio-do-lote', 'rastrear-lote', 'dados-da-empresa'],
   },
   {
     id: 'trocar-senha',

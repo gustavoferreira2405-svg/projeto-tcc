@@ -365,9 +365,9 @@ test('quantos tópicos cada nível vê, por parte', () => {
         topicosVisiveis(podeComo(nivel)).filter((topico) => topico.parte === parte.id).length,
       ]),
     )
-  assert.deepEqual(porParte('funcionario'), { 'primeiros-passos': 3, 'passo-a-passo': 12, perguntas: 21, glossario: 18 })
-  assert.deepEqual(porParte('gerente'), { 'primeiros-passos': 4, 'passo-a-passo': 17, perguntas: 22, glossario: 20 })
-  assert.deepEqual(porParte('administrador'), { 'primeiros-passos': 4, 'passo-a-passo': 19, perguntas: 21, glossario: 20 })
+  assert.deepEqual(porParte('funcionario'), { 'primeiros-passos': 3, 'passo-a-passo': 13, perguntas: 21, glossario: 18 })
+  assert.deepEqual(porParte('gerente'), { 'primeiros-passos': 4, 'passo-a-passo': 18, perguntas: 22, glossario: 20 })
+  assert.deepEqual(porParte('administrador'), { 'primeiros-passos': 4, 'passo-a-passo': 20, perguntas: 21, glossario: 20 })
 })
 
 const VALORES_CITADOS = [

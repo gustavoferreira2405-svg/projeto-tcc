@@ -9,12 +9,14 @@ use App\Models\Lote;
 use App\Models\Recebimento;
 use App\Services\DocumentoRastreabilidadeService;
 use App\Services\RastreabilidadeService;
+use App\Services\RelatorioRastreabilidadePeriodoService;
 use App\Support\Decimal;
 use App\Support\EmpresaAtual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class RastreabilidadeController extends Controller
@@ -59,6 +61,27 @@ class RastreabilidadeController extends Controller
         return response($documento->pdfDoLote($lote, $request->user()), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$documento->nomeDoArquivo($lote).'"',
+            'Cache-Control' => 'no-store, private',
+        ]);
+    }
+
+    public function pdfDoPeriodo(Request $request, RelatorioRastreabilidadePeriodoService $relatorio): Response
+    {
+        $this->authorize('viewAny', Lote::class);
+
+        $dados = $request->validate([
+            'data_inicio' => ['required', 'date'],
+            'data_fim' => ['required', 'date', 'after_or_equal:data_inicio'],
+            'produto_id' => ['nullable', 'integer', EmpresaAtual::existe('produtos')],
+        ]);
+
+        $inicio = Carbon::parse($dados['data_inicio'])->toDateString();
+        $fim = Carbon::parse($dados['data_fim'])->toDateString();
+        $produtoId = isset($dados['produto_id']) ? (int) $dados['produto_id'] : null;
+
+        return response($relatorio->pdf($inicio, $fim, $produtoId, $request->user()), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$relatorio->nomeDoArquivo($inicio, $fim).'"',
             'Cache-Control' => 'no-store, private',
         ]);
     }

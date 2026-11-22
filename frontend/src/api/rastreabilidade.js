@@ -19,6 +19,9 @@ export const rastreabilidadeApi = {
     http
       .get(`/rastreabilidade/lote/${encodeURIComponent(codigoLote)}/pdf`, { responseType: 'blob' })
       .then((r) => r.data),
+
+  pdfDoPeriodo: (filtros) =>
+    http.get('/rastreabilidade/periodo/pdf', { params: filtros, responseType: 'blob' }).then((r) => r.data),
 }
 
 export default rastreabilidadeApi
