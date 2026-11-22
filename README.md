@@ -291,6 +291,46 @@ Para recomeçar do zero:
 php artisan migrate:fresh --seed
 ```
 
+### A base da demonstração da banca
+
+A base usada na banca, a Polpa do Vale, vem dos seeders de agosto e setembro de 2026, com
+os registros feitos depois pelo sistema. Como os seeders calculam as datas a partir do dia em
+que rodam, em novembro havia 7 recebimentos de fruta vencidos com saldo. Em 22/11/2026, o
+`ComplementoOutubroNovembroSeeder` corrigiu isso, com a data de referência fixa em
+21/11/2026:
+
+```bash
+php artisan db:seed --class=ComplementoOutubroNovembroSeeder
+```
+
+- **Sobras vencidas.** Só recebimentos criados pelos seeders, sem linha na auditoria: o
+  seeder para se encontrar um com auditoria. O nunca usado sai, e no usado em parte a
+  quantidade recebida passa a ser a consumida. Saíram ENT-20260901-002, -003 e -004; -005,
+  -008, -009 e -010 ficaram sem sobra.
+- **O caso do ENT-20260901-003.** Ele só tinha uma linha de 23 kg no lote PGO-20260909-001,
+  registrado em 09/09 e excluído em 07/10. A chave estrangeira não deixa excluir o
+  recebimento enquanto essa linha existe, então o seeder apaga a linha do lote já excluído
+  e depois o recebimento. A auditoria desse lote não cita o recebimento, porque é de antes
+  da auditoria das linhas.
+- **Outubro e novembro.** 24 recebimentos, 23 lotes e 19 expedições, com a fruta usada antes
+  de vencer, pela ordem de validade, e o código de lote do sistema. Manga e caju em safra;
+  acerola e goiaba no ritmo dos outros meses. De abril a setembro, nada mudou além das
+  sobras acima, e o lote PAC-20260912-001, do roteiro, guarda 150 kg de saldo.
+- **O cenário, de 22 a 30/11/2026.** Nada vencido com saldo; três recebimentos de fruta
+  vencendo entre 5 e 12/12; Ácido cítrico e Embalagem abaixo do mínimo; a Polpa de Acerola
+  com 5 lotes com saldo e a Manga Tommy com 2 recebimentos, de validades diferentes. O
+  painel mostra "Mostrando 10 de 64 lotes".
+- **Auditoria.** O seeder não grava auditoria, como os seeders de antes. Depois dele, o
+  gerente corrigiu pelo sistema a quantidade do lote PMA-20261118-001 (de 443,546 para
+  441,346 kg), para a captura da auditoria.
+- **Onde.** No `agroindustria_tcc` e, pela cópia limpa, no banco publicado (seção
+  [Publicar na Vercel](#publicar-na-vercel)). O `agroindustria_tcc_celular` não mudou.
+  Os backups de antes ficam fora do repositório, em `C:\dev\ferramentas\`.
+
+As capturas da apresentação, com esta base, ficam em
+[`docs/apresentacao/capturas`](docs/apresentacao/capturas), geradas por
+`docs/apresentacao/capturar_apresentacao.py`.
+
 ## Ler etiquetas no celular
 
 O navegador só libera a câmera em conexão segura (HTTPS). No computador, o Chrome e o Edge
@@ -492,7 +532,7 @@ Partida a frio, medida uma vez em 20/11/2026, depois de 7 minutos sem nenhum ace
 
 Logo depois de um deploy, a primeira resposta da API levou 11,1 s. No dia da banca, não
 publique nada, abra o endereço e entre no sistema uns 5 minutos antes. Se ele ficar mais de
-5 minutos parado, o primeiro clique leva até uns 4 s, e os seguintes voltam ao normal.
+5 minutos parado, a primeira ação leva até uns 4 s, e as seguintes voltam ao normal.
 
 ### O que não demonstrar no endereço público
 
