@@ -11,9 +11,9 @@ Material de apoio nesta pasta:
 
 ## Habilidades usadas em cada etapa
 
-| Etapa | Habilidade | Uso |
+| Etapa | Ferramenta | Uso |
 |---|---|---|
-| 1. Salvar o estado | nenhuma | Tag `antes-redesign` e branch `redesign-interface` pelo git. |
+| 1. Salvar o estado | git | Tag `antes-redesign` e branch `redesign-interface` pelo git. |
 | 2. Diagnóstico | Playwright | Chrome instalado: 28 telas em duas larguras, medições de rolagem lateral, erros, fontes e alvos de toque. |
 | 3. Direção visual | plano de design | Plano de cor, tipo e layout de cada direção, revisado contra os visuais genéricos, com temas próprios a partir do verde da marca, que já era decisão do autor. |
 | 4. Implementação | Playwright para conferir cada tela | Tokens, componentes novos e ajuste tela por tela, com fotos de conferência após cada mudança. |
