@@ -541,11 +541,10 @@ publique nada, abra o endereço e entre no sistema uns 5 minutos antes. Se ele f
   (`backend/routes/api.php:31`). Cada conta nova cria uma empresa separada, com o próprio
   administrador, sem acesso aos dados da Polpa do Vale.
 
-### Pendente para depois da banca
+### Pendente
 
-O capítulo 23 do estudo técnico (implantação), com o que foi publicado, quando, o desenho,
-as medições e os riscos, deixando claro que esta publicação não executa o
-`docker-compose.yml` do achado A-60.
+Executar o `docker-compose.yml` num computador com Docker. A publicação na Vercel usa o
+`backend/Dockerfile.vercel` e não executa os três contêineres do Compose.
 
 ## Documentação
 

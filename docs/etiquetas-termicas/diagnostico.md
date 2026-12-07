@@ -3,7 +3,7 @@
 Nada do sistema foi alterado: este documento descreve o que existe, mede e propõe um plano, que só começa com o seu ok.
 
 - **Data:** 09/11/2026.
-- **Ramo:** `feat/central-de-ajuda`. O código do sistema é o mesmo do commit `72edf42`: depois dele só mudou `docs/estudo-tecnico/` (`git diff --stat 72edf42..HEAD -- backend frontend` não lista nada).
+- **Ramo:** `feat/central-de-ajuda`.
 - **Testes das etiquetas hoje:** 47 testes e 345 verificações no servidor (`EtiquetasEmPdfTest`, `LeituraDeEtiquetaTest`, `ConteudoDaEtiquetaTest`, `QuebraDeLinhasTest`) e 54 na tela (`etiquetas.spec.js`, `LerEtiqueta.spec.js`, `ImprimirEtiquetas.spec.js`, `LeituraNasTelas.spec.js`). Todos passaram nesta data.
 - **Limite desta análise:** a Argox e o BarTender não foram usados. O que depende deles vem da documentação oficial (seção 7) ou está marcado como **não verificado**, com o modo de verificar.
 
@@ -72,7 +72,6 @@ Nada do sistema foi alterado: este documento descreve o que existe, mede e prop�
 - **Servidor:** `EtiquetasEmPdfTest` (20 testes, da linha 108 à 459), `LeituraDeEtiquetaTest`, `ConteudoDaEtiquetaTest` e `QuebraDeLinhasTest`. O teste `test_o_texto_mais_longo_cabe_na_altura_da_etiqueta` (`:230`) mede o texto no próprio dompdf; os de custo são `test_texto_da_etiqueta_do_recebimento_sem_custo_nem_quantidade` (`:167`) e `test_texto_da_etiqueta_do_lote_sem_quantidade` (`:196`). Os limites por minuto estão em `LimitesPorMinutoTest.php:26-27`.
 - **Exemplos compartilhados:** `backend/tests/Fixtures/etiquetas.json`, com 26 casos de leitura, lido por `ConteudoDaEtiquetaTest` e por `frontend/tests/etiquetas.spec.js`.
 - **Ponta a ponta:** `docs/etiquetas-qrcode/README.md`, com `leitura_ponta_a_ponta.py` (15 conferências) e `impressao_ponta_a_ponta.py` (12), e as capturas.
-- **Estudo técnico:** `docs/estudo-tecnico/14-etiquetas-e-qrcode.md:14` põe a impressora térmica em "Não faz", e `:193` a registra como trabalho futuro.
 
 ## 2. O que as fontes oficiais confirmam e o que corrigem no pedido
 
