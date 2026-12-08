@@ -548,8 +548,8 @@ Executar o `docker-compose.yml` num computador com Docker. A publicação na Ver
 
 ## Documentação
 
-- [`PRODUCT.md`](PRODUCT.md). Para quem é o sistema, o propósito e o que fica fora do escopo
-- [`DESIGN.md`](DESIGN.md). O sistema visual da interface
+- [`docs/visao-do-produto.md`](docs/visao-do-produto.md). Para quem é o sistema, o propósito e o que fica fora do escopo
+- [`docs/identidade-visual.md`](docs/identidade-visual.md). O sistema visual da interface
 - [`docs/artigo/figuras/04b-modelo-de-dados-completo.png`](docs/artigo/figuras/04b-modelo-de-dados-completo.png).
   O modelo de dados, com as ligações de quem registrou, refeito em 02/11 com o código do
   recebimento; a referência exata são as migrations em `backend/database/migrations`

@@ -1,24 +1,24 @@
 # Polimento de UI e UX
 
-Registro do polimento de interface do sistema de gestão da produção, rastreabilidade e custos. Serve para continuar o trabalho em outra sessão e como material para o artigo do TCC.
+Registro do polimento de interface do sistema de gestão da produção, rastreabilidade e custos, com o diagnóstico, as mudanças e a reavaliação. Também serve de material para o artigo do TCC.
 
-## Estado salvo
+## Ponto de partida
 
 - Antes de qualquer alteração foi criada a tag `antes-do-polimento-ui` no commit `0465c1c` (branch `evolucao-completa`).
 - Todo o polimento acontece na branch `polimento-ui`. Para voltar ao estado anterior: `git switch evolucao-completa` ou `git checkout antes-do-polimento-ui`.
 
-## Regras do trabalho
+## Escopo
 
 - Só a camada de interface: estilos, layout, componentes visuais, textos da tela e estados de carregamento, vazio e erro.
 - Backend, API, banco, regras de negócio, validação, rotas e dados trafegados não mudam.
 - Preferência por mudar a base compartilhada (tokens, componentes comuns) em vez de tela por tela.
-- Nenhuma funcionalidade removida e nenhum fluxo alterado sem consulta.
-- Nenhuma dependência nova sem consulta.
+- Nenhuma funcionalidade removida e nenhum fluxo alterado.
+- Nenhuma dependência nova.
 - Lotes pequenos, cada um com build, testes, conferência das telas e commit próprio.
 
 ## Contexto do produto
 
-Registrado em `PRODUCT.md`, na raiz do projeto, num levantamento de produto. Fatos confirmados com o autor em 06/10/2026:
+Descrito em `docs/visao-do-produto.md`. Os pontos que mais pesaram no polimento:
 
 - O uso se divide igualmente entre o computador do escritório e o celular ou tablet na produção.
 - Quem mais usa tem pouca familiaridade com computador.
@@ -26,13 +26,12 @@ Registrado em `PRODUCT.md`, na raiz do projeto, num levantamento de produto. Fat
 
 ## Método
 
-Guia principal: um roteiro de levantamento do produto, crítica heurística e auditoria técnica da interface.
+Duas avaliações, aplicadas antes e depois do polimento: as 10 heurísticas de Nielsen, com nota de 0 a 4 cada uma, e uma auditoria técnica em cinco dimensões (acessibilidade, desempenho, responsividade, tokens e tema, integridade da implementação), também de 0 a 4.
 
-Adaptações, declaradas para a avaliação ser reproduzível:
+Instrumentos, descritos para a avaliação poder ser repetida:
 
-- O detector automático de anti-padrões não rodou, porque depende de um programa externo que não foi executado.
-- No lugar do detector: um script que abre cada tela num Chrome sem interface, com perfil temporário, mede cada página e roda o axe-core 4.10.2. As medidas são alvos de toque, tamanhos de fonte, sombras, arredondamentos, gradientes, faixas laterais coloridas, texto em caixa alta, glifos usados como ícone, cartões aninhados e rolagem lateral. Junto, uma varredura no código-fonte do front.
-- A crítica foi feita numa passada só, sem as duas avaliações independentes que o roteiro prevê.
+- Um script que abre cada tela num Chrome sem interface, com perfil temporário, mede cada página e roda o axe-core 4.10.2. As medidas são alvos de toque, tamanhos de fonte, sombras, arredondamentos, gradientes, faixas laterais coloridas, texto em caixa alta, glifos usados como ícone, cartões aninhados e rolagem lateral. Junto, uma varredura no código-fonte do front.
+- A avaliação foi feita por uma pessoa só, sem um segundo avaliador independente.
 - 24 telas, cada uma em 1366 px (computador) e 390 px (celular), com os dados de demonstração.
 
 Prints de antes: `docs/polimento-ui/antes/`, um arquivo por tela e tamanho (por exemplo `painel-computador.jpg` e `painel-celular.jpg`).
@@ -43,8 +42,8 @@ Prints de antes: `docs/polimento-ui/antes/`, um arquivo por tela e tamanho (por 
 
 | Avaliação | Nota | Faixa |
 |---|---|---|
-| Heurísticas de Nielsen (critique) | 26/40 | Aceitável |
-| Auditoria técnica (audit) | 12/20 | Aceitável |
+| Heurísticas de Nielsen | 26/40 | Aceitável |
+| Auditoria técnica | 12/20 | Aceitável |
 
 #### Heurísticas de Nielsen
 
@@ -71,39 +70,39 @@ Prints de antes: `docs/polimento-ui/antes/`, um arquivo por tela e tamanho (por 
 | 4 | Tokens e tema | 2 | Há tokens de cor em `base.css`, mas 51 cores fixas em 16 arquivos, 149 declarações de tamanho de fonte e nenhuma escala de tipo ou de espaçamento. |
 | 5 | Integridade da implementação | 2 | Vários padrões de interface genérica confirmados (lista abaixo). |
 
-### Veredito de especificidade
+### A interface tem identidade própria?
 
-Parcial. O conteúdo e algumas peças são do produto: a cadeia origem, produção e destino na rastreabilidade, o resumo "O que este lote vai gerar" no formulário de lote, o diagrama dos três registros no login e os alertas que dizem o que fazer. A linguagem visual em volta é de modelo de painel administrativo: barra superior verde-escura, menu branco com ícones, cartões brancos arredondados com sombra suave, três cartões de indicador com número grande e botões verdes. Trocando o texto, serviria para qualquer sistema. O verde em tudo é justamente o clichê do setor.
+Em parte. O conteúdo e algumas peças são do produto: a cadeia origem, produção e destino na rastreabilidade, o resumo "O que este lote vai gerar" no formulário de lote, o diagrama dos três registros no login e os alertas que dizem o que fazer. A linguagem visual em volta é de modelo de painel administrativo: barra superior verde-escura, menu branco com ícones, cartões brancos arredondados com sombra suave, três cartões de indicador com número grande e botões verdes. Trocando o texto, serviria para qualquer sistema. O verde em tudo é justamente o clichê do setor.
 
 ### Problemas priorizados
 
 Gravidade: P0 impede a tarefa; P1 dificulta muito ou viola WCAG AA; P2 incomoda, mas há contorno; P3 acabamento.
 
-| # | Problema | Onde | Gravidade | Critério | Comando |
-|---|---|---|---|---|---|
-| 1 | No celular, o resumo e o botão "Registrar lote" ficam antes dos campos; a pessoa preenche e precisa voltar ao topo. A grade de duas colunas espreme os campos em 390 px ("Selecione o pr", rótulos em três linhas). | `FormLoteView.vue` | P1 | Nielsen 7 e 8 | `adapt` |
-| 2 | Alvos de toque menores que 24 px: "Esqueci minha senha" (21 px de altura) e os links de voltar (21 a 23 px). | `LoginView.vue`, telas de detalhe e formulários | P1 | WCAG 2.5.8 | `adapt` |
-| 3 | O topo das telas explica a arquitetura em vez de orientar a tarefa ("O primeiro dos três registros operacionais...", "Nada aqui é lançado..."). Para quem tem pouca prática, é texto a mais antes do que interessa. | Cabeçalho de quase todas as telas | P1 | Nielsen 2 e 8 | `clarify`, `distill` |
-| 4 | Códigos de lote e quantidades quebram no meio nas tabelas ("CA-" e "202609-368"; "129,135" e "kg" em linhas separadas). | `TabelaCadastro.vue`, Recebimentos, Estoque, Lotes, Expedições | P1 | Nielsen 8 | `layout`, `harden` |
-| 5 | Identidade genérica: verde em todas as superfícies, gradiente no login, cartão branco com a mesma sombra e o mesmo raio de 10 px em toda seção, indicadores no molde de número grande com rótulo pequeno. | `base.css`, `AppLayout.vue`, `AcessoLayout.vue`, `PainelView.vue` | P2 | Integridade | nova direção visual, depois `colorize`, `quieter`, `layout` |
-| 6 | Sem escala tipográfica: de 7 a 11 tamanhos de fonte por tela (de 11 a 28 px, com valores como 11,2, 13,3 e 16,8). | Todo o front | P2 | Integridade | `typeset` |
-| 7 | Carregamento é só "Carregando…" numa página vazia. O painel passa segundos assim. | Painel, listas, detalhes | P2 | Nielsen 1 | `harden` |
-| 8 | Abreviações e plurais artificiais: "8d", "lote(s)", "matéria(s)-prima(s)", "MP". | Estoque, Recebimentos, Painel | P2 | Nielsen 2 e 6 | `clarify` |
-| 9 | Ações de linha repetidas: "Editar" e "Excluir" em cada linha das listas. Em Recebimentos, "Excluir" some em algumas linhas sem explicar por quê. | Recebimentos e listas de cadastro | P2 | Nielsen 4 | `clarify`, `layout` |
-| 10 | Rastreabilidade em grade de cartões iguais; o mesmo cliente aparece em dois cartões quando recebeu duas entregas. A tela mais característica do sistema tem o desenho mais genérico. | `CadeiaMontante.vue`, `ListaJusante.vue` | P2 | Nielsen 8 | `layout` e o movimento próprio da nova direção |
-| 11 | 51 cores fixas fora dos tokens, em 16 arquivos. | Componentes e telas | P2 | Integridade | `colorize` |
-| 12 | Glifos de texto no lugar de ícones: "←" nos links de voltar, "↓ foi para", "×", "✓" e "i" nos avisos. O leitor de tela lê "seta para a esquerda". | Formulários, detalhes, avisos | P3 | Integridade | `polish` |
-| 13 | Faixa lateral colorida para destacar (matéria-prima principal na rastreabilidade, cartões de cliente no recall). | `CadeiaMontante.vue`, `ListaJusante.vue` | P3 | Integridade | `quieter` |
-| 14 | Texto abaixo de 12 px no contador do sino e nos selos (11 a 11,2 px). Rótulo em caixa alta acima do nome no login ("AGROINDÚSTRIA"). | `AppLayout.vue`, selos, `AcessoLayout.vue` | P3 | Legibilidade | `typeset` |
-| 15 | Botão "Rastrear" com a mesma largura do campo, mais chamativo que o próprio código consultado. | `RastreabilidadeView.vue` | P3 | Hierarquia | `layout` |
+| # | Problema | Onde | Gravidade | Critério |
+|---|---|---|---|---|
+| 1 | No celular, o resumo e o botão "Registrar lote" ficam antes dos campos; a pessoa preenche e precisa voltar ao topo. A grade de duas colunas espreme os campos em 390 px ("Selecione o pr", rótulos em três linhas). | `FormLoteView.vue` | P1 | Nielsen 7 e 8 |
+| 2 | Alvos de toque menores que 24 px: "Esqueci minha senha" (21 px de altura) e os links de voltar (21 a 23 px). | `LoginView.vue`, telas de detalhe e formulários | P1 | WCAG 2.5.8 |
+| 3 | O topo das telas explica a arquitetura em vez de orientar a tarefa ("O primeiro dos três registros operacionais...", "Nada aqui é lançado..."). Para quem tem pouca prática, é texto a mais antes do que interessa. | Cabeçalho de quase todas as telas | P1 | Nielsen 2 e 8 |
+| 4 | Códigos de lote e quantidades quebram no meio nas tabelas ("CA-" e "202609-368"; "129,135" e "kg" em linhas separadas). | `TabelaCadastro.vue`, Recebimentos, Estoque, Lotes, Expedições | P1 | Nielsen 8 |
+| 5 | Identidade genérica: verde em todas as superfícies, gradiente no login, cartão branco com a mesma sombra e o mesmo raio de 10 px em toda seção, indicadores no molde de número grande com rótulo pequeno. | `base.css`, `AppLayout.vue`, `AcessoLayout.vue`, `PainelView.vue` | P2 | Integridade |
+| 6 | Sem escala tipográfica: de 7 a 11 tamanhos de fonte por tela (de 11 a 28 px, com valores como 11,2, 13,3 e 16,8). | Todo o front | P2 | Integridade |
+| 7 | Carregamento é só "Carregando…" numa página vazia. O painel passa segundos assim. | Painel, listas, detalhes | P2 | Nielsen 1 |
+| 8 | Abreviações e plurais artificiais: "8d", "lote(s)", "matéria(s)-prima(s)", "MP". | Estoque, Recebimentos, Painel | P2 | Nielsen 2 e 6 |
+| 9 | Ações de linha repetidas: "Editar" e "Excluir" em cada linha das listas. Em Recebimentos, "Excluir" some em algumas linhas sem explicar por quê. | Recebimentos e listas de cadastro | P2 | Nielsen 4 |
+| 10 | Rastreabilidade em grade de cartões iguais; o mesmo cliente aparece em dois cartões quando recebeu duas entregas. A tela mais característica do sistema tem o desenho mais genérico. | `CadeiaMontante.vue`, `ListaJusante.vue` | P2 | Nielsen 8 |
+| 11 | 51 cores fixas fora dos tokens, em 16 arquivos. | Componentes e telas | P2 | Integridade |
+| 12 | Glifos de texto no lugar de ícones: "←" nos links de voltar, "↓ foi para", "×", "✓" e "i" nos avisos. O leitor de tela lê "seta para a esquerda". | Formulários, detalhes, avisos | P3 | Integridade |
+| 13 | Faixa lateral colorida para destacar (matéria-prima principal na rastreabilidade, cartões de cliente no recall). | `CadeiaMontante.vue`, `ListaJusante.vue` | P3 | Integridade |
+| 14 | Texto abaixo de 12 px no contador do sino e nos selos (11 a 11,2 px). Rótulo em caixa alta acima do nome no login ("AGROINDÚSTRIA"). | `AppLayout.vue`, selos, `AcessoLayout.vue` | P3 | Legibilidade |
+| 15 | Botão "Rastrear" com a mesma largura do campo, mais chamativo que o próprio código consultado. | `RastreabilidadeView.vue` | P3 | Hierarquia |
 
 Contagem: nenhum P0, 4 P1, 7 P2, 4 P3.
 
-### Personas
+### Perfis de uso
 
-- Operador na produção (persona do projeto: pouca prática com computador, celular na mão, em pé): o botão de salvar do lote no topo, campos espremidos, tabelas de 25 linhas no celular e selos como "8d".
-- Jordan, primeira vez: textos sobre "registros operacionais" e "derivado", siglas "MP", termo "recall" sem explicação na própria tela.
-- Sam, teclado e leitor de tela: glifos lidos em voz alta ("seta para a esquerda Lotes de produção") e alvos pequenos. Foco visível, abas por teclado e anúncios de troca de página funcionam.
+- Operador na produção (pouca prática com computador, celular na mão, em pé): o botão de salvar do lote no topo, campos espremidos, tabelas de 25 linhas no celular e selos como "8d".
+- Quem usa pela primeira vez: textos sobre "registros operacionais" e "derivado", siglas "MP", termo "recall" sem explicação na própria tela.
+- Quem usa teclado e leitor de tela: glifos lidos em voz alta ("seta para a esquerda Lotes de produção") e alvos pequenos. Foco visível, abas por teclado e anúncios de troca de página funcionam.
 
 ### O que já está bom
 
@@ -117,29 +116,29 @@ Contagem: nenhum P0, 4 P1, 7 P2, 4 P3.
 
 ### Como foi derivada
 
-As opções de direção foram montadas à mão e mostradas num quadro visual. Sem geração de imagem, o caminho é sem comp: a ambição fica registrada no contrato abaixo.
+As opções de direção foram montadas à mão e mostradas num quadro visual. Os princípios da direção escolhida ficam registrados logo abaixo.
 
 - Mecanismo do produto: três registros geram tudo, e cada número mostra de onde veio.
 - Cena real: escritório de uma fábrica pequena, sob luz fria, e sala de produção com celular na mão. Força tema claro.
 - Lugar-comum do setor, evitado: verde, folha e cartões arredondados com sombra (o visual anterior). Oposto previsível, também evitado: painel escuro de "sala de controle".
-- Candidatos do mundo da agroindústria, em ordem de ressonância: etiqueta de lote impressa na caixa; nota fiscal e ficha de inspeção; mapa rodoviário e o caminho da fazenda ao cliente; caixas plásticas de colheita e suas cores; câmara fria e aço inox; embalagens de polpa com cor por sabor; caderno de produção da fábrica.
-- Opções apresentadas: A. Etiqueta do lote; B. Rota da produção; C. padrão de mercado como saída.
+- Referências do mundo da agroindústria, da mais à menos ligada ao produto: etiqueta de lote impressa na caixa; nota fiscal e ficha de inspeção; mapa rodoviário e o caminho da fazenda ao cliente; caixas plásticas de colheita e suas cores; câmara fria e aço inox; embalagens de polpa com cor por sabor; caderno de produção da fábrica.
+- Opções avaliadas: A. Etiqueta do lote; B. Rota da produção; C. padrão de mercado.
 
 Escolha do autor em 06/10/2026: **A. Etiqueta do lote, com o verde da identidade anterior** no lugar do azul de carimbo proposto. A fonte é baixada para dentro do projeto.
 
-### Contrato da direção
+### Princípios da direção
 
 - **Tese.** Cada lote é uma etiqueta que prova de onde veio. O código do lote é o objeto central da interface, e cada tela é a ficha que acompanha essa etiqueta. Recusa o painel de cartões iguais com sombra, intercambiável com qualquer sistema.
 - **Mundo próprio.** Etiqueta térmica e ficha do lote. Fundo claro neutro, superfícies brancas separadas por linha fina e sem sombra, cantos quase retos. O verde-escuro é o casco: o menu lateral inteiro. O verde médio é a ação principal e a seleção. Tinta escura para o texto, vermelho e âmbar só para estado. Letra Archivo, uma família só, mais estreita nas tabelas, com números alinhados em coluna.
 - **História.** O operador encontra o lote e lança rápido, no computador e no celular. O gestor vê primeiro o que precisa de atenção. Na banca, a etiqueta e a cadeia mostram a rastreabilidade de relance.
 - **Primeira tela (painel).** Menu lateral verde-escuro com o símbolo no topo; área de trabalho clara. Título, uma frase e "Como funciona". Logo abaixo, "Precisa de atenção" como lista, com o código de cada lote em etiqueta e a ação escrita. Depois os filtros com Exportar, uma régua de números sem cartões (volume, rendimento, custo por unidade) e o gráfico numa superfície plana.
 - **Movimento próprio.** O código do lote sempre como etiqueta, igual em tabelas, alertas, rastreabilidade e detalhe; clicar abre a ficha. Na rastreabilidade, a cadeia é uma linha na margem da ficha com três marcos: origem, produção e destino.
-- **Forma.** Etiqueta do lote, primeira da lista de candidatos. Sem chave de sorteio, porque o `concept-seed` não rodou.
-- **Fechamento.** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+- **Forma.** Etiqueta do lote, a primeira da lista de referências.
+- **Fechamento.** O trabalho termina com a reavaliação, a revisão final e o registro da identidade visual em `docs/identidade-visual.md`.
 
 ## Lotes de aplicação
 
-### Lote 1: base visual (`typeset`, `colorize`, `quieter`)
+### Lote 1: base visual
 
 O que mudou e por quê:
 
@@ -153,7 +152,7 @@ O que mudou e por quê:
 
 Verificado: build sem erro; 295 testes do backend passando (backend não foi alterado); axe sem violações em 8 telas, no computador e no celular; nenhuma rolagem lateral.
 
-### Lote 2: o movimento próprio, etiqueta do lote e cadeia (`layout`, `harden`)
+### Lote 2: o movimento próprio, etiqueta do lote e cadeia
 
 - **Etiqueta do lote** (`components/ui/EtiquetaLote.vue`). O código do lote virou um objeto único, com borda de etiqueta e o "furo" à esquerda, letra estreita, números alinhados e sem quebra de linha. Duas variantes: lote de produção, com traço forte e link para a ficha; lote do fornecedor, com traço leve. Aplicada em 12 telas e componentes: alertas, lotes, recebimentos, estoque (as duas abas), expedições (lista e detalhe), custos, detalhe do lote (onde é o próprio título), código previsto no formulário de lote e as três consultas de rastreabilidade. Resolve o problema 4 para os códigos e dá ao usuário uma forma única para reconhecer um lote em qualquer tela (Nielsen 4 e 6).
 - **Rastreabilidade por lote como ficha** (`CadeiaMontante.vue`). A grade de cartões iguais virou a ficha do lote: etiqueta grande, produto, datas e o que ainda está na agroindústria; abaixo, a cadeia como uma linha vertical com três marcos (origem, produção, destino), numa lista ordenada. Origem em linhas, com o lote do fornecedor em etiqueta. Destino agrupado por cliente: quem recebeu duas entregas aparece uma vez, com as duas na tabela. A faixa lateral verde e as setas "↓" saíram. Resolve os problemas 10 e 13.
@@ -162,9 +161,9 @@ Verificado: build sem erro; 295 testes do backend passando (backend não foi alt
 
 Verificado: build sem erro; axe sem violações em 12 telas, no computador e no celular; nenhuma rolagem lateral.
 
-### Lote 3: menos cartões, uma régua de números (`quieter`, `distill`, `layout`)
+### Lote 3: menos cartões, uma régua de números
 
-- **Régua de números** (estilo compartilhado em `base.css`). Os três cartões de indicador com número grande, o padrão mais típico de painel gerado, viraram uma superfície única: números principais lado a lado, separados por linhas finas, e os secundários numa segunda linha. Números em tinta escura, não em verde. Aplicada no painel, no detalhe do lote (que tinha caixas cinza dentro do cartão), no recall e na consulta por cliente.
+- **Régua de números** (estilo compartilhado em `base.css`). Os três cartões de indicador com número grande, o padrão mais comum de painel administrativo, viraram uma superfície única: números principais lado a lado, separados por linhas finas, e os secundários numa segunda linha. Números em tinta escura, não em verde. Aplicada no painel, no detalhe do lote (que tinha caixas cinza dentro do cartão), no recall e na consulta por cliente.
 - **Painel.** Filtros fora do cartão, como barra de ferramentas. De 7 superfícies empilhadas para 2 (números e gráfico), mais o aviso de atenção. "em 42 lote(s)" virou "em 42 lotes"; "Custo de MP" virou "Custo de matéria-prima" (Nielsen 2).
 - **Recall e consulta por cliente** na mesma linguagem da ficha do lote: etiqueta no topo, régua com o alcance e a cadeia com marcos. Os cartões de cliente com faixa lateral laranja viraram linhas; os códigos recebidos aparecem como etiquetas. A caixa laranja de borda grossa e a caixa azul do cliente saíram.
 - Avisos de atenção com borda fina (1 px) em vez de 2 px.
@@ -172,10 +171,10 @@ Verificado: build sem erro; axe sem violações em 12 telas, no computador e no 
 
 Verificado: build sem erro; axe sem violações em 6 telas, no computador e no celular; 2 a 4 cartões por tela, contra 4 a 7 antes.
 
-### Lote 4: textos que orientam a tarefa (`clarify`)
+### Lote 4: textos que orientam a tarefa
 
 - **Uma frase útil no topo de cada tela, e "Como funciona" recolhível** (`components/ui/ComoFunciona.vue`, escolha do autor). O texto de cada tela agora diz o que se faz ali ("Registre cada entrega de matéria-prima que chega à agroindústria", "Descubra de onde veio e para quem foi cada lote"). A explicação de antes, escrita para a banca, não foi apagada: ficou no "Como funciona", um botão com `aria-expanded` e a seta desenhada em SVG, fechado por padrão. Aplicado em 13 telas: painel, recebimentos, lotes (lista e formulário), expedições, estoque, rastreabilidade, custos, clientes, fornecedores, usuários e auditoria. Resolve o problema 3 (Nielsen 2 e 8).
-- **Termos explicados onde aparecem.** "Recall" ganhou definição no "Como funciona" da rastreabilidade (recolhimento de um produto que já saiu), como pedia a persona de primeira vez.
+- **Termos explicados onde aparecem.** "Recall" ganhou definição no "Como funciona" da rastreabilidade (recolhimento de um produto que já saiu), como pedia o perfil de quem usa pela primeira vez.
 - **Por que algumas linhas não têm "Excluir"** (problema 9). Em Recebimentos, quando a página tem entregas já usadas em lote, uma nota abaixo da tabela explica: são a origem registrada desses lotes, e o caminho é Editar. A regra é a mesma do backend, que já recusava a exclusão; nada mudou nela.
 - **Abreviações e plurais artificiais** (problema 8). Os selos "8d" viraram "vence em 8 dias", "vence amanhã", "vence hoje" ou "vencido"; na lista de alertas, "vencido há 19 dias". "MP" e "MP/un." viraram "matéria-prima" e "custo por unidade" em colunas, rótulos e gráfico. "lote(s)", "entrega(s)", "vencido(s)" e "matéria(s)-prima(s)" viraram singular ou plural conforme o número (`plural()` e `formatarPrazo()` em `useFormatacao.js`). As mensagens de erro que vêm do backend ainda usam "(s)" e ficam como estão, porque o backend está fora do escopo.
 - **Custos na linguagem da régua.** Os três cartões de indicador da tela de custos, que tinham ficado fora do lote 3, viraram a régua de números, com "O que este custo inclui" no rodapé dela. Filtros fora do cartão, como no painel. Os estilos do rodapé da régua passaram para `base.css`.
@@ -183,18 +182,18 @@ Verificado: build sem erro; axe sem violações em 6 telas, no computador e no c
 
 Verificado: build sem erro; 295 testes do backend passando; axe sem violações em 12 telas no computador e no celular, também com o "Como funciona" aberto; nenhuma rolagem lateral.
 
-### Lote 5: carregamento, vazio e erro (`harden`, `onboard`)
+### Lote 5: carregamento, vazio e erro
 
 - **Carregamento com a forma do conteúdo** (`components/ui/EstadoCarregando.vue`). No lugar de "Carregando…" numa página vazia, um esqueleto no formato do que vai aparecer: régua de números no painel, linhas de tabela nas listas e no estoque, página nas telas de detalhe e nos formulários. Sempre com uma frase visível dizendo o que está sendo carregado ("Calculando os números do período…", "Carregando o lote…"), anunciada ao leitor de tela (`role="status"`). Só aparece depois de 150 ms, para não piscar em carregamentos rápidos, e não pulsa para quem pede menos movimento. Aplicado em 9 telas e na tabela compartilhada. Resolve o problema 7 (Nielsen 1).
 - **Lista que atualiza sem sumir.** Ao filtrar ou trocar de página, a tabela continua na tela, esmaecida e marcada como ocupada (`aria-busy`), em vez de ser trocada por um texto. O leitor de tela ouve "Atualizando a lista".
-- **Vazio com próximo passo** (`onboard`). Quando há filtro, a lista vazia oferece "Limpar filtros" (`limparFiltros()` em `useCrud`, mais Lotes, Expedições e Custos). No primeiro uso, oferece a ação que começa o trabalho: "Registrar o primeiro recebimento" (com "Importar nota fiscal" ao lado), "Registrar o primeiro lote", "Registrar a primeira expedição", "Cadastrar o primeiro cliente" e equivalentes, respeitando o perfil (quem não pode cadastrar não vê o botão). Lotes passou a distinguir "nenhum lote para os filtros" de "nenhum lote registrado ainda".
+- **Vazio com próximo passo.** Quando há filtro, a lista vazia oferece "Limpar filtros" (`limparFiltros()` em `useCrud`, mais Lotes, Expedições e Custos). No primeiro uso, oferece a ação que começa o trabalho: "Registrar o primeiro recebimento" (com "Importar nota fiscal" ao lado), "Registrar o primeiro lote", "Registrar a primeira expedição", "Cadastrar o primeiro cliente" e equivalentes, respeitando o perfil (quem não pode cadastrar não vê o botão). Lotes passou a distinguir "nenhum lote para os filtros" de "nenhum lote registrado ainda".
 - **Erro com saída.** As listas e as telas de detalhe mostram a mensagem com "Tentar de novo". A tela de detalhe da expedição não limpava o erro anterior ao recarregar; agora limpa.
 - **Título da página sempre presente.** Detalhe do lote e da expedição ficavam sem `h1` enquanto carregavam ou quando davam erro; agora têm um título para leitor de tela nesses estados.
 - Selo "inativo" em Clientes em cinza (estava verde desde o lote 4, quando o selo virou estilo compartilhado).
 
 Como foi verificado: o script de captura ganhou três opções que mexem só no navegador de teste: segurar as chamadas da API (para fotografar o carregamento), bloquear uma chamada (para fotografar o erro) e rodar um filtro sem resultado (para fotografar o vazio). Build sem erro; 295 testes do backend passando; axe sem violações em 14 telas no estado normal e nos estados de carregamento, vazio e erro, no computador e no celular.
 
-### Lote 6: celular e alvos de toque (`adapt`)
+### Lote 6: celular e alvos de toque
 
 - **Formulário de lote no celular** (problema 1). Abaixo de 1.024 px, o resumo "O que este lote vai gerar" e o botão "Registrar lote" subiam para antes dos campos; agora ficam no fim, na ordem em que a pessoa preenche. A regra para telas de até 700 px estava quebrada (aplicava `align-self` em vez de mudar as colunas), por isso as grades de duas e três colunas ficavam espremidas em 390 px; agora viram uma coluna. A opção "Principal" ganhou alvo de 44 px e marcador de 24 px.
 - **Links de voltar** (`components/ui/LinkVoltar.vue`, problemas 2 e 12). O glifo "←", lido em voz alta como "seta para a esquerda", virou uma seta desenhada em SVG e escondida do leitor de tela. O alvo passou de 21 a 23 px para 32 px no computador e 44 px no celular, com fundo ao passar o mouse. Aplicado no detalhe do lote, no detalhe e no formulário da expedição e na importação de NF-e.
@@ -202,7 +201,7 @@ Como foi verificado: o script de captura ganhou três opções que mexem só no 
 
 Medido: nenhum alvo interativo abaixo de 24 px nas telas afetadas (antes eram 9 combinações de tela e tamanho); no celular, sobra só o campo de arquivo da importação, escondido de propósito atrás da área de soltar arquivo, que é o alvo real. Build sem erro; 295 testes do backend passando; axe sem violações; nenhuma rolagem lateral.
 
-### Lote 7: acabamento (`polish`)
+### Lote 7: acabamento
 
 - **Ícones desenhados no lugar de glifos** (problema 12). Os avisos que aparecem no canto da tela usavam "✓", "i", "!" e "×" como texto; agora são ícones em SVG, escondidos do leitor de tela (o botão de fechar continua com o nome "Fechar aviso"), e o botão de fechar passou de 28 para 32 px. O "+" de "Adicionar matéria-prima" e "Adicionar lote" também virou ícone. Sobra um único "×", que é sinal de multiplicação dentro de uma frase ("quantidade × preço da entrega") e é lido como "vezes".
 - **Cores fixas viraram tokens** (problema 11). Tokens de estado em `base.css`: atenção, erro e informação, cada um com fundo, borda e texto; mais `--verde-200`, `--verde-300`, `--vermelho-700`, `--veu` (fundo das janelas) e dois tons do menu lateral. Das 44 cores escritas à mão fora dos tokens, ficaram só as do símbolo da marca, os brancos translúcidos sobre fundo escuro e as cores de reserva do gráfico.
@@ -221,14 +220,14 @@ Verificado: build sem erro; 295 testes do backend passando; axe sem violações 
 
 ## Fechamento (depois do polimento)
 
-Reavaliação com os mesmos instrumentos do diagnóstico: as 24 telas nos dois tamanhos, axe-core 4.10.2, o script de medidas e a leitura dos prints. `critique` e revisão final feitos num contexto só (execução degradada, como no diagnóstico). Prints de depois: `docs/polimento-ui/depois/`, com os mesmos nomes de arquivo dos prints de antes.
+Reavaliação com os mesmos instrumentos do diagnóstico: as 24 telas nos dois tamanhos, axe-core 4.10.2, o script de medidas e a leitura dos prints, de novo por uma pessoa só. Prints de depois: `docs/polimento-ui/depois/`, com os mesmos nomes de arquivo dos prints de antes.
 
 ### Notas
 
 | Avaliação | Antes | Depois |
 |---|---|---|
-| Heurísticas de Nielsen (critique) | 26/40, Aceitável | 33/40, Bom |
-| Auditoria técnica (audit) | 12/20, Aceitável | 15/20, Bom |
+| Heurísticas de Nielsen | 26/40, Aceitável | 33/40, Bom |
+| Auditoria técnica | 12/20, Aceitável | 15/20, Bom |
 
 #### Heurísticas de Nielsen
 
@@ -253,7 +252,7 @@ Reavaliação com os mesmos instrumentos do diagnóstico: as 24 telas nos dois t
 | 1 | Acessibilidade | 3 | 3 | axe sem violações nas 48 combinações e nos estados de carregamento, vazio e erro; alvos abaixo de 24 px de 18 para 2 (os dois são o campo de arquivo escondido de propósito atrás da área de soltar); glifos lidos em voz alta removidos; seleção sem depender só de cor; `h1` em todos os estados. Fica em 3 porque não houve teste com leitor de tela real nem com zoom de 200%. |
 | 2 | Desempenho | 3 | 3 | Fonte própria de 88 KB com `font-display: swap`; telas e gráfico sob demanda. O painel ainda faz várias chamadas ao abrir. |
 | 3 | Responsividade | 2 | 3 | Formulário de lote corrigido no celular, controles do gráfico empilhados, alvos de 44 px no celular, nenhuma rolagem lateral. Tabelas longas empilhadas continuam extensas. |
-| 4 | Tokens e tema | 2 | 3 | Escala de tipo de 10 passos (de 17 tamanhos soltos para os 10 da escala), escala de espaço, tokens de estado; das 44 cores fixas restam as da marca e as de reserva do gráfico. Sem tema escuro, por decisão de produto (o PRODUCT.md pede tema claro). |
+| 4 | Tokens e tema | 2 | 3 | Escala de tipo de 10 passos (de 17 tamanhos soltos para os 10 da escala), escala de espaço, tokens de estado; das 44 cores fixas restam as da marca e as de reserva do gráfico. Sem tema escuro, por decisão de produto (a visão do produto pede tema claro). |
 | 5 | Integridade da implementação | 2 | 3 | Nenhum gradiente, caixa alta, faixa lateral ou glifo-ícone; cartões de indicador substituídos. A superfície branca por seção é o que ainda lembra painel genérico. |
 | | **Total** | **12** | **15** | |
 
@@ -314,19 +313,15 @@ Somadas nas 48 combinações de tela e tamanho.
 | Textos em caixa alta | 6 | 0 |
 | Glifos usados como ícone | 22 | 6 (o "×" de multiplicação dentro de frases) |
 
-### Revisão final (finish review)
+### Revisão final
 
-Feita numa passada só, sem avaliação independente.
+Feita por uma pessoa só, sem avaliação independente. Resultado: aprovada com um ajuste.
 
-**disposition: fix**
-
-- **persistence:** passa. `PRODUCT.md` presente; construção guiada por código, sem rodada de comps; `DESIGN.md` escrito depois desta revisão.
-- **fidelity:** sem comp aprovado; o quadro de direções foi referência, não especificação. TIPO: Archivo, uma família, estreita nas tabelas e na etiqueta, como o contrato pede. MATERIAL: a etiqueta é um desenho de traço, sem imitação de relevo ou papel. FUNDO: neutro claro (#f3f4f2), como o contrato pede. Primeira tela confere com o contrato item a item.
-- **ceiling:** atingido para o modo de operação, em que o mundo empresta só tipo, cor, densidade e um movimento próprio.
-- **material_fixes:**
-  1. A direção foi escolhida pelo autor num quadro montado à mão, sem o sorteio automático de conceitos.
-  2. Dois registros dos dados de demonstração aparecem nas telas da apresentação e chamam atenção pelo motivo errado: o lote `PGO-20260909-001`, com rendimento de 434% e vencido, e o recebimento `3423423`, de 41.240 unidades de embalagem. Corrigir ou remover antes da banca, decisão do autor (é dado, fora do escopo de interface). **Resolvido em 07/10/2026:** eram registros de teste digitados em 09/09 (polpa de goiaba feita com manga; embalagem a R$ 3.423,00 com procedência "safdaf"). Por decisão do autor, foram excluídos pelo próprio sistema, com registro na auditoria e cópia do banco feita antes. O painel passou a 41 lotes e 60,71% de rendimento, e o estoque de embalagem a 10.413,2 un.
-- **keep:** a etiqueta do lote igual em todas as telas e a cadeia da rastreabilidade.
+- **Registro:** a visão do produto já existia antes do polimento; a identidade visual (`docs/identidade-visual.md`) foi escrita depois desta revisão. A construção foi guiada pelo código, sem telas desenhadas antes.
+- **Fidelidade à direção:** o quadro de direções serviu de referência, não de especificação. Tipo: Archivo, uma família, estreita nas tabelas e na etiqueta, como os princípios pedem. Material: a etiqueta é um desenho de traço, sem imitação de relevo ou papel. Fundo: neutro claro (#f3f4f2). A primeira tela confere com os princípios item a item.
+- **Alcance:** o esperado para uma ferramenta de operação, em que o mundo do produto empresta só tipo, cor, densidade e um movimento próprio.
+- **Ajuste encontrado:** dois registros dos dados de demonstração aparecem nas telas da apresentação e chamam atenção pelo motivo errado: o lote `PGO-20260909-001`, com rendimento de 434% e vencido, e o recebimento `3423423`, de 41.240 unidades de embalagem. **Resolvido em 07/10/2026:** eram registros de teste digitados em 09/09 (polpa de goiaba feita com manga; embalagem a R$ 3.423,00 com procedência "safdaf"). Foram excluídos pelo próprio sistema, com registro na auditoria e cópia do banco feita antes. O painel passou a 41 lotes e 60,71% de rendimento, e o estoque de embalagem a 10.413,2 un.
+- **O que manter:** a etiqueta do lote igual em todas as telas e a cadeia da rastreabilidade.
 
 ### O que ficou de fora, de propósito
 

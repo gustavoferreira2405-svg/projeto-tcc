@@ -1,6 +1,6 @@
 # Diagnóstico: etiquetas em impressora térmica (Argox e BarTender)
 
-Nada do sistema foi alterado: este documento descreve o que existe, mede e propõe um plano, que só começa com o seu ok.
+Nada do sistema foi alterado: este documento descreve o que existe, mede e propõe um plano para uma etapa futura. A proposta ainda não foi implementada: hoje as etiquetas saem só na folha A4.
 
 - **Data:** 09/11/2026.
 - **Ramo:** `feat/central-de-ajuda`.
@@ -73,21 +73,21 @@ Nada do sistema foi alterado: este documento descreve o que existe, mede e prop�
 - **Exemplos compartilhados:** `backend/tests/Fixtures/etiquetas.json`, com 26 casos de leitura, lido por `ConteudoDaEtiquetaTest` e por `frontend/tests/etiquetas.spec.js`.
 - **Ponta a ponta:** `docs/etiquetas-qrcode/README.md`, com `leitura_ponta_a_ponta.py` (15 conferências) e `impressao_ponta_a_ponta.py` (12), e as capturas.
 
-## 2. O que as fontes oficiais confirmam e o que corrigem no pedido
+## 2. O que as fontes oficiais confirmam e o que corrigem nas premissas
 
-| Afirmação do pedido | O que a fonte diz | Situação |
+| Premissa | O que a fonte diz | Situação |
 |---|---|---|
 | 203 dpi, 8 pontos por mm | "203 dpi (8 dots/mm)" na página do OS-214plus | Confirmado |
 | Largura de impressão até 105 mm | Até 4,16" (105 mm); mídia de 25,4 a 110 mm; comprimento até 1.092 mm | Confirmado |
-| PPLA, PPLB e PPLZ, compatível com ZPL | A página do OS-214plus lista só PPLA e PPLB. PPLZ aparece no texto do SDK, não no da impressora | **Corrige.** A mesma página marca o modelo como descontinuado, com o OS-214 Pro como sucessor. Não conferi as linguagens do Pro |
+| PPLA, PPLB e PPLZ, compatível com ZPL | A página do OS-214plus lista só PPLA e PPLB. PPLZ aparece no texto do SDK, não no da impressora | **Corrige.** A mesma página marca o modelo como descontinuado, com o OS-214 Pro como sucessor. As linguagens do Pro não foram conferidas |
 | QR Code no firmware | QR Code na lista de códigos 2D, em PPLA e em PPLB | Confirmado |
-| Driver da Seagull | A Seagull publica "Drivers by Seagull" para modelos Argox, como o OS-2140D PPLB. A página da Argox lista o pacote "Argox_12.5.0" sem citar a Seagull, e o driver de XP com nome Seagull | Em parte. Não achei página da Seagull só do OS-214plus: o endereço leva ao índice da Argox |
+| Driver da Seagull | A Seagull publica "Drivers by Seagull" para modelos Argox, como o OS-2140D PPLB. A página da Argox lista o pacote "Argox_12.5.0" sem citar a Seagull, e o driver de XP com nome Seagull | Em parte. Não há página da Seagull só do OS-214plus: o endereço leva ao índice da Argox |
 | A UltraLite vem com a impressora | "Available from printer manufacturers only". A página da Argox lista "BarTender UL 10.1" e um guia de formulários da UL | Confirmado |
 | A UltraLite não lê texto nem Excel | A página de upgrade diz que ela não inclui imprimir dados de planilhas, arquivos de texto, bancos de dados e ERP | Confirmado |
 | Isso é da Professional | A página de upgrade cita Starter, Professional, Automation e Enterprise como caminhos. A tabela de comparação não deixou ler a marca de cada edição | **Não verificado.** Verificar na tabela de comparação, no navegador, ou com a revenda |
 | Linha de comando e Integration Builder só na Automation | Nenhuma página lida usa esses termos. A comparação põe "integrações flexíveis" (REST, File Drop) na Automation e na Enterprise | **Não verificado** |
 | Modo de demonstração troca um caractere | Depois de 30 dias de teste, um caractere de cada código de barras ou texto impresso é trocado ("ABCD" sai "ABXD") | Confirmado na ajuda da versão 10.1 |
-| Todos os códigos, inclusive QR, e formulários na UltraLite | Não está nas páginas da Seagull que li | **Não verificado.** Indício: o guia de formulários da UL na página da Argox |
+| Todos os códigos, inclusive QR, e formulários na UltraLite | Não está nas páginas da Seagull consultadas | **Não verificado.** Indício: o guia de formulários da UL na página da Argox |
 
 ## 3. Critérios de prontidão
 
@@ -111,7 +111,7 @@ Nada do sistema foi alterado: este documento descreve o que existe, mede e prop�
 - **Um lugar só para montar:** `ConteudoDaEtiqueta::montar` (`ConteudoDaEtiqueta.php:21-24`), chamado só em `EtiquetaService.php:85` e `:106`.
 - **Duas cópias da regra de leitura,** uma em cada lado (`ConteudoDaEtiqueta.php:27-41` e `frontend/src/etiquetas.js:8-24`), presas pelos mesmos 26 exemplos de `etiquetas.json`.
 - **Saída só como imagem:** os dados da etiqueta guardam o PNG no campo `qr`, e nenhuma resposta da API traz o texto. Para mostrar o texto, a tela teria de repetir a regra do `montar`, o que criaria uma terceira cópia.
-- **Proposta:** os dados da etiqueta ganham `conteudo_qr`, em texto, e a imagem passa a ser feita só na saída de PDF. O texto vai para o JSON de recebimentos e lotes, ao lado de `codigo` (`backend/app/Http/Resources/RecebimentoResource.php:26`), e para o CSV. Não é dado sensível: são a marca, o número da empresa e o código, como na decisão do QR só com a identificação (ADR 11 do estudo).
+- **Proposta:** os dados da etiqueta ganham `conteudo_qr`, em texto, e a imagem passa a ser feita só na saída de PDF. O texto vai para o JSON de recebimentos e lotes, ao lado de `codigo` (`backend/app/Http/Resources/RecebimentoResource.php:26`), e para o CSV. Não é dado sensível: são a marca, o número da empresa e o código, como na decisão do QR só com a identificação (ver `docs/visao-do-produto.md`).
 
 ### 3.2 Modelos de etiqueta
 
@@ -183,7 +183,7 @@ As duas medições ficam dentro dos 120 s e 256 MB que o serviço garante (`Etiq
 
 ### 3.4 Texto em etiqueta menor
 
-`QuebraDeLinhas::quebrar` recebe corpo, largura e número de linhas (`QuebraDeLinhas.php:18`) e funciona em qualquer largura. O que não serve no rolo são as medidas fixas (`EtiquetaService.php:19-23`) e a lista de campos do recebimento (`:86-97`). Medi no dompdf, pelo método do teste `test_o_texto_mais_longo_cabe_na_altura_da_etiqueta`, com o nome mais longo do teste ("MARACUJÁ AZEDO SELECIONADO DA COOPERATIVA AGROPECUÁRIA DO VALE DO SÃO FRANCISCO") e o fornecedor mais longo da base (37 caracteres). A folga é até 1 mm da borda de baixo.
+`QuebraDeLinhas::quebrar` recebe corpo, largura e número de linhas (`QuebraDeLinhas.php:18`) e funciona em qualquer largura. O que não serve no rolo são as medidas fixas (`EtiquetaService.php:19-23`) e a lista de campos do recebimento (`:86-97`). A medição foi feita no dompdf, pelo método do teste `test_o_texto_mais_longo_cabe_na_altura_da_etiqueta`, com o nome mais longo do teste ("MARACUJÁ AZEDO SELECIONADO DA COOPERATIVA AGROPECUÁRIA DO VALE DO SÃO FRANCISCO") e o fornecedor mais longo da base (37 caracteres). A folga é até 1 mm da borda de baixo.
 
 | Modelo | Recebimento como hoje | Recebimento enxuto | Lote: código, produto, fabricação e validade |
 |---|---|---|---|
@@ -236,7 +236,7 @@ Nenhuma coluna de custo, preço, quantidade recebida ou produzida, nem cliente. 
 4. Ligar o campo ao QR: na Toolbox, Data Sources, Database Fields, arrastar `conteudo_qr` para o objeto do QR Code. A ajuda fala de objetos de código de barras em geral, sem citar o QR.
 5. Cópias: Print, Quantity, Print Quantity Options, "Get quantity from database field", campo `copias`.
 
-**Não verificado no BarTender:** a lista do campo Encoding (se oferece UTF-8 com esse nome), se o BOM é reconhecido, e se as telas das versões novas têm os mesmos nomes (a ajuda lida é das versões 10.1, 2016, 2019, 2021 e 2022). Modo de verificar: a avaliação de 30 dias da edição superior, num computador seu (pergunta 8).
+**Não verificado no BarTender:** a lista do campo Encoding (se oferece UTF-8 com esse nome), se o BOM é reconhecido, e se as telas das versões novas têm os mesmos nomes (a ajuda lida é das versões 10.1, 2016, 2019, 2021 e 2022). Modo de verificar: a avaliação de 30 dias da edição superior, num computador da agroindústria (pergunta 8).
 
 **Na UltraLite:** ela não lê o arquivo. O caminho é o texto exato do QR no diálogo, com o botão Copiar, para colar ou digitar no formulário do modelo.
 
@@ -339,28 +339,23 @@ O ajuste fino continua no `.env` para a folha A4. No rolo, a calibração é do 
 |---|---|
 | `README.md:81-83` | "Não tem modelo para impressora térmica". Passa a descrever o rolo, o CSV e o limite do que foi testado |
 | `README.md:281-362` | "Ler etiquetas no celular": acrescentar o leitor 2D no computador |
-| `PRODUCT.md:50` | "Impressora térmica ... ficaram fora" |
+| `docs/visao-do-produto.md` | "Impressora térmica ... ficaram fora", em Restrições e decisões de escopo |
 | Central de ajuda | `frontend/src/ajuda/passo-a-passo.js:15-17` (Imprimir etiquetas), `frontend/src/ajuda/perguntas.js:56-65` (começar no meio da folha, imprimir de novo), `frontend/src/ajuda/glossario.js:28-30` (Etiqueta). Tópicos novos: rolo da impressora térmica e leitor de mão. A central está parada na etapa 1, então os textos entram quando ela voltar |
-| Estudo, capítulo 14 | `:13-14` (faz e não faz), `:23` e `:26` (rotas e config), `:81` (a folha), `:189-199` (decisões e riscos), `:211` e `:221` (testes), `:324` e `:398` (papel e térmica) |
-| Estudo, capítulo 24 | Lista de ADRs (`:21-22`) com uma decisão nova sobre os modelos, e `:271` ("impressora térmica" fora do escopo) |
-| Estudo, capítulo 26 | `:46-47` (etiquetas e leitura) e `:223` (trabalho futuro "impressão térmica") |
-| Estudo, capítulo 27 | Regerar com `medicoes/gerar_banco_de_perguntas.py` depois dos outros |
-| Estudo, capítulo 30 | `:26`, `:64` e `:105` (impressão no roteiro e no plano B) |
 | `docs/etiquetas-qrcode/README.md` | Acrescentar o caso do rolo ao `impressao_ponta_a_ponta.py` |
 
 ## 4. Plano em etapas
 
-Uma etapa por vez, cada uma com testes e commit, e com a sua conferência antes da seguinte. A etapa 6 não depende das outras e pode vir antes.
+Uma etapa por vez, cada uma com testes, commit e conferência antes da seguinte. A etapa 6 não depende das outras e pode vir antes.
 
 | Etapa | O que muda | Arquivos | Testes | Tamanho |
 |---|---|---|---|---|
 | 1. Dados separados da saída, com o texto do QR | `doRecebimento` e `doLote` devolvem dados com `conteudo_qr` e sem imagem; o PNG é feito na hora do PDF; o JSON de recebimentos e lotes ganha `conteudo_qr` | `EtiquetaService.php`, `EtiquetaController.php`, `etiquetas.blade.php`, `RecebimentoResource.php`, `LoteResource.php` | Os 47 atuais seguem passando (o PDF A4 não muda); novos: `conteudo_qr` igual ao `montar`, sem custo nos três níveis, campo no JSON | Média |
-| 2. Modelos e PDF de rolo | `config/etiquetas.php` com `modelos` (A4 como hoje e rolos de 1 coluna, mais o de 2 colunas que você indicar), cada um com papel, colunas, linhas, margens, espaço, orientação, dpi, pontos por módulo e leiaute (normal ou compacto); `GeradorDePdf` recebe o papel; `modelo` no pedido; `inicio` só na folha; `GET /etiquetas/modelos` | `config/etiquetas.php`, `EtiquetaService.php`, `GeradorDePdf.php`, a view, `ImprimirEtiquetasRequest.php`, `EtiquetaController.php`, `routes/api.php` | `MediaBox` do tamanho do modelo; uma etiqueta ou fileira por página; o texto mais longo cabe em cada modelo; `inicio` recusado no rolo; 420 etiquetas no rolo dentro de 120 s e 256 MB; A4 igual a hoje | Grande |
+| 2. Modelos e PDF de rolo | `config/etiquetas.php` com `modelos` (A4 como hoje e rolos de 1 coluna, mais o de 2 colunas que for escolhido), cada um com papel, colunas, linhas, margens, espaço, orientação, dpi, pontos por módulo e leiaute (normal ou compacto); `GeradorDePdf` recebe o papel; `modelo` no pedido; `inicio` só na folha; `GET /etiquetas/modelos` | `config/etiquetas.php`, `EtiquetaService.php`, `GeradorDePdf.php`, a view, `ImprimirEtiquetasRequest.php`, `EtiquetaController.php`, `routes/api.php` | `MediaBox` do tamanho do modelo; uma etiqueta ou fileira por página; o texto mais longo cabe em cada modelo; `inicio` recusado no rolo; 420 etiquetas no rolo dentro de 120 s e 256 MB; A4 igual a hoje | Grande |
 | 3. QR do rolo com pontos inteiros | No rolo, QR em SVG com módulo = pontos × 25,4 ÷ dpi, em posição múltipla de 1 ponto; na folha, o PNG continua; medir a junção de módulos vizinhos | `EtiquetaService.php`, a view, `config/etiquetas.php` | Matriz de transformação do PDF com 4,00 pontos por módulo a 203,2 dpi e 6,00 a 300 dpi; versão 2 até a empresa 9999, com caixa reservada para a versão 3; tempo e memória de 420 | Média |
 | 4. Diálogo com o modelo | `CampoSelecao` do modelo; grade só na folha; resumo e aviso por modelo; texto do QR com "Copiar"; modelo lembrado no aparelho | `ImprimirEtiquetas.vue`, `frontend/src/api/etiquetas.js` | `ImprimirEtiquetas.spec.js`: a grade some no rolo; o pedido manda `modelo` e não manda `inicio` no rolo; "Copiar" escreve o texto exato; o modelo volta escolhido | Média |
 | 5. Dados para o BarTender | Duas rotas de CSV, feitas dos dados da etapa 1; botão "Baixar dados para o BarTender" no diálogo | `EtiquetaController.php`, `routes/api.php`, `PlanilhaCsv.php`, `ImprimirEtiquetas.vue` | Cabeçalho exato; nenhum custo nos três níveis; policy por registro e recusa de outra empresa; limite com prefixo próprio; matriz | Pequena a média |
 | 6. Leitor 2D | `Ç`, `ç` e `?` viram ":" antes do padrão, nos dois interpretadores; exemplos novos no `etiquetas.json`; foco no campo ao abrir, só no computador | `ConteudoDaEtiqueta.php`, `frontend/src/etiquetas.js`, `etiquetas.json`, `LerEtiqueta.vue` | Os exemplos novos rodam nas duas suítes; uma leitura com "Ç" pela API em `LeituraDeEtiquetaTest`; foco no campo em `LerEtiqueta.spec.js` | Pequena |
-| 7. Evidências e documentação | Guia do driver e do BarTender, PDFs e CSV de exemplo, figuras a 203 dpi, capturas, caso de rolo no script de ponta a ponta, e os trechos da seção 3.12 | `docs/etiquetas-termicas/`, `docs/etiquetas-qrcode/`, `README.md`, `PRODUCT.md`, central de ajuda, capítulos 14, 24, 26, 27 e 30 | `conferir_documento.py` do estudo; os scripts rodam sem erro | Média |
+| 7. Evidências e documentação | Guia do driver e do BarTender, PDFs e CSV de exemplo, figuras a 203 dpi, capturas, caso de rolo no script de ponta a ponta, e os trechos da seção 3.12 | `docs/etiquetas-termicas/`, `docs/etiquetas-qrcode/`, `README.md`, `docs/visao-do-produto.md`, central de ajuda | Os scripts rodam sem erro | Média |
 
 ## 5. Riscos e o que não fazer
 
@@ -375,9 +370,8 @@ Uma etapa por vez, cada uma com testes e commit, e com a sua conferência antes 
 - **Papel:** a etiqueta de térmica direta pode desbotar com calor e luz, e a câmara fria pede material próprio (**não verificado**; depende do rolo comprado).
 - **Desempenho:** o SVG custa 2,4 vezes o tempo do PNG em 420 etiquetas. No `php artisan serve`, que atende um pedido por vez, um PDF grande segura as outras telas.
 - **Versão do QR:** da empresa 99999 em diante, o QR passa para a versão 3 e cresce 4 módulos. O leiaute do rolo precisa reservar essa caixa.
-- **Central de ajuda parada:** os textos novos de ajuda dependem de ela voltar (achado A-50 do estudo).
 
-## 6. Perguntas que dependem de você
+## 6. Perguntas em aberto
 
 1. **Rolo da etiqueta interna:** existe um rolo em branco para recebimentos e lotes, ou só o rolo pré-impresso do produto? Qual o tamanho, quantas colunas e qual o espaço entre as etiquetas?
 2. **Impressora:** é o OS-214plus mesmo, ou o OS-214 Pro ou o OS-2140? É de 203 dpi? Na etiqueta da impressora aparece PPLA, PPLB ou PPLZ?
@@ -386,9 +380,9 @@ Uma etapa por vez, cada uma com testes e commit, e com a sua conferência antes 
 5. **Exportação:** qualquer nível exporta o CSV, como na impressão, ou só gerente e administrador?
 6. **Configuração:** pode ficar no `config`, igual para todos, com a escolha lembrada no aparelho?
 7. **Leitor de mão:** aceitar `Ç`, `ç` e `?` como dois-pontos, e focar o campo de digitação ao abrir a leitura no computador?
-8. **Evidência do BarTender:** você quer instalar a avaliação de 30 dias da edição superior no seu computador, para tirar as capturas com o CSV? É uma instalação na sua máquina, decisão sua.
+8. **Evidência do BarTender:** dá para instalar a avaliação de 30 dias da edição superior num computador da agroindústria, para tirar as capturas com o CSV?
 9. **Leitor 2D:** existe um leitor de mão para testar? Qual modelo?
-10. **Banca:** quais etapas cabem antes da banca? A sugestão mínima é 1, 2, 3 e 7 (o PDF de rolo com as provas), e depois 6, 4 e 5.
+10. **Ordem das etapas:** a sugestão mínima é 1, 2, 3 e 7 (o PDF de rolo com as provas), e depois 6, 4 e 5.
 
 ## 7. Experimentos e fontes
 

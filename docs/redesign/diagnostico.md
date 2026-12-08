@@ -12,7 +12,7 @@ Feito em 15/10/2026, na branch `redesign-interface`, a partir da tag `antes-rede
 ## O que já funciona e deve ser mantido
 
 - Nenhuma tela tem rolagem lateral em 390 px e nenhuma registrou erro no console.
-- Menor fonte usada: 12 px, dentro da escala fechada do DESIGN.md.
+- Menor fonte usada: 12 px, dentro da escala fechada da identidade visual (`docs/identidade-visual.md`).
 - A etiqueta do lote, a régua de números, a cadeia de origem, produção e destino e o "Como funciona" dão ao sistema uma linguagem própria e devem continuar.
 - Estados de carregamento, vazio e erro já existem nas listas.
 
@@ -21,7 +21,7 @@ Feito em 15/10/2026, na branch `redesign-interface`, a partir da tag `antes-rede
 1. **Filtros empurram o conteúdo no celular.** Em Lotes, cinco controles (código, produto, de, até, limpar) ocupam a primeira tela inteira e o primeiro lote só aparece no fim dela. No Painel, os números só aparecem depois de rolar mais de uma tela.
 2. **Cartões sem hierarquia no celular.** Nas listas, cada campo vira uma linha de rótulo e valor com o mesmo peso. Um lote ocupa cerca de 330 px e cabe pouco mais de um por tela.
 3. **Lançar no celular exige três toques.** Registrar recebimento, lote ou expedição, que é o trabalho do operador na produção, pede abrir o menu, ir à lista e tocar no botão. O cabeçalho do celular não mostra em que tela a pessoa está, e o botão Sair fica sempre visível, ao lado do sino.
-4. **Alvos de toque pequenos no celular.** As etiquetas de lote que funcionam como link têm menos de 44 px de altura, contra a regra do próprio DESIGN.md. São 15 em Lotes, 15 em Custos e 46 em Rastreabilidade por cliente.
+4. **Alvos de toque pequenos no celular.** As etiquetas de lote que funcionam como link têm menos de 44 px de altura, contra a regra da própria identidade visual. São 15 em Lotes, 15 em Custos e 46 em Rastreabilidade por cliente.
 5. **Título de coluna desalinhado do número.** Nas colunas de número, o título fica à esquerda e o valor à direita. Em Custos, "Custo médio por unidade" fica a mais de 250 px do valor, o que atrapalha ler a coluna.
 6. **Ações por linha instáveis e arriscadas.** A coluna muda de largura de uma linha para outra (só Editar, ou Editar e Excluir). Excluir fica colado a Editar e Inativar, com o mesmo peso de texto.
 7. **Dois links para o mesmo lugar.** Em Lotes e Custos, a etiqueta e o link "Ver detalhe" ou "Ver lote" abrem a mesma ficha. Isso dobra as paradas do teclado: são 31 alvos numa página com 15 lotes.
@@ -41,7 +41,7 @@ Feito em 15/10/2026, na branch `redesign-interface`, a partir da tag `antes-rede
 1. **Cara de painel administrativo padrão.** O menu verde-escuro largo à esquerda, o fundo cinza e as caixas brancas empilhadas, todas com o mesmo peso, seguem o modelo comum de painel. Sem a etiqueta do lote, seria difícil dizer de que sistema é a tela.
 2. **Pouca hierarquia tipográfica.** Título, seção e corpo usam a mesma família na mesma largura, e o título da tela (28 px) disputa atenção com os números da régua (36 px).
 3. **O alerta pesa mais que os números no Painel.** O bloco âmbar é a área mais forte da tela, maior que os próprios indicadores.
-4. **Caixa dentro de caixa no celular.** Os cartões das listas ficam dentro de uma superfície branca, o que o próprio DESIGN.md proíbe.
+4. **Caixa dentro de caixa no celular.** Os cartões das listas ficam dentro de uma superfície branca, o que a própria identidade visual proíbe.
 5. **Gráfico com curva suavizada.** Entre um mês e outro, a linha sugere valores que não existem.
 6. **Identidade só no login.** O diagrama dos três registros dá personalidade à tela de entrada, mas essa ideia não aparece de novo dentro do sistema.
 

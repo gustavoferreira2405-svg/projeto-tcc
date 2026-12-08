@@ -9,13 +9,13 @@ Material de apoio nesta pasta:
 - `comparativo.html`: antes e depois de cada tela, no computador e no celular.
 - `antes/` e `depois/`: capturas e medições automáticas (`medicoes.json`).
 
-## Habilidades usadas em cada etapa
+## Ferramentas usadas em cada etapa
 
 | Etapa | Ferramenta | Uso |
 |---|---|---|
-| 1. Salvar o estado | git | Tag `antes-redesign` e branch `redesign-interface` pelo git. |
+| 1. Ponto de partida | Git | Tag `antes-redesign` e branch `redesign-interface`. |
 | 2. Diagnóstico | Playwright | Chrome instalado: 28 telas em duas larguras, medições de rolagem lateral, erros, fontes e alvos de toque. |
-| 3. Direção visual | plano de design | Plano de cor, tipo e layout de cada direção, revisado contra os visuais genéricos, com temas próprios a partir do verde da marca, que já era decisão do autor. |
+| 3. Direção visual | HTML e CSS (`direcoes-visuais.html`) | Duas direções de cor, tipo e layout desenhadas em página, comparadas com o visual de painel genérico, com temas próprios a partir do verde da marca, que já era decisão do autor. |
 | 4. Implementação | Playwright para conferir cada tela | Tokens, componentes novos e ajuste tela por tela, com fotos de conferência após cada mudança. |
 | 5. Verificação | Playwright | 39 verificações de fluxo e de teclado, capturas de depois e medições. |
 
