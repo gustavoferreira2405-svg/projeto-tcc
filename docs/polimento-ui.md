@@ -4,7 +4,7 @@ Registro do polimento de interface do sistema de gestão da produção, rastreab
 
 ## Ponto de partida
 
-- Antes de qualquer alteração foi criada a tag `antes-do-polimento-ui` no commit `0465c1c` (branch `evolucao-completa`).
+- Antes de qualquer alteração foi criada a tag `antes-do-polimento-ui` no commit `431dd77` (branch `evolucao-completa`).
 - Todo o polimento acontece na branch `polimento-ui`. Para voltar ao estado anterior: `git switch evolucao-completa` ou `git checkout antes-do-polimento-ui`.
 
 ## Escopo
@@ -214,8 +214,8 @@ Verificado: build sem erro; 295 testes do backend passando; axe sem violações 
 
 ### Correções encontradas no fechamento
 
-- **Telas públicas abertas pelo endereço caíam no login** (commit `b5d7e3a`). Abrir `/criar-conta`, `/esqueci-senha` ou `/redefinir-senha` (o link do e-mail de nova senha) direto pelo endereço levava ao login. Antes de o roteador resolver a rota, o `App.vue` montava o layout interno, que pedia os alertas de estoque sem token; o 401 era tratado como sessão perdida. O defeito veio com os alertas visíveis (commit `04877f3`), não com o polimento, e por isso os prints de antes de "criar conta" e "esqueci minha senha" mostram a tela de login. Agora o layout só é escolhido depois de a rota ser resolvida, e os alertas só são buscados com sessão ativa.
-- **Botão "Rastrear"** (problema 15, commit `725754d`). Ocupava metade da largura porque a coluna automática da grade absorvia o espaço livre; voltou ao tamanho do texto.
+- **Telas públicas abertas pelo endereço caíam no login** (commit `c4d7592`). Abrir `/criar-conta`, `/esqueci-senha` ou `/redefinir-senha` (o link do e-mail de nova senha) direto pelo endereço levava ao login. Antes de o roteador resolver a rota, o `App.vue` montava o layout interno, que pedia os alertas de estoque sem token; o 401 era tratado como sessão perdida. O defeito veio com os alertas visíveis (commit `3d2e826`), não com o polimento, e por isso os prints de antes de "criar conta" e "esqueci minha senha" mostram a tela de login. Agora o layout só é escolhido depois de a rota ser resolvida, e os alertas só são buscados com sessão ativa.
+- **Botão "Rastrear"** (problema 15, commit `a10455d`). Ocupava metade da largura porque a coluna automática da grade absorvia o espaço livre; voltou ao tamanho do texto.
 - Contato e CNPJ dos clientes, na cadeia e no recall, separados por " · " (estavam colados).
 
 ## Fechamento (depois do polimento)
